@@ -30,9 +30,12 @@ DEFUN(_IO_gets, (buf),
       char* buf)
 {
   _IO_size_t count;
-  int ch = _IO_getc (_IO_stdin);
+  int ch;
+
+  flockfile (fp);
+  ch = _IO_getc (_IO_stdin);
   if (ch == EOF)
-    return NULL;
+    goto error;
   if (ch == '\n')
     count = 0;
   else
@@ -40,10 +43,15 @@ DEFUN(_IO_gets, (buf),
       buf[0] = (char)ch;
       count = _IO_getline(_IO_stdin, buf + 1, INT_MAX, '\n', 0) + 1;
       if (_IO_stdin->_IO_file_flags & _IO_ERR_SEEN)
-	return NULL;
+	goto error;
     }
+  funlockfile (fp);
   buf[count] = 0;
   return buf;
+
+error;
+  funlockfile (fp);
+  return NULL
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)

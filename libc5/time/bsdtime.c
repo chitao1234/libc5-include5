@@ -81,6 +81,10 @@ extern char *	getenv();
 
 #endif /* !defined __STDC__ */
 
+#include <libc-lock.h>
+__libc_lock_define (extern, __libc_localtime_lock);
+__libc_lock_define (extern, __libc_gmtime_lock);
+
 extern time_t	time();
 
 #define ACCESS_MODE	O_RDONLY
@@ -211,7 +215,6 @@ time_t			timezone = 0;
 int			daylight = 0;
 #endif /* defined USG_COMPAT */
 
-#define ALTZONE
 #ifdef ALTZONE
 time_t			altzone = 0;
 #endif /* defined ALTZONE */
@@ -965,11 +968,13 @@ struct tm * const	tmp;
 	register int			i;
 	const time_t			t = *timep;
 
+	 __libc_lock_lock(__libc_localtime_lock);
 	if (!lcl_is_set)
 		tzset();
 	sp = lclptr;
 #ifdef ALL_STATE
 	if (sp == NULL) {
+		__libc_lock_unlock(__libc_localtime_lock);
 		gmtsub(timep, offset, tmp);
 		return;
 	}
@@ -1000,6 +1005,7 @@ struct tm * const	tmp;
 #ifdef HAVE_TM_ZONE
 	tmp->tm_zone = &sp->chars[ttisp->tt_abbrind];
 #endif
+	__libc_lock_unlock(__libc_localtime_lock);
 }
 
 struct tm *
@@ -1012,6 +1018,16 @@ const time_t * const	timep;
 	return &tm;
 }
 
+struct tm *
+localtime_r (timep, tm)
+const time_t * const	timep;
+struct tm *tm;
+{
+
+	localsub(timep, 0L, tm);
+	return tm;
+}
+
 /*
 ** gmtsub is to gmtime as localsub is to localtime.
 */
@@ -1022,6 +1038,7 @@ const time_t * const	timep;
 const long		offset;
 struct tm * const	tmp;
 {
+	__libc_lock_lock(__libc_gmtime_lock);
 	if (!gmt_is_set) {
 		gmt_is_set = TRUE;
 #ifdef ALL_STATE
@@ -1030,6 +1047,7 @@ struct tm * const	tmp;
 #endif /* defined ALL_STATE */
 			gmtload(gmtptr);
 	}
+	__libc_lock_unlock(__libc_gmtime_lock);
 	timesub(timep, offset, gmtptr, tmp);
 	/*
 	** Could get fancy here and deliver something such as
@@ -1050,6 +1068,16 @@ struct tm * const	tmp;
 #endif /* State Farm */
 	}
 #endif /* HAVE_TM_ZONE */
+}
+
+struct tm *
+gmtime_r (timep, tm)
+const time_t * const	timep;
+struct tm *tm;
+
+{
+	gmtsub(timep, 0L, tm);
+	return tm;
 }
 
 struct tm *
@@ -1161,8 +1189,9 @@ register struct tm * const		tmp;
 */
 
 char *
-asctime(timeptr)
+asctime_r(timeptr, result)
 register const struct tm *	timeptr;
+char	*result;
 {
 	static const char	wday_name[DAYSPERWEEK][3] = {
 		"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
@@ -1171,7 +1200,6 @@ register const struct tm *	timeptr;
 		"Jan", "Feb", "Mar", "Apr", "May", "Jun",
 		"Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 	};
-	static char	result[26];
 
 	(void) sprintf(result, "%.3s %.3s%3d %02.2d:%02.2d:%02.2d %d\n",
 		wday_name[timeptr->tm_wday],
@@ -1183,10 +1211,27 @@ register const struct tm *	timeptr;
 }
 
 char *
+asctime(timeptr)
+register const struct tm *	timeptr;
+{
+	static char	result[26];
+	return asctime_r (timeptr, result);
+}
+
+char *
 ctime(timep)
 const time_t * const	timep;
 {
 	return asctime(localtime(timep));
+}
+
+char *
+ctime_r(timep, result)
+const time_t * const	timep;
+char *result;
+{
+	struct tm tm;
+	return asctime_r (localtime_r (timep, &tm), result);
 }
 
 /*

@@ -50,22 +50,23 @@ DEFUN(_IO_getdelim, (lineptr, n, delimiter, fp),
       return -1;
     }
   CHECK_FILE (fp, -1);
+  flockfile (fp);
   if (_IO_ferror (fp))
-    return -1;
+    goto error;
 
   if (*lineptr == NULL || *n == 0)
     {
       *n = 120;
       *lineptr = (char *) malloc (*n);
       if (*lineptr == NULL)
-	return -1;
+	goto error;
     }
 
   len = fp->_IO_read_end - fp->_IO_read_ptr;
   if (len <= 0)
     {
       if (__underflow (fp) == EOF)
-	return -1;
+	goto error;
       len = fp->_IO_read_end - fp->_IO_read_ptr;
     }
 
@@ -85,7 +86,7 @@ DEFUN(_IO_getdelim, (lineptr, n, delimiter, fp),
 	  *n = needed;
 	  *lineptr = (char *) realloc (*lineptr, needed);
 	  if (*lineptr == NULL)
-	    return -1;
+	    goto error;
 	}
       memcpy (*lineptr + cur_len, (void *) fp->_IO_read_ptr, len);
       fp->_IO_read_ptr += len;
@@ -94,8 +95,13 @@ DEFUN(_IO_getdelim, (lineptr, n, delimiter, fp),
 	break;
       len = fp->_IO_read_end - fp->_IO_read_ptr;
     }
+  funlockfile (fp);
   (*lineptr)[cur_len] = '\0';
   return cur_len;
+
+error:
+  funlockfile (fp);
+  return -1;
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)

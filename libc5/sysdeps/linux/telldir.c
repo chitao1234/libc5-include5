@@ -6,7 +6,7 @@
 #include "dirstream.h"
 
 #ifdef __SVR4_I386_ABI_L1__
-#define lseek	__lseek
+#define lseek	__libc_lseek
 #else
 static inline
 _syscall3(off_t,lseek,int,fildes,off_t,offset,int,origin)
@@ -21,6 +21,7 @@ off_t telldir(DIR * dir)
     return -1;
   }
 
+  pthread_mutex_lock (dir->dd_lock);
   switch (dir->dd_getdents)
   {
   case no_getdents:
@@ -41,5 +42,6 @@ off_t telldir(DIR * dir)
     offset = -1;
   }
 
+  pthread_mutex_unlock (dir->dd_lock);
   return offset;
 }

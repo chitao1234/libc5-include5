@@ -32,6 +32,12 @@ const int __pthreaded = 0;
 /* malloc lock. */
 __libc_lock_define_initialized(, __libc_malloc_lock);
 
+/* localtime lock. */
+__libc_lock_define_initialized(, __libc_localtime_lock);
+
+/* gmtime lock. */
+__libc_lock_define_initialized(, __libc_gmtime_lock);
+
 #pragma weak __pthread_mutex_malloc = __pthread_void_ptr
 
 /* It should return a malloced mutex. */

@@ -17,9 +17,9 @@ DEPEND_DIRS= assert bsd cvt ctype des dirent \
 	malloc-930716 $(YPDIR) $(NLSDIR) elf/d-link
 
 CLEAN_DIRS= assert bsd cvt ctype des dirent \
-	gdbm grp inet io libio locale login malloc math misc \
+	grp inet io libio locale login malloc math misc \
 	mntent netgroup posix pwd regex rpc setjmp signal stdlib \
-	string sysdeps termcap time ufc gcc libbsd \
+	string sysdeps time ufc gcc libbsd \
 	malloc-930716 $(YPDIR) $(NLSDIR) sbin
 
 ifeq ($(CHECKER),true)
@@ -95,7 +95,7 @@ install.elf.real:
 	$(AR) $(AR_FLAGS) $(TARGET_ELF_LIBEXTRA_DIR)/libmcheck.a \
 		$(ELF_DEBUG_DIR)/libc/mcheck-init.o
 	$(REALRANLIB) $(TARGET_ELF_LIBEXTRA_DIR)/libmcheck.a
-	(cd $(TARGET_ELF_LIB_DIR); \
+	exit 0 || (cd $(TARGET_ELF_LIB_DIR); \
 	 rm -f libdbm.a libcurses.a libtermcap.a; \
 	 ln -s libncurses.a libcurses.a; \
 	 ln -s libncurses.a libtermcap.a; \

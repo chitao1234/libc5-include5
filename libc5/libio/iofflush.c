@@ -28,13 +28,21 @@ int
 DEFUN(_IO_fflush, (fp),
       register _IO_FILE *fp)
 {
+  int result;
   if (fp == NULL)
-    return _IO_flush_all();
+  {
+    __libc_lock_lock (__libc_libio_lock);
+    result = _IO_flush_all();
+    __libc_lock_unlock (__libc_libio_lock);
+  }
   else
     {
       CHECK_FILE(fp, EOF);
-      return _IO_SYNC (fp) ? EOF : 0;
+      flockfile (fp); 
+      result = _IO_SYNC (fp) ? EOF : 0;
+      funlockfile (fp); 
     }
+  return result;
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)

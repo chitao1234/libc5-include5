@@ -26,7 +26,7 @@ endif
 
 SRC1S = __brk.c  __sbrk.c __select.c __sigact.c getprio.c \
 	ptrace.c readdir.c sigsuspend.c libc_exit.c \
-	__setfpucw.c __fpu_control.c __init_brk.c
+	__setfpucw.c __fpu_control.c __init_brk.c readdir_r.c
 # __load.c __adjtime.c __ntpgttm.c __wait.c __wait3.c __waitpid.c
 # accept.c bind.c msgget.c msgrcv.c msgsnd.c msgctl.c semget.c
 # semop.c semctl.c listen.c mmap.c socket.c socketpair.c tell.c

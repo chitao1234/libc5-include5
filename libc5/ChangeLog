@@ -1,3 +1,70 @@
+	* libio/libioP.h (__libc_libio_lock): new.
+
+	* libio/iovfscanf.c (_IO_vfscanf):
+	* libio/iovfprintf.c (_IO_vfprintf):
+	* libio/ioungetc.c (_IO_puts):
+	* libio/ioputs.c (_IO_puts):
+	* libio/iosetvbuf.c (_IO_setvbuf):
+	* libio/iosetbuffer.c (_IO_setbuffer):
+	* libio/ioputs.c (_IO_puts):
+	* libio/iopopen.c (_IO_popen):
+	* libio/iogets.c (_IO_gets):
+	* libio/iogetdelim.c (_IO_getdelim):
+	* libio/iofwrite.c (_IO_fwrite):
+	* libio/ioftell.c (_IO_ftell):
+	* libio/iofsetpos.c (_IO_fsetpos):
+	* libio/iofread.c (_IO_fread):
+	* libio/iofputs.c (_IO_fputs):
+	* libio/iofopen.c (_IO_fopen):
+	* libio/iofgets.c (_IO_fgets):
+	* libio/iofgetpos.c (_IO_fgetpos):
+	* libio/iofflush.c (_IO_fflush):
+	* libio/iofdopen.c (_IO_fdopen):
+	* libio/iofclose.c (_IO_fclose):
+	  lock/unlock __libc_libio_lock.
+
+	* libio/genops.c (_IO_cleanup): lock/unlock __libc_libio_lock.
+	  (_cleanup): change the aliase to _IO_cleanup.
+
+	* sysdeps/pthreads/mit/Makefile (SRC1S): add file.c.
+
+	* sysdeps/pthreads/mit/file.c: new from the MIT pthreads
+	  1.60 beta 2. add weak aliases.
+
+	* time/bsdtime.c (asctime_r, ctime_r, gmtime_r,
+	  localtime_r): new.
+
+	* sysdeps/linux/__pthread_init.c (__libc_localtime_lock,
+	  __libc_gmtime_lock):
+	* sysdeps/linux/pthread_stubs.c (__libc_localtime_lock,
+	  __libc_gmtime_lock): new.
+
+	* Makefile (CLEAN_DIRS, DIRS): remove gdbm and termcap.
+	  (install.elf.real): don't touch gdbm, curses/ncurses nor
+	  termcap.
+
+	* <_G_config.h>: change verion to 5.2.5.
+
+	* elf/libc/jump.params: set version to 5.2.5.
+
+	* sysdeps/linux/dirstream.h (DIR): add dd_lock for mutex.
+
+	* sysdeps/linux/i386/readdi.c:
+	* sysdeps/linux/closedir.c:
+	* sysdeps/linux/dirfd.c:
+	* sysdeps/linux/opendir.c:
+	* sysdeps/linux/rewinddir.c:
+	* sysdeps/linux/seekdir.c:
+	* sysdeps/linux/telldir.c: lock/unlock dd_lock.
+
+	* sysdeps/linux/i386/Makefile (SRC1S): add readdir_r.c.
+
+	* sysdeps/linux/i386/readdir_r.c: new.
+
+	* <dirent.h>: add readdir_r ().
+
+	* <term.h>: removed.
+
 Wed Jul 26 22:20:40 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.4 is released.

@@ -31,7 +31,10 @@ DEFUN(_IO_ungetc, (c, fp),
   CHECK_FILE(fp, EOF);
   if (c == EOF)
     return EOF;
-  return _IO_sputbackc(fp, (unsigned char)c);
+  flockfile (fp);
+  c = _IO_sputbackc(fp, (unsigned char)c);
+  funlockfile (fp);
+  return c;
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)

@@ -416,3 +416,6 @@ extern struct _IO_fake_stdiobuf _IO_stdin_buf, _IO_stdout_buf, _IO_stderr_buf;
 #define CHECK_FILE(FILE,RET) \
 	COERCE_FILE(FILE)
 #endif
+
+#include <libc-lock.h>
+__libc_lock_define (extern, __libc_malloc_lock);

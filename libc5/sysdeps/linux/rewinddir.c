@@ -7,7 +7,7 @@
 #include "dirstream.h"
 
 #ifdef __SVR4_ABI_L1
-#define lseek __lseek
+#define lseek __libc_lseek
 #else
 static inline
 _syscall3(off_t,lseek,int,fildes,off_t,offset,int,origin)
@@ -23,6 +23,8 @@ rewinddir(DIR * dir)
     errno = EBADF;
     return;
   }
+  pthread_mutex_lock (dir->dd_lock);
   lseek(dir->dd_fd,0,SEEK_SET);
   dir->dd_nextoff = dir->dd_nextloc = dir->dd_size = 0;
+  pthread_mutex_unlock (dir->dd_lock);
 }

@@ -18,9 +18,9 @@
 #undef stat
 
 #ifdef __SVR4_I386_ABI_L1__
-#define close	 __close
-#define open	__open
-#define fcntl	 __fcntl
+#define close	 __libc_close
+#define open	__libc_open
+#define fcntl	 __libc_fcntl
 #else
 static inline
 _syscall1(int,close,int,fd)
@@ -87,6 +87,7 @@ DIR * opendir(const char * name)
   }
 #endif
 
+  ptr->dd_lock = __pthread_mutex_malloc (0);
   ptr->dd_max = statbuf.st_blksize;
   if (ptr->dd_max < 512)
       ptr->dd_max = 512;

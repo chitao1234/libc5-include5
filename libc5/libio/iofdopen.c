@@ -101,6 +101,7 @@ DEFUN(_IO_fdopen, (fd, mode),
     return NULL;
   _IO_init(&fp->file, 0);
   _IO_JUMPS(&fp->file) = &_IO_file_jumps;
+  __libc_lock_lock (__libc_libio_lock);
   _IO_file_init(&fp->file);
 #if  !_IO_UNIFIED_JUMPTABLES
   fp->vtable = NULL;
@@ -108,9 +109,11 @@ DEFUN(_IO_fdopen, (fd, mode),
   if (_IO_file_attach(&fp->file, fd) == NULL)
     {
       _IO_un_link(&fp->file);
+      __unlibc_lock_lock (__libc_libio_lock);
       free (fp);
       return NULL;
     }
+  __unlibc_lock_lock (__libc_libio_lock);
   fp->file._flags &= ~_IO_DELETE_DONT_CLOSE;
 
   fp->file._IO_file_flags = 

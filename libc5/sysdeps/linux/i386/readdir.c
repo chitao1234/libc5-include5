@@ -41,6 +41,7 @@ old_readdir(DIR * dir)
     if (result <= 0) {
       if (result < 0)
 	errno = -result;
+      pthread_mutex_unlock (dir->dd_lock);
       return NULL;
     }
 
@@ -59,6 +60,7 @@ old_readdir(DIR * dir)
     dir->dd_nextloc = 0;
   }
 
+  pthread_mutex_unlock (dir->dd_lock);
   return &(dir->dd_buf [(dir->dd_nextloc)++]);
 }
 
@@ -72,6 +74,8 @@ readdir(DIR * dir)
     errno = EBADF;
     return NULL; 
   }
+
+  pthread_mutex_lock (dir->dd_lock);
 
   /* Are we running an old kernel? */
   if (dir->dd_getdents == no_getdents)
@@ -114,6 +118,7 @@ readdir(DIR * dir)
 	}
       }
 
+      pthread_mutex_unlock (dir->dd_lock);
       return NULL;
     }
 
@@ -129,5 +134,6 @@ readdir(DIR * dir)
   /* We have to save the next offset here. */
   dir->dd_nextoff = de->d_off;
 
+  pthread_mutex_unlock (dir->dd_lock);
   return de;
 }

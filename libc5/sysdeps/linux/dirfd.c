@@ -3,7 +3,7 @@
 
 int dirfd (DIR * dir)
 {
-  if (!dir) {
+  if (!dir || dir->dd_fd == -1) {
     errno = EBADF;
     return -1;
   }

@@ -581,6 +581,7 @@ DEFUN_VOID(_IO_flush_all)
 {
   int result = 0;
   _IO_FILE *fp;
+
   for (fp = _IO_list_all; fp != NULL; fp = fp->_chain)
     if (fp->_IO_write_ptr > fp->_IO_write_base
 	&& _IO_OVERFLOW (fp, EOF) == EOF)
@@ -592,6 +593,7 @@ void
 DEFUN_VOID(_IO_flush_all_linebuffered)
 {
   _IO_FILE *fp;
+
   for (fp = _IO_list_all; fp != NULL; fp = fp->_chain)
     if (fp->_flags & _IO_LINE_BUF)
       _IO_OVERFLOW (fp, EOF);
@@ -601,6 +603,7 @@ void
 DEFUN_VOID(_IO_unbuffer_all)
 {
   _IO_FILE *fp;
+
   for (fp = _IO_list_all; fp != NULL; fp = fp->_chain)
     if (! (fp->_flags & _IO_UNBUFFERED))
       _IO_SETBUF (fp, NULL, 0);
@@ -609,6 +612,7 @@ DEFUN_VOID(_IO_unbuffer_all)
 void
 DEFUN_VOID(_IO_cleanup)
 {
+  __libc_lock_lock (__libc_libio_lock);
   _IO_flush_all ();
 
   /* We currently don't have a reliable mechanism for making sure that
@@ -619,6 +623,7 @@ DEFUN_VOID(_IO_cleanup)
      The following will make the standard streambufs be unbuffered, 
      which forces any output from late destructors to be written out. */
   _IO_unbuffer_all ();
+  __libc_lock_unlock (__libc_libio_lock);
 }
 
 void
@@ -840,6 +845,6 @@ __io_defs io_defs__;
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)
 #include <gnu-stabs.h>
 #ifdef weak_alias
-weak_alias (_IO_flush_all, _cleanup);
+weak_alias (_IO_cleanup, _cleanup);
 #endif
 #endif
