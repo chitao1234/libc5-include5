@@ -6,6 +6,31 @@ Thu Mar 21 21:51:57 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* elf/libc/jump.params: set version to 5.3.7.
 
+Fri Mar 22 15:39:36 1996  Per Bothner  <bothner@kalessin.cygnus.com>
+
+	* fileops.c (_IO_file_overflow): If _IO_read_ptr is at the end
+	  of the buffer, reset all the read pointers to _IO_buf_base.
+
+Fri Mar 22 21:51:57 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* fileops.c (_IO_file_overflow): undo the change made on
+	  Wed Dec 20 23:21:47 1995 by H.J. Lu (hjl@gnu.ai.mit.edu).
+
+Fri Mar 22 14:50:45 1996  Ulrich Drepper <drepper@myware.rz.uni-karlsruhe.de>
+
+	* libio/genops.c (_IO_sputbackc, _IO_sungetc): undo the change
+	  made by Ulrich Drepper at Wed Mar  6 17:16:25 1996.
+	  fix the _IO_EOF_SEEN bit right.
+
+Fri Mar 22 13:30:45 1996  Ulrich Drepper <drepper@myware.rz.uni-karlsruhe.de>
+
+	* libio/printf_fp.c: undo the change on Thu Mar 21 17:09:07
+	  1996 made by WE Metzenthen <billm@euler.maths.monash.edu.au>.
+	  a different fix for a right shift is being made which looses
+	  bits.       
+
+Thu Mar 21 21:51:57 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
 	* libio/libioP.c (ALLOC_BUF): changed to mmap () for Linux.
 	  (FREE_BUF): changed to two args, buffer pointer and its
 	  size, use munmap () for Linux.
@@ -26,6 +51,57 @@ Thu Mar 21 07:48:58 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 	* sysdeps/linux/m68k/crt/crt0.S:
 	* sysdeps/linux/i386/crt/crt0.S: undo the change by H.J. Lu
 	  on Sun Jan 28 07:39:36 1996.
+
+Wed Mar 20 06:58:58 1996  WE Metzenthen <billm@euler.maths.monash.edu.au>
+	* Makeconfig: fix i486-unknown-linux.
+
+	* README: mix typos.
+
+Sun Mar 17 12:34:13 1996  Claus_Heine@ac2.maus.de (Claus Heine)
+
+	* regex/rx.c:
+
+Ok. The regex manual states that one needs to initialize only the fields
+
+  + buffer
+  + allocated
+  + translate
+
+of the struct re_pattern_buffer before calling
+
+        re_compile_pattern()
+
+BUT IT IS NOT DOCUMENTED that one has to initialize the field
+
+   fastmap
+
+After calling re_compile_fastmap() one may call re_match() to match a string
+against the compiled pattern. It is not documented that it is required to
+initialize the fastmap field of the pattern buffer.
+This is not a fancy example, but the 'expr' program as contained in the GNU
+sh-utils-1.12 uses exactly this two functions for it's regular expression
+matches.
+
+
+Fine. But this is the point where rx.c is broken. rx.c implements re_match()
+via a call to re_search().
+
+BUT: re_search() _NEEDS_ fastmap to be initialized properly. This is well
+documented and correct ..................... and leads to a SIGSEGV when
+calling re_match(), because re_match() is implemented via a call to re_search()
+
+It does not suffice to change re_match() to simply initialize rxb->fastmap
+to be NULL, because it might have been already initialized by some
+application (for example the c++ libraries do that, they initialize the
+fastmap field of their pattern buffer and call re_search() as well as
+re_match() ).
+
+So I decided to use the following hack. At least expr no longer dumps core
+and also c++ programs still seem to work.
+
+By the way: the old GNU regex library did it the other way round, they used
+re_match() to implement re_search(), so this is probably the reason why this
+bug was introduced.
 
 Thu Mar 14 19:49:35 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 

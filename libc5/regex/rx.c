@@ -6599,6 +6599,7 @@ re_match_2 (rxb, string1, size1, string2, size2, pos, regs, stop)
   int srch;
   int save = rxb->regs_allocated;
   struct re_registers * regs_to_pass = regs;
+  char *old_fastmap = rxb->fastmap;
 
   if (!regs)
     {
@@ -6609,8 +6610,10 @@ re_match_2 (rxb, string1, size1, string2, size2, pos, regs, stop)
       rxb->regs_allocated = REGS_FIXED;
     }
 
+  rxb->fastmap = NULL;
   srch = re_search_2 (rxb, string1, size1, string2, size2,
 		      pos, 1, regs_to_pass, stop);
+  rxb->fastmap = old_fastmap;
   if (regs_to_pass != regs)
     rxb->regs_allocated = save;
   if (srch < 0)
