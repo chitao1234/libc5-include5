@@ -210,12 +210,12 @@ extern int pclose __P((FILE*));
 extern int __underflow __P((struct _IO_FILE*));
 extern int __overflow __P((struct _IO_FILE*, int));
 
-#if 0 && (defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT))
+#if defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT)
 
 #ifndef __SVR4_I386_ABI_L1__
-#define getc_unlocked(fp)	_IO_getc_unlocked(fp)
+#define getc_unlocked(fp)	_IO_getc(fp)
 #define getchar_unlocked()	getc_unlocked(stdin)
-#define putc_unlocked(x, fp)	_IO_putc_unlocked (x,fp);
+#define putc_unlocked(x, fp)	_IO_putc(x,fp)
 #define putchar_unlocked(x)	putc_unlocked(x, stdout)
 #endif
 

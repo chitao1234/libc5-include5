@@ -145,6 +145,11 @@ extern int dirfd __P ((DIR *__dirp));
 
 #endif /* Use BSD or misc.  */
 
+#if defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT)
+extern int readdir_r __P((DIR *__dirp, struct dirent *__entry,
+		struct dirent **__result));
+#endif
+
 __END_DECLS
 
 #endif /* dirent.h  */
