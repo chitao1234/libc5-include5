@@ -109,16 +109,20 @@ static struct sgrp *grent_parse(char *str, int len)
 void _yp_setsgent(void)
 {
     rewind_flag = 1;
-    if (savekey)
+    if (savekey) {
 	free(savekey);
+	savekey=NULL;
+    }
 }
 
 
 void _yp_endsgent(void)
 {
     rewind_flag = 1;
-    if (savekey)
+    if (savekey) {
 	free(savekey);
+	savekey=NULL;
+    }
 }
 
 

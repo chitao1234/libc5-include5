@@ -612,5 +612,7 @@ const struct locale_data _nl_C_LC_CTYPE =
   }
 };
 
+#if 0
 #include <gnu-stabs.h>
 weak_symbol (_nl_C_LC_CTYPE);
+#endif

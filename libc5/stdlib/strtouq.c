@@ -19,4 +19,11 @@ Cambridge, MA 02139, USA.  */
 
 #define	QUAD	1
 
+#define __strtol        __strtouq
 #include <strtoul.c>
+
+#include <gnu-stabs.h>
+#ifdef weak_alias
+weak_alias (__strtouq, strtouq);
+#endif
+~

@@ -331,6 +331,7 @@ __vfscanf (s, format, arg)
 	case '%':		/* Must match a literal '%'.  */
 	  if (c != fc)
 	    conv_error ();
+	  inchar ();
 	  break;
 
 	case 'n':		/* Answer number of assignments done.  */

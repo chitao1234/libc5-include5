@@ -303,7 +303,6 @@ vfprintf (s, format, ap)
 
   /* Write the literal text before the first format.  */
   outstring (format, lead_str_end - format);
-  done += lead_str_end - format;
 
   /* Now walk through all format specifiers and process them.  */
   for (cnt = 0; cnt < nspecs; ++cnt)

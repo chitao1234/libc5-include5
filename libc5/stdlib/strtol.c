@@ -239,7 +239,12 @@ noconv:
 /* External user entry point.  */
 
 INT
-strtol (nptr, endptr, base)
+#ifdef __strtol
+__strtol
+#else
+strtol
+#endif
+	(nptr, endptr, base)
      const char *nptr;
      char **endptr;
      int base;

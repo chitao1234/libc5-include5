@@ -667,7 +667,7 @@ extern int	setdomainname __P ((__const char *__name, size_t __len));
 extern char*	realpath __P ((__const char *__path,
 			char __resolved_path []));
 
-extern char	*basename __P((__const char *__name));
+extern __const char	*basename __P((__const char *__name));
 
 #endif
 

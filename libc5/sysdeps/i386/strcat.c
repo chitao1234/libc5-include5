@@ -46,7 +46,7 @@ __asm__(
 	
 	"testl $0x3,%0\n\t"
 	"jz " LF(1) "\n\t"
-	"movb (%3,%0),%%ax\n\t"
+	"movb (%3,%0),%%al\n\t"
 	"movb %%al,(%0)\n\t"
 	"orb %%al,%%al\n\t"
 	"jz " LF(8) "\n\t"

@@ -106,16 +106,20 @@ static struct netent *netent_parse(char *str, int len)
 void _yp_setnetent(int stayopen)
 {
     rewind_flag = 1;
-    if (savekey)
+    if (savekey) {
 	free(savekey);
+	savekey=NULL;
+    }
 }
 
 
 void _yp_endnetent(void)
 {
     rewind_flag = 1;
-    if (savekey)
+    if (savekey) {
 	free(savekey);
+	savekey=NULL;
+    }
 }
 
 

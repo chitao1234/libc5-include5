@@ -246,17 +246,41 @@ setlocale (int category, const char *name)
 
   if (category == LC_ALL)
     {
-      const size_t len = strlen (name) + 1;
       char *newnames[LC_ALL];
-      char *p;
       struct locale_data *newdata[LC_ALL];
 
-      /* Set all name pointers to the argument name.  */
-      for (category = 0; category < LC_ALL; ++category)
-	newnames[category] = (char *) name;
+      if (*name == '\0')
+      {
+	/* First try LC_ALL. */
+	name = getenv ("LC_ALL");
+      }      
 
-      p = strchr (name, ';');
-      if (p)
+      if (!name || name[0] == '\0')
+      {
+	/* name is "" and LC_ALL is not set. We set all name pointers
+	   to the native environment. */
+	for (category = 0; category < LC_ALL; ++category)
+	{
+	  name = getenv (_nl_category_names[category]);
+	  if (!name || name[0] == '\0')
+	     name = getenv ("LANG");
+	  if (!name || name[0] == '\0')
+	    name = _nl_current_names[category];
+
+	  newnames[category] = (char *) name;
+	}
+      }
+      else
+      {
+	char *p;
+        const size_t len = strlen (name) + 1;
+
+	/* Set all name pointers to the argument name.  */
+	for (category = 0; category < LC_ALL; ++category)
+	  newnames[category] = (char *) name;
+
+        p = strchr (name, ';');
+        if (p)
 	{
 	  /* This is a composite name.  Make a local copy and split it up.  */
 	  int i;
@@ -294,9 +318,13 @@ setlocale (int category, const char *name)
 
 	  for (i = 0; i < LC_ALL; ++i)
 	    if (newnames[i] == name)
+	    {
 	      /* The composite name did not specify all categories.  */
+	      errno = EINVAL;
 	      return NULL;
+	    }
 	}
+      }
 	
       /* Load the new data for each category.  */
       while (category-- > 0)
@@ -372,7 +400,19 @@ setlocale (int category, const char *name)
     }
   else
     {
-      char *newname = copy (name);
+      char *newname;
+
+      if (name[0] == '\0')
+      {
+	/* Get the native environment. */
+	name = getenv (_nl_category_names[category]);
+	if (!name || name[0] == '\0')
+	  name = getenv ("LANG");
+	if (!name || name[0] == '\0')
+	  name = _nl_current_names[category];
+      }
+
+      newname = copy (name);
       if (! newname)
 	{
 	  if (!strcmp (name, "C") || !strcmp (name, "POSIX"))

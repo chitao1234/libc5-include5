@@ -52,5 +52,7 @@ _nl_postload_ctype (void)
   __ctype_tolower = current (, bo (TOLOWER));
 }
 
+#if 0
 #include <gnu-stabs.h>
 weak_symbol (_nl_current_LC_CTYPE);
+#endif

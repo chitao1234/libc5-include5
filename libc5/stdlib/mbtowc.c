@@ -37,6 +37,8 @@ mbtowc (pwc, s, n)
 {
 #if 1
   /* Until we have the collate stuff finished this will do the job.  */
+  if (s == NULL || *s == '\0')
+    return 0;
   if (pwc != NULL)
     *pwc = (wchar_t) *s;
   return 1;

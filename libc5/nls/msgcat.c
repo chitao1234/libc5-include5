@@ -1,5 +1,5 @@
 #if 0
-static char rcsid[] = "@(#)$Id: msgcat.c,v 1.2 1995/03/14 04:37:31 hjl Exp $";
+static char rcsid[] = "@(#)$Id: msgcat.c,v 1.3 1995/04/15 07:36:13 hjl Exp $";
 #endif
 
 /* -*- c++ -*- */
@@ -390,8 +390,10 @@ struct stat *st;
 
 #ifdef HAVE_MMAP
     if ((a=mmap(0,cat->size=st->st_size,
-		PROT_READ,MAP_SHARED,cat->u.fd,0))==(caddr_t)-1)
-								return(0);
+		PROT_READ,MAP_SHARED,cat->u.fd,0))==(caddr_t)-1) {
+	close (cat->u.fd);
+	return(0);
+    }
     close(cat->u.fd);
     if(cat->size < sizeof(MCHeaderT) ||
        strncmp((cat->u.addr=a), MCMagic, MCMagicLen)!=0) CORRUPT();

@@ -1,3 +1,13 @@
+Wed Dec 14 18:13:58 1994  Per Bothner  <bothner@kalessin.cygnus.com>
+
+	* gen-params:  To determine vt-name-mangling using dummy.C add
+	#include and #prama interface/implementation to avoid problem with
+	assemblers that don't emit local symbols.  Reported under HPUX 8
+	by Thomas Arend <arend@blasius.Chemietechnik.Uni-Dortmund.DE>.
+
+	* streambuf.h (ios::ios):  Move inline definition after
+	that of ios::init (which ios::ios calls).
+
 Sun Dec  4 19:50:32 1994  Per Bothner  <bothner@kalessin.cygnus.com>
 
 	* fileops.c (_IO_file_init, _IO_file_close_it, _IO_file_sync):

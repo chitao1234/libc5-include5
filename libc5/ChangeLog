@@ -1,3 +1,94 @@
+	* <sys/procfs.h>: new, only for gdb.
+
+	* cvt/gcvt.c (gcvt): convert unsigned to signed before
+	  comparison.
+
+	* locale/C-collate.c:
+	* locale/C-ctype.c:
+	* locale/C-messages.c:
+	* locale/C-monetary.c:
+	* locale/C-numeric.c:
+	* locale/C-time.c:
+	* locale/lc-collate.c:
+	* locale/lc-ctype.c:
+	* locale/lc-messages.c:
+	* locale/lc-monetary.c:
+	* locale/lc-numeric.c:
+	* locale/lc-time.c: don't make symbol weak.
+
+Fri Apr 14 21:38:06 1995  Michael Riepe <riepe@ifwsn4.ifw.uni-hannover.de>
+
+	* stdlib/mbtowc.c (mbtowc): return 0 if s == NULL || *s == '\0'.
+
+Fri Apr 14 01:31:05 1995  H.J. Lu (hjl@nynexst.com)
+
+	* locale/setlocale.c (setlocale): fix setlocale (LC_XXXX, "");
+
+	* libio/ChangeLog:
+	* libio/iosetvbuf.c: cosmetic update from libg++ 2.6.2.
+
+	* libio/iovfprintf.c: don't count the literal text twice.
+
+	* curses-bsd4.4/setterm.c (getcap): call tgetstr ()
+	  with NULL and let tgetstr () call malloc ().
+
+	* <unistd.h>: add __const to basename ().
+
+	* <sys/stat.h>: fix a typo.
+
+	* <_G_config.h>: change verion to 5.0.1.
+
+	* elf/libc/jump.params: set version to 5.0.1.
+
+	* stdlib/strtod.c: define __STRTOF if it is defined.
+
+	* stdlib/strtold.c: define __STRTOF to __strtold and
+	  define strtold as an alias for __strtold.
+
+	* stdlib/strtof.c: define __STRTOF to __strtof and
+	  define strtof as an alias for __strtof.
+
+	* stdlib/strtol.c: define __strtol if it is defined.
+
+	* stdlib/strtoq.c: define __strtol to __strtoq and
+	  define strtoq as an alias for __strtoq.
+
+	* stdlib/strtouq.c: define __strtol to __strtouq and
+	  define strtouq as an alias for __strtouq.
+
+Sat Apr  8 11:01:18 1995  Mitch DSouza (Mitch.Dsouza@Dubai.Sun.COM)
+
+	* nls/msgcat.c: close fd when mmap () fails.
+
+Mon Apr  3 14:08:03 1995  Ulrich Drepper  <drepper@gnu.ai.mit.edu>
+
+	* sysdeps/i386/strcat.c: fix typo.
+
+	* stdlib/strtod.c: correctly handle numbers like `16000.'.
+	  Handle special case for two-byte denominator.
+
+	* libio/iovfscanf.c: correctly handle %%.
+
+Sat Apr  1 19:17:45 1995  H.J. Lu (hjl@nynexst.com)
+
+	* libio/fileops.c (_IO_file_overflow): while preparing fp for
+	  write, set _IO_write_base before _IO_write_ptr if
+	  f->_IO_read_ptr == f->_IO_buf_end.
+
+Sat Apr  1 05:20:55 1995  Gerhard Koerting <G.Koerting@koerting.techem.ruhr-uni-bochum.de>
+
+	* nys/nsw/src/yp/yp_ethers.c:
+	* nys/nsw/src/yp/yp_gshadow.c:
+	* nys/nsw/src/yp/yp_networks.c:
+	* nys/nsw/src/yp/yp_passwd.c:
+	* nys/nsw/src/yp/yp_protocols.c:
+	* nys/nsw/src/yp/yp_rpc.c:
+	* nys/nsw/src/yp/yp_services.c:
+	* nys/nsw/src/yp/yp_shadow.c:
+	* nys/nsw/src/yp/yp_hosts.c: Calling endXXent() and then
+	  setXXent() doens't work because this savekey variable is
+	  freed in both functions.
+
 Wed Mar 29 19:17:45 1995  H.J. Lu (hjl@fudan)
 
 	* version 5.0.0 is released.

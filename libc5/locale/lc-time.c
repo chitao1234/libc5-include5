@@ -21,5 +21,7 @@ Cambridge, MA 02139, USA.  */
 
 _NL_CURRENT_DEFINE (LC_TIME);
 
+#if 0
 #include <gnu-stabs.h>
 weak_symbol (_nl_current_LC_TIME); 
+#endif

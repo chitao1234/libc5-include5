@@ -52,7 +52,7 @@ _IO_setvbuf(fp, buf, mode, size)
 		 it should set the _IO_LINE_BUF flag (because that is
 		 the default), or not (because we have explicitly asked
 		 for fully buffered mode).  So we make sure a buffer
-		 gets allocated now, and explicitly turn of line
+		 gets allocated now, and explicitly turn off line
 		 buffering.
 
 		 A possibly cleaner alternative would be to add an

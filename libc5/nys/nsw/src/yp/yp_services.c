@@ -96,15 +96,19 @@ static struct servent *servent_parse(char *str, int len)
 void _yp_setservent(int stayopen)
 {
     rewind_flag = 1;
-    if (savekey)
+    if (savekey) {
 	free(savekey);
+	savekey=NULL;
+    }
 }
 
 void _yp_endservent(void)
 {
     rewind_flag = 1;
-    if (savekey)
+    if (savekey) {
 	free(savekey);
+	savekey=NULL;
+    }
 }
 
 

@@ -93,16 +93,20 @@ static struct rpcent *rpcent_parse(char *str, int len)
 void _yp_setrpcent(int stayopen)
 {
     rewind_flag = 1;
-    if (savekey)
+    if (savekey) {
 	free(savekey);
+	savekey=NULL;
+    }
 }
 
 
 void _yp_endrpcent(void)
 {
     rewind_flag = 1;
-    if (savekey)
+    if (savekey) {
 	free(savekey);
+	savekey=NULL;
+    }
 }
 
 

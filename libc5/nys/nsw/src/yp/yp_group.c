@@ -111,16 +111,20 @@ static struct group *grent_parse(char *str, int len)
 void _yp_setgrent(void)
 {
     rewind_flag = 1;
-    if (savekey)
+    if (savekey) {
 	free(savekey);
+	savekey=NULL;
+    }
 }
 
 
 void _yp_endgrent(void)
 {
     rewind_flag = 1;
-    if (savekey)
+    if (savekey) {
 	free(savekey);
+	savekey=NULL;
+    }
 }
 
 

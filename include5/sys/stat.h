@@ -88,6 +88,8 @@ extern int	mknod __P ((__const char *__path, mode_t __mode,
 extern mode_t	__umask __P ((mode_t __mask));
 extern mode_t	umask __P ((mode_t __mask));
 
+__END_DECLS
+
 static __inline__ int __stat(const char * __path, struct stat * __statbuf)
 {
   return _xstat(LINUX_STAT_VERSION, __path, __statbuf);
@@ -127,7 +129,5 @@ static __inline__ int mknod(const char * __path, mode_t __mode, dev_t __dev)
 {
   return _xmknod(LINUX_MKNOD_VERSION, __path, __mode, &__dev);
 }
-
-__END_DECLS
 
 #endif

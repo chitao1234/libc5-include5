@@ -7,4 +7,11 @@
 #define	MPN2FLOAT	__mpn_construct_long_double
 #define	FLOAT_HUGE_VAL	HUGE_VALl
 
+#define	__STRTOF	__strtold
 #include "strtod.c"
+
+#include <gnu-stabs.h>
+#ifdef weak_alias
+weak_alias (__strtold, strtold);
+#endif
+~
