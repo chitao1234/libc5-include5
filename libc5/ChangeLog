@@ -1,8 +1,12 @@
+Fri Dec  1 21:25:30 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.2.16 is released.
+
 	* <_G_config.h>: change verion to 5.2.16.
 
 	* elf/libc/jump.params: set version to 5.2.16.
 
-	* Maketargets: (.PHONY): remove that target.
+	* Maketargets: (.PHONY): comment out the target.
 
 Thu Nov 30 00:22:55 1995  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
 
