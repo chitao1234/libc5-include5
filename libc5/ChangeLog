@@ -1,3 +1,25 @@
+Sat May  3 16:00:00 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.27 is released.
+
+	* <_G_config.h>: change version to 5.4.27.
+
+	* elf/libc/jump.params: set version to 5.4.27.
+
+	* release.libc: update.
+
+Tue Apr 29 05:29:08 1997  Miquel van Smoorenburg <miquels@cistron.nl>
+
+	* yp/yplib.c (): fix argument for xdr_domainname ().
+
+Thu Apr 10 17:15:09 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* elf/libm/jump.params: set version to 5.0.9.
+
+Thu Apr 10 13:05:59 1997  Kristopher Giesing <kris@mailhost.mathworks.com>
+
+	* sysdeps/linux/i386/math/pow.c: bug fix.
+
 Tue Apr  8 08:02:39 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.26 is released.

@@ -15,7 +15,6 @@ Library General Public License for more details. */
 #include <math.h>
 #include <fpu_control.h>
 
-    
 double pow (x,y)  	
 double x,y;
 {
@@ -24,9 +23,46 @@ double x,y;
 
   if (y == 0.0) return 1.0;
 
-  if (x == 0.0) return (y < 0.0) ? __infnan(EDOM) : 0.0;
-
   if (y == 1.0) return x;
+  
+  if (!finite(x) || !finite(y)) {
+    /*
+     * Handle some IEEE special values
+     */
+    /*    printf("Handling special values %g and %g\n", x, y); */
+    if (__isnan(x) || __isnan(y))
+      return __infnan(EDOM);
+    else if (fabs(x) == 1.0)
+      return __infnan(EDOM);
+    else if (y < 0.0)
+      return (fabs(x) < 1.0) ? __infnan(ERANGE) : 0.0;
+    else if (!finite(y))
+      return (fabs(x) < 1.0) ? 0.0 : __infnan(ERANGE);
+    else {
+      /*
+       * x is +/-Inf, y is positive & finite
+       */
+      long long tmp;
+      
+      tmp = (long long) y; 
+      
+      /* Even or odd */
+      negative = tmp & 1;
+      
+      /* That is only valid if y is an integer < 2^64. */
+      if ((y != (double) tmp) & (x < 0)) {
+	return __infnan( EDOM);
+      }
+      
+      return negative ? x : __infnan(ERANGE);
+    }
+    /*
+     * All other special values will fall out of the
+     * calculation below
+     */
+  }
+
+  if (x == 0.0) return (y < 0.0) ? __infnan(ERANGE) : 0.0;
 
   if (x < 0.0) {
     long long tmp;
@@ -42,9 +78,9 @@ double x,y;
     }
 
     x = -x;
-    } else {
-	negative = 0;
-    }
+  } else {
+    negative = 0;
+  }
 
  /*
   * Inline assembler implements the following algorithm:
