@@ -89,7 +89,7 @@ lib depend realclean clean:
 	@for i in $(DIRS); \
 	do \
 		echo making $@ in $$i; \
-		($(MAKE) NYS_LIBC=true -C $$i $@); \
+		($(MAKE) NYS_LIBC=true -C $$i $@) || exit 1; \
 	done
 
 endif

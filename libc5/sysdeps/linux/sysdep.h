@@ -47,18 +47,22 @@ Cambridge, MA 02139, USA.  */
 
 /* Use the regular ELF conventions about underscores, and provide the
    weak symbol, as required */
-#define	SYSCALL__(name,args)	PSEUDO (__##name, name, args) \
+#define	SYSCALL__(name,args)	PSEUDO (__syscall_##name, name, args) \
 .weak __##name; \
 .weak name;  \
-  name = __##name; \
+  __##name = __syscall_##name; \
+  name = __syscall_##name; \
+.type __syscall_##name,@function; \
 .type name,@function; \
 .type __##name,@function; \
-.L__##name##end: .size __##name,.L__##name##end - __##name
+.L__syscall_##name##end: .size __syscall_##name,.L__syscall_##name##end - __syscall_##name
 
-#define	SYSCALL(name,args)	PSEUDO (name, name, args) \
+#define	SYSCALL(name,args)	PSEUDO (__syscall_##name, name, args) \
 .weak name; \
+  name = __syscall_##name; \
+.type __syscall_##name,@function; \
 .type name,@function; \
-.L_##name##end: .size name,.L_##name##end - name
+.L__syscall_##name##end: .size __syscall_##name,.L__syscall_##name##end - __syscall_##name
 
 #endif /* PTHREADS_SYSCALL */
 
@@ -66,16 +70,20 @@ Cambridge, MA 02139, USA.  */
 
 /* Use the regular ELF conventions about underscores, and provide the
    weak symbol, as required */
-#define	SYSCALL__(name,args)	PSEUDO (__##name, name, args) \
+#define	SYSCALL__(name,args)	PSEUDO (__syscall_##name, name, args) \
 .weak name;  \
-  name = __##name; \
+  __##name = __syscall_##name; \
+  name = __syscall_##name; \
+.type __syscall_##name,@function; \
 .type name,@function; \
 .type __##name,@function; \
-.L__##name##end: .size __##name,.L__##name##end - __##name
+.L__syscall_##name##end: .size __syscall_##name,.L__syscall_##name##end - __syscall_##name
 
-#define	SYSCALL(name,args)	PSEUDO (name, name, args) \
+#define	SYSCALL(name,args)	PSEUDO (__syscall_##name, name, args) \
+  name = __syscall_##name; \
+.type __syscall_##name,@function; \
 .type name,@function; \
-.L_##name##end: .size name,.L_##name##end - name
+.L__syscall_##name##end: .size __syscall_##name,.L__syscall_##name##end - __syscall_##name
 
 #endif /* _POSIX_THREADS */
 

@@ -6,7 +6,7 @@ static inline
 _syscall2(long,socketcall,int,call,unsigned long *,args);
 
 int
-accept(int sockfd, struct sockaddr *peer, int *paddrlen)
+accept(int sockfd, const struct sockaddr *peer, int *paddrlen)
 {
 	unsigned long args[3];
 

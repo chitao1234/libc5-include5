@@ -193,6 +193,9 @@ PSEUDO(__machdep_syscall, 5)
 
 #else /* PTHREADS_SYSCALL */
 
+/* No weak syscall?. */
+#undef _POSIX_THREADS
+
 PSEUDO (syscall, 5)
 	ret
 #ifdef __ELF__

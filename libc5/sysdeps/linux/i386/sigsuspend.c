@@ -6,7 +6,7 @@
 #pragma weak machdep_sys_sigsuspend = __machdep_sys_sigsuspend
 
 int
-__machdep_sys_sigsuspend (sigset_t *sigmask)
+__machdep_sys_sigsuspend (const sigset_t *sigmask)
 {
 	int res;
 
@@ -32,7 +32,7 @@ __machdep_sys_sigsuspend (sigset_t *sigmask)
 #endif
 
 int
-sigsuspend(sigset_t *sigmask)
+sigsuspend(const sigset_t *sigmask)
 {
 	int res;
 

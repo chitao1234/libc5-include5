@@ -8,7 +8,7 @@ _syscall2(long,socketcall,int,call,unsigned long *,args);
 /* send, sendto added by bir7@leland.stanford.edu */
 
 int
-sendto (int sockfd, const void *buffer, int len, unsigned flags,
+sendto (int sockfd, const void *buffer, size_t len, unsigned flags,
 	const struct sockaddr *to, int tolen)
 {
   unsigned long args[6];

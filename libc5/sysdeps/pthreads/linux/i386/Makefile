@@ -27,8 +27,7 @@ SRC1S=	__select.c sigsuspend.c __sigact.c readdir.c libc_exit.c
 # We get them from LINUX_SYSCALL_DIR
 VPATH=../../../linux/i386
 
-SRC2S= syscall.S
-
+SRC2S= # syscall.S
 
 SRCS=$(SRC1S) $(SRC2S)
 ASMS= $(SRC1S:.c=.s) $(SRC2S:.S=.s)

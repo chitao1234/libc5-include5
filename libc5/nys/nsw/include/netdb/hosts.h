@@ -39,6 +39,10 @@ struct hostent {
 /* Backwards compatiblity kludge */
 #define h_addr h_addr_list[0]
 
+#ifndef h_errno
+extern h_errno;
+#endif
+
 /* DNS/Hesiod error codes left in 'extern int h_errno' */
 #define	NETDB_INTERNAL -1 /* see errno */
 #define	NETDB_SUCCESS   0 /* no problem */

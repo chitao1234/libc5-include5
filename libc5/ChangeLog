@@ -1,3 +1,121 @@
+	* sysdeps/linux/i386/sigsuspend.c:
+	* <signal.h> (sigprocmask):
+	  (sigsuspend): add __const.
+
+	* sysdeps/linux/recvfrom.c: 
+	* sysdeps/linux/recv.c: 
+	* sysdeps/linux/send.c: 
+	* sysdeps/linux/sendto.c: change len to size_t.
+
+	* sysdeps/linux/recvfrom.c: renamed from recvfrom.c.
+
+	* sysdeps/linux/Makefile (SRC1S): add recvfrom.c and
+	  remove recvfrom.c.
+
+	* <sys/socket.h>: include <sys/types.h>.
+
+	* sysdeps/linux/accept.c:
+	* sysdeps/linux/connect.c:
+	* sysdeps/linux/bind.c:
+	* <sys/socket.h> (bind): add __const.
+
+	* nys/nsw/include/netdb/hosts.h (h_errno): delcare it if not
+	  define.
+
+	* nys/Makefile (lib depend realclean clean): stop at the
+	  first error.
+
+	* sysdeps/linux/_xstat.c (_xstat):
+	* sysdeps/linux/_xmknod.c (_xmknod):
+	* sysdeps/linux/_xustat.c (_xustat):
+	* sysdeps/linux/_fxstat.c (PTHREADS_SYSCALL): define
+	  __machdep_sys__xxx ().
+
+	* <i386/syscall.h> (_POSIX_THREADS): changed to
+	  PTHREADS_SYSCALL.
+	  (_pthraeds_syscallx ()): changed to _syscallx ().
+
+	* sysdeps/pthreads/Makefile (BASE_CFLAGS): add -DPTHREAD_KERNEL
+	  (INC_CFLAGS): use TARGET_OS.
+	  (SRC1S): add _exit.c, cleanup.c, cond.c, dump_state.c,
+	  errno.c, fd.c, fd_kern.c, fd_pipe.c, globals.c, info.c,
+	  mutex.c, mutexattr.c, prio_queue.c, process.c, pthread.c,
+	  pthread_attr.c, pthread_detach.c, pthread_join.c,
+	  pthread_kill.c, pthread_once.c, queue.c, schedparam.c,
+	  select.c, sig.c, signal.c, sleep.c, specific.c, wait.c
+
+	* sysdeps/pthreads/wait.c
+	* sysdeps/pthreads/sleep.c:
+	* sysdeps/pthreads/fd_kern.c: new from the MIT pthreads
+	  package 1.60 beta2.
+	  a few modifications.
+
+	* sysdeps/pthreads/fd.c: new from the MIT pthreads
+	  package 1.60 beta2.
+	  (writev, writev_timedwait, readv, readv_timedwait): change
+	  iovcnt to size_t.
+	  (fstat): change to _fxstat for linux.
+
+	* sysdeps/pthreads/errno.c: new from the MIT pthreads
+	  package 1.60 beta2.
+	  (__errno_location): changed from __error ().
+	  (__error): a weak aliase of __errno_location.
+
+	* sysdeps/pthreads/cond.c: new from the MIT pthreads
+	  package 1.60 beta2.
+	  include <pthread/sys/timers.h>.
+
+	* sysdeps/pthreads/process.c:
+	* sysdeps/pthreads/pthread.c:
+	* sysdeps/pthreads/pthread_attr.c:
+	* sysdeps/pthreads/pthread_detach.c:
+	* sysdeps/pthreads/pthread_join.c:
+	* sysdeps/pthreads/pthread_kill.c:
+	* sysdeps/pthreads/pthread_once.c:
+	* sysdeps/pthreads/queue.c:
+	* sysdeps/pthreads/schedparam.c:
+	* sysdeps/pthreads/select.c:
+	* sysdeps/pthreads/sig.c:
+	* sysdeps/pthreads/signal.c:
+	* sysdeps/pthreads/sleep.c:
+	* sysdeps/pthreads/specific.c:
+	* sysdeps/pthreads/mutex.c:
+	* sysdeps/pthreads/mutexattr.c:
+	* sysdeps/pthreads/prio_queue.c:
+	* sysdeps/pthreads/globals.c:
+	* sysdeps/pthreads/info.c:
+	* sysdeps/pthreads/fd_pipe.c:
+	* sysdeps/pthreads/dump_state.c:
+	* sysdeps/pthreads/cleanup.c: new from the MIT pthreads
+	  package 1.60 beta2.
+
+	* sysdeps/pthreads/_exit.c: new from the MIT pthreads
+	  package 1.60 beta2.
+	  (__machdep_sys__exit): changed from machdep_sys_exit.
+	  (__machdep_sys_fcntl): changed from machdep_sys_fcntl.
+
+	* sysdeps/pthreads/__pthread_init.c: updated from
+	  pthread_init.c in the MIT pthreads package 1.60 beta2.
+
+	* <pthread/sys/compat.h>:
+	* <pthread/machdep.h>: new from the MIT pthreads package
+	  1.60 beta2.
+
+	* <pthread.h>: add pthread_sched_prevent for PTHREAD_KERNEL.
+
+	* <_G_config.h>: change verion to 5.1.2.
+
+	* elf/libc/jump.params: set version to 5.1.2.
+
+	* sysdeps/linux/i386/syscall.S: don't make syscall () weak.
+
+	* sysdeps/pthread/linux/i386/Makefile (SRC2S): don't
+	  include syscall.S.
+
+	* sysdeps/linux/sysdep.h: define __syscall_xxx as the real
+	  entry and make xxx/__xxx as aliases or weak aliases
+	  as appropriate.
+
 Sun Jun  4 00:25:41 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.1.1 is released.

@@ -35,7 +35,7 @@ SRC1S= __bsd_sig.c __flock.c __fpathconf.c __getdtsz.c \
 	shmat.c shmctl.c shmdt.c shmget.c \
 	msgctl.c msgget.c msgrcv.c msgsnd.c \
 	semctl.c semget.c semop.c \
-	recv.c revcfrom.c send.c sendto.c setpgrp.c setsockopt.c \
+	recv.c recvfrom.c send.c sendto.c setpgrp.c setsockopt.c \
 	shutdown.c socket.c socketpair.c tell.c ulimit.c \
 	_xustat.c _xstat.c _lxstat.c _fxstat.c _xmknod.c \
 	set-init.c __llseek.c _strerror.c $(OPT_SRC1S) \
