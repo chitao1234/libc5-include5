@@ -1,3 +1,71 @@
+	* <_G_config.h>: change verion to 5.2.13.
+
+	* elf/libc/jump.params: set version to 5.2.13.
+
+	* libio/_G_config.h: removed.
+
+	* sysdeps/set-init.c: (__linux_C_lib_version): new.
+
+	* sysdeps/ieee854/__isnanl.c:
+	* sysdeps/ieee854/__isinfl.c: An IEEE 854 infinity has a
+	  mantissa of 0x8000000000000000 with x87. Others?
+
+	* sysdeps/linux/readv.c:
+	* sysdeps/linux/writev.c: re-enable system call. needs 1.3.40
+	  or above.
+
+Sun Nov 12 21:52:55 1995  Jim Van Zandt <jrv@vanzandt.mv.com>
+
+	* time/bsdtime.c: modified.
+
+(1) SYMPTOM.  mktime will normalize incorrectly: if the year is a leap
+year, or the following year, and the month is March through December,
+and the day of the month is zero.  (Actually there are other cases as
+well.)  In a leap year, the calculated date will be one day too early
+(i.e. the next to last day of the previous month).  In the year after
+a leap year, it will be one day too late (i.e. the zero will be
+changed to one).
+
+ANALYSIS.  In bsdtime.c:time2(), if the tm_mday element is negative,
+it is normalized by incrementing it by the number of days in a
+previous year and decrementing the year.  However, the length of the
+year is not correctly calculated.  It should be the number of days
+between the beginning of the specified month and the beginning of the
+same month in the previous year, which depends on whether that span
+includes a February 29.  The relevant year for the leap year test is
+the previous year if the month is Jan or Feb, and the current year
+otherwise.  The former code always tested the previous year.
+
+(2) SYMPTOM.  mktime will normalize incorrectly: if the tm_mday
+element is -24, -36, or a higher multiple of -12.  (Probably also if
+tm_sec is -120 or a higher multiple of -60, and similarly for other
+elements, though I have not confirmed this.)
+
+ANALYSIS.  bsdtime.c:normalize() has a bug which becomes evident for
+large negative arguments.  It should reset *unitsptr such that
+afterwards
+
+        0 <= *unitsptr && *unitsptr < base
+
+If *unitsptr is negative, there are two stages of correction.  If
+-base < *unitsptr then the first stage yields the right answer.  If
+*unitsptr < -base, then the second stage usually suffices.  However,
+if *unitsptr == -2*base, or any larger multiple of -base, then
+*unitsptr is left set to base (so the above condition is not
+satisfied).  This is detected, and mktime() returns (time_t)(-1)
+without performing any normalization.
+
+Fri Nov 10 16:51:33 1995  H.J. Lu (hjl@nynexst.com)
+
+	* Makeconfig (SYSTEM_INC_CFLAGS):
+	* libbsd/Makefile (INC_CFLAGS): modified.
+
+Thu Nov  9 18:52:58 1995  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
+
+	* <m68k/fpu_control.h> (_FPU_IEEE): Disable, not enable, all
+	  exceptions.
+	  (_FPU_RESERVED): Mask out upper 16 bits.
+
 Tue Nov  7 07:39:17 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.12 is released.
