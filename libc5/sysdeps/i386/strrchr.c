@@ -26,6 +26,24 @@ Cambridge, MA 02139, USA.  */
 char *
 strrchr(const char * str, int ch)
 {
+#ifdef CHECKER
+/* The assembly version of this routine gives checker heartburn because it
+   accesses things by word and sometimes goes beyond the end of the string.
+   So, we supply a simple slow version for checker.  Hey, its slow anyway. */
+
+   char *retval = NULL;
+
+   while (*str != '\0')
+   {
+      if (*str == ch)
+      {
+         retval = str;
+      }
+      str++;
+   }
+
+   return(retval);
+#else
 register char * __res;
 
 __asm__(
@@ -219,6 +237,7 @@ LL(26)	"\ttestb %%dl,%%dl\n\t"
 LL(2)
 	: "=a" (__res) : "0" (0), "S" (str), "c" (ch) : "cx","dx","di","si");
 return __res;
+#endif /* CHECKER */
 }
 
 #include <gnu-stabs.h>

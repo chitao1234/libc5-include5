@@ -125,6 +125,14 @@ parse_one_spec (const unsigned char *format, size_t posn,
   /* Skip the '%'.  */
   ++format;
 
+#ifdef CHECKER
+  /* The spec structure has unused data due to packing.  However, gcc
+     tends to fetch things larger than required, causing checker to
+     issue uninitialized memory reads.  Clear the structure to fix
+     that problem. */
+  memset(spec, 0, sizeof(*spec));
+#endif
+
   /* Clear information structure.  */
   spec->data_arg = -1;
   spec->info.alt = 0;

@@ -8,6 +8,8 @@ Sun Dec 17 23:20:45 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* <sys/mman.h> (MAP_FILE): check if it is defined.
 
+Sun Dec 17 13:10:45 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
+
 	* Makefile (*_DIR): change malloc-930716 to $(MALLOC) 
 	  (MALLOC): set to dl-malloc.
 
@@ -26,6 +28,15 @@ Sun Dec 17 23:20:45 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* stdlib/strtol.c (__strtol): define as __strtol if it is
 	  defined.
+
+Thu Dec 14 03:20:13 1995  Corey Minyard <minyard@wf-rch.cirr.com>
+
+	* Makeconfig:
+	* sysdeps/i386/strcat.c:
+	* sysdeps/i386/strchr.c:
+	* sysdeps/i386/strlen.c:
+	* sysdeps/i386/strrchr.c
+	* libio/printf-parse.h: modified for CHECKER.
 
 Fri Dec 15 10:17:31 1995  Doug Lea (dl@cs.oswego.edu)
 

@@ -27,6 +27,22 @@ Cambridge, MA 02139, USA.  */
 size_t
 strlen(const char *str)
 {
+#ifdef CHECKER
+/* The assembly version of this routine gives checker heartburn because it
+   accesses things by word and sometimes goes beyond the end of the string.
+   So, we supply a simple slow version for checker.  Hey, its slow anyway. */
+
+   size_t count;
+
+   count = 0;
+   while (*str != '\0')
+   {
+      count++;
+      str++;
+   }
+
+   return(count);
+#else
 register size_t __res;
 
 __asm__(
@@ -121,4 +137,5 @@ LL(2)
 #endif
 
 return __res;
+#endif /* CHECKER */
 }

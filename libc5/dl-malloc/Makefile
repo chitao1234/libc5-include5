@@ -12,7 +12,8 @@ include $(TOPDIR)/Makerules
 INC_CFLAGS= -I. -I. -I.
 VSCFLAGS=-D_default_morecore=__default_morecore \
 	-D__MALLOC_0_RETURNS_NULL -D_morecore=__morecore
-VSCFLAGS=-D__MALLOC_0_RETURNS_NULL
+VSCFLAGS=-D__MALLOC_0_RETURNS_NULL # -DDEBUG
+#PIC_OPT_CFLAGS=-O -g -DDEBUG
 BASE_CFLAGS := $(BASE_CFLAGS) $(VSCFLAGS)
 
 DIRS:=

@@ -27,6 +27,30 @@ Cambridge, MA 02139, USA.  */
 char *
 strcat(char * dest, const char *src)
 {
+#ifdef CHECKER
+/* The assembly version of this routine gives checker heartburn because it
+   accesses things by word and sometimes goes beyond the end of the string.
+   So, we supply a simple slow version for checker.  Hey, its slow anyway. */
+
+   char *retval;
+
+   retval = dest;
+   while (*dest != '\0')
+   {
+      dest++;
+   }
+
+   while (*src != '\0')
+   {
+      *dest = *src;
+      src++;
+      dest++;
+   }
+
+   *dest = '\0';
+
+   return(retval);
+#else
 /*
  * We have to use two different versions, one for i386 and one for the rest
  * because the difference is so big.  Be aware when the name of the i586
@@ -310,4 +334,5 @@ LL(8)
  * when it can easily be retrieved from the stack.
  */
 return *(char *volatile *)&dest;
+#endif /* CHECKER */
 }
