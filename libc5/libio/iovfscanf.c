@@ -661,7 +661,7 @@ __vfscanf (FILE *s, const char *format, va_list argptr)
 	    {
 	      if (isdigit (c))
 		ADDW (c);
-	      else if (got_e && wp[wpsize - 1] == 'e'
+	      else if (got_e && tolower (wp[wpsize - 1]) == 'e'
 		       && (c == '-' || c == '+'))
 		ADDW (c);
 	      else if (wpsize > 0 && !got_e && tolower (c) == 'e')
