@@ -1,7 +1,7 @@
 /* ==== machdep.h ============================================================
  * Copyright (c) 1993 Chris Provenzano, proven@athena.mit.edu
  *
- * $Id: machdep.h,v 1.1 1995/06/11 00:25:58 hjl Exp $
+ * $Id: machdep.h,v 1.2 1995/09/13 02:20:26 hjl Exp $
  */
 
 #ifndef _PTHREAD_MIT_MACHDEP_H
@@ -18,6 +18,7 @@
 #define SEMAPHORE_CLEAR 0
 #define SEMAPHORE_SET   1
 
+#ifdef __i386__
 #define SEMAPHORE_TEST_AND_SET(lock)    \
 ({										\
 volatile long temp = SEMAPHORE_SET;     \
@@ -27,6 +28,23 @@ __asm__("xchgl %0,(%2)"                 \
         :"0" (temp),"r" (lock));        \
 temp;                                   \
 })
+#endif
+
+#ifdef __mc68000__
+#define SEMAPHORE_TEST_AND_SET(lock)    \
+({					\
+long temp = SEMAPHORE_SET;		\
+					\
+__asm__ __volatile__			\
+	("movel %2@,%0\n\t"		\
+	 "1:\t"				\
+	 "casl %0,%1,%2@\n\t"		\
+	 "jne 1b"			\
+	 : "=&d" (temp)			\
+	 : "d" (temp), "a" (lock));	\
+temp;                                   \
+})
+#endif
 
 #define SEMAPHORE_RESET(lock)           *lock = SEMAPHORE_CLEAR
 
@@ -46,7 +64,12 @@ struct machdep_pthread {
     void        		*machdep_stack;
 	struct itimerval	machdep_timer;
     jmp_buf     		machdep_state;
+#ifdef __i386__
     char 	    		machdep_float_state[108];
+#endif
+#ifdef __mc68000__
+    char 	    		machdep_float_state[8*12];
+#endif
 };
 
 /*

@@ -33,7 +33,7 @@ __BEGIN_DECLS
 extern __ptr_t __alloca __P ((size_t __size));
 
 /* `alloca' is a built-in function for gcc 2.x. */
-#if defined(__STDC__) || __GNUC__ < 2
+#if defined(__STDC__) && __GNUC__ < 2
 extern __ptr_t alloca __P ((size_t __size));
 #endif
 

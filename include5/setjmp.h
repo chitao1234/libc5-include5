@@ -51,6 +51,7 @@ typedef struct
 extern void __sigjmp_save __P ((sigjmp_buf __env, int __savemask));
 #ifdef __GNUC__
 #define	sigsetjmp(env, savemask) \
+  __extension__								      \
   ({ __typeof ((*((sigjmp_buf *) 0))[0]) *__e = (env);			      \
      __sigjmp_save (__e, (savemask));					      \
      __setjmp (__e[0].__jmpbuf); })
