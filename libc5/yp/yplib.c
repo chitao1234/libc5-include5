@@ -820,6 +820,14 @@ __yp_check (char **dom)
   if ('\0' == __yp_domain[0])
     if (yp_get_default_domain (&unused))
       return 0;
+#ifdef __linux__
+  /* If you didn't specify the domain name while building the Linux
+   * kernel, your domain name will be set to "(none)".
+   */
+    else
+      if (strcmp(__yp_domain,"(none)") == 0)
+	return 0;
+#endif
   
   if (dom)
     *dom = __yp_domain;
