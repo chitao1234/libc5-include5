@@ -1,3 +1,48 @@
+Thu Nov 14 01:23:58 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.12 is released.
+
+	* <_G_config.h>: change version to 5.4.12.
+
+	* elf/libc/jump.params: set version to 5.4.12.
+
+	* release.libc: update.
+
+Wed Nov 13 08:47:34 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* Makeconfig (XCFLAGS): add -D_REENTRANT.
+
+Sun Nov 10 17:16:50 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <pthread.h> (pthread_mutex_t, pthread_key_t, pthread_t,
+	  pthread_self, pthread_getspecific): dummies for GNU Objective
+	  C run-time library, libobjc.a. Need to re-compile libobjc.a
+	  for a real pthread package.
+
+Fri Nov  8 08:56:42 1996  addw@phcomp.co.uk
+
+	* <ctype.h> (__isascii): changed to
+
+	  #define __isascii(c) (!((c) & ~0177)) /* If +ve & < 256 */
+
+Thu Nov  7 08:25:27 1996  Thorsten Kukuk  <kukuk@vt.uni-paderborn.de>
+
+	* nys/nis/src/nis_if.c: fix memory leaks.
+
+Wed Nov  6 08:39:37 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* libio/iovfscanf.c: use ADDW(c) instead of ADDW('e').
+
+Sun Nov  3 12:00:02 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/i386/hton.c: add support for linux 2.1.x.
+
+Wed Oct 23 13:21:55 1996  Kars de Jong  <jongk@cs.utwente.nl>
+
+	* sysdeps/linux/m68k/__brk.c:
+	* sysdeps/linux/m68k/__sbrk.c:
+	* sysdeps/pthreads/mit/linux/m68k/machdep.c: bug fixes.
+
 Sun Nov  3 02:51:42 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.11 is released.

@@ -666,7 +666,7 @@ __vfscanf (FILE *s, const char *format, va_list argptr)
 		ADDW (c);
 	      else if (wpsize > 0 && !got_e && tolower (c) == 'e')
 		{
-		  ADDW ('e');
+		  ADDW (c);
 		  got_e = got_dot = 1;
 		}
 	      else if (c == decimal && !got_dot)

@@ -410,7 +410,9 @@ nis_result *nis_first_entry(const nis_name name)
     if (fn_res)
 	nis_freeresult(fn_res);
 
-    return fn_res = res;
+    fn_res = nis_dupresult (res);
+
+    return res;
 }
 
 
@@ -438,7 +440,9 @@ nis_result *nis_next_entry(const nis_name name, netobj *cookie)
     if (fn_res)
 	nis_freeresult(fn_res);
 
-    return fn_res = res;
+    fn_res = nis_dupresult (res);
+
+    return res;
 }
 
 
@@ -473,7 +477,7 @@ nis_result *nis_list(const nis_name name,
     if (fn_res)
 	nis_freeresult(fn_res);
 
-    fn_res = res;
+    fn_res = nis_dupresult (res);
     
     if (callback != NULL)
     {

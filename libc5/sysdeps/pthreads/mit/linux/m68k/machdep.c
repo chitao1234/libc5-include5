@@ -342,7 +342,7 @@ int machdep_sys_readv(int a, struct iovec * b, int c)
 /* ==========================================================================
  * machdep_sys_sendmsg()
  */
-int machdep_sys_sendmsg(int a, const struct msghdr * b, int c)
+int machdep_sys_sendmsg(int a, char * b, int c)
 {
 	return(-ENOSYS);
 }
@@ -358,7 +358,7 @@ int machdep_sys_writev(int a, struct iovec * b, int c)
 /* ==========================================================================
  * machdep_sys_recvmsg()
  */
-int machdep_sys_recvmsg(int a, struct msghdr * b, int c)
+int machdep_sys_recvmsg(int a, char * b, int c)
 {
 	return(-ENOSYS);
 }
