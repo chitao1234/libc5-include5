@@ -153,6 +153,11 @@ extern double __infnan __P ((int __error));
 extern __CONSTVALUE double __copysign __P ((double __x,
 					    double __y)) __CONSTVALUE2;
 
+extern __CONSTVALUE __long_double_t __copysignl __P ((__long_double_t __x,
+						      __long_double_t __y )) 
+     __CONSTVALUE2;
+ 
+
 #if !defined(__mc68000__) || defined (__NO_MATH_INLINES)
 /* Return the integer nearest X in the direction of the
    prevailing rounding mode.  */
@@ -171,6 +176,9 @@ extern __CONSTVALUE int finite __P ((double __value)) __CONSTVALUE2;
 extern __CONSTVALUE double infnan __P ((int __error)) __CONSTVALUE2;
 extern __CONSTVALUE double copysign __P ((double __x,
 					  double __y)) __CONSTVALUE2;
+extern __CONSTVALUE __long_double_t copysignl __P ((__long_double_t __x,
+						    __long_double_t __y))
+     __CONSTVALUE2;
 extern __CONSTVALUE double drem __P ((double __x, double __y)) __CONSTVALUE2;
 
 #ifdef	__OPTIMIZE__
@@ -179,6 +187,7 @@ extern __CONSTVALUE double drem __P ((double __x, double __y)) __CONSTVALUE2;
 #define	infnan(error)	__infnan(error)
 #define	finite(value)	__finite(value)
 #define	copysign(x, y)	__copysign((x), (y))
+#define	copysignl(x, y)	__copysignl((x), (y))
 #endif /* Optimizing.  */
 
 #endif /* Use misc.  */
@@ -359,4 +368,31 @@ extern int signgam;
 # include <m68k/__math.h>
 #endif
 
+
+#ifndef __NO_MATH_INLINES
+#  include <ieee754.h>
+#  include <ieee854.h>
+
+extern __inline __CONSTVALUE double __copysign __P ((double __x,
+					    double __y)) 
+{
+  union ieee754_double *__ux = (union ieee754_double *) &__x;
+  union ieee754_double *__uy = (union ieee754_double *) &__y;
+
+  __ux->ieee.negative = __uy->ieee.negative;
+
+  return __x;
+}
+
+extern __inline __CONSTVALUE __long_double_t __copysignl __P ((__long_double_t __x, __long_double_t __y )) 
+{
+  union ieee854_double *__ux = (union ieee854_double *) &__x;
+  union ieee854_double *__uy = (union ieee854_double *) &__y;
+
+  __ux->ieee.negative = __uy->ieee.negative;
+
+  return __x;
+}
+
+#endif /* __NO_MATH_INLINES */
 #endif /* _MATH_H */
