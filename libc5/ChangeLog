@@ -1,3 +1,36 @@
+Sun Oct 20 21:33:23 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.10 is released.
+
+	* <_G_config.h>: change version to 5.4.10.
+
+	* elf/libc/jump.params: set version to 5.4.10.
+
+	* release.libc: update.
+
+	* time/bsdtime.c:
+	* sysdeps/pthreads/mit/info.c:
+	* sysdeps/pthreads/mit/fd_pipe.c:
+	* sysdeps/pthreads/mit/fd_kern.c:
+	* rpc/xdr.c:
+	* rpc/pmap_rmt.c:
+	* rpc/key_call.c:
+	* rpc/auth_des.c:
+	* misc/getusersh.c: fix typo.
+
+Thu Oct 17 22:34:13 1996  Janos Farkas  <chexum@shadow.banki.hu>
+
+	* locale/c-collate.c: fix default collate entry, which was
+	used when no collate data was loaded.
+
+Tue Oct 15 22:02:55 1996  Thorsten Kukuk  <kukuk@vt.uni-paderborn.de>
+
+	* nis_dummy.c (nis_local_principal) : Remove dummy function
+
+	* nis_names.c (nis_local_principal) : New
+
+	* nis_hosts.c : Replace dummy functions with working versions
+	
 Mon Oct 14 10:23:22 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.9 is released.
