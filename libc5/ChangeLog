@@ -1,3 +1,16 @@
+Sun May 18 20:11:52 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.30 is released.
+
+	* <_G_config.h>: change version to 5.4.30.
+
+	* elf/libc/jump.params: set version to 5.4.30.
+
+	* release.libc: update.
+
+	* yp/yp_xdr.c (xdr_ypmaplist_str): commented out.
+	(xdr_ypmaplist): fix a typo.
+
 Fri May 16 19:45:15 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.29 is released.
