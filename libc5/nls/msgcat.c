@@ -1,5 +1,5 @@
 #if 0
-static char rcsid[] = "@(#)$Id: msgcat.c,v 1.7 1997/03/15 04:03:04 hjl Exp $";
+static char rcsid[] = "@(#)$Id: msgcat.c,v 1.8 1997/08/28 02:56:10 hjl Exp $";
 #endif
 
 /* -*- c++ -*- */
@@ -208,7 +208,7 @@ catopen( const char *name, int type )
 		    }
 		}
 		*pathP = '\0';
-		if (stat(path, &sbuf) == 0) {
+		if (stat(path, &sbuf) == 0 && S_ISREG (sbuf.st_mode)) {
 		    catpath = path;
 		    break;
 		}

@@ -127,7 +127,7 @@ SYSTEM REQUIREMENTS:
 *	gcc-2.7.2 or above and binutils-2.7.0.3 or above.
 *	ld.so-1.9.5 or above.  The latest version can be obtained from 
 	ftp://ftp.ods.com/pub/linux
-*	libg++ 2.7.2.7 or above.  This is only necessary for development 
+*	libg++ 2.7.2.8 or above.  This is only necessary for development 
 	using c++.
 
 BINARY INSTALLATION:
