@@ -200,4 +200,4 @@ Sun Dec  1 08:43:15 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 	  _?xstat.
 
 	* sysdeps/linux/pthread_stubs.c: added libc 6.x/glibc 2.x
-	  eompatibility codes for XFree86.
+	  compatibility codes for XFree86.
