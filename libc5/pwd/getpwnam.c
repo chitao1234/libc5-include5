@@ -36,6 +36,7 @@ extern struct passwd * __nis_getpwnam(const char *, void *);
 extern struct passwd * __nis_alloc_pwd_args(void);
 extern void __nis_clear_pwd_args(struct passwd *);
 extern void __nis_copy_pwd_args(struct passwd *, struct passwd *, int);
+static char *nisdomain = NULL;
 #endif
 
 
@@ -46,6 +47,7 @@ DEFUN(getpwnam, (name), register CONST char *name)
 #ifdef YP
   static void *info_nis = NULL;
   static struct passwd *stored_pwd = NULL;
+  char *netgroups = NULL;
 #endif
   static PTR info = NULL;
   register FILE *stream;
@@ -67,20 +69,57 @@ DEFUN(getpwnam, (name), register CONST char *name)
       if (NULL == stored_pwd)
 	stored_pwd = __nis_alloc_pwd_args();
 
-          /* Handle -@netgroup entries */
-      if ('-' == p->pw_name[0]
-          && '@' == p->pw_name[1]
-          && '\0' != p->pw_name[2]
-          && 1 == innetgr(&p->pw_name[2], NULL, name, NULL))
-        return NULL ;
-      
-          /* Handle +@netgroup entries */
-      if ('+' == p->pw_name[0]
+          /* Handle -@netgroup/+@netgroup entries */
+      if (('-' == p->pw_name[0] || '+' == p->pw_name[0])
           && '@' == p->pw_name[1]
           && '\0' != p->pw_name[2])
-        {
-          if (1 == innetgr(&p->pw_name[2], NULL, name, NULL))
-            {
+	{
+	  char *s, *t;
+
+	  if (NULL == nisdomain)
+	    yp_get_default_domain(&nisdomain);
+	  if (! netgroups)
+	    {
+	      int status, outkeylen;
+	      int l = strlen(name);
+	      char namebuf[l + strlen(nisdomain) + 3];
+
+	      memcpy(namebuf, name, l);
+	      namebuf[l] = '.';
+	      strcpy(namebuf + l + 1, nisdomain);
+	      status = yp_match(nisdomain, "netgroup.byuser",
+				namebuf, l + strlen(nisdomain) + 1,
+				&netgroups, &outkeylen);
+	      if (status)
+		{
+		  namebuf[l+1] = '*';
+		  namebuf[l+2] = '\0';
+		  status = yp_match(nisdomain, "netgroup.byuser",
+				    namebuf, l + 2, &netgroups, &outkeylen);
+		  if (status)
+		    continue;
+		}
+
+	      netgroups[outkeylen] = ',';
+	      netgroups[outkeylen+1] = '\0';
+	    }
+
+	  t = s = netgroups;
+	  while (*s && *t)
+	    {
+	      t = p->pw_name + 2;
+	      while (*s != ',' && *t++ == *s++);
+	      while (*s++ != ',');
+	    }
+
+	  if (! *t)
+	    {
+	      if ('-' == p->pw_name[0])
+		{
+		  p = NULL;
+		  break;
+		}
+
 	      __nis_clear_pwd_args(stored_pwd);
 	      __nis_copy_pwd_args(p, stored_pwd, 0);
 	      p = __nis_getpwnam(name, info) ;
@@ -94,7 +133,10 @@ DEFUN(getpwnam, (name), register CONST char *name)
            * Handle +user/-user entries.
            */
       if (('-' == p->pw_name[0]) && (0 == strcmp(p->pw_name + 1, name)))
-        return NULL;
+	{
+	  p = NULL;
+	  break;
+	}
       if (('+' == p->pw_name[0]) && (0 == strcmp(p->pw_name + 1, name)))
         {
 	  __nis_clear_pwd_args(stored_pwd);
@@ -121,6 +163,8 @@ DEFUN(getpwnam, (name), register CONST char *name)
       if (0 == strcmp(p->pw_name, name))
         break;
     }
+  if (netgroups)
+    free(netgroups);
   (void) fclose(stream);
   return(p);
 }
@@ -178,7 +222,6 @@ __nis_lookup_password_adjunct(char *nisdomain,  char *name,const char *result,vo
 struct passwd *
 __nis_getpwnam(const char *name, void *info)
 {
-  static char *nisdomain = NULL;
   char *outkey;
   int status, outkeylen ;
   struct passwd *pwptr = NULL;

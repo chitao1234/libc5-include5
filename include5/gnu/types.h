@@ -71,6 +71,20 @@ typedef long int __swblk_t;	/* Type of a swap block maybe?  */
 
 #ifdef __linux__
 
+#if 1
+
+#include <linux/posix_types.h>
+
+#ifndef __FDSET_LONGS
+#define __FDSET_LONGS __FDSET_INTS
+#endif
+
+typedef struct __fd_set {
+        unsigned long fds_bits [__FDSET_LONGS];
+} __fd_set;
+
+#else
+
 #ifndef __FDSET_LONGS
 #define __FDSET_LONGS 8
 #endif
@@ -108,6 +122,8 @@ typedef struct __fd_set {
 		"D" ((__fd_set *) (fdsetp)) :"cx","di")
 
 #endif /* __NFDBITS */
+
+#endif
 
 #else /* __linux__ */
 

@@ -74,9 +74,9 @@
 #define _PATH_KLOG	"/proc/kmsg"
 #define _PATH_LOGCONF	__PATH_ETC_INET"/syslog.conf"
 #if 0
-#define _PATH_LOGPID	__PATH_ETC_INET"/syslog.pid"
+#define _PATH_LOGPID	__PATH_ETC_INET"/syslogd.pid"
 #else
-#define _PATH_LOGPID	"/var/run/syslog.pid"
+#define _PATH_LOGPID	"/var/run/syslogd.pid"
 #endif
 #define _PATH_LOG	"/dev/log"
 #define _PATH_CONSOLE	"/dev/console"

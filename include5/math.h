@@ -380,7 +380,7 @@ extern int signgam;
 #define PI  M_PI
 #endif
 #ifndef PI2
-#define PI2  M_PI_2
+#define PI2  (M_PI + M_PI)
 #endif
 
 #if defined(__mc68000__)

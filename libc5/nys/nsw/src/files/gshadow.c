@@ -55,8 +55,9 @@ struct sgrp *sgetsgent(const char *str)
 {
     static char *buf = NULL;
     static struct sgrp spb;
-    static int len_adm = 0;
-    static int len_mem = 0;
+    static char *null = NULL;
+    int len_adm;
+    int len_mem;
     static int size_adm = 0;
     static int size_mem = 0;
     char *cp, *mp, *sp;
@@ -67,6 +68,7 @@ struct sgrp *sgetsgent(const char *str)
 
     strcpy(buf, str);
     
+#if 0
     if (spb.sg_name)
 	spb.sg_name = NULL;
     
@@ -84,8 +86,13 @@ struct sgrp *sgetsgent(const char *str)
 	len_mem = 0;
 	spb.sg_mem[0] = NULL;
     }
-	
-    
+#else
+    /* We set up default sg_adm and sg_mem. */
+    len_adm = 0;
+    spb.sg_adm = &null;
+    len_mem = 0;
+    spb.sg_mem = &null;
+#endif
 
     cp = strchr(sp = buf, ':');
     if (cp == NULL)
@@ -102,7 +109,6 @@ struct sgrp *sgetsgent(const char *str)
     *cp++ = '\0';
     spb.sg_passwd = sp;
 
-    
     /* Now get list of administrators */
     sp = cp;
     cp = strchr(sp, ':');

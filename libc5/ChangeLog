@@ -1,18 +1,62 @@
-Fri Apr 26 00:47:30 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
-
 	* version 5.4.0 is released.
 
 	* <_G_config.h>: change verion to 5.4.0.
 
 	* elf/libc/jump.params: set version to 5.4.0.
 
-	* sysdeps/linux/mmap.c (__mmap): renamed from mmap.
-	  (mmap): make it as a weak alias for __mmap ().
+	* <paths.h> (_PATH_LOGPID): changed to syslogd.pid.
 
-	* locale/Makefile (localedir): set to /usr/share/locale.
-	  (i18ndir): set to /usr/share/i18n.
+	* nys/nsw/src/files/gshadow.c (sgetsgent): fix the
+	  default return of struct sgrp.
 
-Fri Apr  19 01:25:17  Ulrich Drepper  <drepper@cygnus.com>
+Sat May 18 00:57:32 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <langinfo.h>: Add SVR4 ABI.
+
+	* string/Makefile (SRC1S): add argz-append.c argz-count.c
+	  argz-ctsep.c argz-stringify.c.
+
+	* locale/loadlocale.c: (_nl_free_locale): return if
+	  no file is mapped.
+
+	* locale/localealias.c: change PARAMS to __P.
+
+	* <gnu/types.h>: include <linux/posix_types.h>. For older
+	  kernel, we need to go back the old way by changing
+	  "#if 1" to "#if 0".
+
+	* <sys/vm86.h>: only valid for x86.
+
+Wed May 15 17:27:35 1996  Steven L Baur <steve@miranova.com>
+
+	* <time.h> (nanosleep): change const to __const.
+
+Mon May 13 23:19:39 1996  Per Bothner  <bothner@deneb.cygnus.com>
+
+	* fileops.c (_IO_file_close_it):  Just call _IO_do_flush rather
+	  than _IO_file_sync, to avoid useless lseek.
+
+Mon May 13 16:46:02 1996  Ulrich Drepper  <drepper@cygnus.com>
+
+	* libio/iovfprintf.c: Correct handling of unsigned short
+	  values.
+
+Tue May  7 01:25:17 1996  Ulrich Drepper  <drepper@cygnus.com>
+
+	* <langinfo.h>:
+	* <locale.h>: update.
+
+	* locale/C_name.c:
+	* locale/l10nflist.c:
+	* locale/explodename.c:
+	* locale/loadinfo.h:
+	* locale/findlocale.c:
+	* locale/localealias.c:
+	* string/argz-append.c:
+	* string/argz-count.c:
+	* string/argz-ctsep.c:
+	* string/argz-stringify.c:
+	* <argz.h>: new.
 
 	* Makefile (DEPEND_DIRS, CLEAN_DIRS, DIRS): add xstring
 	  and wctype.
@@ -26,8 +70,8 @@ Fri Apr  19 01:25:17  Ulrich Drepper  <drepper@cygnus.com>
 	ctype/ctype.c, ctype/test_ctype.c, locale/C-collate.c,
 	locale/C-ctype.c, locale/C-messages.c, locale/C-monetary.c,
 	locale/C-numeric.c, locale/C-time.c, locale/Makefile,
-	locale/categories.def, locale/locale.h, locale/iso-4217.def,
-	locale/langinfo.h, locale/lc-collate.c, locale/lc-ctype.c,
+	locale/categories.def, locale/iso-4217.def,
+	locale/lc-collate.c, locale/lc-ctype.c,
 	locale/loadlocale.c, locale/weight.h, locale/lc-messages.c,
 	locale/lc-monetary.c, locale/lc-numeric.c, locale/lc-time.c,
 	locale/localeconv.c, locale/localeinfo.h, locale/nl_langinfo.c,
@@ -75,6 +119,79 @@ Fri Apr  19 01:25:17  Ulrich Drepper  <drepper@cygnus.com>
 	* <wcstr.h>:
 	* <mbstr.h>: Remove header files not part of final ISO C
 	  standard.
+
+Fri May  3 00:26:42 1996  "Ronald F. Guilmette" <rfg@monkeys.com>
+
+	* <netdb.h> (hostent): remove __const.
+
+Sat Apr 27 19:47:30 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <math.h> (PI2): changed to (M_PI + M_PI) from
+	  M_PI_2.
+
+	* <sys/bitypes.h>: comment out BSD checking.
+
+	* <time.h> (struct timespec): dummy for gcc.
+
+Tue May  7 03:06:22 1996  Klaus Steinberger <Klaus.Steinberger@Physik.Uni-Muenchen.DE>
+
+	* <unistd.h> (swapon): add int __swapflags.
+
+Sat Apr 27 11:20:37 1996  Zoltan Hidvegi <hzoli@cs.elte.hu>
+
+	* pwd/getpwnam.c:
+	* pwd/getpwuid.c:
+	  The patch below makes getpuid() very very much faster if
+	  there are +@netgroup entries in /etc/passwd.  The original
+	  codereaded the the passwd for all users in the given
+	  netgroup one by one until the requested user was found. 
+	  If there were more +@netgroup entries, all of the netgroups
+	  were scanned sequentially until the requested user was
+	  found.  Also there was a bug: if the uid of a disabled user
+	  was requested, getpwuid() and getpwname() returned
+	  immediately without closing the passwd file.
+	  
+	  After this patch getpwuid() uses __nis_getpwuid() to get the
+	  name of the user, then it gets the netgroups the user is in
+	  using netgroup.byuser map. If there is a large passwd
+	  datebase this makes a big difference (here it was 30 times
+	  faster).  Also ypserv will use much less CPU time.
+
+	  getpwname() is also improved.  Originally if it found a
+	  +@netgroup entry, it got this netgroup from the netgroup
+	  map, and checked wether the user is in the given group
+	  parsing this information.  After this patch getpwname()
+	  uses the same algorithm as getpwuid() asking the user's
+	  group from netgroup.byuser.  We have 8 netgroups with
+	  about 630 users and the canged getpwuid() is about 3-times
+	  faster.
+
+	  These methods are not my inventions.  All unices do it
+	  this way which can be checked e.g. by the Solaris snoop
+	  utility.
+ 
+Fri Apr 26 00:47:30 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/linux/mmap.c (__mmap): renamed from mmap.
+	  (mmap): make it as a weak alias for __mmap ().
+
+	* locale/Makefile (localedir): set to /usr/share/locale.
+	  (i18ndir): set to /usr/share/i18n.
+
+Wed Apr 24 14:43:18 1996  Dmitri Beloslioudtsev <dnb@orgland.ru>
+
+	* nls/linux/Russian/auth.m:
+	* nls/linux/Russian/clnt-misc.m:
+	* nls/linux/Russian/errlist-u.m:
+	* nls/linux/Russian/errlist.m:
+	* nls/linux/Russian/getopt.m:
+	* nls/linux/Russian/h-errlist.m:
+	* nls/linux/Russian/net-misc.m:
+	* nls/linux/Russian/rpc-errlist.m:
+	* nls/linux/Russian/rpc-misc.m:
+	* nls/linux/Russian/siglist-u.m:
+	* nls/linux/Russian/siglist.m:
+	* nls/linux/Russian/README.Russian: new.
 
 Wed Apr 24 22:05:14 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 

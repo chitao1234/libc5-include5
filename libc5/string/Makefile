@@ -16,7 +16,9 @@ SRC1S= __memccpy.c bcmp.c bcopy.c \
 	memcpy.c memfrob.c memmem.c memmove.c strcasecmp.c \
 	strcoll.c strcpy.c strdup.c strerror.c strfry.c \
 	strncscmp.c strncat.c strncpy.c strsep.c strsignal.c \
-	strtok.c strxfrm.c swab.c # __stpncpy.c stpcpy.c strstr.c
+	strtok.c strxfrm.c swab.c \
+	argz-append.c argz-count.c argz-ctsep.c argz-stringify.c
+# __stpncpy.c stpcpy.c strstr.c
 # bzero.c ffs.c memchr.c memcmp.c memset.c strcat.c strchr.c strcmp.c
 # strcspn.c strlen.c strncmp.c strpbrk.c strrchr.c strspn.c strstr.c.
 # 

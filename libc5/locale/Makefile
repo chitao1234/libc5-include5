@@ -12,10 +12,12 @@ i18ndir=/usr/share/i18n
 BASE_CFLAGS := -I. -DLOCALE_PATH='"$(localedir)"' \
 	    -DCHARMAP_PATH='"$(i18ndir)/charmap"' \
 	    -DLOCSRCDIR='"$(i18ndir)/locales"' -DHAVE_CONFIG_H \
+	    -DLOCALE_ALIAS_PATH='"$(localedir):$(i18ndir)"' \
 	    -Iprograms $(BASE_CFLAGS)
 
 SRCS	= setlocale.c loadlocale.c localeconv.c nl_langinfo.c \
-	  $(categories:%=lc-%.c) $(categories:%=C-%.c)
+	  $(categories:%=lc-%.c) $(categories:%=C-%.c) \
+	  explodename.c l10nflist.c findlocale.c C_name.c localealias.c
 categories	= ctype messages monetary numeric time collate
 
 vpath %.c programs

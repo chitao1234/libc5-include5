@@ -31,7 +31,7 @@
  * SUCH DAMAGE.
  *
  *	@(#)netdb.h	8.1 (Berkeley) 6/2/93
- *      $Id: netdb.h,v 1.4 1995/08/14 04:05:04 hjl Exp $
+ *      netdb.h,v 1.4 1995/08/14 04:05:04 hjl Exp
  * -
  * Portions Copyright (c) 1993 by Digital Equipment Corporation.
  *
@@ -79,7 +79,6 @@
  * use in system calls).
  */
 struct	hostent {
-	__const
 	char	*h_name;	/* official name of host */
 	char	**h_aliases;	/* alias list */
 	int	h_addrtype;	/* host address type */

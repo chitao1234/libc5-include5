@@ -590,7 +590,7 @@ extern int chroot __P ((__const char *__path));
 
 /* Make the block special device PATH available to the system for swapping.
    This call is restricted to the super-user.  */
-extern int swapon __P ((__const char *__path));
+extern int swapon __P ((__const char *__path, int __swapflags));
 
 /* Successive calls return the shells listed in `/etc/shells'.  */
 extern char *getusershell __P ((void));
