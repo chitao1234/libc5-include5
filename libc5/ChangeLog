@@ -16,7 +16,7 @@ Sun Feb 19 23:30:52 1995  H.J. Lu (hjl@fudan)
 
 Fri Feb 17 16:33:28 1995  Per Bothner  <bothner@kalessin.cygnus.com>
 
-	* fileops.c (_IO_file_close_it):  Call _IO_file_sync, rather
+	* libio/fileops.c (_IO_file_close_it):  Call _IO_file_sync, rather
 	than _IO_do_flush, because we want to adjust the file pointer
 	if reading and not at end (as in SVR4, and as in fflush).
 	Also, make sure to return error indication if sync fails.
