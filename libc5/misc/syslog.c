@@ -55,6 +55,11 @@ static char sccsid[] = "@(#)syslog.c	8.4 (Berkeley) 3/18/94";
  *    investigation of such Bad Things with grep, and,
  *  - to correct the handling of case where "write"
  *    returns after writing only part of the message.
+ * Rewritten by Martin Mares <mj@atrey.karlin.mff.cuni.cz> on May 14, 1997
+ *  - better buffer overrun checks.
+ *  - special handling of "%m" removed as we use GNU sprintf which handles
+ *    it automatically.
+ *  - Major code cleanup.
  */
 
 #include <sys/types.h>
@@ -120,17 +125,12 @@ static const char *LogTag = "syslog";	/* string to tag the entry with */
 static int	LogFacility = LOG_USER;	/* default facility code */
 static int	LogMask = 0xff;		/* mask of priorities to be logged */
 
-/* #define TRUNCATED "[truncated by syslog.c] "
-*/
-#define TRUNCATED "[truncated] " /* AIV */
-
 static void closelog_intern( int );
 void syslog( int, const char *, ...);
 void vsyslog( int, const char *, va_list );
 void openlog( const char *, int, int );
 void closelog( void );
 int setlogmask( int );
-static void prepend(char *buf, int bufsize, char *tag);
 
 static void 
 closelog_intern(int to_default)
@@ -172,13 +172,12 @@ syslog(int pri, const char *fmt, ...)
 void
 vsyslog( int pri, const char *fmt, va_list ap )
 {
-	register int cnt;
 	register char *p;
-	char *last_chr;
+	char *last_chr, *head_end, *end, *stdp;
 	time_t now;
 	int fd, saved_errno;
-	int sz, rc;
-	char tbuf[2048], fmt_cpy[1024], *stdp;
+	int rc;
+	char tbuf[1024];	/* syslogd is unable to handle longer messages */
 
 	struct sigaction action, oldaction;
 	int sigpipe;
@@ -193,9 +192,7 @@ vsyslog( int pri, const char *fmt, va_list ap )
 
 	/* See if we should just throw out this message. */
 	if (!(LogMask & LOG_MASK(LOG_PRI(pri))) || (pri &~ (LOG_PRIMASK|LOG_FACMASK)))
-	{
 		goto getout;
-	}
 	if (LogFile < 0 || !connected)
 		openlog(LogTag, LogStat | LOG_NDELAY, 0);
 
@@ -203,97 +200,55 @@ vsyslog( int pri, const char *fmt, va_list ap )
 	if ((pri & LOG_FACMASK) == 0)
 		pri |= LogFacility;
 
-	/* Build the message. */
+	/* Build the message. We know the starting part of the message can take
+	 * no longer than 64 characters plus length of the LogTag. So it's
+	 * safe to test only LogTag and use normal sprintf everywhere else.
+	 */
 	(void)time(&now);
-	(void)snprintf(tbuf, sizeof(tbuf), "<%d>%.15s ", pri, ctime(&now) + 4);
-	stdp = "";
-	for (p = tbuf; *p; ++p);
-	if (LogStat & LOG_PERROR)
-		stdp = p;
+	stdp = p = tbuf + sprintf(tbuf, "<%d>%.15s ", pri, ctime(&now) + 4);
 	if (LogTag) {
-		(void)strcpy(p, LogTag);
-		for (; *p; ++p);
+		if (strlen(LogTag) < sizeof(tbuf) - 64)
+			p += sprintf(p, "%s", LogTag);
+		else
+			p += sprintf(p, "<BUFFER OVERRUN ATTEMPT>");
 	}
-	if (LogStat & LOG_PID) {
-		(void)snprintf(p, sizeof(tbuf)-(p-tbuf), "[%d]", getpid());
-		for (; *p; ++p);
-	}
+	if (LogStat & LOG_PID)
+		p += sprintf(p, "[%d]", getpid());
 	if (LogTag) {
 		*p++ = ':';
 		*p++ = ' ';
-		*p = '\0';
 	}
+	head_end = p;
 
-	/* Substitute error message for %m. */
-	{
-		register char ch, *t1;
+	/* We format the rest of the message. If the buffer becomes full, we mark
+	 * the message as truncated. Note that we require at least 2 free bytes
+	 * in the buffer as we might want to add "\r\n" there.
+	 */
 
-		/* We have to make sure we don't overrun fmt_cpy. */
-		for (t1 = fmt_cpy; ((ch=*fmt)!='\0') && (t1<(fmt_cpy+(sizeof(fmt_cpy)-1))); ++fmt) {
-			if (ch == '%' && fmt[1] == '%') {
-				if (t1<(fmt_cpy+(sizeof(fmt_cpy)-2))) {
-					*t1++='%'; *t1++='%'; fmt++;
-					continue;
-				} else {
-					/* flag message as truncated to alert the good guys */
-					prepend(tbuf, sizeof(tbuf), TRUNCATED); 
-					for (; *p; ++p);
-					break;
-				}
-			} 
-			if (ch == '%' && fmt[1] == 'm') {
-				++fmt;
-				sz=sizeof(fmt_cpy)-(t1-fmt_cpy);
-				rc=snprintf(t1, sz, "%s", strerror(saved_errno));
-				if ((-1==rc) || (rc>sz)) {
-					/* flag message as truncated to alert the good guys */
-					prepend(tbuf, sizeof(tbuf), TRUNCATED); 
-					for (; *p; ++p);
-					for (; *t1; t1++);
-					break;
-				}
-				for (; *t1; t1++);
-			}
-			else
-				*t1++ = ch;
-		}
-		*t1 = '\0';
-		if (ch!=0) {
-			/* flag message as truncated to alert the good guys */
-			prepend(tbuf, sizeof(tbuf), TRUNCATED); 
-			for (; *p; ++p);
-		}
+	end = tbuf + sizeof(tbuf) - 1;
+	errno = saved_errno;
+	p += vsnprintf(p, end - p, fmt, ap);
+	if (p >= end || p < head_end) {	/* Returned -1 in case of error... */
+		static char truncate_msg[12] = "[truncated] ";
+		memmove(head_end + sizeof(truncate_msg), head_end,
+			end - head_end - sizeof(truncate_msg));
+		memcpy(head_end, truncate_msg, sizeof(truncate_msg));
+		p = end - 1;
 	}
-
-	sz=sizeof(tbuf)-(p-tbuf);
-	rc=vsnprintf(p, sz, fmt_cpy, ap);
-	if ((-1==rc) || (rc>sz)) {
-		/* flag message as truncated to alert the good guys */
-		prepend(tbuf, sizeof(tbuf), TRUNCATED); 
-	}
-	for(; *p; p++);
-	cnt = p - tbuf;
+	last_chr = p;
 
 	/* Output to stderr if requested. */
 	if (LogStat & LOG_PERROR) {
-		struct iovec iov[2];
-		register struct iovec *v = iov;
-
-		v->iov_base = stdp;
-		v->iov_len = cnt - (stdp - tbuf);
-		++v;
-		v->iov_base = "\n";
-		v->iov_len = 1;
-		(void)writev(STDERR_FILENO, iov, 2);
+		*last_chr = '\n';
+		(void)write(STDERR_FILENO, stdp, last_chr - stdp + 1);
 	}
 
-	/* Output the message to the local logger. */
-#if 1
-	/* Use NUL as a message delimiter. */
-	p=tbuf; last_chr=tbuf+cnt;
+	/* Output the message to the local logger using NUL as a message delimiter. */
+	p = tbuf;
+	*last_chr = 0;
 	do {
-		rc=write(LogFile, p, ((last_chr-p)+1));
-		if (rc<0) {
+		rc = write(LogFile, p, last_chr + 1 - p);
+		if (rc < 0) {
 			if ((errno==EAGAIN) || (errno==EINTR))
 				rc=0;
 			else {
@@ -302,16 +257,10 @@ vsyslog( int pri, const char *fmt, va_list ap )
 			}
 		}
 		p+=rc;
-	} while (p<=last_chr);
-	if (p>last_chr) 
-	{
+	} while (p <= last_chr);
+	if (rc < 0) 
 		goto getout;
-	}
-#else
-	if (write(LogFile, tbuf, cnt) >= 0) {
-		goto getout;
-	}
-#endif
+
 	/*
 	 * Output the message to the console; don't worry about blocking,
 	 * if console blocks everything will.  Make sure the error reported
@@ -320,10 +269,10 @@ vsyslog( int pri, const char *fmt, va_list ap )
 	/* should mode be `O_WRONLY | O_NOCTTY' ? -- Uli */
 	if (LogStat & LOG_CONS &&
 	    (fd = open(_PATH_CONSOLE, O_WRONLY, 0)) >= 0) {
-		(void)strcat(tbuf, "\r\n");
-		cnt += 2;
 		p = index(tbuf, '>') + 1;
-		(void)write(fd, p, cnt - (p - tbuf));
+		last_chr[0] = '\r';
+		last_chr[1] = '\n';
+		(void)write(fd, p, last_chr - p + 2);
 		(void)close(fd);
 	}
 
@@ -397,53 +346,4 @@ setlogmask( int pmask )
 		LogMask = pmask;
 	UNLOCK();
 	return (omask);
-}
-
-static void prepend(char *buf, int bufsize, char *tag)
-{
-
-	/* Prepends "tag" to the beginning of the data in "buf" 
-	   right after the priority (if present) and the timestamp
-	   (if present) shifting existing contents to the right 
-	   to make room, and truncating any characters which may 
-	   get shifted off the end of "buf". If the tag is already
-	   there, we return without doing anything.
-	   A. Ian Vogelesang <vogelesang@hdshq.com> March 7/96 */
-
-	/* bufsize is total size of buf, including terminating null */
-	/* tag must be null-terminated string */
-
-	int taglen,bufleft;
-	char *p;
-	register char *q;
-
-	if ((NULL==buf) || (NULL==tag)) return;
-	taglen=strlen(tag);
-	if (0==taglen) return;
-
-	p=buf;
-
-	if ((p[0]=='<') && isdigit(p[1])) {
-		if (p[2]=='>') p+=3;
-		else if (isdigit(p[2]))
-			if (p[3]=='>') p+=4;
-			else if (isdigit(p[3]) && (p[4]=='>')) p+=5;
-	}
-	if (isalpha(p[0]) && isalpha(p[1]) && isalpha(p[2]) && \
-	    (' '==p[3]) && ((' '==p[4]) || isdigit(p[4])) && isdigit(p[5]) && \
-	    (' '==p[6]) && isdigit(p[7]) && isdigit(p[8]) && \
-	    (':'==p[9]) && isdigit(p[10]) && isdigit(p[11]) && \
-	    (':'==p[12]) && isdigit(p[13]) && isdigit(p[14]) && \
-	    (' '==p[15]) ) p+=16;
-	bufleft=bufsize-(p-buf);
-	if (taglen>=(bufleft-1)) {
-		bcopy(tag,p,(bufleft-1));
-		*(p+(bufleft-1))='\0';
-		return;
-	}
-	if (0==bcmp(p,tag,taglen)) return;
-	*(p+(bufleft-1)-taglen)='\0';
-	for (q=index(p,'\0'); q>=p; q--) *(q+taglen)=*q;
-	bcopy(tag,p,taglen);
-	return;
 }

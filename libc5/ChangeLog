@@ -1,3 +1,5 @@
+Fri May 16 19:45:15 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
 	* version 5.4.29 is released.
 
 	* <_G_config.h>: change version to 5.4.29.
