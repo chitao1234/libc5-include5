@@ -17,6 +17,9 @@ License along with the GNU C Library; see the file COPYING.LIB.  If
 not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
+#ifndef _CONFNAME_H
+#define _CONFNAME_H
+
 /* Values for the NAME argument to `pathconf' and `fpathconf'.  */
 enum
   {
@@ -74,3 +77,5 @@ enum
     _CS_PATH			/* The default search path.  */
   };
 #endif
+
+#endif	/* confname.h */

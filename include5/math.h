@@ -242,10 +242,6 @@ extern __CONSTVALUE __long_double_t log10l __P ((__long_double_t __x));
 extern __long_double_t modfl __P ((__long_double_t __value, __long_double_t * __ip));
 extern __CONSTVALUE __long_double_t powl __P ((__long_double_t __x, __long_double_t __y));
 extern __CONSTVALUE __long_double_t sqrtl __P ((__long_double_t __x));
-extern __CONSTVALUE __long_double_t ceill __P ((__long_double_t __x));
-extern __CONSTVALUE __long_double_t fabsl __P ((__long_double_t __x));
-extern __CONSTVALUE __long_double_t floorl __P ((__long_double_t __x));
-extern __CONSTVALUE __long_double_t fmodl __P ((__long_double_t __x, __long_double_t __y));
 
 extern __CONSTVALUE __long_double_t erfl __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t erfcl __P ((__long_double_t __x));
@@ -261,6 +257,29 @@ extern __CONSTVALUE __long_double_t log1pl __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t log2l __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t pow2l __P ((__long_double_t __x, __long_double_t __y));
 extern __CONSTVALUE __long_double_t pow10l __P ((__long_double_t __x, __long_double_t __y));
+
+#if !defined(__mc68000__) || defined (__NO_MATH_INLINES)
+/* Smallest integral value not less than X.  */
+extern __CONSTVALUE __long_double_t ceill __P ((__long_double_t __x)) __CONSTVALUE2;
+
+/* Absolute value of X.  */
+extern __CONSTVALUE __long_double_t fabsl __P ((__long_double_t __x)) __CONSTVALUE2;
+
+/* Largest integer not greater than X.  */
+extern __CONSTVALUE __long_double_t floorl __P ((__long_double_t __x)) __CONSTVALUE2;
+
+/* Floating-point modulo remainder of X/Y.  */
+extern __CONSTVALUE __long_double_t fmodl __P ((__long_double_t __x,
+						__long_double_t __y)) __CONSTVALUE2;
+
+
+/* Return 0 if VALUE is finite or NaN, +1 if it
+   is +Infinity, -1 if it is -Infinity.  */
+extern __CONSTVALUE int __isinfl __P ((__long_double_t __value)) __CONSTVALUE2;
+
+/* Return nonzero if VALUE is not a number.  */
+extern __CONSTVALUE int __isnanl __P ((__long_double_t __value)) __CONSTVALUE2;
+#endif /* m68k inlines */
 
 __END_DECLS
 

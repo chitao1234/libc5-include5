@@ -50,7 +50,8 @@ Cambridge, MA 02139, USA.
  
 __BEGIN_DECLS
 
-#if defined(_STDLIB_H) && !defined(__MALLOC_0_RETURNS_NULL)
+/* We have changed malloc () to take malloc (0). */
+#if 0 && defined(_STDLIB_H) && !defined(__MALLOC_0_RETURNS_NULL)
 /* Allocate SIZE bytes of memory.  */
 static void * malloc __P ((size_t __size));
 /* Allocate NMEMB elements of SIZE bytes each, all initialized to 0.  */

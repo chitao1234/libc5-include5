@@ -254,7 +254,7 @@ extern bool_t	xdr_vector __P ((XDR *__xdrs, char *__basep,
 			xdrproc_t __xdr_elem));
 extern bool_t	xdr_float __P ((XDR *__xdrs, float *__fp));
 extern bool_t	xdr_double __P ((XDR *__xdrs, double *__dp));
-extern bool_t	xdr_reference __P ((XDR *__xdrs, caddr_t *__pp,
+extern bool_t	xdr_reference __P ((XDR *__xdrs, caddr_t *__p,
 			u_int __size, xdrproc_t __proc));
 extern bool_t	xdr_pointer __P ((XDR *__xdrs, char **__objpp,
 			u_int __obj_size, xdrproc_t __xdr_obj));
@@ -281,10 +281,10 @@ extern bool_t	xdr_netobj __P ((XDR *__xdrs, struct netobj *__np));
  */
 /* XDR using memory buffers */
 extern void   xdrmem_create __P((XDR *__xdrs, caddr_t __addr,
-		u_int __size, enum xdr_op __op));
+		u_int __size, enum xdr_op __o));
 /* XDR using stdio library */
 extern void   xdrstdio_create __P((XDR *__xdrs, FILE *__file,
-		enum xdr_op __op));
+		enum xdr_op __o));
 /* XDR pseudo records for tcp */
 extern void   xdrrec_create __P((XDR *__xdrs, u_int __sendsize,
 		u_int recvsize, caddr_t __tcp_handle,

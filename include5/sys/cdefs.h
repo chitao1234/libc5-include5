@@ -37,7 +37,7 @@ Cambridge, MA 02139, USA.  */
 /*
 #if __GNUC__ < 2 || (__GNUC__ == 2 && __GNUC_MINOR__ < 5) || defined(__cplusplus)
 */
-#if __GNUC__ < 2 || (__GNUC__ == 2 && __GNUC_MINOR__ < 5)
+#if __GNUC__ < 2 || (__GNUC__ == 2 && (__GNUC_MINOR__ < 5 || (defined(__cplusplus) && __GNUC_MINOR__ < 6)))
   /* Old GCC way. */
 #ifndef	__CONSTVALUE
 #define	__CONSTVALUE	__const__
