@@ -43,22 +43,22 @@ struct DIR {
   /* file descriptor */
   int dd_fd;
 
-  enum {unknown, have_getdents, no_getdents} dd_getdents;
-
   /* offset of the next dir entry in buffer */
   off_t dd_nextloc;
-
-  /* offset of the next dir entry in directory. */
-  off_t dd_nextoff;
 
   /* bytes of valid entries in buffer */
   size_t dd_size;
 
+  /* -> directory buffer */
+  struct dirent *dd_buf;
+
+  /* offset of the next dir entry in directory. */
+  off_t dd_nextoff;
+
   /* total size of buffer */
   size_t dd_max;
  
-  /* -> directory buffer */
-  struct dirent *dd_buf;
+  enum {unknown, have_getdents, no_getdents} dd_getdents;
 };				/* stream data from opendir() */
 
 #endif /* dirent.h  */

@@ -43,13 +43,23 @@ __BEGIN_DECLS
 #endif
 #endif
 
-#ifdef DIRENT_ILLEGAL_ACCESS
+#if defined(DIRENT_ILLEGAL_ACCESS) || \
+	(defined(__SVR4_ABI_L1__) && !defined(INTERNAL_LINUX_C_LIB))
 
 /* Use it at your own risk. */
 typedef struct DIR
 {
   /* file descriptor */
   int dd_fd;
+
+  /* offset of the next dir entry in buffer */
+  off_t dd_loc;
+
+  /* bytes of valid entries in buffer */
+  size_t dd_size;
+
+  /* -> directory buffer */
+  struct dirent *dd_buf;
 } DIR;
 
 #else

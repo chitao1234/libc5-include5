@@ -59,7 +59,7 @@
   .text;								      \
   ENTRY (name)								      \
     movl $(SYS_syscall),%eax						      \
-    lcall $0x7,$0							      \
+    lcall $0x7,$0
 
 #else /* __SVR4_ABI_L1__ */
 
@@ -157,7 +157,7 @@
     popl %edx;								      \
     movl %edx,(%eax);							      \
     movl $-1,%eax;							      \
-   LL(Lexit)								      \
+   LL(Lexit)
 
 #else /* __SVR4_ABI_L1__ */
 
