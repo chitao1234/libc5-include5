@@ -40,8 +40,8 @@ DEFUN(_IO_fclose, (fp),
   else
     status = fp->_flags & _IO_ERR_SEEN ? -1 : 0;
   _IO_FINISH (fp);
-  funlockfile (fp);
   __libc_lock_unlock (__libc_libio_lock);
+  funlockfile (fp);
   if (fp != _IO_stdin && fp != _IO_stdout && fp != _IO_stderr)
     {
       free(fp);

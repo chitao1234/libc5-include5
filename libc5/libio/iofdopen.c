@@ -109,11 +109,11 @@ DEFUN(_IO_fdopen, (fd, mode),
   if (_IO_file_attach(&fp->file, fd) == NULL)
     {
       _IO_un_link(&fp->file);
-      __unlibc_lock_lock (__libc_libio_lock);
+      __libc_lock_unlock (__libc_libio_lock);
       free (fp);
       return NULL;
     }
-  __unlibc_lock_lock (__libc_libio_lock);
+  __libc_lock_unlock (__libc_libio_lock);
   fp->file._flags &= ~_IO_DELETE_DONT_CLOSE;
 
   fp->file._IO_file_flags = 

@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: __pthread_init.c,v 1.2 1995/08/04 04:21:43 hjl Exp $";
+static const char rcsid[] = "$Id: __pthread_init.c,v 1.3 1995/08/05 05:07:03 hjl Exp $";
 #endif
 
 #include <stdlib.h>
@@ -129,6 +129,9 @@ __pthread_init(void)
 	}
 	PANIC();
 }
+
+/* That is used by libio */
+__libc_lock_define_initialized(, __libc_libio_lock);
 
 /* That is used by malloc. */
 __libc_lock_define_initialized(, __libc_malloc_lock);

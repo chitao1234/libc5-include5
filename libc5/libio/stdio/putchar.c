@@ -6,5 +6,9 @@ int
 putchar(c)
      int c;
 {
-  return _IO_putc(c, stdout);
+  int ret;
+  flockfile (stdout);
+  ret = _IO_putc(c, stdout);
+  funlockfile (stdout);
+  return ret;
 }

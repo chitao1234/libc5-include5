@@ -713,6 +713,9 @@ printf_unknown (s, info, args)
   outchar (info->spec);
 
   return done;
+
+error:
+  return -1;
 }
 
 /* Group the digits according to the grouping rules of the current locale.

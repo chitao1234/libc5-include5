@@ -8,6 +8,8 @@ getw(fp)
   int w;
   _IO_size_t bytes_read;
   CHECK_FILE(fp, EOF);
+  flockfile (fp);
   bytes_read = _IO_sgetn (fp, (char*)&w, sizeof(w));
+  funlockfile (fp);
   return sizeof(w) == bytes_read ? w : EOF;
 }

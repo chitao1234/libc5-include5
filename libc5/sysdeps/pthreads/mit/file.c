@@ -36,20 +36,11 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: file.c,v 1.1 1995/08/04 04:21:43 hjl Exp $";
+static const char rcsid[] = "$Id: file.c,v 1.2 1995/08/05 05:07:03 hjl Exp $";
 #endif
 
 #include <pthread.h>
 #include <stdio.h>
-
-#ifdef __ELF__
-#pragma	weak flockfile = __flockfile
-#pragma	weak ftrylockfile = __ftrylockfile
-#pragma	weak funlockfile = __funlockfile
-#define flockfile	__flockfile
-#define ftrylockfile	__ftrylockfile
-#define funlockfile	__funlockfile
-#endif
 
 /* ==========================================================================
  * flockfile()

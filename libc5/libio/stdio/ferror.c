@@ -5,6 +5,10 @@ int
 ferror(fp)
      FILE* fp;
 {
+  int ret;
   CHECK_FILE(fp, EOF);
-  return _IO_ferror(fp);
+  flockfile (fp);
+  ret = _IO_ferror(fp);
+  funlockfile (fp);
+  return ret;
 }

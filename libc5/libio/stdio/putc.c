@@ -8,5 +8,9 @@ putc(c, stream)
      int c;
      FILE *stream;
 {
-  return _IO_putc(c, stream);
+  int ret;
+  flockfile (stream);
+  ret = _IO_putc(c, stream);
+  funlockfile (stream);
+  return ret;
 }

@@ -7,6 +7,10 @@ fseek(fp, offset, whence)
      long int offset;
      int whence;
 {
+  int ret;
   CHECK_FILE(fp, -1);
-  return _IO_fseek(fp, offset, whence);
+  flockfile (fp);
+  ret = _IO_fseek(fp, offset, whence);
+  funlockfile (fp);
+  return ret;
 }

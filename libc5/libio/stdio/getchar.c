@@ -6,5 +6,9 @@
 int
 getchar ()
 {
-  return _IO_getc (stdin);
+  int ret;
+  flockfile (stdin);
+  ret = _IO_getc (stdin);
+  funlockfile (stdin);
+  return ret;
 }

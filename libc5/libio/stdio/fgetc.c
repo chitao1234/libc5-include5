@@ -5,6 +5,10 @@ int
 fgetc(fp)
      FILE *fp;
 {
+  int ret;
   CHECK_FILE(fp, EOF);
-  return _IO_getc(fp);
+  flockfile (fp);
+  ret = _IO_getc(fp);
+  funlockfile (fp);
+  return ret;
 }

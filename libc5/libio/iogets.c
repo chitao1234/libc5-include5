@@ -32,7 +32,7 @@ DEFUN(_IO_gets, (buf),
   _IO_size_t count;
   int ch;
 
-  flockfile (fp);
+  flockfile (_IO_stdin);
   ch = _IO_getc (_IO_stdin);
   if (ch == EOF)
     goto error;
@@ -45,13 +45,13 @@ DEFUN(_IO_gets, (buf),
       if (_IO_stdin->_IO_file_flags & _IO_ERR_SEEN)
 	goto error;
     }
-  funlockfile (fp);
+  funlockfile (_IO_stdin);
   buf[count] = 0;
   return buf;
 
-error;
-  funlockfile (fp);
-  return NULL
+error:
+  funlockfile (_IO_stdin);
+  return NULL;
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)

@@ -418,4 +418,8 @@ extern struct _IO_fake_stdiobuf _IO_stdin_buf, _IO_stdout_buf, _IO_stderr_buf;
 #endif
 
 #include <libc-lock.h>
-__libc_lock_define (extern, __libc_malloc_lock);
+__libc_lock_define (extern, __libc_libio_lock);
+
+extern void flockfile __P((_IO_FILE *));
+extern void funlockfile __P((_IO_FILE *));
+extern int ftrylockfile __P((_IO_FILE *));

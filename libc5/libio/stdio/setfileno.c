@@ -12,6 +12,8 @@ setfileno(fp, fd)
      int fd;
 {
   CHECK_FILE(fp, );
+  flockfile (fp);
   if ((fp->_flags & _IO_IS_FILEBUF) != 0)
     fp->_fileno = fd;
+  funlockfile (fp);
 }

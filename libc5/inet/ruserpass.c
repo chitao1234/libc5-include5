@@ -277,6 +277,11 @@ token()
 
 	if (feof(cfile))
 		return (0);
+#if defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT)
+#undef getc
+#define getc	getc_unlocked
+	flockfile (cfile);
+#endif
 	while ((c = getc(cfile)) != EOF &&
 	    (c == '\n' || c == '\t' || c == ' ' || c == ','))
 		continue;
@@ -298,6 +303,9 @@ token()
 			*cp++ = c;
 		}
 	}
+#if defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT)
+	funlockfile (cfile);
+#endif
 	*cp = 0;
 	if (tokval[0] == 0)
 		return (0);

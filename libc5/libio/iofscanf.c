@@ -42,7 +42,9 @@ _IO_fscanf
   va_list args;
   CHECK_FILE(fp, EOF);
   _IO_va_start(args, format);
+  flockfile (fp);
   ret = _IO_vfscanf(fp, format, args, NULL);
+  funlockfile (fp);
   va_end(args);
   return ret;
 }

@@ -1,11 +1,49 @@
+	* sysdeps/pthread/mit/linux/Makefile (SRC2S): add
+	  __socketcall.S.
+
+	* sysdeps/pthread/mit/linux/Makefile: new.
+
+	* sysdeps/pthread/mit/linux/i386/Makefile: new.
+
+	* sysdeps/pthread/mit/linux/i386/machdep.c: new from MIT
+	  pthread 1.60 beta2.
+
+	* sysdeps/linux/__pthread_init.c (__libc_libio_lock):
+	* sysdeps/linux/pthread_stubs.c (__libc_libio_lock): new.
+
+	* <stdio.h> (getc_unlocked, getchar_unlocked, putc_unlocked,
+	  putchar_unlocked): enabled.
+
 	* libio/libioP.h (__libc_libio_lock): new.
 
-	* libio/iovfscanf.c (_IO_vfscanf):
+	* libio/stdio/stdio.h (getc_unlocked, getchar_unlocked,
+	  putc_unlocked, putchar_unlocked): new.
+
+	* inet/ruserpass.c (token):
+	* libio/stdio/vscanf.c (vscanf):
+	* libio/stdio/vfscanf.c (vfscanf):
+	* libio/stdio/setfileno.c (setfileno):
+	* libio/stdio/rewind.c (rewind):
+	* libio/stdio/putw.c (putw):
+	* libio/stdio/putchar.c (putchar):
+	* libio/stdio/putc.c (putc):
+	* libio/stdio/getw.c (getw):
+	* libio/stdio/getchar.c (getchar):
+	* libio/stdio/getc.c (getc):
+	* libio/stdio/fseek.c (fseek):
+	* libio/stdio/freopen.c (freopen):
+	* libio/stdio/fputc.c (fputc):
+	* libio/stdio/fileno.c (fileno):
+	* libio/stdio/fgetc.c (fgetc):
+	* libio/stdio/ferror.c (ferror):
+	* libio/stdio/eof.c (eof):
+	* libio/stdio/clearerr.c (clearerr):
 	* libio/iovfprintf.c (_IO_vfprintf):
 	* libio/ioungetc.c (_IO_puts):
 	* libio/ioputs.c (_IO_puts):
 	* libio/iosetvbuf.c (_IO_setvbuf):
 	* libio/iosetbuffer.c (_IO_setbuffer):
+	* libio/ioscanf.c (_IO_scanf):
 	* libio/ioputs.c (_IO_puts):
 	* libio/iopopen.c (_IO_popen):
 	* libio/iogets.c (_IO_gets):
@@ -13,6 +51,7 @@
 	* libio/iofwrite.c (_IO_fwrite):
 	* libio/ioftell.c (_IO_ftell):
 	* libio/iofsetpos.c (_IO_fsetpos):
+	* libio/iofscanf.c (_IO_fscanf):
 	* libio/iofread.c (_IO_fread):
 	* libio/iofputs.c (_IO_fputs):
 	* libio/iofopen.c (_IO_fopen):

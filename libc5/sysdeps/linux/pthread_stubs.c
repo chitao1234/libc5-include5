@@ -29,6 +29,9 @@ __pthread_void ()
 /* It should never be changed. */
 const int __pthreaded = 0;
 
+/* libio lock. */
+__libc_lock_define_initialized(, __libc_libio_lock);
+
 /* malloc lock. */
 __libc_lock_define_initialized(, __libc_malloc_lock);
 

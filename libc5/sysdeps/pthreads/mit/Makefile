@@ -19,7 +19,7 @@ override STATIC_LIB=$(STATIC_DIR)/libpthread.a
 override SHARED_LIB=$(SHARED_DIR)/libpthread.a
 
 
-DIRS:=
+DIRS:= linux
 
 # libpthreads
 SRC1S= __pthread_init.c _exit.c cleanup.c cond.c dump_state.c \

@@ -7,5 +7,9 @@ int
 getc(stream)
   FILE *stream;
 {
-  return _IO_getc (stream);
+  int ret;
+  flockfile (stream);
+  ret = _IO_getc (stream);
+  funlockfile (stream);
+  return ret;
 }

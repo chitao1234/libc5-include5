@@ -209,11 +209,28 @@ extern int pclose __P((FILE*));
 extern int __underflow __P((struct _IO_FILE*));
 extern int __overflow __P((struct _IO_FILE*, int));
 
+#if defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT)
+
+#ifndef __SVR4_I386_ABI_L1__
+#define getc_unlocked(fp)	_IO_getc(fp)
+#define getchar_unlocked()	getc_unlocked(stdin)
+#define putc_unlocked(x, fp)	_IO_putc(x,fp)
+#define putchar_unlocked(x)	putc_unlocked(x, stdout)
+#endif
+
+extern void flockfile __P((FILE *));
+extern void funlockfile __P((FILE *));
+extern int ftrylockfile __P((FILE *));
+
+#else
+
 #ifndef __SVR4_I386_ABI_L1__
 #define getc(fp) _IO_getc(fp)
 #define putc(c, fp) _IO_putc(c, fp)
 #define putchar(c) putc(c, stdout)
 #define getchar() getc(stdin)
+#endif
+
 #endif
 
 __END_DECLS

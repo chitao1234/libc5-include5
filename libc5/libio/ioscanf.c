@@ -41,7 +41,9 @@ _IO_scanf
   int ret;
   va_list args;
   _IO_va_start(args, format);
+  flockfile (_IO_stdin);
   ret = _IO_vfscanf(_IO_stdin, format, args, NULL);
+  funlockfile (_IO_stdin);
   va_end(args);
   return ret;
 }

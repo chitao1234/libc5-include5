@@ -30,5 +30,9 @@ vscanf(format, args)
      const char *format;
      _IO_va_list args;
 {
-  return _IO_vfscanf(_IO_stdin, format, args, NULL);
+  int ret;
+  flockfile (stdin);
+  ret = _IO_vfscanf(_IO_stdin, format, args, NULL);
+  funlockfile (stdin);
+  return ret;
 }

@@ -6,6 +6,10 @@ fputc(c, fp)
      int c;
      FILE *fp;
 {
+  int ret;
   CHECK_FILE(fp, EOF);
-  return _IO_putc(c, fp);
+  flockfile (fp);
+  ret = _IO_putc(c, fp);
+  funlockfile (fp);
+  return ret;
 }

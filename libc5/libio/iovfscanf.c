@@ -51,24 +51,20 @@ Cambridge, MA 02139, USA.  */
 #define	va_list		_IO_va_list
 #define	ungetc(c, s)	_IO_ungetc (c, s)
 #define	inchar()	((c = _IO_getc(s)), ++read_in, c)
-#define	conv_error()	funlockfile (s); \
-			return ((errp != NULL && (*errp |= 2)),		      \
+#define	conv_error()	return ((errp != NULL && (*errp |= 2)),		      \
 				(c == EOF || _IO_ungetc(c, s)), done)
-#define input_error()	funlockfile (s); \
-			return ((errp != NULL && (*errp |= 1)),		      \
+#define input_error()  return ((errp != NULL && (*errp |= 1)),		      \
 			       done == 0 ? EOF : done)
-#define memory_error()	funlockfile (s); \
-			return ((errno = ENOMEM), EOF)
+#define        memory_error()  return ((errno = ENOMEM), EOF)
 #define ARGCHECK(s, format)						      \
   do									      \
     {									      \
       /* Check file argument for consistence.  */			      \
       CHECK_FILE(s, -1);						      \
-      flockfile (s);							      \
       if (s->_flags & _IO_NO_READS || format == NULL)			      \
 	{								      \
 	  MAYBE_SET_EINVAL;						      \
-	  goto error;							      \
+	  return -1;							      \
 	}								      \
     } while (0)
 #else
@@ -711,12 +707,7 @@ __vfscanf (s, format, arg)
 	}
     }
 
-  funlockfile (s);
   return ((c == EOF || ungetc (c, s)), done);
-
-error:
-  funlockfile (s);
-  return -1;
 }
 
 #ifndef USE_IN_LIBIO
