@@ -1,3 +1,5 @@
+Mon Feb  3 19:57:45 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
 	* version 5.4.22 is released.
 
 	* <_G_config.h>: change version to 5.4.22.
@@ -11,6 +13,10 @@
 	* <rpcsvc/yp.x>:
 	* <rpcsvc/yp.h>:
 	* <rpcsvc/yp_prot.h>: update from glibc 2.0.1.
+
+Sun Feb  2 23:41:28 1997   "Hans-Frieder Vogt" <vogt@ilaws6.luftfahrt.Uni-Stuttgart.de>
+
+	* bsd/realbsd.c: return the offending path in error.
 
 Sat Feb  1 11:47:26 1997  Stephen L Moshier <moshier@world.std.com>
 
