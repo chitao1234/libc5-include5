@@ -8,6 +8,9 @@ Sun Apr  6 23:02:09 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* release.libc: update.
 
+	* libio/genops.c (_IO_flush_all_linebuffered): don't flush on
+	a read-only stream.
+
 Tue Apr  1 17:53:39 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* <netatalk/at.h>: new for appletalk.
