@@ -30,11 +30,16 @@ For now the file can be distributed under the LGPL.  */
 
 #include <features.h>
 
-#if defined(__STDC__) || defined (__cplusplus)
-#include <stdlib.h>
-#endif
+#define __need_size_t
+#define __need_NULL
+#include <stddef.h>
 
 __BEGIN_DECLS
+
+#ifndef __COMPAR_FN_T
+#define __COMPAR_FN_T
+typedef int (*__compar_fn_t) __P ((__const __ptr_t, __const __ptr_t));
+#endif
 
 /* for use with hsearch(3) */
 

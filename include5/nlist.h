@@ -37,8 +37,11 @@ struct nlist
 #define	N_NLIST_DECLARED
 #endif
 
+#ifdef __ELF__
+#include <elf.h>
+#else
 #include <a.out.h>
-
+#endif
 
 /* Search the executable FILE for symbols matching those in NL,
    which is terminated by an element with a NULL `n_un.n_name' member,

@@ -50,6 +50,10 @@ __BEGIN_DECLS
    Software Development Utilities Option.  */
 #define	_POSIX2_SW_DEV	1
 
+/* If defined, the implementation supports the
+   creation of locales with the localedef utility.  */
+#define	_POSIX2_LOCALEDEF	1
+
 
 /* Get values of POSIX options:
 
@@ -264,7 +268,7 @@ extern __NORETURN void _exit __P ((int __status)) __NORETURN2;
 
 
 /* Get the `_PC_*' symbols for the NAME argument to `pathconf' and
-   `fpat hconf'; the `_SC_*' symbols for the NAME argument to
+   `fpathconf'; the `_SC_*' symbols for the NAME argument to
    `sysconf'; and the `_CS_*' symbols for the NAME argument to
    `confstr'.  */
 #include <confname.h>
@@ -400,6 +404,14 @@ extern int setregid __P ((__gid_t __rgid, __gid_t __egid));
 /* Set the effective group ID of the calling process to UID.  */
 extern int setegid __P ((__uid_t __uid));
 #endif /* Use BSD.  */
+
+/* Set the user ID used for filesystem checks.  */
+extern int __setfsuid __P ((__uid_t __uid));
+extern int setfsuid __P ((__uid_t __uid));
+
+/* Set the group ID used for filesystem checks.  */
+extern int __setfsgid __P ((__gid_t __gid));
+extern int setfsgid __P ((__gid_t __gid));
 
 
 /* Clone the calling process, creating an exact copy.

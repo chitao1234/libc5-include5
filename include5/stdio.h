@@ -181,6 +181,9 @@ extern _IO_ssize_t getline __P ((char **, size_t *, FILE *));
 
 extern int snprintf __P ((char *, size_t, const char *, ...));
 extern int vsnprintf __P ((char *, size_t, const char *, _G_va_list));
+
+extern int asprintf __P((char **, const char *, ...));
+extern int vasprintf __P((char **, const char *, _G_va_list));
 #endif
 
 #if !defined(__STRICT_ANSI__) || defined(_POSIX_SOURCE)

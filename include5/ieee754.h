@@ -43,6 +43,24 @@ union ieee754_double
 	unsigned int negative:1;
 #endif
       } ieee;
+    struct
+      {
+#if	_BYTE_ORDER == __BIG_ENDIAN
+	unsigned int negative:1;
+	unsigned int exponent:11;
+	unsigned int quiet_nan:1;
+	/* Together these conprise the mantissa.  */
+	unsigned int mantissa0:19;
+	unsigned int mantissa1:32;
+#else
+	/* Together these conprise the mantissa.  */
+	unsigned int mantissa1:32;
+	unsigned int mantissa0:19;
+	unsigned int quiet_nan:1;
+	unsigned int exponent:11;
+	unsigned int negative:1;
+#endif
+      } ieee_nan;
   };
 
 #define _IEEE754_DOUBLE_BIAS            0x3ff   /* added to exp of ieee754_double */
@@ -60,6 +78,14 @@ union i387_float
 	unsigned int exponent:8;
 	unsigned int negative:1;
       } i387;
+    /* This is for extracting information about NaNs.  */
+    struct
+      {
+	unsigned int mantissa:22;
+	unsigned int quiet_nan:1;
+	unsigned int exponent:8;
+	unsigned int negative:1;
+      } i387_nan;
   };
 
 #define _I387_FLOAT_BIAS            0x7f   /* added to exp of i387_float */

@@ -31,6 +31,16 @@ Cambridge, MA 02139, USA.  */
 #define SIGCLD		SIGCHLD
 #endif
 
+/* SVR4 */
+#ifndef SA_RESETHAND
+#define SA_RESETHAND SA_ONESHOT
+#endif
+
+/* SVR4 */
+#ifndef SA_NODEFER
+#define SA_NODEFER SA_NOMASK
+#endif
+
 typedef int sig_atomic_t;
 
 typedef __sighandler_t	SignalHandler;

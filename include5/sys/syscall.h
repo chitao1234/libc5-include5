@@ -139,5 +139,8 @@
 #define SYS_sysfs		135
 #define SYS_personality		136
 #define SYS_afs_syscall		137 /* Syscall for Andrew File System */
+#define	SYS_setfsuid		138
+#define	SYS_setfsgid		139
+#define	SYS__llseek		140
 
 #endif	/* <sys/syscall.h> */
