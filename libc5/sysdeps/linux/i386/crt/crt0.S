@@ -93,7 +93,6 @@ ___null_string:
 	.asciz ""
 #endif
 
-	ALIGN_TEXT
 	.text
 	ALIGN_TEXT
 	.globl	___crt_dummy__
