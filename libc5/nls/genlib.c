@@ -278,6 +278,7 @@ char quote;
 			*tptr += (*cptr - '0');
 			++cptr;
 		    }
+		    tptr++;
 		} else if (*cptr == quote) {
 		    *tptr++ = *cptr++;
 		} else {

@@ -36,6 +36,7 @@ static char sccsid[] = "@(#)inet_addr.c	8.1 (Berkeley) 6/17/93";
 #endif /* LIBC_SCCS and not lint */
 
 #include "inetprivate.h"
+#include <limits.h>
 
 /*
  * Internet address interpretation routine.
@@ -66,37 +67,32 @@ inet_aton(const char *cp, struct in_addr *addr)
 {
 	register u_long val;
 	register int base, n;
-	register char c;
 	u_int parts[4];
 	register u_int *pp = parts;
+	int saved_errno = errno;
 
+	errno = 0;
 	for (;;) {
 		/*
 		 * Collect number up to ``.''.
 		 * Values are specified as for C:
 		 * 0x=hex, 0=octal, other=decimal.
 		 */
-		val = 0; base = 10;
 		if (*cp == '0') {
 			if (*++cp == 'x' || *cp == 'X')
 				base = 16, cp++;
 			else
 				base = 8;
 		}
-		while ((c = *cp) != '\0') {
-			if (isascii(c) && isdigit(c)) {
-				val = (val * base) + (c - '0');
-				cp++;
-				continue;
-			}
-			if (base == 16 && isascii(c) && isxdigit(c)) {
-				val = (val << 4) + 
-					(c + 10 - (islower(c) ? 'a' : 'A'));
-				cp++;
-				continue;
-			}
-			break;
+		else
+			base = 10;
+		val = strtoul (cp, (char **) &cp, base);
+		if (val == ULONG_MAX && errno == ERANGE)
+		{
+			errno = saved_errno;
+			return 0;
 		}
+
 		if (*cp == '.') {
 			/*
 			 * Internet format:
@@ -105,11 +101,16 @@ inet_aton(const char *cp, struct in_addr *addr)
 			 *	a.b	(with b treated as 24 bits)
 			 */
 			if (pp >= parts + 3 || val > 0xff)
+			{
+				errno = saved_errno;
 				return (0);
+			}
 			*pp++ = val, cp++;
 		} else
 			break;
 	}
+	errno = saved_errno;
+
 	/*
 	 * Check for trailing characters.
 	 */

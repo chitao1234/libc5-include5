@@ -40,10 +40,8 @@ static char sccsid[] = "@(#)gmon.c	5.3 (Berkeley) 5/22/91";
 #include <unistd.h>
 #include <fcntl.h>
 #include <errno.h>
-
-#ifdef DEBUG
+#include <stdlib.h>
 #include <stdio.h>
-#endif
 
 #include "gmon.h"
 
@@ -211,9 +209,18 @@ _mcleanup()
     char		*frompc;
     int			toindex;
     struct rawarc	rawarc;
+    char		*env;
 
     moncontrol(0);
-    fd = creat( "gmon.out" , 0666 );
+    if ((env = getenv("GMON_OUT_PREFIX"))) {
+	char		fname[512];
+
+	snprintf(fname, sizeof(fname), "%s.%u", env, getpid());
+	fd = creat(fname, 0666);
+    }
+    else {
+	fd = creat( "gmon.out" , 0666 );
+    }
     if ( fd < 0 ) {
 	perror( "mcount: gmon.out" );
 	return;
