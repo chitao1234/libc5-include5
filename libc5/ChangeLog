@@ -1,3 +1,57 @@
+Sun Nov  3 02:51:42 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.11 is released.
+
+	* <_G_config.h>: change version to 5.4.11.
+
+	* elf/libc/jump.params: set version to 5.4.11.
+
+	* release.libc: update.
+
+	* libio/libioP.h (ROUND_TO_PAGE): new. round the size to the
+	  next page sizes.
+	  (ALLOC_BUFFER):
+	  (FREE_BUFFER): use ROUND_TO_PAGE.
+
+Sat Nov  2 17:43:04 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/linux/msgctl.c:
+	* sysdeps/linux/msgget.c:
+	* sysdeps/linux/msgrcv.c:
+	* sysdeps/linux/msgsnd.c:
+	* sysdeps/linux/semctl.c:
+	* sysdeps/linux/semget.c:
+	* sysdeps/linux/semop.c:
+	* sysdeps/linux/shmat.c:
+	* sysdeps/linux/shmctl.c:
+	* sysdeps/linux/shmdt.c:
+	* sysdeps/linux/shmget.c: add support for linux 2.1.x.
+
+Fri Nov  1 04:58:31 1996  "Robert H. de Vries" <rhdv@fss.fokker.nl>
+
+	* rpc/pmap_rmt.c: check ECONNREFUSED for Linux.
+
+Fri Nov  1 02:28:26 1996  Ulrich Drepper (drepper@cygnus.com)
+
+	* <wctype.h>: kludge wint_t for gcc.
+
+Wed Oct 30 07:15:12 1996  Heiko.Schroeder@post.rwth-aachen.de (Heiko Schroeder)
+
+	* locale/programs/ld-numeric.c: fix idx[cnt - 2].
+
+	* locale/programs/locale.c: call setlocale(LC_ALL,"").
+
+Tue Oct 29 16:43:02 1996  Thorsten Kukuk  <kukuk@vt.uni-paderborn.de>
+
+	*  <rpc/key_prot.x> : key_prot version 2, needed by nispasswd
+	*  <rpc/key_prot.h> : add support for key_prot version 2
+	*  rpc/key_call.c : dito.
+	*  rpc/key_prot.c : dito.
+
+	*  nys/nsw/src/nis/nis_hosts.c : alias name bug fix.
+
+	*  nys/nsw/src/nis/nis_publickey.c : fix typos.
+
 Sun Oct 20 21:33:23 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.10 is released.

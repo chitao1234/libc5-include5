@@ -405,8 +405,14 @@ extern void (*_IO_cleanup_registration_needed) __P ((void));
 
 #ifdef __linux__
 #include <sys/mman.h>
-#define FREE_BUF(_B, _S) munmap ((_B), (_S))
-#define ALLOC_BUF(_B,_S,_R) _B = (char*) mmap(0, (_S), \
+#include <sys/param.h>
+
+/* We do this since mmap/munmap can only deal with pages. */
+#define ROUND_TO_PAGE(_S) \
+		(((_S) + EXEC_PAGESIZE - 1) & ~(EXEC_PAGESIZE - 1))
+
+#define FREE_BUF(_B, _S) munmap ((_B), ROUND_TO_PAGE (_S))
+#define ALLOC_BUF(_B,_S,_R) _B = (char*) mmap(0, ROUND_TO_PAGE (_S), \
 			    PROT_READ|PROT_WRITE, \
 			    MAP_PRIVATE|MAP_ANONYMOUS, -1, 0); \
 			    if (_B == (char *) -1) return (_R)

@@ -144,7 +144,26 @@ _nis_gethostbyname(const char *name)
   if (name == NULL || strlen(name) > 8)
     return NULL;
   
-  sprintf(buf, "[cname=%s],hosts.org_dir", name);
+  /*
+  ** Search at first in the alias list, and use the correct name
+  ** for the next search
+  */
+  sprintf(buf, "[name=%s],hosts.org_dir", name);
+  res = nis_list(buf, EXPAND_NAME, NULL, NULL);
+  
+  /*
+  ** If we do not find it, try it as original name. But if the 
+  ** database is correct, we should find it in the first case, too
+  */
+  if ((res->status != NIS_SUCCESS &&
+       res->status != NIS_S_SUCCESS) ||
+      res->objects.objects_val[0].zo_data.zo_type != ENTRY_OBJ ||
+      strcmp(res->objects.objects_val[0].zo_data.objdata_u.en_data.en_type,
+	     "hosts_tbl") != 0 ||
+      res->objects.objects_val[0].zo_data.objdata_u.en_data.en_cols.en_cols_len < 4)
+    sprintf(buf, "[cname=%s],hosts.org_dir", name);
+  else
+    sprintf(buf, "[cname=%s],hosts.org_dir", NISENTRYCOL(0, 0, res));
   
   res = nis_list(buf, EXPAND_NAME, NULL, NULL);
   

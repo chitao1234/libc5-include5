@@ -125,7 +125,7 @@ numeric_output (struct localedef_t *locale, const char *output_path)
   iov[cnt].iov_len = sizeof (idx);
   ++cnt;
 
-  idx[cnt - 2] = idx[cnt - 3] + iov[cnt - 1].iov_len;
+  idx[cnt - 2] = iov[0].iov_len + iov[1].iov_len;
   iov[cnt].iov_base = (void *) (numeric->decimal_point ?: "");
   iov[cnt].iov_len = strlen (iov[cnt].iov_base) + 1;
   ++cnt;

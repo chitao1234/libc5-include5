@@ -492,7 +492,11 @@ clnt_broadcast(prog, vers, proc, xargs, argsp, xresults, resultsp, eachresult)
 		inlen = recvfrom(sock, inbuf, UDPMSGSIZE, 0,
 			(struct sockaddr *)&raddr, &fromlen);
 		if (inlen < 0) {
+#ifdef linux
+			if ((errno == EINTR) || (errno == ECONNREFUSED))
+#else
 			if (errno == EINTR)
+#endif
 				goto try_again;
 #if NLS
 			perror(catgets(_libc_cat, RpcMiscSet,

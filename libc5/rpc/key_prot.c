@@ -1,10 +1,3 @@
-#if defined(LIBC_SCCS) && !defined(lint)
-static char sccsid[] = 	"@(#)key_prot.c	2.1 88/08/07 4.0 RPCSRC; from 1.4 88/02/08 SMI";
-#endif
-
-/*
- * Copyright (c) 1988 by Sun Microsystems, Inc.
- */
 /*
  * Sun RPC is a product of Sun Microsystems, Inc. and is provided for
  * unrestricted use provided that this legend is included on all tape
@@ -134,6 +127,21 @@ xdr_cryptkeyarg(xdrs, objp)
 	return (TRUE);
 }
 
+bool_t
+xdr_cryptkeyarg2(XDR *xdrs, cryptkeyarg2 *objp)
+{
+  if (!xdr_netnamestr(xdrs, &objp->remotename)) {
+    return (FALSE);
+  }
+  if (!xdr_netobj(xdrs, &objp->remotekey)) {
+    return (FALSE);
+  }
+  if (!xdr_des_block(xdrs, &objp->deskey)) {
+    return (FALSE);
+  }
+  return (TRUE);
+}
+
 #ifdef __STDC__
 bool_t
 xdr_cryptkeyres( XDR *xdrs, cryptkeyres *objp )
@@ -168,18 +176,21 @@ xdr_unixcred(xdrs, objp)
 	unixcred *objp;
 #endif
 {
-	if (!xdr_int(xdrs, &objp->uid)) {
-		return (FALSE);
-	}
-	if (!xdr_int(xdrs, &objp->gid)) {
-		return (FALSE);
-	}
-	if (!xdr_array(xdrs, (char **)&objp->gids.gids_val,
-       (u_int *)&objp->gids.gids_len, MAXGIDS, sizeof(int),
-       (xdrproc_t)xdr_int )) {
-		return (FALSE);
-	}
-	return (TRUE);
+  if (!xdr_u_int(xdrs, &objp->uid)) 
+    {
+      return (FALSE);
+    }
+  if (!xdr_u_int(xdrs, &objp->gid))
+    {
+      return (FALSE);
+    }
+  if (!xdr_array(xdrs, (char **)&objp->gids.gids_val,
+		 (u_int *)&objp->gids.gids_len, MAXGIDS, sizeof(int),
+		 (xdrproc_t)xdr_u_int )) 
+    {
+      return (FALSE);
+    }
+  return (TRUE);
 }
 
 #ifdef __STDC__
@@ -207,3 +218,35 @@ xdr_getcredres(xdrs, objp)
 }
 
 
+bool_t
+xdr_key_netstarg(XDR *xdrs, key_netstarg *objp)
+{
+  if (!xdr_keybuf(xdrs, objp->st_priv_key)) {
+    return (FALSE);
+  }
+  if (!xdr_keybuf(xdrs, objp->st_pub_key)) {
+    return (FALSE);
+  }
+  if (!xdr_netnamestr(xdrs, &objp->st_netname)) {
+    return (FALSE);
+  }
+  return (TRUE);
+}
+
+bool_t
+xdr_key_netstres(XDR *xdrs, key_netstres *objp)
+{
+  if (!xdr_keystatus(xdrs, &objp->status)) {
+    return (FALSE);
+  }
+  switch (objp->status) {
+  case KEY_SUCCESS:
+    if (!xdr_key_netstarg(xdrs, &objp->key_netstres_u.knet)) {
+      return (FALSE);
+    }
+    break;
+  default:
+    break;
+  }
+  return (TRUE);
+}

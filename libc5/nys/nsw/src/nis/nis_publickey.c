@@ -51,7 +51,7 @@ int _nis_getpublickey (const char *netname, char *publickey)
 	if ((strlen(netname)+PKTABLE_LEN+strlen(domain)+32) > NIS_MAXNAMELEN)
 		return (0);
 
-	sprintf(buf, "[auth_name=%s, auth_type=DES],%s.%s\0",
+	sprintf(buf, "[auth_name=%s,auth_type=DES],%s.%s",
 		netname, PKTABLE, domain);
 	if (buf[strlen(buf)-1] != '.')
 		strcat(buf, ".");
@@ -102,7 +102,7 @@ int _nis_getsecretkey (const char *netname, char *secretkey, char *passwd)
 	if ((strlen(netname)+PKTABLE_LEN+strlen(domain)+32) > NIS_MAXNAMELEN)
 		return (0);
 
-	sprintf(buf, "[auth_name=\"%s\", auth_type=DES],%s.%s",
+	sprintf(buf, "[auth_name=%s,auth_type=DES],%s.%s",
 		netname, PKTABLE, domain);
 	if (buf[strlen(buf)-1] != '.')
 		strcat(buf, ".");
@@ -128,13 +128,13 @@ int _nis_getsecretkey (const char *netname, char *secretkey, char *passwd)
 		return (0);
 	}
 
-	len = ENTRY_LEN(res->objects.objects_val, 3);
-	strncpy(buf, ENTRY_VAL(res->objects.objects_val, 3), len);
+	len = ENTRY_LEN(res->objects.objects_val, 4);
+	strncpy(buf, ENTRY_VAL(res->objects.objects_val, 4), len);
 	if (!xdecrypt(buf, passwd) !=0) {
 		nis_freeresult(res);
 		return (0);
 	}
-	if (bcmp(buf, buf + HEXKEYBYTES, KEYCHECKSUMSIZE) != 0) {
+	if (bcmp(buf, &(buf[HEXKEYBYTES]), KEYCHECKSUMSIZE) != 0) {
 		secretkey = NULL;
 		nis_freeresult(res);
 		return (0);
