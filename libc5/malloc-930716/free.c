@@ -15,7 +15,7 @@
 
 /* Return memory to the heap. */
 void
-free(void *ptr)
+_free_internal (void *ptr)
 {
     int block, blocks, i, type;
     struct list *prev, *next;
@@ -130,6 +130,29 @@ free(void *ptr)
 	}
 	break;
     }
+}
+
+struct alignlist *_aligned_blocks = NULL;
+
+void
+free(void *ptr)
+{
+  register struct alignlist *l;
+  
+  if (ptr == NULL)
+    return;
+	 
+  for (l = _aligned_blocks; l != NULL; l = l->next)
+  {
+    if (l->aligned == ptr)
+    {
+      l->aligned = NULL;	/* Mark the slot in the list as free.  */
+      ptr = l->exact;
+      break;
+    }
+  }
+
+  _free_internal (ptr);
 }
 
 #include <gnu-stabs.h>

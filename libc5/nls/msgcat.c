@@ -1,5 +1,5 @@
 #if 0
-static char rcsid[] = "@(#)$Id: msgcat.c,v 1.1.1.1 1995/02/18 05:33:23 hjl Exp $";
+static char rcsid[] = "@(#)$Id: msgcat.c,v 1.1.1.1.2.1 1995/03/16 03:45:28 hjl Exp $";
 #endif
 
 /* -*- c++ -*- */
@@ -143,7 +143,7 @@ int type;
 #if OLD_NLS_PATHS
 	    nlspath = "/nlslib/%L/%N.cat:/nlslib/%N/%L";
 #else
-	    nlspath = "/etc/locale/%L/%N.cat:"_PATH_LOCALE"/%L/%N.cat:"_PATH_LOCALE"/%N/%L"
+	    nlspath = "/etc/locale/%L/%N.cat:"_PATH_LOCALE"/%L/%N.cat:"_PATH_LOCALE"/%N/%L:"
 		      "/usr/share/locale/%L/%N.cat:/usr/local/share/locale/%L/%N.cat";
 #endif
 	}

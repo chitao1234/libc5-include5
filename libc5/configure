@@ -378,9 +378,9 @@ done
   echo HOST_BINDIR="${HOST_BINDIR}"
   echo TARGET_ROOTDIR="${TARGET_ROOTDIR}"
   echo ifeq \(\$\(ELF\), true\)
-  echo TARGET_MACHINE="${TARGET_MACHINE}elf"
-  echo else
   echo TARGET_MACHINE="${TARGET_MACHINE}"
+  echo else
+  echo TARGET_MACHINE="${TARGET_MACHINE}aout"
   echo endif
   echo TARGET_OS="${TARGET_OS}"
   echo TARGET_ARCH="${TARGET_ARCH}"

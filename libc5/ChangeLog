@@ -1,3 +1,263 @@
+Wed Mar 15 21:24:01 1995  H.J. Lu (hjl@fudan)
+
+	* version 4.7.0 is released.
+
+	* <netinet.h/tcp.h>: remove symlink and create a normal file
+	  which contains only "#include <netinet.h/ip_tcp.h>".
+
+	* <netinet.h/udp.h>: remove symlink and create a normal file
+	  which contains only "#include <netinet.h/ip_udp.h>".
+
+Wed Mar 15 04:29:38 1995  Swen Thuemmler <swen@uni-paderborn.de>
+
+	* pwd/getpwnam.c: fixes a security hole present in the current
+	  libc code. The bug allowes anyone to become root if you have
+	  the entry +::0:0::: in /etc/passwd, and it allows anyone to
+	  become the user, whose entry is before an entry starting
+	  with a "+" in /etc/passwd
+
+Fri Mar 10 00:24:54 1995  H.J. Lu (hjl@fudan)
+
+	* sysdeps/linux/seteuid.c (seteuid): set errno to EINVAL
+	  and return -1 if euid == 65535.
+
+	* jump/libc.lite/jump.params:
+	* jump/libc/jump.params: bump up to version 4.7.0.
+ 
+	* <_G_config.h>: update version to 4.7.0.
+
+	* README: add a warning.
+
+	* README.nys: add a "make depend" warning.
+
+	* configure: use i486-linux for ELF and i486-linuxaout
+	  for a.out.
+
+	* Makeconfig (LD): add  -m i386linux for a.out.
+	  (CROSS_ROOTDIR): set to $(HOST_ROOTDIR)/$(TARGET_MACHINE).
+	  (TARGET_LIB_DIR):
+	  (TARGET_LIBEXTRA_DIR): set to
+
+		$(TARGET_ROOTDIR)/usr/$(TARGET_MACHINE)/lib.
+
+	* jump/Makefile:
+	* Makefile: remove all ELF, db, libm, curses-bsd4.4 and libbsd
+	  stuff.
+
+	* libbsd/: removed.
+
+	* elf/: removed.
+
+Thu Mar  9 07:35:49 1995  Ulrich Drepper  (drepper@gnu.ai.mit.edu)
+
+	* <rx.h>:
+	* regex/rx.h: add
+
+		#define __need_size_t
+		#include <stddef.h>
+
+
+Mon Mar  6 10:50:57 1995  Mitch DSouza (Mitch.Dsouza@Dubai.Sun.COM)
+
+	* nls/msgcat.c (nlspath): add a missing ':'.
+
+Thu Mar  2 16:21:54 1995  Swen Thuemmler  <swen@linux.uni-paderborn.de>
+
+	* pwd/getpwuid.c: Fixed major bug: getpwuid did not read beyond
+	  the first -@netgroup entry.
+	  Fixed bug: getpwuid did not work correctly if the first
+	  entry in /etc/passwd started with a +.
+	  Fixed bug: getpwuid would segfault, if there was a +-entry.
+
+	* pwd/getpwent.c: Added handling of -@netgroup and -user
+	  entries.
+	  Fixed potential memory leak in nis_cache handling.
+
+	* pwd/getgrgid.c:
+	* pwd/getread.c:
+	* pwd/getpwnam.c:
+	* pwd/getgrent.c:
+	* pwd/pwdread.c: Overwriting of passwd fields revamped.
+	  Now overwriting fields in +@netgroup entries and the general
+	  +:::::: entry is possible.
+	  Attention! This makes the entry +:*:0:0::: invalid, since
+	  it would overwrite the passwd field of every NIS entry
+	  with a '*'.
+
+	* yp/yplib.c: don't print out the "clnttcp_create" error
+	  message
+
+Thu Mar  2 20:05:11 1995  H.J. Lu (hjl@fudan)
+
+	* sysdeps/linux/i386/____sig.S: change popfl to popf for the
+	  new as with the 16 bit support.
+
+Sun Feb 26 14:55:11 1995  Nick Holloway <Nick.Holloway@alfie.demon.co.uk>
+
+	* misc/syslog.c (syslog):  masking the priority with LOG_PRI
+	  before converting to a mask value and comparing with LogMask.
+
+Thu Feb 23 06:57:13 1995  Ulrich Drepper  (drepper@gnu.ai.mit.edu)
+
+	* <huge_val.h>: updated from glibc.
+
+Thu Feb 23 19:41:25 1995  H.J. Lu (hjl@fudan)
+
+	* sysdeps/i386/asm-ops.h (ALIGN): add "\n\t" at the end.
+
+	* <stdlib.h>: don't use "extern __inline" if __STRICT_ANSI__
+	  is defined.
+	  (__gnu_malloc):
+	  (__gnu_calloc): commented out.
+	  (NULL): define it if <stddef.h> fails.
+
+	* <malloc.h> (malloc):
+	  (calloc): always external.
+
+	* malloc/memalign.c (memalign): don't put the node on the
+	  _aligned_blocks list more than once.
+
+	* malloc-930716/malloc.c (malloc):
+	* malloc/malloc.c (malloc): don't return NULL if size == 0.
+	  many codes call malloc (0).
+
+	* malloc-930716/malloc.h (alignlist): defined.
+	  (_aligned_blocks):
+	  (_free_internal): declared.
+
+	* malloc-930716/free.c (_free_internal): old free ().
+	  (free): check _aligned_blocks and
+	  call _free_internal ().
+
+	* malloc-930716/malloc.c:
+	* malloc-930716/realloc.c: call _free_internal () if possible.
+
+	* malloc-930716/memalign.c: new, copied from malloc/memalign.c.
+
+	* malloc-930716/valloc.c: modified, copied from malloc/valloc.c.
+
+	* malloc-930716/Makefile (SRC1S): add memalign.c.
+
+	* jump/libc/jump.funcs:
+	* jump/libc.lite/jump.funcs: enable _memalign and __free_internal.
+
+	* regex/ChangeLog:
+	* regex/ChangeLog.new:
+	* regex/rx.c:
+	* regex/rx.h:
+	* <rx.h>: updated from rx 0.07.1 plus other patches. See
+	  regex/ChangeLog and regex/ChangeLog.new for details.
+
+Sun Feb 19 23:30:52 1995  H.J. Lu (hjl@fudan)
+
+	* regex/ChangeLog.new:
+	* <rx.h>:
+	* regex/rx.h: undo the change of Tue Feb 14 21:50:02
+	  1995 by H.J. Lu (hjl@fudan).
+
+Fri Feb 17 16:33:28 1995  Per Bothner  <bothner@kalessin.cygnus.com>
+
+	* libio/fileops.c (_IO_file_close_it):  Call _IO_file_sync, rather
+	than _IO_do_flush, because we want to adjust the file pointer
+	if reading and not at end (as in SVR4, and as in fflush).
+	Also, make sure to return error indication if sync fails.
+	(_IO_file_sync):  Ignore seek error if it is ESPIPE.
+	(_IO_file_seekoff):  If not readable, do dumb lseek.
+	* iofclose.c (_IO_fclose):  If closing a non-filebuf, return -1
+	if _IO_ERR_SEEN.
+
+	* libio/ChangeLog.new: add new entry.
+
+Tue Feb 14 21:50:02 1995  H.J. Lu (hjl@fudan)
+
+	* <stdlib.h>: don't include it for K&R C.
+	  RAND_MAX: check if defined.
+
+	* <rx.h>:
+	* regex/rx.h: see regex/ChangeLog.new.
+
+	* regex/ChangeLog.new: new change.
+
+	* README: minor addition.
+
+Wed Feb  8 12:32:41 1995  Uwe Ohse (uwe@tirka.gun.de)
+
+	* misc/syslog.c: setlogmask sets LogMask, but vsyslog() doesn't
+	  check LogMask. Instead it uses LOG_MASK(LOG_PRI(pri)), which
+	  is wrong, since LOG_MASK(priority) is defined as
+	  (1<<priority).
+	 
+	  Another problem: closelog() should reset the mask and some
+	  other internal states. If it doesn't, a syslog() after
+	  closelog(), but before another openlog(), behaves
+	  surprisingly.
+
+Mon Feb  6 14:53:11 1995  Ulrich Drepper  (drepper@gnu.ai.mit.edu)
+
+	* <confname.h>: define and check _CONFNAME_H.
+
+	* <math.h>: make some fuctions inline for MC 68000.
+
+	* <sys/syslog.h>: add __attribute__ () for syslog.
+
+	* misc/syslog.c: modified for reentrent.
+
+	* sysdeps/linux/__sysconf.c: add _POSIX2_LOCALEDEF.
+
+Sun Feb  5 19:48:23 1995  H.J. Lu (hjl@fudan)
+
+	* <curses.h>: don't define OK, bool and reg.
+
+	* jump/libc.lite/jump.vars:
+	* jump/libc/jump.vars: add _rx_cache_bound.
+
+Sun Feb  5 10:38:23 1995  H.J. Lu (hjl@fudan)
+
+	* <sys/cdefs.h>: only the new g++ (> 2.6.x) can take
+
+		__attribute__ ((const));
+
+	* <rpc/xdr.h> (__pp, __op): changed due to ANSI C++.
+
+	* <stdlib.h>: update from glibc 1.09 with some minor
+	  modifications/additions.
+
+	* <search.h>: don't include <stdlib.h>.
+	  (__compar_fn_t): define it.
+	  include <stddef.h> for size_t and NULL.
+
+	* misc/tsearch.c: include <stdlib.h>.
+
+	* termcap/version.c: bump up to 1.2.4
+
+Sun Feb  5 09:05:06 1995  Mitch DSouza (Mitch.Dsouza@Dubai.Sun.COM)
+
+	* inet/gethstnmad.c (init_services): call res_init () if
+	  RES_INIT is not set.
+
+Fri Feb  3 12:27:55 1995  Dominik Kubla (dominik.kubla@uni-mainz.de)
+
+	* pwd/getpwuid.c (__netgroup_getpwuid): check a valid passwd
+	  entry.
+
+Tue Jan 24 08:26:32 1995 Alan Cox (A.Cox@swansea.ac.uk)
+
+	* <sys/socketvar.h>:
+	* <net/route.h>:
+	* <netinet/ip_fw.h>:
+	* <netinet/igmp.h>: Some additional include files (relative to
+	  libc 4.6.20) for the newer features and stuff. It adds
+	  netinet/ip_fw.h as per BSD and netinet/igmp.h for the
+	  multicasting. It also inserts a few commonly used things
+	  that could do with include links (sys/socketvar.h,
+	  net/route.h ).
+
+Fri Oct 21 04:33:10 1994  Miquel van Smoorenburg (miquels@drinkel.ow.org)
+
+	* termcap/termcap.c:  an octal number (\123) can never have
+	  more than three digits now.
+	  padding code to also behave OK for speeds > B38400.
+
 Tue Dec 13 21:03:16 1994  H.J. Lu (hjl@fudan)
 
 	* version 4.6.27 is released.

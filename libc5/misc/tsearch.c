@@ -30,6 +30,7 @@ Cambridge, MA 02139, USA.  */
 
 #include <ansidecl.h>
 #include <search.h>
+#include <stdlib.h>
 
 /* This routine is not very bad. It makes many assumptions about
  * the compiler. It assumpts that the first field in node must be

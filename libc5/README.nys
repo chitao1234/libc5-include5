@@ -67,6 +67,10 @@ Once you start using the new NYS libc, the lookup functions no longer go
 thru your /etc/host.conf file. If your lookups fail after you install the new
 NYS'able libc library then this is the reason. You have been warned!!! Instead
 take a look at the files (version numbers of nys may be different)
+"make depend" may fail for this library.
+
+H.J.
+-----
 
 	nys-0.27/nsw/etc/nsswitch.conf
 

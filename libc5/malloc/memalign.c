@@ -50,11 +50,11 @@ memalign (alignment, size)
 	      free (result);
 	      return NULL;
 	    }
+	  l->next = _aligned_blocks;
+	  _aligned_blocks = l;
 	}
       l->exact = result;
       result = l->aligned = (char *) result + alignment - adj;
-      l->next = _aligned_blocks;
-      _aligned_blocks = l;
     }
 
   return result;

@@ -31,6 +31,9 @@ Cambridge, MA 02139, USA.  */
 extern int __yp_check(char **);
 extern struct passwd * __nis_parsepwddata(char *, void *);
 extern struct passwd * __nis_getpwnam(const char *, void *);
+extern struct passwd * __nis_alloc_pwd_args(void);
+extern void __nis_copy_pwd_args(struct passwd *, struct passwd *, int);
+extern void __nis_clear_pwd_args(struct passwd *);
 static struct passwd * __nis_getpwent(int, void *);
 #if USE_NETGROUP
 extern void setnetgrent(const char *);
@@ -43,11 +46,12 @@ static int ypmode = 0;
 static int netgroupmode = 0;
 static int inkeylen;
 static char *inkey = NULL;
+static struct passwd *stored_pwd = NULL;
 #if USE_YP_ALL
 #define NIS_CACHE_TIMEOUT 60
 /*
  * These values should be adjusted to the actual size of the password
- * file to avoid unnessecary mallocs.
+ * file to avoid extra mallocs.
  */
 #define NIS_CACHE_INITIAL_SIZE 64*1024
 #define NIS_CACHE_INCREMENT 16*1024
@@ -64,6 +68,18 @@ static int __nis_store_map(int, char *, int, char *, int, char *);
 static struct passwd *__nis_get_first_cached_entry(void *);
 static struct passwd *__nis_get_next_cached_entry(void *);
 #endif /* USE_YP_ALL */
+/* Structure for remembering -@netgroup and -user members ... */
+#define BLACKLIST_INITIAL_SIZE 512
+#define BLACKLIST_INCREMENT 256
+struct _blacklist
+{
+  char *data;
+  int current;
+  int size;
+};
+static struct _blacklist blacklist = { NULL, 0, 0 };
+static void __blacklist_store_name(char *);
+static int __in_blacklist(char *);
 #endif /* YP */
 
 static FILE *stream = NULL;
@@ -81,6 +97,9 @@ DEFUN_VOID(setpwent)
       free (inkey);
       inkey = NULL;
     }
+  blacklist.current = 0;
+  if (NULL != blacklist.data)
+    blacklist.data[0] = '\0';
 #endif /* YP */
 }
 
@@ -101,6 +120,9 @@ DEFUN_VOID(endpwent)
       free (inkey);
       inkey = NULL;
     }
+  blacklist.current = 0;
+  if (NULL != blacklist.data)
+    blacklist.data[0] = '\0';
 #endif /* YP */
 }
 
@@ -128,53 +150,86 @@ DEFUN_VOID(getpwent)
         return(NULL);
     }
 #ifdef YP
+  if (NULL == stored_pwd)
+      stored_pwd = __nis_alloc_pwd_args();
 #if USE_NETGROUP
   if ( 1 == netgroupmode)
     {
       pwtmp = __netgroup_getpwent(NULL, 0, info);
+      __nis_copy_pwd_args(stored_pwd, pwtmp, 1);
       if (NULL != pwtmp)
         return pwtmp;
+      else
+	{
+	  netgroupmode = 0;
+	  __nis_clear_pwd_args(stored_pwd);
+	}
     }
 #endif /* USE_NETGROUP */
   if ( 1 == ypmode )
     {
       pwtmp = __nis_getpwent(0, info);
+      __nis_copy_pwd_args(stored_pwd, pwtmp, 1);
       if (NULL != pwtmp)
         return pwtmp;
+      else
+	{
+	  ypmode = 0;
+	  __nis_clear_pwd_args(stored_pwd);
+	}
     }
   
   again:
-      /* disable -user entries */
-  do
-    {
-      pwtmp = __pwdread(stream, info);
-    }
-  while(NULL != pwtmp && '-' == pwtmp->pw_name[0]) ;
+  pwtmp = __pwdread(stream, info);
   if (NULL == pwtmp)
     return NULL;
 #if USE_NETGROUP
+      /* Handle -@netgroup entries */
+  if ('-' == pwtmp->pw_name[0]
+      && '@' == pwtmp->pw_name[1]
+      && '\0' != pwtmp->pw_name[2])
+    {
+      pwtmp = __netgroup_getpwent(&pwtmp->pw_name[2], 1, info);
+      while (NULL != pwtmp)
+	{
+	  __blacklist_store_name(pwtmp->pw_name);
+	  pwtmp = __netgroup_getpwent(pwtmp->pw_name, 0, info);
+	}
+      goto again;
+    }
       /* Handle +@netgroup entries */
   if ('+' == pwtmp->pw_name[0]
       && '@' == pwtmp->pw_name[1]
       && '\0' != pwtmp->pw_name[2])
     {
+      __nis_clear_pwd_args(stored_pwd);
+      __nis_copy_pwd_args(pwtmp, stored_pwd, 0);
       netgroupmode = 1;
       pwtmp = __netgroup_getpwent(&pwtmp->pw_name[2], 1, info);
       if (NULL == pwtmp) 
         {
           netgroupmode = 0;
+	  __nis_clear_pwd_args(stored_pwd);
           goto again;
         }
+      __nis_copy_pwd_args(stored_pwd, pwtmp, 1);
     }
 #endif /* USE_NETGROUP */      
+      /* disable -user entries */
+  if ('-' == pwtmp->pw_name[0]
+      && '\0' != pwtmp->pw_name[1])
+    {
+      __blacklist_store_name(&pwtmp->pw_name[1]);
+      goto again;
+    }
       /*
        * Handle +user entries.
-       * Bug: overwriting of pw_passwd field
-       *      not supported (yet). --Swen
        */
-  if ('+' == pwtmp->pw_name[0] && '\0' != pwtmp->pw_name[1])
+  if ('+' == pwtmp->pw_name[0] 
+      && '@' != pwtmp->pw_name[1] 
+      && '\0' != pwtmp->pw_name[1])
     {
-      struct passwd *pwd = pwtmp;
+      __nis_copy_pwd_args(pwtmp, stored_pwd, 0);
       if (NULL == info_nis)
         {
           info_nis = __pwdalloc();
@@ -184,20 +239,19 @@ DEFUN_VOID(getpwent)
       pwtmp = __nis_getpwnam(pwtmp->pw_name + 1, info_nis);
       if (NULL == pwtmp)
         goto again;
-      if (NULL != pwd->pw_gecos && '\0' != *pwd->pw_gecos)
-        pwtmp->pw_gecos = pwd->pw_gecos;
-      if (NULL != pwd->pw_dir && '\0' != *pwd->pw_dir)
-        pwtmp->pw_dir   = pwd->pw_dir  ;
-      if (NULL != pwd->pw_shell && '\0' != *pwd->pw_shell)
-        pwtmp->pw_shell = pwd->pw_shell;
+      __nis_copy_pwd_args(stored_pwd, pwtmp, 1);
     }
   
   if (0 == strcmp(pwtmp->pw_name, "+"))
     {
       ypmode = 1;
+      __nis_clear_pwd_args(stored_pwd);
+      __nis_copy_pwd_args(pwtmp, stored_pwd, 0);
       pwtmp = __nis_getpwent(1, info);
+      __nis_copy_pwd_args(stored_pwd, pwtmp, 1);
     }
-  
+  if (pwtmp && pwtmp->pw_name && __in_blacklist(pwtmp->pw_name))
+    goto again;
   return(pwtmp);
 #else /* !YP */
   return(__pwdread(stream, info));
@@ -223,6 +277,7 @@ __nis_getpwent(int first, void *info)
           if ((time(NULL) - nis_cache.update ) > NIS_CACHE_TIMEOUT )
             {
               struct ypall_callback ypcb;
+	      nis_cache.current = 0;
               ypcb.foreach = __nis_store_map;
               ypcb.data = NULL;
               status = yp_all(nisdomain, "passwd.byname", &ypcb);
@@ -298,11 +353,68 @@ __netgroup_getpwent(const char *netgr, int first, void *info)
     {
       endnetgrent();
       netgroupmode = 0;
+      __nis_clear_pwd_args(stored_pwd);
       return NULL;
     }
   return __nis_getpwnam(user, info);
 }
 #endif /* USE_NETGROUP */
+
+/*
+ * Support routines for remembering -@netgroup and -user entries.
+ * The names are stored in a single string with \n as separator.
+ */
+static void
+__blacklist_store_name(char *name)
+{
+  int namelen;
+  char *tmp;
+  
+  if (__in_blacklist(name))
+    return;   /* no duplicates */
+  
+  namelen = strlen(name);
+  /* first call, setup cache */
+  if (0 == blacklist.size)
+    {
+      blacklist.data = malloc(BLACKLIST_INITIAL_SIZE);
+      if (NULL == blacklist.data)
+	return;
+      blacklist.size = BLACKLIST_INITIAL_SIZE;
+      blacklist.current = 0;
+    }
+  
+  if (blacklist.current + namelen + 1 >= blacklist.size)
+    {
+      tmp = realloc(blacklist.data, blacklist.size + BLACKLIST_INCREMENT);
+      if (NULL == tmp)
+        {
+          free(blacklist.data);
+          blacklist.size = 0;
+          return;
+        }
+      blacklist.size += BLACKLIST_INCREMENT;
+      blacklist.data = tmp;
+    }
+
+  strncpy(blacklist.data + blacklist.current, name, namelen);
+  tmp = blacklist.data + blacklist.current + namelen;
+  *tmp++ = '\n';
+  *tmp = '\0'; 
+  blacklist.current += namelen + 1 ;
+
+  return;
+}
+
+/* returns TRUE if blacklist contains name, else FALSE */
+static int
+__in_blacklist(char *name)
+{
+  if (NULL != blacklist.data)
+    return (NULL != strstr(blacklist.data, name));
+  return 0;
+}
+
 
 #if USE_YP_ALL
 static int

@@ -19,7 +19,7 @@ BASE_CFLAGS := $(BASE_CFLAGS) $(VSCFLAGS)
 DIRS:=
 
 SRC1S  = malloc.c free.c realloc.c calloc.c \
-	valloc.c 
+	valloc.c memalign.c
 SRC2S = cfree.c
 
 SRCS= $(SRC1S) $(SRC2S)

@@ -8,6 +8,8 @@
    WARRANTY OF ANY KIND CONCERNING THE MERCHANTABILITY OF THIS
    SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE. */
 
+#include <sys/cdefs.h>
+
 /* Underlying allocation function; successive calls should return
    contiguous pieces of memory. */
 extern void *(*_morecore)(long);
@@ -84,3 +86,14 @@ extern int _fragblocks[];
 
 /* Free list headers for each fragment size. */
 extern struct list _fraghead[];
+
+/* List of blocks allocated with `memalign' (or `valloc').  */
+struct alignlist
+{ 
+  struct alignlist *next;
+  __ptr_t aligned;	/* The address that memaligned returned.  */
+  __ptr_t exact;	/* The address that malloc returned.  */
+};
+extern struct alignlist *_aligned_blocks;
+
+extern void _free_internal __P ((__ptr_t __ptr));

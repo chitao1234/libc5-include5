@@ -33,6 +33,9 @@ extern int innetgr(const char *, const char *, const char *, const char *);
 extern int __yp_check(char **);
 extern struct passwd * __nis_parsepwddata(char *, void *);
 extern struct passwd * __nis_getpwnam(const char *, void *);
+extern struct passwd * __nis_alloc_pwd_args(void);
+extern void __nis_clear_pwd_args(struct passwd *);
+extern void __nis_copy_pwd_args(struct passwd *, struct passwd *, int);
 #endif
 
 
@@ -42,6 +45,7 @@ DEFUN(getpwnam, (name), register CONST char *name)
 {
 #ifdef YP
   static void *info_nis = NULL;
+  static struct passwd *stored_pwd = NULL;
 #endif
   static PTR info = NULL;
   register FILE *stream;
@@ -59,9 +63,10 @@ DEFUN(getpwnam, (name), register CONST char *name)
     return(NULL);
   while ((p = __pwdread(stream, info)) != NULL)
     {
-      if (!strcmp(p->pw_name, name))
-        break;
 #ifdef YP
+      if (NULL == stored_pwd)
+	stored_pwd = __nis_alloc_pwd_args();
+
           /* Handle -@netgroup entries */
       if ('-' == p->pw_name[0]
           && '@' == p->pw_name[1]
@@ -76,43 +81,45 @@ DEFUN(getpwnam, (name), register CONST char *name)
         {
           if (1 == innetgr(&p->pw_name[2], NULL, name, NULL))
             {
-              p = __nis_getpwnam(name, info) ;
-              break;
+	      __nis_clear_pwd_args(stored_pwd);
+	      __nis_copy_pwd_args(p, stored_pwd, 0);
+	      p = __nis_getpwnam(name, info) ;
+              __nis_copy_pwd_args(stored_pwd, p, 1);
+	      break;
             }
           continue;
         }
         
           /*
            * Handle +user/-user entries.
-           * Bug: overwriting of pw_passwd field
-           * not supported (yet). --Swen
            */
       if (('-' == p->pw_name[0]) && (0 == strcmp(p->pw_name + 1, name)))
         return NULL;
       if (('+' == p->pw_name[0]) && (0 == strcmp(p->pw_name + 1, name)))
         {
-          struct passwd *pwd = p;
-          if (NULL == info_nis)
+	  __nis_clear_pwd_args(stored_pwd);
+	  __nis_copy_pwd_args(p, stored_pwd, 0);
+	  if (NULL == info_nis)
             {
               info_nis = __pwdalloc();
               if (NULL == info_nis)
                 return(NULL);
             }
           p = __nis_getpwnam(name, info_nis);
-          if (NULL != pwd->pw_gecos && '\0' != *pwd->pw_gecos)
-            p->pw_gecos = pwd->pw_gecos;
-          if (NULL != pwd->pw_dir && '\0' != *pwd->pw_dir)
-            p->pw_dir   = pwd->pw_dir  ;
-          if (NULL != pwd->pw_shell && '\0' != *pwd->pw_shell)
-            p->pw_shell = pwd->pw_shell;
+	  __nis_copy_pwd_args(stored_pwd, p, 1);
           break;
         }
       if (0 == strcmp(p->pw_name, "+"))
         {
-          p = __nis_getpwnam(name, info);
+	  __nis_clear_pwd_args(stored_pwd);
+	  __nis_copy_pwd_args(p, stored_pwd, 0);
+	  p = __nis_getpwnam(name, info);
+	  __nis_copy_pwd_args(stored_pwd, p, 1);
           break;
         }
 #endif;
+      if (0 == strcmp(p->pw_name, name))
+        break;
     }
   (void) fclose(stream);
   return(p);

@@ -102,16 +102,16 @@ int
 _IO_file_close_it(fp)
      register _IO_FILE* fp;
 {
-  int status;
+  int sync_status, close_status;
   if (!_IO_file_is_open(fp))
     return EOF;
 
-  _IO_do_flush (fp);
+  sync_status = _IO_file_sync (fp);
 
   _IO_unsave_markers(fp);
 
-  status = fp->_jumps->__close(fp);
-  
+  close_status = fp->_jumps->__close(fp);
+
   /* Free buffer. */
   _IO_setb(fp, NULL, NULL, 0);
   _IO_setg(fp, NULL, NULL, NULL);
@@ -122,7 +122,7 @@ _IO_file_close_it(fp)
   fp->_fileno = EOF;
   fp->_offset = _IO_pos_BAD;
 
-  return status;
+  return close_status ? close_status : sync_status;
 }
 
 void
@@ -371,9 +371,14 @@ _IO_file_sync(fp)
 	delta -= eGptr() - Gbase();
 #endif
       _IO_off_t new_pos = fp->_jumps->__seek(fp, delta, 1);
-      if (new_pos == (_IO_off_t)EOF)
+      if (new_pos != (_IO_off_t)EOF)
+	fp->_IO_read_end = fp->_IO_read_ptr;
+#ifdef ESPIPE
+      else if (errno == ESPIPE)
+	; /* Ignore error from unseekable devices. */
+#endif
+      else
 	return EOF;
-      fp->_IO_read_end = fp->_IO_read_ptr;
     }
   fp->_offset = _IO_pos_BAD;
   /* FIXME: Cleanup - can this be shared? */
@@ -494,6 +499,9 @@ _IO_file_seekoff(fp, offset, mode)
 #ifdef TODO
   _IO_unsave_markers(fp);
 #endif
+
+  if (fp->_flags & _IO_NO_READS)
+    goto dumb;
 
   /* Try to seek to a block boundary, to improve kernel page management. */
   new_offset = offset & ~(fp->_IO_buf_end - fp->_IO_buf_base - 1);

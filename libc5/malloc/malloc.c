@@ -154,8 +154,12 @@ malloc (size)
   register size_t i;
   struct list *next;
 
+  /* Some programs will call malloc (0). We let them pass. */
+#if 0
   if (size == 0)
     return NULL;
+#endif
+
 
   if (__malloc_hook != NULL)
     return (*__malloc_hook) (size);

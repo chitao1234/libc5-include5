@@ -33,7 +33,9 @@ extern void endnetgrent(void);
 extern int getnetgrent(char **, char **, char **);
 extern int innetgr(const char *, const char *, const char *, const char *);
 extern struct passwd * __nis_getpwnam(const char *, void *);
-
+extern struct passwd * __nis_alloc_pwd_args(void);
+extern void __nis_copy_pwd_args(struct passwd *, struct passwd *, int);
+extern void __nis_clear_pwd_args(struct passwd *);
 static struct passwd * __nis_getpwuid(uid_t, void *);
 static struct passwd * __netgroup_getpwuid(const char *, uid_t, void *);
 #endif
@@ -44,6 +46,7 @@ DEFUN(getpwuid, (uid), register uid_t uid)
 {
 #ifdef YP
   static void *info_nis = NULL;
+  static struct passwd *stored_pwd = NULL;
 #endif
   static PTR info = NULL;
   register FILE *stream;
@@ -62,9 +65,10 @@ DEFUN(getpwuid, (uid), register uid_t uid)
 
   while ((p = __pwdread(stream, info)) != NULL)
     {
-      if (p->pw_uid == uid)
-        break;
 #ifdef YP
+      if (NULL == stored_pwd)
+	stored_pwd = __nis_alloc_pwd_args();
+
           /* Handle -@netgroup entries */
       if ('-' == p->pw_name[0]
           && '@' == p->pw_name[1]
@@ -73,7 +77,7 @@ DEFUN(getpwuid, (uid), register uid_t uid)
           p = __netgroup_getpwuid(&p->pw_name[2], uid, info);
           if (NULL != p)
             return NULL;
-          break;
+	  continue;
         }
 
           /* Handle +@netgroup entries */
@@ -81,52 +85,55 @@ DEFUN(getpwuid, (uid), register uid_t uid)
           && '@' == p->pw_name[1]
           && '\0' != p->pw_name[2])
         {
+	  __nis_clear_pwd_args(stored_pwd);
+	  __nis_copy_pwd_args(p, stored_pwd, 0);
           p = __netgroup_getpwuid(&p->pw_name[2], uid, info);
           if (NULL != p)
-            break;
-          continue;
+	    {
+	      __nis_copy_pwd_args(stored_pwd, p, 1);
+	      break;
+	    }
+	  continue;
         }
       
           /*
            * Handle +user/-user entries.
-           * Bug: gets full entry from NIS, overwriting of some fields
-           *      not supported (yet). --Swen
            */
       if ('-' == p->pw_name[0] && '\0' != p->pw_name[1])
         {
           p = __nis_getpwnam(p->pw_name + 1, info);
-          if (p->pw_uid == uid)
+          if (p && p->pw_uid == uid)
             return NULL;
           continue;
         }
       if ('+' == p->pw_name[0] && '\0' != p->pw_name[1])
         {
-          struct passwd *pwd = p;
-          if (NULL == info_nis)
+	  __nis_clear_pwd_args(stored_pwd);
+	  __nis_copy_pwd_args(p, stored_pwd, 0);
+	  if (NULL == info_nis)
             {
               info_nis = __pwdalloc();
               if (NULL == info_nis)
                 return(NULL);
             }
           p = __nis_getpwnam(p->pw_name + 1, info_nis);
-          if (p->pw_uid == uid)
-            {
-              if (NULL != pwd->pw_gecos && '\0' != *pwd->pw_gecos)
-                p->pw_gecos = pwd->pw_gecos;
-              if (NULL != pwd->pw_dir && '\0' != *pwd->pw_dir)
-                p->pw_dir   = pwd->pw_dir  ;
-              if (NULL != pwd->pw_shell && '\0' != *pwd->pw_shell)
-                p->pw_shell = pwd->pw_shell;
-              break;
-            }
-          continue;
-        }
+          if (p && p->pw_uid == uid)
+	    {
+	      __nis_copy_pwd_args(stored_pwd, p, 1);
+	      break;
+	    }
+	}
       if (0 == strcmp(p->pw_name, "+"))
         {
+	  __nis_clear_pwd_args(stored_pwd);
+	  __nis_copy_pwd_args(p, stored_pwd, 0);
           p = __nis_getpwuid(uid, info);
+	  __nis_copy_pwd_args(stored_pwd, p, 1);
           break;
         }
 #endif
+      if (p && p->pw_uid == uid)
+        break;
     }
   (void) fclose(stream);
   return(p);
@@ -186,7 +193,7 @@ __netgroup_getpwuid(const char *netgr, uid_t uid, void *info)
         }
       
       p = __nis_getpwnam(user, info);
-      if (p->pw_uid == uid)
+      if (p && p->pw_uid == uid)
         break;
       }
   endnetgrent();

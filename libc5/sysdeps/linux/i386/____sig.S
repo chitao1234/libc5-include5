@@ -12,7 +12,7 @@ ____sig_restore:
 	popl %eax
 	popl %ecx
 	popl %edx
-	popfl
+	popf
 	ret
 
 ____masksig_restore:
@@ -29,7 +29,7 @@ L3:
 	popl %eax
 	popl %ecx
 	popl %edx
-	popfl
+	popf
 #else
 	addl $4,%esp		# signr
 	call ___sigsetmask	# old blocking
@@ -37,7 +37,7 @@ L3:
 	popl %eax
 	popl %ecx
 	popl %edx
-	popfl
+	popf
 #endif
 	ret
 

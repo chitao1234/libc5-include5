@@ -580,6 +580,8 @@ init_services()
 	}
 
 	service_done = 1;
+	if (!(_res.options & RES_INIT))
+		res_init();
 }
 
 static struct hostent *

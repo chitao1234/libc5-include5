@@ -1,3 +1,8 @@
+This release is for a.out only. It is not tended to compile. I just
+hacked it enough to compile a shared library. You should not use it
+unless absolutely necessary. Please use the ELF version instead if
+all possible.
+
 You should do
 
 configure
@@ -26,6 +31,8 @@ make install.lite	# install the light version of the shared a.out
 			$ library.
 
 Any other switches are used at your own risk :-).
+
+The reentrent C library is built along with the static C library.
 
 Thanks.
 

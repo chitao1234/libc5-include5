@@ -279,7 +279,9 @@ __yp_dobind (char *dom, struct dom_binding **ypdb)
                                &clnt_sock, 0, 0);
       if (NULL == client)
         {
+#if 0
           clnt_pcreateerror ("clnttcp_create");
+#endif
           if (new)
             free (ysd);
           return YPERR_YPBIND;
@@ -349,7 +351,9 @@ __yp_dobind (char *dom, struct dom_binding **ypdb)
                                     tv, &ysd->dom_socket);
   if (NULL == ysd->dom_client)
     {
+#if 0
       clnt_pcreateerror ("clntudp_create");
+#endif
       ysd->dom_vers = -1;
       goto again;
     }
