@@ -3431,15 +3431,15 @@ rx_superset_cons (rx, car, cdr)
     template.car = car;
     template.cdr = cdr;
     template.id = car->id;
-    /* This seems like it might be a kludge, but while hash_store will
-       protect cdr itself it might first allocate hash tables and stuff
-       which might cause it to be garbage collected before it's protected
-       -- [gsstark:19961026.2155EST] */
+    /* While hash_store will protect cdr itself it might first allocate hash
+       tables and stuff which might cause it to be garbage collected before
+       it's protected -- [gsstark:19961026.2155EST] */
     rx_protect_superset (rx, cdr);
     hit = rx_hash_store (&cache->superset_table,
 			 (unsigned long)car ^ car->id ^ (unsigned long)cdr,
 			 (void *)&template,
 			 &cache->superset_hash_rules);
+    rx_release_superset (rx, cdr);
     return (hit
 	    ?  (struct rx_superset *)hit->data
 	    : 0);

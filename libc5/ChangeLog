@@ -10,7 +10,7 @@ Sun Jan  5 13:18:38 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 Sun Jan  5 01:26:54 1997  Greg Stark <gsstark@mit.edu>
 
-	* regex/rx.c: protect cdr.
+	* regex/rx.c: protect and release cdr.
 
 Sat Jan  4 10:46:30 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
