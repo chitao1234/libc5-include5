@@ -25,7 +25,8 @@ ifdef NYS_LIBC
 
 NOBJS=	nis/nis_passwd.o nis/nis_group.o nis/nis_shadow.o nis/nis_hosts.o \
 	nis/nis_services.o nis/nis_rpc.o nis/nis_protocols.o \
-	nis/nis_networks.o nis/nis_ethers.o nis/nis_gshadow.o
+	nis/nis_networks.o nis/nis_ethers.o nis/nis_gshadow.o \
+	nis/nis_publickey.o
 
 OBJS=$(notdir $(NOBJS))
 

@@ -2,6 +2,31 @@ Wed Aug 23 21:34:36 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.8 is released.
 
+Fri Aug 25 14:27:20 1995  Charles Lopes  <tjarls@infm.ulst.ac.uk>
+
+	* rpc/Makefile: don't compile publickey.c if NYS is defined.
+
+	* nys/nsw/src/nsw/Makefile:
+	* nys/nsw/src/files/Makefile:
+	* nys/nsw/src/dbm/Makefile:
+	* nys/nsw/src/dns/Makefile:
+	* nys/nsw/src/yp/Makefile:
+	* nys/nsw/src/nis/Makefile:
+	* nys/nsw/src/compat/Makefile: add ???publickey.o to NOBJS.
+
+	* nys/nsw/src/nsw/publickey.c:
+	* nys/nsw/src/files/publickey.c:
+	* nys/nsw/src/dbm/dmb_publickey.c:
+	* nys/nsw/src/dns/dns_publickey.c:
+	* nys/nsw/src/yp/yp_publickey.c:
+	* nys/nsw/src/nis/nis_publickey.c:
+	* nys/nsw/src/compat/compat_publickey.c: new
+
+	* nys/nsw/src/yp/yp_shadow.c: try finding shadow.byname map before
+	  felling back to passwd.byname.
+
+Wed Aug 23 21:34:36 1995  H.J. Lu (hjl@nynexst.com)
+
 	* <_G_config.h>: change verion to 5.2.8.
 
 	* elf/libc/jump.params: set version to 5.2.8.

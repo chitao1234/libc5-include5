@@ -26,7 +26,8 @@ ifdef NYS_LIBC
 COBJS= compat/compat_passwd.o compat/compat_group.o compat/compat_ethers.o    \
        compat/compat_misc.o compat/compat_hosts.o compat/compat_gshadow.o     \
        compat/compat_networks.o compat/compat_rpc.o compat/compat_protocols.o \
-       compat/compat_services.o compat/compat_shadow.o
+       compat/compat_services.o compat/compat_shadow.o \
+       compat/compat_publickey.o
 
 
 OBJS=$(notdir $(COBJS))

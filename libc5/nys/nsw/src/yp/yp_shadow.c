@@ -43,35 +43,93 @@ static int rewind_flag = 1;
 static char *savekey = NULL;
 static int savekeylen = 0;
 static char *pbuf = NULL;
-
+static char parse_aging;
 
 static struct spwd *pwent_parse(char *str, int len)
 {
     static struct spwd spwd;
-
+    char *cp;
     
     if (Xalloc(&pbuf, len+8) == NULL)
 	return NULL;
-    
+
     strncpy(pbuf, str, len);
     pbuf[len] = '\0';
-    
+
     spwd.sp_namp   = _yp_xstrtok(pbuf, ':');
     if (spwd.sp_namp == NULL)
 	return NULL;
-    
+
     spwd.sp_pwdp = _yp_xstrtok(NULL, ':');
     if (spwd.sp_pwdp == NULL)
 	return NULL;
 
-    spwd.sp_lstchg = -1;
-    spwd.sp_min = -1;
-    spwd.sp_max = -1;
-    spwd.sp_warn = -1;
-    spwd.sp_inact = -1;
-    spwd.sp_expire = -1;
-    spwd.sp_flag = -1;
+    if (parse_aging) {
+	cp = _yp_xstrtok(NULL, ':');
+	if (cp == NULL)
+	    return NULL;
+	if (!isdigit(*cp))
+	    spwd.sp_lstchg = -1;
+	else
+	    spwd.sp_lstchg = atoi(cp);
 
+	cp = _yp_xstrtok(NULL, ':');
+	if (cp == NULL)
+	    return NULL;
+	if (!isdigit(*cp))
+	    spwd.sp_min = -1;
+	else
+	    spwd.sp_min = atoi(cp);
+
+	cp = _yp_xstrtok(NULL, ':');
+	if (cp == NULL)
+	    return NULL;
+	if (!isdigit(*cp))
+	    spwd.sp_max = -1;
+	else
+	    spwd.sp_max = atoi(cp);
+
+	cp = _yp_xstrtok(NULL, ':');
+	if (cp == NULL)
+	    return NULL;
+	if (!isdigit(*cp))
+	    spwd.sp_warn = -1;
+	else
+	    spwd.sp_warn = atoi(cp);
+
+	cp = _yp_xstrtok(NULL, ':');
+	if (cp == NULL)
+	    return NULL;
+	if (!isdigit(*cp))
+	    spwd.sp_inact = -1;
+	else
+	    spwd.sp_inact = atoi(cp);
+
+	cp = _yp_xstrtok(NULL, ':');
+	if (cp == NULL)
+	    return NULL;
+	if (!isdigit(*cp))
+	    spwd.sp_expire = -1;
+	else
+	    spwd.sp_expire = atoi(cp);
+
+	cp = _yp_xstrtok(NULL, ':');
+	if (cp == NULL)
+	    return NULL;
+	if (!isdigit(*cp))
+	    spwd.sp_flag = -1;
+	else
+	    spwd.sp_flag = atoi(cp);
+    } else
+    {
+	spwd.sp_lstchg = -1;
+	spwd.sp_min = -1;
+	spwd.sp_max = -1;
+	spwd.sp_warn = -1;
+	spwd.sp_inact = -1;
+	spwd.sp_expire = -1;
+	spwd.sp_flag = -1;
+    }
     return &spwd;
 }
 
@@ -106,9 +164,14 @@ struct spwd *_yp_getspent(void)
     int keylen;
 
 
-    map = _ypopts_getmd("passwd", ".byname", &domain);
+    map = _ypopts_getmd("shadow", ".byname", &domain);
     if (map == NULL)
-	return NULL;
+    {
+	map = _ypopts_getmd("passwd", ".byname", &domain);
+	if (map == NULL)
+	    return NULL;
+	parse_aging=0;
+    } else parse_aging=1;
 
     pw = NULL;
     
@@ -176,9 +239,14 @@ struct spwd *_yp_getspnam(const char *name)
     char *result;
     int len;
 
-    map = _ypopts_getmd("passwd", ".byname", &domain);
+    map = _ypopts_getmd("shadow", ".byname", &domain);
     if (map == NULL)
-	return NULL;
+    {
+	map = _ypopts_getmd("passwd", ".byname", &domain);
+	if (map == NULL)
+	    return NULL;
+	parse_aging=0;
+    } else parse_aging=1;
 
     pw = NULL;
     if (yp_match(domain, map, name, strlen(name), &result, &len) == 0)

@@ -25,7 +25,8 @@ ifdef NYS_LIBC
 
 BOBJS=	dbm/dbm_passwd.o dbm/dbm_group.o dbm/dbm_shadow.o dbm/dbm_hosts.o \
 	dbm/dbm_services.o dbm/dbm_rpc.o dbm/dbm_protocols.o \
-	dbm/dbm_networks.o dbm/dbm_ethers.o dbm/dbm_gshadow.o
+	dbm/dbm_networks.o dbm/dbm_ethers.o dbm/dbm_gshadow.o \
+	dbm/dbm_publickey.o
 
 OBJS=$(notdir $(BOBJS))
 

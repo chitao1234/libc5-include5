@@ -25,7 +25,8 @@ ifdef NYS_LIBC
 
 DOBJS=	dns/dns_passwd.o dns/dns_group.o dns/dns_shadow.o dns/dns_hosts.o \
 	dns/dns_services.o dns/dns_rpc.o dns/dns_protocols.o \
-	dns/dns_networks.o dns/dns_ethers.o dns/dns_gshadow.o
+	dns/dns_networks.o dns/dns_ethers.o dns/dns_gshadow.o \
+	dns/dns_publickey.o
 
 OBJS=$(notdir $(DOBJS))
 

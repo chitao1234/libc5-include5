@@ -25,7 +25,8 @@ ifdef NYS_LIBC
 
 WOBJS=	nsw/nsw_passwd.o nsw/nsw_group.o nsw/nsw_shadow.o nsw/nsw_hosts.o \
 	nsw/nsw_services.o nsw/nsw_rpc.o nsw/nsw_protocols.o \
-	nsw/nsw_networks.o nsw/nsw_ethers.o nsw/nsw_gshadow.o
+	nsw/nsw_networks.o nsw/nsw_ethers.o nsw/nsw_gshadow.o \
+	nsw/nsw_publickey.o
 
 OBJS=$(notdir $(WOBJS))
 

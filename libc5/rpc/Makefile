@@ -18,7 +18,7 @@ BASE_CFLAGS:= $(BASE_CFLAGS) $(VSCFLAGS)
 DIRS:=
 
 SRCS = 	auth_des.c authdes_prot.c key_call.c key_prot.c netname.c \
-	svcauth_des.c openchild.c rtime.c publickey.c xcrypt.c \
+	svcauth_des.c openchild.c rtime.c xcrypt.c \
 	auth_none.c auth_unix.c auth_prot.c \
 	clnt_generic.c clnt_perror.c clnt_raw.c clnt_simple.c \
 	clnt_tcp.c clnt_udp.c rpc_dtblsz.c get_myaddr.c \
@@ -34,7 +34,7 @@ HDRS =	key_prot.h auth_des.h \
 	pmap_rmt.h rpc.h rpc_msg.h svc.h svc_auth.h types.h xdr.h
 
 ifneq ($(NYS),true)
-SRCS+=getrpcent.c
+SRCS+=getrpcent.c publickey.c
 endif
 
 ASMS= $(SRCS:.c=.s)

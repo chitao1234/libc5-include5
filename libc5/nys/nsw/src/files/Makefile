@@ -25,7 +25,8 @@ ifdef NYS_LIBC
 
 FOBJS=	files/ethers.o files/hosts.o files/networks.o files/services.o \
 	files/services.o files/rpc.o files/shadow.o files/passwd.o \
-	files/group.o files/misc.o files/protocols.o files/gshadow.o
+	files/group.o files/misc.o files/protocols.o files/gshadow.o \
+	files/publickey.o
 
 OBJS=$(notdir $(FOBJS))
 

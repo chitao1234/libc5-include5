@@ -25,7 +25,8 @@ ifdef NYS_LIBC
 
 YOBJS=	yp/yp_passwd.o yp/yp_group.o yp/yp_shadow.o yp/yp_hosts.o \
 	yp/yp_services.o yp/yp_rpc.o yp/yp_protocols.o \
-	yp/yp_networks.o yp/yp_ethers.o yp/yp_misc.o yp/yp_gshadow.o
+	yp/yp_networks.o yp/yp_ethers.o yp/yp_misc.o yp/yp_gshadow.o \
+	yp/yp_publickey.o
 
 OBJS=$(notdir $(YOBJS))
 
