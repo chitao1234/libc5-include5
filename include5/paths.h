@@ -43,7 +43,7 @@
 #endif
 
 /* Default search path. */
-#define	_PATH_DEFPATH		"/usr/local/bin:/usr/bin:/bin:."
+#define	_PATH_DEFPATH		"/usr/local/bin:/usr/bin:/bin"
 #define _PATH_DEFPATH_ROOT	"/sbin:/bin:/usr/sbin:/usr/bin"
 
 #define	_PATH_BSHELL	"/bin/sh"

@@ -1,8 +1,17 @@
 Hi, Gals and Guys,
 
-I have modified the NIS support in glibc. Please get the latst
-ypclients at where you get this C library. Please test NIS programs
-as much as you can. Thanks.
+From libc 5.4.24 on, putenv () is changed. You have to compile
+dvips/xdvi with -DSMART_PUTENV. Otherwise they won't work. Please
+see kpathsea/xputenv.c in those packages for details.
+
+I have modified the NIS support in libc, which is not compatible
+with the previous version, but is compatible with SunOS, Solaris, ...
+except for those brain dead xxxBSD. Please make sure you have the
+same ypclients as the one at where you get this C library. Otherwise
+your NIS won't work with the modified NIS code in this libc. If you
+use a different yp client other than those in my YP clients package,
+you may need a patch. Please send me a note and I will fix it for
+you as soon as possible.
 
 There is a NYS bug. If a service is not available, the some NIS/NIS+
 routines will give back a NULL pointer, but the other functions expect a
