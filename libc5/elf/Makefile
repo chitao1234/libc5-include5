@@ -24,10 +24,8 @@ ifeq ($(ELF),true)
 #	  $(MAKE) -C d-link lib;
 
 LIBGCC=$(ELF_SHARED_DIR)/libgcc.a
-ifeq ($(OLD_GCC),true)
 lib::
 	  $(MAKE) -C crt crt
-endif
 
 lib::
 	for l in $(BUILD_ELFLIBS); do \

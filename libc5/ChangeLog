@@ -6,6 +6,10 @@
 
 	* release.libc: update.
 
+Mon May  4 16:48:25 1998  H.J. Lu  (hjl@gnu.org)
+
+	* elf/Makefile (lib): Remove OLD_GCC.
+
 Mon May  4 08:02:12 1998  H.J. Lu  (hjl@gnu.org)
 
 	* inet/inet_addr.c (inet_addr): Use strtoul and check overflow.
