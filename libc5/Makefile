@@ -11,9 +11,9 @@ NYS_DIR_SUFFIX=-nys
 endif
 
 #
-ifeq ($(OLD_GCC),true)
+#ifeq ($(OLD_GCC),true)
 LIBGCC=gcc
-endif
+#endif
 
 DEPEND_DIRS= assert bsd cvt ctype des dirent \
 	grp inet io libio locale login malloc math misc \

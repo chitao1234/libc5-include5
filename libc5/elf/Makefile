@@ -23,8 +23,8 @@ ifeq ($(ELF),true)
 #lib::
 #	  $(MAKE) -C d-link lib;
 
-ifeq ($(OLD_GCC),true)
 LIBGCC=$(ELF_SHARED_DIR)/libgcc.a
+ifeq ($(OLD_GCC),true)
 lib::
 	  $(MAKE) -C crt crt
 endif

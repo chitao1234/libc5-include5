@@ -48,7 +48,6 @@ _IO_fscanf(fp, format, va_alist) _IO_FILE *fp; char *format; va_dcl
 {
   int ret;
   va_list args;
-  CHECK_FILE(fp, EOF);
   _IO_va_start(args, format);
 #ifdef _LIBPTHREAD
   flockfile (fp);

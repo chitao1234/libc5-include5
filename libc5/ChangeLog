@@ -1,3 +1,31 @@
+Sun Dec 14 13:42:53 1997  H.J. Lu  (hjl@gnu.org)
+
+	* version 5.4.42 is released.
+
+	* <_G_config.h>: change version to 5.4.42.
+
+	* elf/libc/jump.params: set version to 5.4.42.
+
+	* release.libc: update.
+
+Fri Dec 12 07:43:37 1997  H.J. Lu  (hjl@gnu.org)
+
+	* libio/iofprintf.c (_IO_fprintf): remove the redundant
+	CHECK_FILE.
+	* libio/iofscanf.c (_IO_fscanf): Ditto.
+
+Thu Dec 11 08:34:31 1997  H.J. Lu  (hjl@gnu.org)
+
+	* libio/iofclose.c (_IO_fclose): Always report the error.
+	
+Wed Dec  3 11:11:46 1997  H.J. Lu  (hjl@gnu.org)
+
+	* Makefile (LIBGCC): Always define regardless of OLD_GCC since
+	some existing binaries may need some symbols in libc.so.
+	* elf/Makefile (LIBGCC): Ditto.
+
+	* README: Update.
+
 Fri Nov 21 18:54:15 1997  H.J. Lu  (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.41 is released.
