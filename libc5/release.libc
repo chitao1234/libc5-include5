@@ -7,52 +7,22 @@ libc.so.5.4.7 if you want.
 Due to the new, improved locale, the Linux C library 5.4.7 is binary
 compatible with libc 5.3.12 but not vice versa. The binaries
 compiled/linked with libc.so.5.4.7 may not run with libc.so.5.3.12.
+You may need to regenerate locale files for the new locale in libc
+5.4.7 if you use locales other tha C/POSIX which are the defaults.
 
 There are many security bug fixes. Please consult ChangeLog for
 details. Please let me know if there are more security bugs remains.
 
-The new locale may work now.
-
-1. The .rhosts bug is fixed.
-2. A bunch of IEEE Std 1003.1b-1993 functions are added.
-3. nanosleep () is commented out in sysdeps/pthreads/mit/sleep.c due to
-   the conflict with IEEE Std 1003.1b-1993.
-4. libieee.a is removed. The default is IEEE now.
-5. If OLD_GCC is not set to "true", libgcc, crtbegin[S]/crtend[S].o
-   will be removed from the Linux C library and you need to use the
-   ones compiled from the next gcc source.
-6. I used a new malloc from Doug Lea. It seems better than the one
-   currently used in libc. You can set MALLOC to malloc-930716
-   to use the GNU malloc.
-7. I used the Linux kernel 1.99.10 to compile this C library. The MIT
-   pthread part may not compile with other kernels since struct
-   timespec in linux/include/linux/time.h in the kernel keeps changing.
-   You can remove pthreads from DIRS in libc/sysdeps/Makefile to
-   avoid building the MIT pthread kernel.
-
-I put some of my patches for other packages at:
-
-	ftp://ftp.cviog.uga.edu/fixes
-
-This is the beta release of the Linux C library 5.4.7. Please read
+This is the public release of the Linux C library 5.4.7. Please read
 the ChangeLog for details regarding changes/bug fixes.
 
 DISTRIBUTION SITES:
 
 The primary FTP sites for the compiler/C library are:
 
-*	ftp://tsx-11.mit.edu/pub/linux/packages/GCC/private/tofu
-*	ftp://sunsite.unc.edu/pub/Linux/GCC/private/tofu
+*	ftp://tsx-11.mit.edu/pub/linux/packages/GCC
+*	ftp://sunsite.unc.edu/pub/Linux/GCC
 
-The secondary FTP sites are:
-
-*	ftp://linux.nrao.edu/pub/linux/packages/GCC_private/tofu
-*	ftp://i44ftp.info.uni-karlsruhe.de/pub/linux/libc/private/dontuse
-*	ftp://ftp.ctd.comsat.com/pub/linux/private/GCC
- 
-Due to the slow link, secondary ftp sites may not be updated as quickly
-as the primaries.
- 
 DISTRIBUTION FILES:
 
 1.	libc-5.4.7.bin.tar.gz
@@ -222,7 +192,7 @@ ELF documentation:
 
 H.J.
 hjl@gnu.ai.mit.edu
-09/25/96
+09/30/96
 ----
 RCS file: /home/cvs/gnu/make/dir.c,v
 retrieving revision 1.1.1.1
