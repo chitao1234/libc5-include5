@@ -37,18 +37,15 @@ DEFUN(_IO_fopen, (filename, mode),
     return NULL;
   _IO_init(&fp->file, 0);
   _IO_JUMPS(&fp->file) = &_IO_file_jumps;
-  __libc_lock_lock (__libc_libio_lock);
   _IO_file_init(&fp->file);
 #if  !_IO_UNIFIED_JUMPTABLES
   fp->vtable = NULL;
 #endif
   if (_IO_file_fopen(&fp->file, filename, mode) != NULL)
   {
-	__libc_lock_unlock (__libc_libio_lock);
         return (_IO_FILE*)fp;
   }
   _IO_un_link(&fp->file);
-  __libc_lock_unlock (__libc_libio_lock);
   free (fp);
   return NULL;
 }

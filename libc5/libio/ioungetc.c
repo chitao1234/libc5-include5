@@ -31,9 +31,7 @@ DEFUN(_IO_ungetc, (c, fp),
   CHECK_FILE(fp, EOF);
   if (c == EOF)
     return EOF;
-  flockfile (fp);
   c = _IO_sputbackc(fp, (unsigned char)c);
-  funlockfile (fp);
   return c;
 }
 

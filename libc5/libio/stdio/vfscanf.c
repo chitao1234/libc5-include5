@@ -31,10 +31,21 @@ vfscanf(fp, format, args)
      const char *format;
      _IO_va_list args;
 {
+#ifdef _LIBPTHREAD
   int ret;
   CHECK_FILE(fp, EOF);
   flockfile (fp);
   ret = _IO_vfscanf(fp, format, args, NULL);
   funlockfile (fp);
   return ret;
+#else
+  CHECK_FILE(fp, EOF);
+  return _IO_vfscanf(fp, format, args, NULL);
+#endif
 }
+
+#ifndef _LIBPTHREAD
+#ifdef __ELF__
+#pragma weak vfscanf
+#endif
+#endif

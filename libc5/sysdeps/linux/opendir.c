@@ -32,11 +32,16 @@ static inline
 _syscall3(int,fcntl,int,fd,int,cmd,long,args)
 #endif
 
+#ifdef __ELF__
+#pragma weak opendir = __libc_opendir
+#endif
+
 /*
  * opendir just makes an open() call - it return NULL if it fails
  * (open sets errno), otherwise it returns a DIR * pointer.
  */
-DIR * opendir(const char * name)
+DIR *
+__libc_opendir(const char * name)
 {
   int fd;
   struct stat statbuf;
@@ -87,7 +92,6 @@ DIR * opendir(const char * name)
   }
 #endif
 
-  ptr->dd_lock = __pthread_mutex_malloc (0);
   ptr->dd_max = statbuf.st_blksize;
   if (ptr->dd_max < 512)
       ptr->dd_max = 512;

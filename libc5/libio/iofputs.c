@@ -31,13 +31,10 @@ DEFUN(_IO_fputs, (str, fp),
 {
   _IO_size_t len = strlen(str);
   CHECK_FILE(fp, EOF);
-  flockfile (fp);
   if (_IO_sputn(fp, str, len) != len)
   {
-    funlockfile (fp);
     return EOF;
   }
-  funlockfile (fp);
   return 1;
 }
 

@@ -33,9 +33,7 @@ DEFUN(_IO_fread, (buf, size, count, fp),
   CHECK_FILE(fp, 0);
   if (bytes_requested == 0)
     return 0;
-  flockfile (fp);
   bytes_read = _IO_sgetn(fp, (char *)buf, bytes_requested);
-  funlockfile (fp);
   return bytes_requested == bytes_read ? count : bytes_read / size;
 }
 

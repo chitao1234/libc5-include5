@@ -7,10 +7,20 @@ fseek(fp, offset, whence)
      long int offset;
      int whence;
 {
-  int ret;
+#ifdef _LIBPTHREAD
   CHECK_FILE(fp, -1);
   flockfile (fp);
-  ret = _IO_fseek(fp, offset, whence);
+  whence = _IO_fseek (fp, offset, whence);
   funlockfile (fp);
-  return ret;
+  return whence;
+#else
+  CHECK_FILE(fp, -1);
+  return _IO_fseek(fp, offset, whence);
+#endif
 }
+
+#ifndef _LIBPTHREAD
+#ifdef __ELF__
+#pragma weak fseek
+#endif
+#endif

@@ -54,11 +54,10 @@ Cambridge, MA 02139, USA.  */
     {									      \
       /* Check file argument for consistence.  */			      \
       CHECK_FILE (s, -1);						      \
-      flockfile (s);							      \
       if (s->_flags & _IO_NO_WRITES || format == NULL)			      \
 	{								      \
 	  MAYBE_SET_EINVAL;						      \
-	  goto error;							      \
+	  return -1;							      \
 	}								      \
     } while (0)
 #define UNBUFFERED_P(s)	((s)->_IO_file_flags & _IO_UNBUFFERED)
@@ -78,12 +77,12 @@ ssize_t __printf_pad __P ((FILE *, char pad, int n));
       if (!__validfp(s) || !s->__mode.__write || format == NULL)	      \
 	{								      \
 	  errno = EINVAL;						      \
-	  goto error;							      \
+	  return -1;							      \
 	}								      \
       if (!s->__seen)							      \
 	{								      \
 	  if (__flshfp (s, EOF) == EOF)					      \
-	    goto error;							      \
+	    return -1;							      \
 	}								      \
     } while (0)
 #define UNBUFFERED_P(s)	((s)->__buffer == NULL)
@@ -95,7 +94,7 @@ ssize_t __printf_pad __P ((FILE *, char pad, int n));
     {									      \
       register const int outc = (x);					      \
       if (PUTC (outc, s) == EOF)						      \
-	goto error;							      \
+	return -1;							      \
       else								      \
 	++done;								      \
     } while (0)
@@ -106,7 +105,7 @@ ssize_t __printf_pad __P ((FILE *, char pad, int n));
       if (len > 20)							      \
 	{								      \
 	  if (PUT (s, string, len) != len)				      \
-	    goto error;							      \
+	    return -1;							      \
 	  done += len;							      \
 	}								      \
       else								      \
@@ -189,13 +188,9 @@ vfprintf (s, format, ap)
   ARGCHECK (s, format);
 
   if (UNBUFFERED_P (s))
-  {
-    funlockfile (s);
-
     /* Use a helper function which will allocate a local temporary buffer
        for the stream and then call us again.  */
     return buffered_vfprintf (s, format, ap);
-  }
 
   /* Reset multibyte characters to their initial state.  */
   (void) mblen ((char *) NULL, 0);
@@ -377,7 +372,7 @@ vfprintf (s, format, ap)
 
 	  /* If error occured don't do any further work.  */
 	  if (function_done < 0)
-	    goto error;
+	    return -1;
 
 	  done += function_done;
 	}
@@ -652,12 +647,7 @@ vfprintf (s, format, ap)
       outstring (specs[cnt].fmt, specs[cnt].next_fmt - specs[cnt].fmt);
     }
 
-  funlockfile (s);
   return done;
-
-error:
-  funlockfile (s);
-  return -1;
 }
 
 
@@ -713,9 +703,6 @@ printf_unknown (s, info, args)
   outchar (info->spec);
 
   return done;
-
-error:
-  return -1;
 }
 
 /* Group the digits according to the grouping rules of the current locale.
@@ -837,18 +824,13 @@ buffered_vfprintf (s, format, args)
   /* Now print to helper instead.  */
   result = _IO_vfprintf (hp, format, args);
 
-  flockfile (s);
   /* Now flush anything from the helper to the S. */
   if ((to_flush = hp->_IO_write_ptr - hp->_IO_write_base) > 0)
     {
       if (_IO_sputn (s, hp->_IO_write_base, to_flush) != to_flush)
-      {
-	funlockfile (s);
 	return -1;
-      }
     }
 
-  funlockfile (s);
   return result;
 }
 

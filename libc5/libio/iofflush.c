@@ -24,6 +24,10 @@ the executable file might be covered by the GNU General Public License. */
 
 #include "libioP.h"
 
+#ifdef _LIBPTHREAD
+#define _IO_fflush fflush
+#endif
+
 int
 DEFUN(_IO_fflush, (fp),
       register _IO_FILE *fp)
@@ -31,23 +35,33 @@ DEFUN(_IO_fflush, (fp),
   int result;
   if (fp == NULL)
   {
+#ifdef _LIBPTHREAD
     __libc_lock_lock (__libc_libio_lock);
+#endif
     result = _IO_flush_all();
+#ifdef _LIBPTHREAD
     __libc_lock_unlock (__libc_libio_lock);
+#endif
   }
   else
     {
       CHECK_FILE(fp, EOF);
+#ifdef _LIBPTHREAD
       flockfile (fp); 
+#endif
       result = _IO_SYNC (fp) ? EOF : 0;
+#ifdef _LIBPTHREAD
       funlockfile (fp); 
+#endif
     }
   return result;
 }
 
+#ifndef _LIBPTHREAD
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)
 #include <gnu-stabs.h>
 #ifdef weak_alias
 weak_alias (_IO_fflush, fflush);
+#endif
 #endif
 #endif

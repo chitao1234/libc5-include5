@@ -30,6 +30,10 @@ the executable file might be covered by the GNU General Public License. */
 #include <varargs.h>
 #endif
 
+#ifdef _LIBPTHREAD
+#define _IO_scanf scanf
+#endif
+
 int
 _IO_scanf
 #ifdef __STDC__
@@ -41,16 +45,22 @@ _IO_scanf
   int ret;
   va_list args;
   _IO_va_start(args, format);
+#ifdef _LIBPTHREAD
   flockfile (_IO_stdin);
+#endif
   ret = _IO_vfscanf(_IO_stdin, format, args, NULL);
+#ifdef _LIBPTHREAD
   funlockfile (_IO_stdin);
+#endif
   va_end(args);
   return ret;
 }
 
+#ifndef _LIBPTHREAD
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)
 #include <gnu-stabs.h>
 #ifdef weak_alias
 weak_alias (_IO_scanf, scanf);
+#endif
 #endif
 #endif

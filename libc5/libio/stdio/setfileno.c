@@ -12,8 +12,18 @@ setfileno(fp, fd)
      int fd;
 {
   CHECK_FILE(fp, );
+#ifdef _LIBPTHREAD
   flockfile (fp);
+#endif
   if ((fp->_flags & _IO_IS_FILEBUF) != 0)
     fp->_fileno = fd;
+#ifdef _LIBPTHREAD
   funlockfile (fp);
+#endif
 }
+
+#ifndef _LIBPTHREAD
+#ifdef __ELF__
+#pragma weak setfileno
+#endif
+#endif

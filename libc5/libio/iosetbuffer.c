@@ -29,12 +29,10 @@ DEFUN(_IO_setbuffer, (fp, buf, size),
       _IO_FILE *fp AND char *buf AND _IO_size_t size)
 {
   CHECK_FILE(fp, );
-  flockfile (fp);
   fp->_flags &= ~_IO_LINE_BUF;
   if (!buf)
     size = 0;
   (void) _IO_SETBUF (fp, buf, size);
-  funlockfile (fp);
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)

@@ -13,14 +13,18 @@ static inline
 _syscall3(off_t,lseek,int,fildes,off_t,offset,int,origin)
 #endif
 
-void seekdir(DIR * dir, off_t offset)
+#ifdef __ELF__
+#pragma weak seekdir = __libc_seekdir
+#endif
+
+void
+__libc_seekdir(DIR * dir, off_t offset)
 {
   if (!dir) {
     errno = EBADF;
     return;
   }
 
-  pthread_mutex_lock (dir->dd_lock);
 #if 0
   switch (dir->dd_getdents)
   {
@@ -39,5 +43,4 @@ void seekdir(DIR * dir, off_t offset)
   dir->dd_nextoff = lseek(dir->dd_fd, offset, SEEK_SET);
   dir->dd_size = dir->dd_nextloc = 0;
 #endif
-  pthread_mutex_unlock (dir->dd_lock);
 }

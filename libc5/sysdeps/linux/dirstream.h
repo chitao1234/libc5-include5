@@ -65,4 +65,23 @@ struct DIR {
   pthread_mutex_t *dd_lock;
 };				/* stream data from opendir() */
 
+#ifdef __ELF__
+extern DIR *__libc_opendir __P ((__const char *__name));
+extern int __libc_closedir __P ((DIR * __dirp));
+extern struct dirent *__libc_readdir __P ((DIR * __dirp));
+extern void __libc_rewinddir __P ((DIR * __dirp));
+extern void __libc_seekdir __P ((DIR * __dirp, __off_t __pos));
+extern __off_t __libc_telldir __P ((DIR * __dirp));
+extern int __libc_readdir_r __P((DIR *__dirp, struct dirent *__entry,
+	struct dirent **__result));
+#else
+#define  __libc_opendir opendir
+#define  __libc_closedir closedir
+#define  __libc_rewinddir rewinddir
+#define  __libc_seekdir seekdir
+#define  __libc_telldir telldir
+#define  __libc_readdir readdir
+#define  __libc_readdir_r readdir_r
+#endif
+
 #endif /* dirent.h  */

@@ -30,10 +30,8 @@ DEFUN(_IO_fsetpos, (fp, posp),
       _IO_FILE* fp AND const _IO_fpos_t *posp)
 {
   CHECK_FILE(fp, EOF);
-  flockfile (fp);
   if (_IO_seekpos(fp, *posp, _IOS_INPUT|_IOS_OUTPUT) == _IO_pos_BAD)
     {
-      funlockfile (fp);
       /*ANSI explicily requires setting errno to a positive value on failure.*/
 #ifdef EIO
       if (errno == 0)
@@ -41,7 +39,6 @@ DEFUN(_IO_fsetpos, (fp, posp),
 #endif
       return EOF;
     }
-  funlockfile (fp);
   return 0;
 }
 

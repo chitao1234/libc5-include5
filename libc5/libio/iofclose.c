@@ -27,21 +27,31 @@ the executable file might be covered by the GNU General Public License. */
 #include <stdlib.h>
 #endif
 
+#ifdef _LIBPTHREAD
+#define _IO_fclose fclose
+#endif
+
 int
 DEFUN(_IO_fclose, (fp),
       register _IO_FILE *fp)
 {
   int status;
   CHECK_FILE(fp, EOF);
+#ifdef _LIBPTHREAD
+  /* Wait for other threads to finish. */
   flockfile (fp);
+  /* Other threads which are waiting on it will get screwed. */
+  funlockfile (fp);
   __libc_lock_lock (__libc_libio_lock);
+#endif
   if (fp->_IO_file_flags & _IO_IS_FILEBUF)
     status = _IO_file_close_it(fp);
   else
     status = fp->_flags & _IO_ERR_SEEN ? -1 : 0;
   _IO_FINISH (fp);
+#ifdef _LIBPTHREAD
   __libc_lock_unlock (__libc_libio_lock);
-  funlockfile (fp);
+#endif
   if (fp != _IO_stdin && fp != _IO_stdout && fp != _IO_stderr)
     {
       free(fp);
@@ -50,9 +60,11 @@ DEFUN(_IO_fclose, (fp),
   return status;
 }
 
+#ifndef _LIBPTHREAD
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)
 #include <gnu-stabs.h>
 #ifdef weak_alias
 weak_alias (_IO_fclose, fclose);
+#endif
 #endif
 #endif

@@ -32,18 +32,15 @@ DEFUN(_IO_ftell, (fp),
 {
   _IO_pos_t pos;
   CHECK_FILE(fp, -1L);
-  flockfile (fp);
   pos = _IO_seekoff(fp, 0, _IO_seek_cur, 0);
   if (pos == _IO_pos_BAD)
     {
-      funlockfile (fp);
 #ifdef EIO
       if (errno == 0)
 	errno = EIO;
 #endif
       return -1L;
     }
-  funlockfile (fp);
   return _IO_pos_as_off(pos);
 }
 

@@ -1,3 +1,82 @@
+	* <_G_config.h>: change verion to 5.2.6.
+
+	* elf/libc/jump.params: set version to 5.2.6.
+
+	* sysdeps/linux/pthread_stubs.c (__libc_malloc_lock):
+	  (__pthread_mutex_malloc):
+	  (__pthread_mutex_free): commented out.
+
+	* sysdeps/pthreads/linux/Makefile (SRC1S): remove malloc.c. add
+	  closedir.c dirent.c.
+	  (BASE_CFLAGS): add -D_LIBPTHREAD.
+
+	* sysdeps/pthreads/linux/dirent.c: new.
+
+	* sysdeps/linux/closedir.c: use __libc_xxx.
+	  make xxx as a weak alias of __libc_xxx.
+	  check _LIBPTHREAD.
+
+	* sysdeps/linux/opendir.c:
+	* sysdeps/linux/rewinddir.c:
+	* sysdeps/linux/seekdir.c:
+	* sysdeps/linux/telldir.c:
+	* sysdeps/linux/i386/readdir.c:
+	* sysdeps/linux/i386/readdir_r.c: remove lock.
+	  use __libc_xxx.
+	  make xxx as a weak alias of __libc_xxx.
+
+	* sysdeps/linux/dirstream.h: declare __libc_xxx.
+
+	* sysdeps/pthreads/linux/malloc.c: removed.
+
+	* sysdeps/pthreads/Makefile (DIRS): add malloc libio.
+
+	* sysdeps/pthreads/libio/Makefile: new.
+
+	* sysdeps/pthreads/libio/stdio.c: new.
+
+	* libio/iofdopen.c:
+	* libio/iofopen.c:
+	* libio/iopopen.c:
+	* libio/iofgetpos.c:
+	* libio/iofgets.c:
+	* libio/iofputs.c:
+	* libio/iofread.c:
+	* libio/iofsetpos.c:
+	* libio/ioftell.c:
+	* libio/iofwrite.c:
+	* libio/iogetdelim.c:
+	* libio/iogets.c:
+	* libio/ioputs.c:
+	* libio/iosetbuffer.c:
+	* libio/iosetvbuf.c:
+	* libio/ioungetc.c:
+	* libio/iovfprintf.c: remove lock.
+
+	* libio/stdio/clearerr.c:
+	* libio/stdio/fgetc.c:
+	* libio/stdio/fputc.c:
+	* libio/stdio/fseek.c:
+	* libio/stdio/getc.c:
+	* libio/stdio/getchar.c:
+	* libio/stdio/getw.c:
+	* libio/stdio/putc.c:
+	* libio/stdio/putchar.c:
+	* libio/stdio/putw.c:
+	* libio/stdio/rewind.c:
+	* libio/stdio/setfileno.c:
+	* libio/stdio/freopen.c:
+	* libio/stdio/vfscanf.c:
+	* libio/iofclose.c:
+	* libio/iofflush.c:
+	* libio/iofscanf.c:
+	* libio/ioscanf.c: check _LIBPTHREAD for locks.
+	  make it weak.
+
+	* sysdeps/pthreads/malloc/Makefile: new.
+
+	* sysdeps/pthreads/malloc/malloc.c: new.
+
 Sun Aug  6 20:47:13 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.5 is released.

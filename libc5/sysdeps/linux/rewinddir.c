@@ -13,18 +13,20 @@ static inline
 _syscall3(off_t,lseek,int,fildes,off_t,offset,int,origin)
 #endif
 
+#ifdef __ELF__
+#pragma weak rewinddir = __libc_rewinddir
+#endif
+
 /*
  * rewinddir() just does an lseek(fd,0,0) - see close for comments
  */
 void
-rewinddir(DIR * dir)
+__libc_rewinddir(DIR * dir)
 {
   if (!dir) {
     errno = EBADF;
     return;
   }
-  pthread_mutex_lock (dir->dd_lock);
   lseek(dir->dd_fd,0,SEEK_SET);
   dir->dd_nextoff = dir->dd_nextloc = dir->dd_size = 0;
-  pthread_mutex_unlock (dir->dd_lock);
 }

@@ -12,7 +12,16 @@ static inline
 _syscall1(int,close,int,fd)
 #endif
 
-int closedir(DIR * dir)
+#ifdef __ELF__
+#pragma weak closedir = __libc_closedir
+#endif
+
+#ifdef _LIBPTHREAD
+#define __libc_closedir closedir
+#endif
+
+int
+__libc_closedir(DIR * dir)
 {
   int fd;
 
@@ -20,7 +29,11 @@ int closedir(DIR * dir)
     errno = EBADF;
     return -1;
   }
+
+#ifdef _LIBPTHREAD
   pthread_mutex_lock (dir->dd_lock);
+#endif
+
   /* We need to check dd_fd. */
   if (dir->dd_fd == -1)
   {
@@ -30,8 +43,12 @@ int closedir(DIR * dir)
   fd = dir->dd_fd;
   dir->dd_fd = -1;
   free(dir->dd_buf);
+
   /* Other threads may wake up. */
-  __pthread_mutex_free (dir->dd_lock);
+#ifdef _LIBPTHREAD
+  pthread_mutex_free (dir->dd_lock);
+#endif
+
   free(dir);
   return close(fd);
 }

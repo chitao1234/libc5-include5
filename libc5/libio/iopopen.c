@@ -149,17 +149,14 @@ DEFUN(_IO_popen, (command, mode),
     return NULL;
   _IO_init(fp, 0);
   _IO_JUMPS(fp) = &_IO_proc_jumps;
-  __libc_lock_lock (__libc_libio_lock);
   _IO_file_init(fp);
 #if  !_IO_UNIFIED_JUMPTABLES
   ((struct _IO_FILE_plus*)fp)->vtable = NULL;
 #endif
   if (_IO_proc_open (fp, command, mode) != NULL)
   {
-    __libc_lock_unlock (__libc_libio_lock);
     return fp;
   }
-  __libc_lock_unlock (__libc_libio_lock);
   free (fpx);
   return NULL;
 }

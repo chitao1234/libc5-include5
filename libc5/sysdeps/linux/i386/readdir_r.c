@@ -44,7 +44,6 @@ old_readdir_r (DIR * dir, struct dirent * entry,
     {
       result = -result;
       *ret = NULL;
-      pthread_mutex_unlock (dir->dd_lock);
       return result;
     }
 
@@ -67,20 +66,21 @@ old_readdir_r (DIR * dir, struct dirent * entry,
   memcpy (entry, &(dir->dd_buf [(dir->dd_nextloc)++]),
 	sizeof(struct dirent));
   *ret = entry;
-  pthread_mutex_unlock (dir->dd_lock);
   return 0;
 }
 
+#ifdef __ELF__
+#pragma weak readdir_r = __libc_readdir_r
+#endif
+
 int
-readdir_r (DIR * dir, struct dirent * entry, struct dirent ** ret)
+__libc_readdir_r (DIR * dir, struct dirent * entry, struct dirent ** ret)
 {
   int result;
 
   if (!dir || !entry || !ret || !*ret) {
     return EBADF;
   }
-
-  pthread_mutex_lock (dir->dd_lock);
 
   /* Are we running an old kernel? */
   if (dir->dd_getdents == no_getdents)
@@ -119,7 +119,6 @@ readdir_r (DIR * dir, struct dirent * entry, struct dirent ** ret)
       }
 
       *ret = NULL;
-      pthread_mutex_unlock (dir->dd_lock);
       return result;
     }
 
@@ -138,6 +137,5 @@ readdir_r (DIR * dir, struct dirent * entry, struct dirent ** ret)
   /* We have to save the next offset here. */
   dir->dd_nextoff = entry->d_off;
 
-  pthread_mutex_unlock (dir->dd_lock);
   return 0;
 }

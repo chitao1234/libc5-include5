@@ -30,17 +30,11 @@ DEFUN(_IO_puts, (str),
       const char *str)
 {
   _IO_size_t len = strlen(str);
-  flockfile (_IO_stdout);
   if (_IO_sputn(_IO_stdout, str, len) != len)
-    goto error;
+    return EOF;
   if (_IO_putc('\n', _IO_stdout) == EOF)
-    goto error;
-  funlockfile (_IO_stdout);
+    return EOF;
   return len+1;
-
-error:
-  funlockfile (_IO_stdout);
-  return EOF;
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)

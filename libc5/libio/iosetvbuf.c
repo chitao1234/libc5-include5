@@ -33,7 +33,6 @@ DEFUN(_IO_setvbuf, (fp, buf, mode, size),
       _IO_FILE* fp AND char* buf AND int mode AND _IO_size_t size)
 {
   CHECK_FILE(fp, EOF);
-  flockfile (fp);
   switch (mode)
     {
     case _IOFBF:
@@ -56,35 +55,26 @@ DEFUN(_IO_setvbuf, (fp, buf, mode, size),
 		 A possibly cleaner alternative would be to add an
 		 extra flag, but then flags are a finite resource.  */
 	      if (_IO_DOALLOCATE (fp) < 0)
-		goto error;
+		return EOF;
 	      fp->_IO_file_flags &= ~_IO_LINE_BUF;
 	    }
-	  goto zero;
+	  return 0;
 	}
       break;
     case _IOLBF:
       fp->_IO_file_flags |= _IO_LINE_BUF;
       if (buf == NULL)
-	goto zero;
+	return 0;
       break;
     case _IONBF:
       buf = NULL;
       size = 0;
       break;
     default:
-      goto error;
+      return EOF;
     }
   mode =_IO_SETBUF (fp, buf, size) == NULL ? EOF : 0;
-  funlockfile (fp);
   return mode;
-
-zero:
-  funlockfile (fp);
-  return 0;
-
-error:
-  funlockfile (fp);
-  return EOF;
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)
