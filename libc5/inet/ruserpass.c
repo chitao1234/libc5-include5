@@ -191,7 +191,7 @@ rnetrc(const char *host, char **aname, char **apass)
 	hdir = getenv("HOME");
 	if (hdir == NULL)
 		hdir = ".";
-	buf = alloca (hdir + sizeof ("/.netrc") + 1);
+	buf = alloca (strlen (hdir) + sizeof ("/.netrc") + 1);
 	(void)sprintf(buf, "%s/.netrc", hdir);
 	cfile = fopen(buf, "r");
 	if (cfile == NULL) {
