@@ -1,5 +1,5 @@
 /*
- * $Id: bitypes.h,v 1.1 1995/02/18 05:34:08 hjl Exp $
+ * $Id: bitypes.h,v 1.1.1.1 1995/02/18 05:34:09 hjl Exp $
  */
 
 /*
