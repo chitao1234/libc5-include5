@@ -1,4 +1,4 @@
-/* Copyright (C) 1991 Free Software Foundation, Inc.
+/* Copyright (C) 1991, 1994, 1995 Free Software Foundation, Inc.
 This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -19,21 +19,12 @@ Cambridge, MA 02139, USA.  */
 /* The object of this file should be installed as libmcheck.a,
    so one can do -lmcheck to turn on mcheck.  */
 
-#include <ansidecl.h>
 #include <malloc.h>
-#ifdef __linux__
-#ifndef HAVE_GNU_LD
-#define HAVE_GNU_LD
-#endif
-#endif
-#include <gnu-stabs.h>
 
 static void
-DEFUN_VOID (turn_on_mcheck)
+turn_on_mcheck __P ((void))
 {
   mcheck (NULL);
 }
 
-#ifdef HAVE_GNU_LD
-text_set_element (__libc_subinit, turn_on_mcheck);
-#endif
+void (*__malloc_initialize_hook) __P ((void)) = turn_on_mcheck;

@@ -857,7 +857,10 @@ gethostent ()
 	if (h_addr_ptrs[1] && reorder)
 	  reorder_addrs(hp);
 	if (hp)
+	{
+	  h_errno = NETDB_SUCCESS;
 	  return hp;
+	}
 	h_errno = HOST_NOT_FOUND;
 	break;
 
@@ -867,7 +870,10 @@ gethostent ()
 	if (h_addr_ptrs[1] && reorder)
 	  reorder_addrs(hp);
 	if (hp)
+	{
+	  h_errno = NETDB_SUCCESS;
 	  return hp;
+	}
 	h_errno = HOST_NOT_FOUND;
 	break;
 #endif /* NIS */
@@ -939,12 +945,16 @@ gethostbyname(const char *name)
 				if (_res.options & RES_DEBUG)
 					printf("res_search failed\n");
 #endif
+				break;
 			}
 			hp = getanswer(&buf, n, name, C_IN, T_A);
 			if (h_addr_ptrs[1] && reorder)
 				reorder_addrs(hp);
 			if (hp)
+			{
+				h_errno = NETDB_SUCCESS;
 				return trim_domains(hp);
+			}
 			break;
 		case SERVICE_HOSTS:
 			if (*trimdomain) {			
@@ -953,12 +963,18 @@ gethostbyname(const char *name)
 				dotrimdomain(p);
 				hp = _gethtbyname(p);
 				free(p);
-			} else
-			hp = _gethtbyname(name);
+			}
+			else
+			{
+				hp = _gethtbyname(name);
+			}
 			if (h_addr_ptrs[1] && reorder)
 				reorder_addrs(hp);
 			if (hp)
+			{
+				h_errno = NETDB_SUCCESS;
 				return trim_domains(hp);
+			}
 			h_errno = HOST_NOT_FOUND;
 			break;
 #ifdef NIS
@@ -974,7 +990,10 @@ gethostbyname(const char *name)
 			if (h_addr_ptrs[1] && reorder)
 				reorder_addrs(hp);
 			if (hp)
+			{
+				h_errno = NETDB_SUCCESS;
 				return trim_domains(hp);
+			}
 			h_errno = HOST_NOT_FOUND;
 			break;
 #endif /* NIS */
@@ -1068,11 +1087,17 @@ gethostbyaddr(const char *addr, int len, int type)
 					for (addrs = hp->h_addr_list;
 						*addrs; addrs++){
 						if (!bcmp(addrs[0], addr, len))
+						{
+							h_errno = NETDB_SUCCESS;
 							return trim_domains(hp);
+						}
 					}
 #else
 					if (!bcmp(hp->h_addr, addr, len)))
+					{
+						h_errno = NETDB_SUCCESS;
 						return trim_domains(hp);
+					}
 #endif
 					/* We've been spoofed */
 					h_errno = HOST_NOT_FOUND;
@@ -1103,6 +1128,7 @@ gethostbyaddr(const char *addr, int len, int type)
 #if BSD < 43 && !defined(h_addr)	/* new-style hostent structure */
 				hp->h_addr = h_addr_ptrs[0];
 #endif
+				h_errno = NETDB_SUCCESS;
 				return trim_domains(hp);
 			}
 			h_errno = HOST_NOT_FOUND;
@@ -1110,7 +1136,10 @@ gethostbyaddr(const char *addr, int len, int type)
 		case SERVICE_HOSTS:
 			hp = _gethtbyaddr(addr, len, type);
 			if (hp)
+			{
+				h_errno = NETDB_SUCCESS;
 				return hp;
+			}
 			h_errno = HOST_NOT_FOUND;
 			break;
 #ifdef NIS
@@ -1122,7 +1151,10 @@ gethostbyaddr(const char *addr, int len, int type)
 				      ((unsigned)addr[3] & 0xff));
 			hp = _getnishost(qbuf, "hosts.byaddr");
 			if (hp)
+			{
+				h_errno = NETDB_SUCCESS;
 				return hp;
+			}
 			h_errno = HOST_NOT_FOUND;
 			break;
 #endif /* NIS */

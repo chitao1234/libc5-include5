@@ -34,6 +34,7 @@ __ptr_t (*__morecore) __P ((ptrdiff_t __size))
 	= __default_morecore_init;
 
 /* Debugging hook for `malloc'.  */
+void (*__malloc_initialize_hook) __P ((void));
 __ptr_t (*__malloc_hook) __P ((size_t __size));
 
 /* Pointer to the base of the first block.  */
@@ -94,6 +95,9 @@ static int initialize __P ((void));
 static int
 initialize ()
 {
+  if (__malloc_initialize_hook)
+     (*__malloc_initialize_hook) ();
+
   heapsize = HEAP / BLOCKSIZE;
   _heapinfo = (malloc_info *) align (heapsize * sizeof (malloc_info));
   if (_heapinfo == NULL)

@@ -205,6 +205,7 @@ extern __ptr_t __default_morecore_init __P ((ptrdiff_t __size));
 extern int __malloc_initialized;
 
 /* Hooks for debugging versions.  */
+extern void (*__malloc_initialize_hook) __P ((void));
 extern void (*__free_hook) __P ((__ptr_t __ptr));
 extern __ptr_t (*__malloc_hook) __P ((size_t __size));
 extern __ptr_t (*__realloc_hook) __P ((__ptr_t __ptr, size_t __size));

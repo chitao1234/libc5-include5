@@ -1,6 +1,6 @@
-	* version 5.2.10 is released.
-
 Sun Oct 15 10:33:27 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.2.10 is released.
 
 	* inet/gethstnmad.c (gethostbyname): break if res_search ()
 	  fails.

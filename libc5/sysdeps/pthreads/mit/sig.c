@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: sig.c,v 1.5 1995/09/28 04:01:45 hjl Exp $";
+static const char rcsid[] = "$Id: sig.c,v 1.6 1995/10/15 15:10:46 hjl Exp $";
 #endif
 
 #include <errno.h>
@@ -51,10 +51,10 @@ static sigset_t pending_signals;
 struct pthread_sigvec {
 	void 							(*vector)();
 	enum pthread_sig_flags {
-		PTHREAD_SIG_IGN	= (long)SIG_IGN,
-		PTHREAD_SIG_DFL = (long)SIG_DFL,
-		PTHREAD_SIG_SIGNAL
-	}								flags;
+		PTHREAD_SIG_DFL    = (long)SIG_DFL,
+		PTHREAD_SIG_IGN	   = (long)SIG_IGN,
+		PTHREAD_SIG_SIGNAL = (long)2
+	} flags;
 } pthread_sigvec[SIGMAX];
 
 /* ==========================================================================
