@@ -1,3 +1,17 @@
+Sun Feb 19 23:50:50 1995  H.J. Lu (hjl@fudan)
+
+	* jump/libc.lite/jump.params:
+	* jump/libc/jump.params: bump up to version 4.6.29.
+ 
+	* <_G_config.h>: change verion to 4.6.29.
+
+	* regex/ChangeLog:
+	* regex/ChangeLog.new:
+	* regex/rx.c:
+	* regex/rx.h:
+	* <rx.h>: updated from rx 0.07.1 plus other patches. See
+	  regex/ChangeLog and regex/ChangeLog.new for details.
+
 Sun Feb 19 23:30:52 1995  H.J. Lu (hjl@fudan)
 
 	* version 4.6.28 is released.
