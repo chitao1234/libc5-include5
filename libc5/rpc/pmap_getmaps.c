@@ -89,7 +89,7 @@ pmap_getmaps(address)
 		}
 		CLNT_DESTROY(client);
 	}
-	(void)close(socket);
+/*	(void)close(socket); */
 	address->sin_port = 0;
 	return (head);
 }

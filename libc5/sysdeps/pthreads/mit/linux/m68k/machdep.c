@@ -14,10 +14,8 @@ static const char rcsid[] = "machdep.c,v 1.1 1995/08/09 02:59:24 hjl Exp";
 
 #include <errno.h>
 #include "pthread.h"
-#include <sys/uio.h>
 #include <sys/types.h>
 #include <sys/param.h> /* for OPEN_MAX */
-#include <sys/socket.h>
 #include <sys/socketcall.h>
 
 /* ==========================================================================
@@ -39,23 +37,21 @@ void machdep_restore_state(void)
 /* ==========================================================================
  * machdep_save_float_state()
  */
-int machdep_save_float_state(struct pthread * pthread)
+void machdep_save_float_state(struct pthread * pthread)
 {
 	char * fdata = (char *)pthread->machdep_data.machdep_float_state;
 
 	__asm__ ("fmovemx %/fp0-%/fp7,%0" :: "m" (*fdata));
-	return 0; /* ????? */
 }
 
 /* ==========================================================================
  * machdep_restore_float_state()
  */
-int machdep_restore_float_state(void)
+void machdep_restore_float_state(void)
 {
 	char * fdata = (char *)pthread_run->machdep_data.machdep_float_state;
 
 	__asm__ ("fmovemx %0,%/fp0-%/fp7" :: "m" (*fdata));
-	return 0; /* ????? */
 }
 
 /* ==========================================================================
@@ -88,17 +84,20 @@ void *machdep_pthread_cleanup(struct machdep_pthread *machdep_pthread)
     return(machdep_pthread->machdep_stack);
 }
 
+extern void context_switch_done(void);
+extern void pthread_sched_resume(void);
+
 /* ==========================================================================
  * machdep_pthread_start()
  */
 void machdep_pthread_start(void)
 {
-	context_switch_done();
-	pthread_sched_resume();
+    context_switch_done();
+    pthread_sched_resume();
 
     /* Run current threads start routine with argument */
     pthread_exit(pthread_run->machdep_data.start_routine
-      (pthread_run->machdep_data.start_argument));
+		 (pthread_run->machdep_data.start_argument));
 
     /* should never reach here */
     PANIC();
@@ -108,8 +107,9 @@ void machdep_pthread_start(void)
  * machdep_pthread_create()
  */
 void machdep_pthread_create(struct machdep_pthread *machdep_pthread,
-  void *(* start_routine)(), void *start_argument, long stack_size,
-  void *stack_start, long nsec)
+			    void *(* start_routine)(void *),
+			    void *start_argument, long stack_size,
+			    void *stack_start, long nsec)
 {
     machdep_pthread->machdep_stack = stack_start;
 
@@ -134,6 +134,7 @@ void machdep_pthread_create(struct machdep_pthread *machdep_pthread,
       (void *) ((char *)machdep_pthread->machdep_stack + stack_size);
 }
 
+extern int machdep_sys_socketcall(int, int *);
 
 /* ==========================================================================
  * Linux Socket calls are a bit different
@@ -196,13 +197,12 @@ int machdep_sys_connect(int a, const struct sockaddr * b, int c)
 /* ==========================================================================
  * machdep_sys_listen()
  */
-int machdep_sys_listen(int a, const struct sockaddr * b, int c)
+int machdep_sys_listen(int a, int b)
 {
-	int array[3];
+	int array[2];
 
 	array[0] = (int)a;
 	array[1] = (int)b;
-	array[2] = (int)c;
 
 	return(machdep_sys_socketcall(SYS_LISTEN, array));
 }
@@ -284,8 +284,7 @@ int machdep_sys_send(int a, char *b, int c, int d)
 /* ==========================================================================
  * machdep_sys_sendto()
  */
-int machdep_sys_sendto(int a, char *b, int c, int d,
-  struct sockaddr *e, int f)
+int machdep_sys_sendto(int a, char *b, int c, int d, struct sockaddr *e, int f)
 {
 	int array[6];
 
@@ -318,7 +317,7 @@ int machdep_sys_recv(int a, char *b, int c, int d)
  * machdep_sys_recvfrom()
  */
 int machdep_sys_recvfrom(int a, char *b, int c, int d,
-  struct sockaddr *e, int *f)
+			 struct sockaddr *e, int *f)
 {
 	int array[6];
 
@@ -382,7 +381,7 @@ int machdep_sys_getdirentries(int fd, char * buf, int len, int * seek)
 /* ==========================================================================
  * machdep_sys_wait3()
  */
-machdep_sys_wait3(int * b, int c, int * d)
+int machdep_sys_wait3(int * b, int c, int * d)
 {
         return(machdep_sys_wait4(0, b, c, d));
 }
@@ -390,13 +389,13 @@ machdep_sys_wait3(int * b, int c, int * d)
 /* ==========================================================================
  * machdep_sys_waitpid()
  */
-machdep_sys_waitpid(int a, int * b, int c)
+int machdep_sys_waitpid(int a, int * b, int c)
 {
         return(machdep_sys_wait4(a, b, c, NULL));
 }  
 
 /* getdtablesize */
-machdep_sys_getdtablesize ()
+int machdep_sys_getdtablesize ()
 {
 	return OPEN_MAX;
 }

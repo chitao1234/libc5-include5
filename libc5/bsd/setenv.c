@@ -21,7 +21,7 @@ Cambridge, MA 02139, USA.  */
 #include <string.h>
 #include <unistd.h>
 
-#ifndef	HAVE_GNU_LD
+#if !defined(HAVE_GNU_LD) && !defined (__ELF__)
 #define	__environ	environ
 #endif
 

@@ -122,14 +122,17 @@ renv(const char *host, char **aname, char **apass)
 	mkpwclear(cp, host[0], *apass);
 }
 
+#if !defined(HAVE_GNU_LD) && !defined (__ELF__)
+#define	__environ	environ
+#endif
+
 static char *
 renvlook(const char *host)
 {
 	register char *cp, **env;
-	extern char **environ;
+	extern char **__environ;
 
-	env = environ;
-	for (env = environ; *env != NULL; env++)
+	for (env = __environ; *env != NULL; env++)
 		if (!strncmp(*env, "MACH", 4)) {
 			cp = index(*env, '=');
 			if (cp == 0)

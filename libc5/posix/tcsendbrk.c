@@ -34,9 +34,15 @@ DEFUN(tcsendbreak, (fd, duration), int fd AND int duration)
   if (duration <= 0)
     return __ioctl (fd, TCSBRK, 0);
 
+#ifdef TCSBRKP
+  /* Probably Linux-specific - a positive third TCSBRKP ioctl argument
+     is defined to be number of 100ms units to break.  */
+  return __ioctl (fd, TCSBRKP, (duration + 99) / 100);
+#else
   /* ioctl can't send a break of any other duration for us.
      This could be changed to use trickery (e.g. lower speed and
      send a '\0') to send the break, but for now just return an error.  */
   errno = EINVAL;
   return -1;
+#endif
 }

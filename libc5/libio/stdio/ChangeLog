@@ -1,3 +1,11 @@
+Wed Jun 14 21:41:50 1995  Jason Merrill  <jason@python.cygnus.com>
+
+	* configure.in (LIBDIR): Set.
+	(MOSTLYCLEAN): Remove pic and stamp-picdir.
+	(stdio_objects): Also compile pic version.
+
+	* Makefile.in (STDIO_OBJECTS): Remove getdelim.o.
+
 Wed May 10 03:05:53 1995  Jason Merrill  <jason@python.cygnus.com>
 
 	* vsnprintf.c (vsnprintf): Update to use _IO_JUMPS.

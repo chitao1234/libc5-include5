@@ -512,6 +512,7 @@ int
 DEFUN(_IO_sputbackc, (fp, c),
       register _IO_FILE *fp AND int c)
 {
+  fp->_flags &= ~_IO_EOF_SEEN;
   if (fp->_IO_read_ptr > fp->_IO_read_base
       && (unsigned char)fp->_IO_read_ptr[-1] == (unsigned char)c)
     {
@@ -525,6 +526,7 @@ int
 DEFUN(_IO_sungetc, (fp),
       register _IO_FILE *fp)
 {
+  fp->_flags &= ~_IO_EOF_SEEN;
   if (fp->_IO_read_ptr > fp->_IO_read_base)
     {
       fp->_IO_read_ptr--;

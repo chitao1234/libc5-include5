@@ -392,7 +392,7 @@ extern void (*_IO_cleanup_registration_needed) __P ((void));
 
 #define FREE_BUF(_B) free(_B)
 #ifdef __linux__
-#define ALLOC_BUF(_S) (char*)valloc(_S)
+#define ALLOC_BUF(_S) (char*)__libc_valloc(_S)
 #else
 #define ALLOC_BUF(_S) (char*)malloc(_S)
 #endif

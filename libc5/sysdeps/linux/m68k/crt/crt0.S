@@ -97,6 +97,12 @@ _start:
 	pea sp@(4,d0:l:4)
 	movel a0,sp@-
 	movel d0,sp@-
+/*
+ * Make sure we are using the linux personality.
+ */
+	movel #136,d0
+	clrl d1
+	trap #0
 #endif
 	
 #if 0

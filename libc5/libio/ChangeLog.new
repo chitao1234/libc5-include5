@@ -1,3 +1,20 @@
+Tue Mar 12 20:40:21 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* fileops.c: restore the old version as of  Wed Dec 20 23:21:47
+	  1995.
+
+Tue Mar 12 12:03:17 1996  Per Bothner  <bothner@kalessin.cygnus.com>
+
+        * fileops.c (_IO_do_write):  Even if to_do==0, must re-set
+	  buffer pointers.  Bug and solution from Luke Blanshard
+	  <luke@cs.wisc.edu>.
+
+Tue Mar 12 07:16:06 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* fileops.c (_IO_file_overflow): undo the changes 
+	  made on Wed Dec 20 23:21:47 1995 by H.J. Lu
+	  (hjl@gnu.ai.mit.edu).
+
 Wed Dec 20 23:21:47 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* fileops.c (_IO_file_overflow): while preparing fp for write,

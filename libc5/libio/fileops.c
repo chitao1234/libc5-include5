@@ -332,6 +332,11 @@ DEFUN(_IO_file_overflow, (f, ch),
 	  _IO_setg (f, f->_IO_buf_base, f->_IO_buf_base, f->_IO_buf_base);
 	}
       /* Otherwise must be currently reading. */
+#if 1
+      f->_IO_write_ptr = f->_IO_read_ptr;
+      f->_IO_write_base = f->_IO_write_ptr;
+#else
+      /* This patch fixes a bug while compiling XFree86 3.1.1. */
       if (!(f->_flags & (_IO_LINE_BUF+_IO_UNBUFFERED)) &&
 	f->_IO_read_ptr == f->_IO_buf_end)
       {
@@ -343,6 +348,7 @@ DEFUN(_IO_file_overflow, (f, ch),
         f->_IO_write_ptr = f->_IO_read_ptr;
         f->_IO_write_base = f->_IO_write_ptr;
       }
+#endif
       f->_IO_write_end = f->_IO_buf_end;
       f->_IO_read_base = f->_IO_read_ptr = f->_IO_read_end;
 

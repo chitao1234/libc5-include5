@@ -1,3 +1,89 @@
+Tue Mar 12 21:05:26 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.3.6 is released.
+
+	* <_G_config.h>: change verion to 5.3.6.
+	  update to libg++ 2.8.0b1.
+
+	* elf/libc/jump.params: set version to 5.3.6.
+
+Tue Mar 12 20:40:21 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* libio/ChangeLog.new: update.
+
+	* fileops.c: restore the old version as of  Wed Dec 20 23:21:47
+	  1995.
+
+Tue Mar 12 19:26:06 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* libio/ChangeLog.new: update.
+
+Tue Mar 12 12:03:17 1996  Per Bothner  <bothner@kalessin.cygnus.com>
+
+	* fileops.c (_IO_do_write):  Even if to_do==0, must re-set
+	  buffer pointers. Bug and solution from Luke Blanshard
+	  <luke@cs.wisc.edu>.
+
+Tue Mar 12 07:16:06 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <sys/utsname.h> (_SYS_NMLN): defined as 65.
+	  (SYS_NMLN): defined as _SYS_NMLN. Namespace pollution.
+
+	* libio/fileops.c (_IO_file_overflow): undo the changes
+	  made on Wed Dec 20 23:21:47 1995 by H.J. Lu
+	  (hjl@gnu.ai.mit.edu).
+
+	* libio/ChangeLog:
+	* libio/cleanup.c:
+	* libio/iopopen.c:
+	* libio/stdio/ChangeLog:
+	* libio/stdio/ChangeLog:
+	* libio/stdio/feof.c:
+	* libio/stdio/snprintf.c:
+	* libio/stdio/stdio.h:
+	* libio/stdio/vfprintf.c:
+	* libio/stdio/vfscanf.c:
+	* libio/stdio/vprintf.c:
+	* libio/stdio/vscanf.c:
+	* libio/stdio/vsnprintf.c: update from libg++ 2.8.0b1.
+
+Fri Mar  8 22:28:52 1996  NIIBE Yutaka <gniibe@mri.co.jp>
+
+	* rpc/key_call.c
+	* rpc/pmap_clnt.c
+	* rpc/pmap_getmaps.c
+	* rpc/pmap_getport.c
+	* rpc/pmap_rmt.c
+	* rpc/clnt_simple.c
+	* rpc/clnt_tcp.c: fix duplicated close() and close() with -1
+
+Fri Mar  8 09:44:42 1996  NIIBE Yutaka <gniibe@mri.co.jp>
+
+	* bsd/setenv.c:
+	* inet/ruserpass.c: use __environ for ELF.
+
+Wed Mar  6 3:37:37 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* glibc: proposal for MT.
+
+	* libio/libioP.c (ALLOC_BUF): use __libc_valloc.
+
+	* sysdeps/linux/__dup.S: fix a typo.
+
+Wed Mar  6 17:16:25 1996  Ulrich Drepper <drepper@myware.rz.uni-karlsruhe.de>
+	* libio/genops.c (_IO_sputbackc, _IO_sungetc): clear the
+	  _IO_EOF_SEEN bit.
+
+Thu Feb 29 21:07:01 1996  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
+
+	 * sysdeps/pthreads/mit/linux/m68k/machdep.c: Cleanups.
+
+	 * sysdeps/linux/m68k/crt/crt0.S: Call personality(0).
+
+Mon Feb 26 04:37:35 1996  Marek Michalkiewicz <marekm@i17linuxb.ists.pwr.wroc.pl>
+
+	* posix/tcsendbrk.c: use TCSBRKP if available.
+
 Tue Feb 13 23:37:37 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.5 is released.
@@ -434,7 +520,7 @@ Mon Jan  8 07:41:50 1996  Doug Lea (dl@cs.oswego.edu)
 
 	* dl-malloc/malloc.c: new, preliminary VERSION 2.6.2.
 
-Mon Dec 25 1995 19:43:05  Markus Kuhn <mskuhn@unrza3.dialin.rrze.uni-erlangen.de>
+Mon Dec 25 1995 19:43:05  Markus Kuhn <mskuhn@cip.informatik.uni-erlangen.de>
 
 	* <confname.h>:
 	* <posix_opt.h>:

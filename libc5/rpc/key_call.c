@@ -142,7 +142,7 @@ key_gendes(key)
 	stat = clnt_call(client, KEY_GEN, xdr_void, NULL,
 		xdr_des_block, key, tottimeout);
 	clnt_destroy(client);
-	(void) close(socket);
+/*	(void) close(socket); */
 	if (stat != RPC_SUCCESS) {
 		return (-1);
 	}
