@@ -2,6 +2,9 @@ Wed Nov 29 19:42:10 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.15 is released.
 
+	* nys/config/config.h: disable DBM for NYS. need changes to
+	  support non-builtin dbm.
+
 	* configure: remove config.in first.
 
 	* <_G_config.h>: change verion to 5.2.15.

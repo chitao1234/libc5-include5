@@ -43,7 +43,11 @@
 #define ENABLE_COMPAT 	1		/* NSSwitch COMPAT support (+/- entries) */
 #define ENABLE_NIS	1		/* NSSwitch NIS+ (NIS v3) support */
 #define ENABLE_DNS      1		/* NSSwitch DNS/Hesiod support    */
+#if 0
 #define ENABLE_DBM      1		/* NSSwitch DBM support           */
+#else
+#undef ENABLE_DBM
+#endif
 
 /*
 ** Low level support options, use these to enable emulation code
