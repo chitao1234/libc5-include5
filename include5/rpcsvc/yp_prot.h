@@ -83,8 +83,7 @@ struct ypmap_parms {
   char *domain;			/* Null string means not available */
   char *map;			/* Null string means not available */
   unsigned int ordernum;	/* 0 means not available */
-  char *peer;			/* Null string means not available */
-#define owner peer;
+  char *owner;			/* Null string means not available */
 };
 
 /*
@@ -134,28 +133,23 @@ enum ypstat {
 typedef enum ypstat ypstat;
 
 struct ypresp_val {
-  ypstat stat;
-#define status stat
+  ypstat status;
   valdat valdat;
 };
 
 struct ypresp_key_val {
-  ypstat stat;
-#define status stat
+  ypstat status;
   keydat keydat;
   valdat valdat;
 };
 
 struct ypresp_master {
-  ypstat stat;
-#define status stat
-  char *peer;
-#define master peer
+  ypstat status;
+  char *master;
 };
 
 struct ypresp_order {
-  ypstat stat;
-#define status stat
+  ypstat status;
   u_int ordernum;
 };
 
@@ -167,8 +161,7 @@ struct ypmaplist {
 };
 
 struct ypresp_maplist {
-  ypstat stat;
-#define status stat
+  ypstat status;
   struct ypmaplist *list;
 };
 
@@ -338,12 +331,8 @@ struct ypresp_all {
   } ypresp_all_u;
 };
 
-typedef char *domainname;
-
 __BEGIN_DECLS
 
-extern bool_t xdr_ypdomain_wrap_string __P ((XDR *__xdrs, char ** __objp));
-extern bool_t xdr_ypmap_wrap_string __P ((XDR *__xdrs, char ** __objp));
 extern bool_t xdr_ypreq_key __P ((XDR *__xdrs, struct ypreq_key * __objp));
 extern bool_t xdr_ypreq_nokey __P ((XDR *__xdrs, struct ypreq_nokey * __objp));
 extern bool_t xdr_ypreq_xfr __P ((XDR *__xdrs, struct ypreq_xfr * __objp));
@@ -352,7 +341,6 @@ extern bool_t xdr_ypresp_key_val __P ((XDR *__xdrs, struct ypresp_key_val * __ob
 extern bool_t xdr_ypbind_resp __P ((XDR *__xdrs, struct ypbind_resp * __objp));
 extern bool_t xdr_ypbind_setdom __P ((XDR *__xdrs, struct ypbind_setdom * __objp));
 extern bool_t xdr_ypmap_parms __P ((XDR *__xdrs, struct ypmap_parms * __objp));
-extern bool_t xdr_ypowner_wrap_string __P ((XDR *__xdrs, char ** __objp));
 extern bool_t xdr_yppushresp_xfr __P ((XDR *__xdrs, struct yppushresp_xfr * __objp));
 extern bool_t xdr_ypresp_order __P ((XDR *__xdrs, struct ypresp_order  * __objp));
 extern bool_t xdr_ypresp_master __P ((XDR *__xdrs, struct ypresp_master * __objp));
@@ -363,9 +351,8 @@ extern bool_t xdr_ypbind_resptype __P ((XDR *__xdrs, enum ypbind_resptype * __ob
 extern bool_t xdr_ypstat __P ((XDR *__xdrs, enum ypbind_resptype * __objp));
 extern bool_t xdr_ypresp_all __P ((XDR *__xdrs, struct ypresp_all  * __objp));
 extern bool_t xdr_ypresp_all_seq __P ((XDR *__xdrs, u_long * __objp));
-extern bool_t xdr_ypmaplist_str __P ((XDR *__xdrs, char * __objp));
 extern bool_t xdr_ypmaplist __P ((XDR *__xdrs, struct ypmaplist * __objp));
-extern bool_t xdr_domainname(XDR *, domainname*);
+extern bool_t xdr_domainname __P ((XDR *__xdrs, char ** __objp));
 
 __END_DECLS
 
