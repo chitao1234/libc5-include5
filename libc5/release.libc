@@ -1,9 +1,7 @@
 Hi, Gals and Guys,
 
-The binary release of 5.4.11 is compiled with linux 2.0.24. I have
-trouble with the shared library compiled with linux 2.1.7. But it
-seems ok to run pre-compiled 5.4.11 under linux 2.1.7. I am looking
-into the problem. It may take a while. Sorry for that.
+If you use linux 2.1.x, you need libc 5.4.12 or above to compile libc
+yourself. The pre-compiled libc should run fine under linux 2.1.x.
 
 The shared libraries are now compiled with -g1 which can provide
 minimum information when core dump happens. You can strip

@@ -87,7 +87,7 @@ extern __const int *__ctype_toupper; /* Case conversions.  */
   (__ctype_b[(int) (c)] & (unsigned short int) type)
 #endif
 
-#define	__isascii(c)	(((c) & (1 << 7)) == 0)	/* If high bit is set.  */
+#define	__isascii(c)	(!((c) & ~0177))	/* If +ve & < 256 */
 #define	__toascii(c)	((c) & 0x7f) /* Mask off high bit.  */
 
 #define	__tolower(c)	((int) __ctype_tolower[(int) (c)])
