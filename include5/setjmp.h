@@ -36,7 +36,7 @@ __BEGIN_DECLS
 #include <signal.h>
 
 /* Calling environment, plus possibly a saved signal mask.  */
-typedef struct
+typedef struct __sigjmp_buf_base
   {
     __jmp_buf __jmpbuf;		/* Calling environment.  */
     int __mask_was_saved;	/* Saved the signal mask?  */

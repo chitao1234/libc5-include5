@@ -5,7 +5,7 @@
 
 #include <sys/cdefs.h>
 
-typedef struct
+typedef struct __jmp_buf_base
   {
     long int __bx, __si, __di;
     __ptr_t __bp;

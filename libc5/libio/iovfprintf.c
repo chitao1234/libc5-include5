@@ -331,6 +331,22 @@ vfprintf (FILE *s, const char *format, va_list ap)
 	      goto do_positional;
 
 	    width = va_arg (ap, int);
+	    /* We have to check negative width. H.J. */
+	    if (width < 0)
+	    {
+#if 0
+	      /* We should echeck %--. But we don't. H.J. */
+	      if (left)
+	      {
+	      }
+	      else
+#endif
+	      {
+		width = -width;
+		pad = ' ';
+		left = 1;
+	      }
+	    }
 	  }
 	  goto try_precision;
 
@@ -359,6 +375,9 @@ vfprintf (FILE *s, const char *format, va_list ap)
 		goto do_positional;
 
 	      prec = va_arg (ap, int);
+	      /* That prec is not from default. We need to set it to
+	       * zero. H.J. */
+	      if (prec < 0) prec = 0;
 	    }
 	  else if (isdigit (*f))
 	    prec = read_int (&f);

@@ -1,6 +1,6 @@
 /* Define the machine-dependent type `jmp_buf'.  m68k version.  */
 
-typedef struct
+typedef struct __jmp_buf_base
   {
     /* There are eight 4-byte data registers, but D0 is not saved.  */
     long int __dregs[7];

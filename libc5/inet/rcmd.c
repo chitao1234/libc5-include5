@@ -390,36 +390,48 @@ _validuser(FILE *hostf, const char *rhost, const char *luser,
 			user = p;
 		*p = '\0';
 #ifdef YP
+	uservalid = hostvalid = 0;
             /* disable host from -hostname entry */
         if ('-' == ahost[0] && '@' != ahost[1]
             && _checkhost(rhost, &ahost[1], baselen))
-          return -1;
+          hostvalid = 1;
             /* disable host from -@netgroup entry for host */
         if ('-' == ahost[0] && '@' == ahost[1] && '\0' != ahost[2]
             && _checknetgrouphost(rhost, &ahost[2], baselen))
-          return -1;
+          hostvalid = 1;
             /* disable user from -user entry */
         if ('\0' != *user && user[0] == '-' && user[1] != '@'
             && !strcmp(&user[1], ruser))
-          return -1;
+          uservalid = 1;
             /* disable user from -@netgroup entry for user */
         if ('\0' != *user && user[0] == '-' && user[1] == '@'
             && user[2] != '\0' && _checknetgroupuser(ruser, &user[2]))
-          return -1;
+          uservalid = 1;
+	if (hostvalid && (uservalid || *user == '\0'))
+	  return -1;
+
             /* enable host from +@netgroup entry for host */
         if ('+' == ahost[0] && '@' == ahost[1] && '\0' != ahost[2])
           hostvalid = _checknetgrouphost(rhost, &ahost[2], baselen);
         else
           hostvalid = _checkhost(rhost, ahost, baselen);
             /* enable user from +@netgroup entry for user */
-        if ('\0' != *user && user[0] == '+'
-            && user[1] == '@' && user[2] != '\0')
-          uservalid = _checknetgroupuser(ruser, &user[2]);
+	/* -@netgroup entry already gave uservalid=1 */
+        if ('\0' != *user)
+	  if (user[0] == '+' && user[1] == '@' && user[2] != '\0')
+	    uservalid = _checknetgroupuser(ruser, &user[2]);
+	  else if (user[0] == '-')
+	    uservalid = -uservalid;
+	  else if (user[0] != '+')
+	    uservalid = !strcmp(ruser, *user ? user : luser);
         else
-          uservalid = !strcmp(ruser, *user ? user : luser);
+          uservalid = 1;	/* no user means all users */
         
-        if (hostvalid && uservalid)
-          return 0;
+        if (hostvalid)
+	  if (uservalid == 1)
+	    return 0;
+	else if (uservalid == -1)
+	  return (-1);
 #else
 		if (_checkhost(rhost, ahost, baselen) &&
 		    !strcmp(ruser, *user ? user : luser)) {
@@ -478,19 +490,16 @@ _checknetgrouphost(const char *rhost, const char *netgr, int baselen)
   setnetgrent(netgr);
   while (1)
     {
-      while (1 == (status = getnetgrent(&host, &user, &domain))
-             && NULL == host
-             && NULL != domain
-             && 0 != strcmp(domain, nisdomain))
-        ;  /* find valid host entry */
+      status = getnetgrent(&host, &user, &domain);
       
-      if (0 == status || NULL == host)
+      if (0 == status)
         {
           endnetgrent();
           return 0;
         }
 
-      if(1 == _checkhost(rhost, host, baselen))
+      if((domain == NULL || !strcmp(domain, nisdomain))
+	 && (host == NULL || _checkhost(rhost, host, baselen)))
         {
           endnetgrent();
           return 1;
@@ -510,19 +519,16 @@ _checknetgroupuser(const char *ruser, const char *netgr)
   setnetgrent(netgr);
   while (1)
     {
-      while (1 == (status = getnetgrent(&host, &user, &domain))
-             && NULL == user
-             && NULL != domain
-             && 0 != strcmp(domain, nisdomain))
-        ;  /* find valid user entry */
-      
-      if (0 == status || NULL == user)
+      status = getnetgrent(&host, &user, &domain);
+
+      if (0 == status)
         {
           endnetgrent();
           return 0;
         }
 
-      if(0 == strcmp(ruser, user))
+      if((domain == NULL || 0 == strcmp(domain, nisdomain))
+	 && (user == NULL || 0 == strcmp(ruser, user)))
         {
           endnetgrent();
           return 1;

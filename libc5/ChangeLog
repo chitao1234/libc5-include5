@@ -1,3 +1,92 @@
+Sat Jan 27 23:05:51 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.3.4 is released.
+
+	* <_G_config.h>: change verion to 5.3.4.
+
+	* elf/libc/jump.params: set version to 5.3.4.
+
+Sat Jan 27 09:43:47 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* misc/environ.c: new.
+
+	* misc/Makefile (SRC1S): add environ.c.
+
+	* <setjmp.h>:
+	* <i386/jmp_buf.h>:
+	* <m68k/jmp_buf.h>: give proper structure names for
+	  jump buffers.
+
+	* libio/iovfprintf.c (%*.*): check negative width and
+	  precision.
+
+	* libio/iovfscanf.c (%d, ...): always put 0x in the workspace.
+
+Thu Jan 25 16:54:02 1996  alan@spri.levels.unisa.edu.au (Alan Modra)
+
+	* regex/rx.h: removed.
+
+	* <rx.h>: Update RE_SYNTAX_AWK, RE_SYNTAX_POSIX_AWK,
+	  RE_DUP_MAX, and add RE_SYNTAX_GNU_AWK, RE_SYNTAX_ED as per
+	  gawk-3.0.0/regex.h
+
+Wed Jan 24 21:45:01 1996  popineau@esemetz.ese-metz.fr (Fabrice Popineau)
+
+	* inet/rcmd.c: fails to understand netgroups like:
+
+	all     (,,nisdomain)
+
+	where the NULL fields stand for wildcards. One possible fix
+	follows, another one would be to call innetgr() instead of the
+	locally defined _checknetgroupuser() and _checknetgrouphost().
+
+	Moreover, _validuser() fails to grant access  to user2 from
+	host1 when the .rhosts file contains something like:
+
+	-host1  user1
+	+@all   user2
+
+	because it returns -1 as soon as host1 is detected. 
+
+Wed Jan 24 18:25:07 1996  Ulrich Drepper <drepper@myware.rz.uni-karlsruhe.de>
+
+	* libio/iovfscanf.c: It corrects some bugs:
+
+	  With the input stream f containg "error" the following is
+	   true:
+
+		ret1 = fscanf (f, "%g", &g);
+		ret2 = fscanf (f, "%s", s);
+
+		return ret1 == 0 && ret2 == 1 && strcmp (s, "error") == 0;
+
+	  The old version used the leading 'e' for the FP number but
+	  ISO C clearly states that before the exponent sign one has
+	  to find a non-empty sequence of digits.
+
+	  The second change influences this:
+
+		sscanf ("1e-c", "%g%c", &g, &c);
+
+	  I'm completely sure but I think it should result in
+
+		g == 1 && c == 'c'
+
+	  The reason is again if you regard this input in a stream and
+	  assume to scanf calls.  The errorneous 'e' and '-' characters
+	  cannot be pushed back because the read-ahead character 'c'
+	  is already in this place.
+
+	* stdlib/strtod.c: cosmetic changes.
+	
+Wed Jan 24 03:22:07 1996  Roland McGrath  <roland@churchy.gnu.ai.mit.edu>
+
+	* libio/iovfscanf.c: speed up.
+
+Mon Jan  8 10:28:33 1996  Doug Lea (dl@cs.oswego.edu)
+
+	* dl-malloc/malloc.c: new VERSION 2.6.2.
+
 Tue Jan 23 23:49:37 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.3 is released.
