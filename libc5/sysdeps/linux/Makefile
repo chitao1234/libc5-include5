@@ -70,7 +70,8 @@ SRC2S=	__access.S __chdir.S __chmod.S __chown.S __close.S __dup.S \
 	sched_setparam.S sched_getparam.S sched_setscheduler.S \
 	sched_getscheduler.S sched_yield.S sched_get_priority_max.S \
 	sched_get_priority_min.S sched_rr_get_interval.S fdatasync.S \
-	nanosleep.S __syscall_poll.S quotactl.S
+	nanosleep.S __syscall_poll.S quotactl.S __nfsservctl.S \
+	__setresgid.S __getresgid.S __prctl.S
 SRC3S= fstatfs.c statfs.c uname.c __vfork.c vfork.c
 
 SRCS=$(SRC1S) $(SRC2S) $(SRC3S)

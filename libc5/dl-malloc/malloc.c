@@ -1282,6 +1282,11 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #define chunk2mem(p)   ((Void_t*)((char*)(p) + 2*SIZE_SZ))
 #define mem2chunk(mem) ((mchunkptr)((char*)(mem) - 2*SIZE_SZ))
 
+/* check overflow. */
+#define check_overflow(size) \
+  if ((long)((size) + (SIZE_SZ + MALLOC_ALIGN_MASK)) < 0) \
+    return 0;
+
 /* pad request bytes into a usable size */
 
 #define request2size(req) \
@@ -2129,6 +2134,8 @@ Void_t* mALLOc(bytes) size_t bytes;
   }
 #endif
 
+  check_overflow (bytes);
+
   nb = request2size(bytes);
 
   /* Check for exact match in a bin */
@@ -2548,6 +2555,8 @@ Void_t* rEALLOc(oldmem, bytes) Void_t* oldmem; size_t bytes;
   /* realloc of null is supposed to be same as malloc */
   if (oldmem == 0) return mALLOc(bytes);
 
+  check_overflow (bytes);
+
   newp    = oldp    = mem2chunk(oldmem);
   newsize = oldsize = chunksize(oldp);
 
@@ -2755,6 +2764,8 @@ Void_t* mEMALIGn(alignment, bytes) size_t alignment; size_t bytes;
     return result;
   }
 #endif
+
+  check_overflow (bytes);
 
   /* If need less alignment than we give anyway, just relay to malloc */
 
