@@ -4,7 +4,8 @@
 
 #.EXPORT_ALL_VARIABLES:
 
-export JUMP_DIR JUMP_LIB
+# We only support ELF from this release on.
+ELF=true
 
 #
 # include a configuration file if one exists and ignore all the
@@ -28,16 +29,6 @@ PROFILE=false
 CHECKER=false
 STATIC_SHARED=false
 WHICH=STATIC
-endif
-
-ifeq ($(LITE),true)
-SHARED=true
-
-# Where we get those dll files.
-ifeq ($(SHLIB),)
-SHLIB:=libc.lite
-endif
-
 endif
 
 ifeq ($(SHARED),true)
@@ -146,9 +137,7 @@ TARGET_LIBM_SO_DIR=$(TARGET_ROOTDIR)lib
 CROSS_ROOTDIR=$(HOST_ROOTDIR)
 TARGET_LIBEXTRA_DIR=$(TARGET_ROOTDIR)usr/lib
 
-TARGET_ELF_LIB_DIR=$(TARGET_ROOTDIR)usr/$(TARGET_MACHINE)/lib
 TARGET_ELF_SO_DIR=$(TARGET_ROOTDIR)lib/elf
-TARGET_ELF_LIBEXTRA_DIR=$(TARGET_ROOTDIR)usr/$(TARGET_MACHINE)/lib
 
 LDCONFIG=ldconfig
 
@@ -160,13 +149,16 @@ TARGET_LIBM_SO_DIR=$(TARGET_ROOTDIR)/lib
 CROSS_ROOTDIR=$(HOST_ROOTDIR)/$(TARGET_MACHINE)
 TARGET_LIBEXTRA_DIR=$(TARGET_ROOTDIR)/extra/usr/lib
 
-TARGET_ELF_LIB_DIR=$(TARGET_ROOTDIR)/usr/$(TARGET_MACHINE)/lib
 TARGET_ELF_SO_DIR=$(TARGET_ROOTDIR)/lib/elf
-TARGET_ELF_LIBEXTRA_DIR=$(TARGET_ROOTDIR)/extra/usr/$(TARGET_MACHINE)/lib
 
 LDCONFIG=true
 
 endif
+
+# ELF is the default.
+TARGET_ELF_LIB_DIR=$(TARGET_LIB_DIR)
+TARGET_ELF_LIBEXTRA_DIR=$(TARGET_LIBEXTRA_DIR)
+TARGET_ELF_SO_EXTRA_DIR=$(TARGET_LIBEXTRA_DIR)
 
 CROSS_INCDIR=$(CROSS_ROOTDIR)/include
 CROSS_BINDIR=$(CROSS_ROOTDIR)/bin
@@ -194,7 +186,7 @@ ifeq ($(LD),ld)
 ifeq ($(ELF),true)
 LD=$(CROSS_BINDIR)/ld -m elf_i386
 else
-LD=$(CROSS_BINDIR)/ld
+LD=$(CROSS_BINDIR)/ld -m i386linux
 endif
 #LD=/usr/gnu/i486-linux/binutils/1.9/ld
 LDFLAGS=-r -x $(IX86LDFLAGS)
@@ -227,8 +219,6 @@ ELF_DEBUG_DIR=$(TOPDIR)/elfdebug
 ELF_PROFILE_DIR=$(TOPDIR)/elfprofile
 ELF_REENTRENT_DIR=$(TOPDIR)/elfreentrent
 
-ifeq ($(ELF),true)
-
 SHARED_DIR=$(ELF_SHARED_DIR)
 STATIC_DIR=$(ELF_STATIC_DIR)
 DEBUG_DIR=$(ELF_DEBUG_DIR)
@@ -236,24 +226,7 @@ PROFILE_DIR=$(ELF_PROFILE_DIR)
 
 REENTRENT_DIR=$(ELF_REENTRENT_DIR)
 
-else
-
-STATIC_DIR=$(TOPDIR)/static
-DEBUG_DIR=$(TOPDIR)/debug
-PROFILE_DIR=$(TOPDIR)/profile
-
-REENTRENT_DIR=$(TOPDIR)/reentrent
-
-ifeq ($(LITE),true)
-SHARED_DIR=$(SHARED_LITE_DIR)
-else
-SHARED_DIR=$(TOPDIR)/shared
-endif
-
-endif
-
 # No need for ELF libraries
-SHARED_LITE_DIR=$(TOPDIR)/shared.lite
 CHECKER_DIR=$(TOPDIR)/checker
 
 # It is used for cleaning up.
@@ -263,7 +236,7 @@ OBJS_DIRS=$(STATIC_DIR) $(SHARED_DIR) $(DEBUG_DIR) $(PROFILE_DIR) \
 	$(REENTRENT_DIR) $(ELF_REENTRENT_DIR) $(CHECKER_DIR)
 
 # It is used for installation
-INSTALL_DIRS=$(STATIC_DIR) $(DEBUG_DIR) $(PROFILE_DIR) jump
+INSTALL_DIRS=$(STATIC_DIR) $(DEBUG_DIR) $(PROFILE_DIR)
 
 ifeq ($(MATH),true)
 
@@ -303,17 +276,9 @@ ifneq ($(REENTRENT_LIB),false)
 REENTRENT_LIB=$(REENTRENT_DIR)/libc_r.a
 endif
 
-JUMP_DIR:=$(TOPDIR)/jump/$(SHLIB)
-
 # The relative directory from the TOPDIR.
 SUBDIR=$(JUMP_LIB)
 #SUBDIR=$(subst $(shell cd $(TOPDIR); pwd)/,,$(shell pwd))
-
-MKIMAGE=$(DLLDIR)/mkimage
-VERIFY=$(DLLDIR)/verify-shlib
-MKSTUBS=$(DLLDIR)/mkstubs
-
-ifneq ($(LITE),true)
 
 ifneq ($(NYS),true)
 YP=true
@@ -325,21 +290,14 @@ NLS=true
 NLSFLAGS=-DNLS -I$(TOPDIR)/nls
 NLSDIR=nls
 
-endif
-
 ifneq ($(SHADOW_COMPAT),true)
 SHADOWFLAGS=-DNO_SHADOW
 endif
 
 WFLAGS=-Wall -Wstrict-prototypes -Wmissing-prototypes
 
-ifeq ($(ELF),true)
-REALCC  =gcc-elf -V $(GCCVERSION) -b $(TARGET_MACHINE) \
-		$(IX86FLAGS)
-else
 REALCC  =$(HOST_BINDIR)/gcc -V $(GCCVERSION) -b $(TARGET_MACHINE) \
 		$(IX86FLAGS)
-endif
 
 ifeq ($(CHECKER),true)
 CC	=checkergcc -V $(GCCVERSION) -b $(TARGET_MACHINE) $(IX86FLAGS)

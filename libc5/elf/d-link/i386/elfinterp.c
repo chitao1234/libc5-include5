@@ -86,7 +86,7 @@ unsigned int _dl_linux_resolver(int dummy, int i)
 
 
   if (reloc_type != R_386_JMP_SLOT) {
-    SEND_STDERR("Incorrect relocation type in jump relocations.\n");
+    _dl_printf("Incorrect relocation type in jump relocations.\n");
     _dl_exit(1);
   };
 
@@ -95,26 +95,23 @@ unsigned int _dl_linux_resolver(int dummy, int i)
   got_addr = (char **) instr_addr;
 
 #ifdef DEBUG
-  SEND_STDERR("Resolving symbol ");
-  SEND_STDERR(strtab + symtab[symtab_index].st_name);
-  SEND_STDERR("\n");
+  _dl_printf("Resolving symbol %s\n",
+	strtab + symtab[symtab_index].st_name);
 #endif
 
   /* Get the address of the GOT entry */
   new_addr = _dl_find_hash(strtab + symtab[symtab_index].st_name, 
   			tpnt->symbol_scope, (int) got_addr, tpnt, 0);
   if(!new_addr) {
-    SEND_STDERR("Unable to resolve symbol ");
-    SEND_STDERR(strtab + symtab[symtab_index].st_name);
-    SEND_STDERR("\n");
+    _dl_printf("Unable to resolve symbol %s\n",
+	       strtab + symtab[symtab_index].st_name);
     _dl_exit(1);
   };
 /* #define DEBUG_LIBRARY */
 #ifdef DEBUG_LIBRARY
   if((unsigned int) got_addr < 0x40000000) {
-    SEND_STDERR("Calling library function: ");
-    SEND_STDERR(strtab + symtab[symtab_index].st_name);
-    SEND_STDERR("\n");
+    _dl_printf("Calling library function: %s\n",
+	       strtab + symtab[symtab_index].st_name);
   } else {
     *got_addr = new_addr;
   }
@@ -159,12 +156,12 @@ void _dl_parse_lazy_relocation_information(struct elf_resolve * tpnt, int rel_ad
       *reloc_addr += (unsigned int) tpnt->loadaddr;
       break;
     default:
-      SEND_STDERR("(LAZY) Unable to handle reloc type ");
+      _dl_printf("(LAZY) Unable to handle reloc type ");
 #ifdef VERBOSE_DLINKER
-      SEND_STDERR(_dl_reltypes[reloc_type]);
+      _dl_printf(_dl_reltypes[reloc_type]);
 #endif
-      if(symtab_index) SEND_STDERR(strtab + symtab[symtab_index].st_name);
-      SEND_STDERR("\n");
+      if(symtab_index) _dl_printf("%s\n",
+				  strtab + symtab[symtab_index].st_name);
       _dl_exit(1);
     };
   };
@@ -209,9 +206,8 @@ int _dl_parse_relocation_information(struct elf_resolve * tpnt, int rel_addr,
 		      (reloc_type == R_386_JMP_SLOT ? tpnt : NULL), 0);
 
       if(!symbol_addr) {
-	SEND_STDERR("Unable to resolve symbol ");
-	SEND_STDERR(strtab + symtab[symtab_index].st_name);
-	SEND_STDERR("\n");
+	_dl_printf("Unable to resolve symbol %s\n",
+		   strtab + symtab[symtab_index].st_name);
 	goof++;
       };
     };
@@ -231,21 +227,21 @@ int _dl_parse_relocation_information(struct elf_resolve * tpnt, int rel_addr,
       break;
     case R_386_COPY:
 #if 0  /* Do this later */
-      SEND_STDERR("Doing copy for symbol ");
-      if(symtab_index) SEND_STDERR(strtab + symtab[symtab_index].st_name);
-      SEND_STDERR("\n");
+      _dl_printf("Doing copy for symbol ");
+      if(symtab_index) _dl_printf(strtab + symtab[symtab_index].st_name);
+      _dl_printf("\n");
       _dl_memcpy((void *) symtab[symtab_index].st_value,
 		 (void *) symbol_addr, 
 		 symtab[symtab_index].st_size);
 #endif
       break;
     default:
-      SEND_STDERR("Unable to handle reloc type ");
+      _dl_printf("Unable to handle reloc type ");
 #ifdef VERBOSE_DLINKER
-      SEND_STDERR(_dl_reltypes[reloc_type]);
+      _dl_printf(_dl_reltypes[reloc_type]);
 #endif
-      if(symtab_index) SEND_STDERR(strtab + symtab[symtab_index].st_name);
-      SEND_STDERR("\n");
+      if(symtab_index) _dl_printf("%s\n",
+		strtab + symtab[symtab_index].st_name);
       _dl_exit(1);
     };
 
@@ -303,9 +299,8 @@ int _dl_parse_copy_information(struct dyn_elf * xpnt, int rel_addr,
 	_dl_find_hash(strtab + symtab[symtab_index].st_name,
 			      xpnt->next, (int) reloc_addr, NULL, 1);
       if(!symbol_addr) {
-	SEND_STDERR("Unable to resolve symbol ");
-	SEND_STDERR(strtab + symtab[symtab_index].st_name);
-	SEND_STDERR("\n");
+	_dl_printf("Unable to resolve symbol %s\n",
+		   strtab + symtab[symtab_index].st_name);
 	goof++;
       };
     };

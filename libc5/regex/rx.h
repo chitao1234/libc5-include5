@@ -26,6 +26,9 @@ write to the Free Software Foundation, 675 Mass Ave, Cambridge, MA
 
 #include <features.h>
 
+#define __need_size_t
+#include <stddef.h>
+
 #if RX_WANT_SE_DEFS != 1
 __BEGIN_DECLS
 #endif

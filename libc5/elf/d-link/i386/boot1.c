@@ -202,7 +202,7 @@ void _dl_boot(int args){
     zfileno = _dl_open(zfile, 0);
     if (zfileno < 0)
     {
-	SEND_STDERR("dl_boot: open /dev/zero failed!\n");
+	_dl_printf("dl_boot: open /dev/zero failed!\n");
 	_dl_exit(12);
     }
     mmap_zero = malloc_buffer = (unsigned char *) _dl_mmap((void*) 0, 4096,
@@ -210,7 +210,7 @@ void _dl_boot(int args){
 			     MAP_PRIVATE, zfileno, 0);
     _dl_close(zfileno);
     if(_dl_mmap_check_error(mmap_zero)) {
-	SEND_STDERR("dl_boot: mmap of /dev/zero failed!\n");
+	_dl_printf("dl_boot: mmap of /dev/zero failed!\n");
 	_dl_exit(12);
     }
   };
@@ -367,9 +367,8 @@ void _dl_boot(int args){
 	  };
 	  if(!symbol_addr) symbol_addr = weak_result;
 	  if(!symbol_addr) {
-	    SEND_STDERR("ELF dynamic loader - unable to self-bootstrap - symbol ");
-	    SEND_STDERR(strtab + symtab[symtab_index].st_name);
-	    SEND_STDERR(" undefined.\n");
+	    _dl_printf("ELF dynamic loader - unable to self-bootstrap - symbol %s undefined.\n",
+		       strtab + symtab[symtab_index].st_name);
 	    goof++;
 	  }
 	};
@@ -532,9 +531,7 @@ void _dl_boot(int args){
       int i;
       char *str;
       char c=1;
-      SEND_STDERR("Attempting to preload: ");
-      SEND_STDERR(_dl_preload);
-      SEND_STDERR("\n");
+      _dl_printf("Attempting to preload: %s\n",	_dl_preload);
       str = _dl_preload; 
       for (i = 0; c != 0; i++) {
 	if (_dl_preload[i] == ':' ||
@@ -543,9 +540,7 @@ void _dl_boot(int args){
 	  _dl_preload[i]=0;
 	  tpnt1 = _dl_load_shared_library(_dl_symbol_tables, str);
 	  if (!tpnt1) {
-	    SEND_STDERR("Unable to load shared library ");
-	    SEND_STDERR(str);
-	    SEND_STDERR("\n");
+	    _dl_printf("Unable to load shared library %s\n",str);
 	    _dl_exit(12);
 	  }
 	  
@@ -588,10 +583,9 @@ void _dl_boot(int args){
 		continue;
 	      };
 	      if(!(tpnt1 = _dl_load_shared_library(_dl_symbol_tables, lpnt))) {
-		SEND_STDERR("Unable to load shared library ");
-		SEND_STDERR(tcurr->loadaddr+tcurr->dynamic_info[DT_STRTAB] + 
+		_dl_printf("Unable to load shared library %s\n",
+		tcurr->loadaddr+tcurr->dynamic_info[DT_STRTAB] + 
 			    dpnt->d_un.d_val);
-		SEND_STDERR("\n");
 		_dl_exit(12);
 	      };
 	      rpnt->next = 
@@ -618,16 +612,12 @@ void _dl_boot(int args){
       for(ttmp = _dl_loaded_modules->next; ttmp; ttmp = ttmp->next)
 	{
 	  shared++;
-	  SEND_STDERR("Linux ELF dynamic linker: ");
-	  SEND_STDERR(argv[0]);
-	  SEND_STDERR(": file loaded: ");
-	  SEND_STDERR(ttmp->libname);
-	  SEND_STDERR("\n");
+	  _dl_printf("Linux ELF dynamic linker: %s: file loaded: %s\n",
+		     argv[0],ttmp->libname);
 	};
       if (!shared)
       {
-	  SEND_STDERR(argv[0]);
-	  SEND_STDERR(": statically linked\n");
+	  _dl_printf("%s: statically linked\n", argv[0]);
       }
       _dl_warn = _dl_getenv("LD_WARN",envp);
       if(!_dl_warn) _dl_exit(0);
@@ -747,13 +737,13 @@ void _dl_boot(int args){
 #ifdef DL_DEBUG
       else
       {
-	SEND_STDERR(tpnt->libname);
-	SEND_STDERR(": ");
+	_dl_printf(tpnt->libname);
+	_dl_printf(": ");
 	if (!_dl_atexit)
-	  SEND_STDERR("The address is atexit () is 0x0.");
+	  _dl_printf("The address is atexit () is 0x0.");
 	if (!tpnt->dynamic_info[DT_FINI])
-	  SEND_STDERR("Invalid .fini section.");
-	SEND_STDERR("\n");
+	  _dl_printf("Invalid .fini section.");
+	_dl_printf("\n");
       }
 #endif
 #undef DL_DEBUG
@@ -800,7 +790,7 @@ int _dl_fixup(struct elf_resolve * tpnt)
 						  tpnt->dynamic_info[DT_PLTRELSZ], 0);
     };
   if(tpnt->dynamic_info[DT_RELA]) {
-    SEND_STDERR("Unable to handle RELA relocation records\n");
+    _dl_printf("Unable to handle RELA relocation records\n");
     _dl_exit(1);
   };
   return goof;
@@ -818,7 +808,7 @@ void * _dl_malloc(int size) {
   	zfileno = _dl_open(zfile, 0);
 	if (zfileno < 0)
 	{
-	  SEND_STDERR("dl_malloc: open /dev/zero failed!\n");
+	  _dl_printf("dl_malloc: open /dev/zero failed!\n");
 	  _dl_exit(12);
 	}
 	_dl_mmap_zero = _dl_malloc_addr = (unsigned char *) _dl_mmap((void*) 0, size,
@@ -826,7 +816,7 @@ void * _dl_malloc(int size) {
   				MAP_PRIVATE, zfileno, 0);
   	_dl_close(zfileno);
   	if(_dl_mmap_check_error(_dl_mmap_zero)) {
-  	    SEND_STDERR("dl_malloc: mmap of /dev/zero failed!\n");
+  	    _dl_printf("dl_malloc: mmap of /dev/zero failed!\n");
   	    _dl_exit(12);
   	}
   }
@@ -863,6 +853,6 @@ char * _dl_strdup(const char * string){
 /* In principle we could do the .fini stuff here, but we already
    registered this stuff with atexit */
 int _dl_interpreter_exit(int exitcode){
-/*  SEND_STDERR("Hey, look where I am!\n"); */
+/*  _dl_printf("Hey, look where I am!\n"); */
   return 0;
 }

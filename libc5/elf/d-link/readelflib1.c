@@ -42,36 +42,6 @@
 
 #ifdef USE_CACHE
 
-#if 0
-/* If I use the assembler routines _dl_memcmp() or _dl_memcpy() then the 
-   compiler produces incorrect code ! A bug in gcc ?? - These are therefore
-   helper functions with no fancy error checking at all.
-
-   The bug may be from the .L? local symbols in i386/string.h. I
-   released them with digits. H.J.
- */
-
-static inline int _dl_xmemcmp (char *a, char *b, int c) {
-  int i;
-
-  for (i = 0; a && b && i < c; i++)
-    if (a[i] != b[i])
-      return 1;
-  return 0;
-}
-
-static inline char * _dl_xmemcpy (char *a, char *b, int c) {
-  int i;
-
-  for (i = 0; a && b && i < c; i++)
-    a[i] = b[i];
-  return b;
-}
-#else
-#define _dl_xmemcmp _dl_memcmp
-#define _dl_xmemcpy _dl_memcpy
-#endif
-
 /* Look up a library in the cache /etc/ld.so.cache */
 static caddr_t  _dl_lookup_cache (char *libname) {
   int i, fd;
@@ -86,20 +56,21 @@ static caddr_t  _dl_lookup_cache (char *libname) {
 
   if ((cache_addr = (caddr_t) _dl_mmap (0, st.st_size, PROT_READ, MAP_SHARED, fd, 0)) ==
       (caddr_t) - 1) {
-    SEND_STDERR ("can't map cache\n");
+    _dl_printf("can't map cache\n");
     _dl_close (fd);
     return NULL;
   }
   _dl_close (fd);
 
-  if (_dl_xmemcmp (((header_t *) cache_addr)->magic, LDSO_CACHE_MAGIC,
+  if (_dl_memcmp (((header_t *) cache_addr)->magic, LDSO_CACHE_MAGIC,
 		   LDSO_CACHE_MAGIC_LEN)) {
-    SEND_STDERR ("cache is corrupt\n");
+    _dl_printf ("cache is corrupt\n");
     goto fail;
   }
-  if (_dl_xmemcmp (((header_t *) cache_addr)->version, LDSO_CACHE_VER,
+  if (_dl_memcmp (((header_t *) cache_addr)->version, LDSO_CACHE_VER,
 		   LDSO_CACHE_VER_LEN)) {
-    SEND_STDERR ("cache has wrong version\n");
+    _dl_printf ("cache has wrong version - expecting %s\n", 
+		LDSO_CACHE_VER);
     goto fail;
   }
   for (i = 0,
@@ -108,15 +79,15 @@ static caddr_t  _dl_lookup_cache (char *libname) {
        cache_addr && i < header->nlibs; i++)
     if (libent[i].flags == LIB_ELF &&
 	libnamelen == (libent[i].libnamelen >> 8) &&
-	!_dl_xmemcmp (libname, cache_addr + header->liboffset +
+	!_dl_memcmp (libname, cache_addr + header->liboffset +
 		      libent[i].liboffset, libnamelen)) {
       char *ret = _dl_malloc ((libent[i].libnamelen & 0xff) +
 			      libent[i].dirnamelen + 2);
-      _dl_xmemcpy (ret,
+      _dl_memcpy (ret,
 		   cache_addr + header->diroffset +
 		   libent[i].diroffset, libent[i].dirnamelen);
       *(ret + libent[i].dirnamelen) = '/';
-      _dl_xmemcpy (ret + libent[i].dirnamelen + 1,
+      _dl_memcpy (ret + libent[i].dirnamelen + 1,
 		   cache_addr + header->liboffset +
 		   libent[i].liboffset, libent[i].libnamelen & 0xff);
       _dl_munmap (cache_addr, st.st_size);
@@ -297,17 +268,15 @@ struct elf_resolve * _dl_load_elf_shared_library(char * libname, int flag){
      * NO!  When we open shared libraries we may search several paths.
      * it is inappropriate to generate an error here.
      */
-    SEND_STDERR("Unable to open ");
-    SEND_STDERR(libname);
-    SEND_STDERR(".\n");
+    _dl_printf("Unable to open %s.\n", libname);
 #endif
-    _dl_internal_error_number = DL_ERROR_NONULL;
+    _dl_internal_error_number = DL_ERROR_NOFILE;
     return NULL;
   }
   zerofile = _dl_open(zfile, O_RDONLY);
   if(zerofile < 0) {
-    SEND_STDERR("Unable to open /dev/zero.  Please create.\n");
-    _dl_internal_error_number = DL_ERROR_NONULL;
+    _dl_printf ("Unable to open /dev/zero.  Please create.\n");
+    _dl_internal_error_number = DL_ERROR_NOZERO;
     return NULL;
   }; 
  
@@ -317,8 +286,8 @@ struct elf_resolve * _dl_load_elf_shared_library(char * libname, int flag){
       epnt->e_ident[1] != 'E' ||
       epnt->e_ident[2] != 'L' ||
       epnt->e_ident[3] != 'F') {
-    SEND_STDERR(libname);
-    SEND_STDERR(" is not an ELF file\n");
+    _dl_printf(libname);
+    _dl_printf(" is not an ELF file\n");
     _dl_internal_error_number = DL_ERROR_NOTELF;
     return NULL;
   };
@@ -330,8 +299,8 @@ struct elf_resolve * _dl_load_elf_shared_library(char * libname, int flag){
 #endif
       )){
     _dl_internal_error_number = (epnt->e_type != ET_DYN ? DL_ERROR_NOTDYN : DL_ERROR_NOTMAGIC);
-    SEND_STDERR(libname);
-    SEND_STDERR(" is not an ELF executable for " ELF_TARGET "\n");
+    _dl_printf(libname);
+    _dl_printf(" is not an ELF executable for " ELF_TARGET "\n");
     return NULL;
   };
 
@@ -341,7 +310,7 @@ struct elf_resolve * _dl_load_elf_shared_library(char * libname, int flag){
   for(i=0;i < epnt->e_phnum; i++){
 
     if(ppnt->p_type == PT_DYNAMIC) {
-      if(dynamic_addr) SEND_STDERR("Error - more than one dynamic section\n");
+      if(dynamic_addr) _dl_printf("Error - more than one dynamic section\n");
       dynamic_addr = ppnt->p_vaddr;
       dynamic_size = ppnt->p_filesz;
     };
@@ -374,7 +343,7 @@ struct elf_resolve * _dl_load_elf_shared_library(char * libname, int flag){
 			  flags, zerofile,
 			  0);
   if(_dl_mmap_check_error(status)) {
-    SEND_STDERR("mmap failed.\n")
+    _dl_printf("mmap failed.\n");
     _dl_internal_error_number = DL_ERROR_MMAP_FAILED;
      return NULL;
   };
@@ -407,7 +376,7 @@ struct elf_resolve * _dl_load_elf_shared_library(char * libname, int flag){
 			  ppnt->p_offset & 0x7ffff000);
 	
 	if(_dl_mmap_check_error(status)) {
-	    SEND_STDERR("mmap failed.\n")
+	    _dl_printf("mmap failed.\n");
 	      _dl_internal_error_number = DL_ERROR_MMAP_FAILED;
 	    return NULL;
 	};
@@ -436,7 +405,7 @@ struct elf_resolve * _dl_load_elf_shared_library(char * libname, int flag){
 			  flags, infile, 
 			  ppnt->p_offset & 0x7ffff000);
       if(_dl_mmap_check_error(status)) {
-	SEND_STDERR("mmap failed.\n")
+	_dl_printf("mmap failed.\n");
 	  _dl_internal_error_number = DL_ERROR_MMAP_FAILED;
 	  return NULL;
       };
@@ -464,8 +433,8 @@ struct elf_resolve * _dl_load_elf_shared_library(char * libname, int flag){
   
   if(!dynamic_addr) {
     _dl_internal_error_number = DL_ERROR_NODYNAMIC;
-    SEND_STDERR(libname);
-    SEND_STDERR(" is missing a DYNAMIC section.\n");
+    _dl_printf(libname);
+    _dl_printf(" is missing a DYNAMIC section.\n");
     
     return NULL;
   }
@@ -595,11 +564,11 @@ int _dl_copy_fixups(struct dyn_elf * rpnt)
 	      while(count--) *to++ = *from++;
 	      /* Cannot use memcpy - SVr4 assembler complains about dup label*/
 #if 0
-	      SEND_STDERR("Global symbol in ");
-	      SEND_STDERR(tpnt1->libname);
-	      SEND_STDERR(" ");
-	      SEND_STDERR(pnt);
-	      SEND_STDERR("\n");
+	      _dl_printf("Global symbol in ");
+	      _dl_printf(tpnt1->libname);
+	      _dl_printf(" ");
+	      _dl_printf(pnt);
+	      _dl_printf("\n");
 #endif
 	    };
 	  };

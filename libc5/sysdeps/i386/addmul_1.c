@@ -48,7 +48,7 @@ __asm__(
 	"xorl	%%ebp,%%ebp\n\t"
 	ALIGN "\n"
 "Loop:\tmovl	(%2,%3,4),%0\n\t"
-	"mull	%4\n\t"
+	"mull	%%ebx\n\t"
 	"addl	%%ebp,%0\n\t"
 	"adcl	$0,%%edx\n\t"
 	"addl	%0,(%1,%3,4)\n\t"

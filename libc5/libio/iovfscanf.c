@@ -39,6 +39,14 @@ Cambridge, MA 02139, USA.  */
 #define	LONGLONG	long
 #endif
 
+/* Those are flags in the conversion format. */
+#define LONG		0x01	/* l: long or double */
+#define LONGDBL		0x02	/* L: long double; unimplemented */
+#define SHORT		0x04	/* h: short */
+#define SUPPRESS	0x08	/* suppress assignment */
+#define POINTER		0x10	/* weird %p pointer (`fake hex') */
+#define NOSKIP		0x20	/* do not skip blanks */
+#define WIDTH		0x40	/* width */
 
 #ifdef USE_IN_LIBIO
 #define	inchar()	((c = _IO_getc(s)) == EOF ? EOF : (++read_in, c))
@@ -98,6 +106,7 @@ DEFUN(_IO_vfscanf, (s, format, arg),
   register int c;		/* Last char read.  */
   register int do_assign;	/* Whether to do an assignment.  */
   register int width;		/* Maximum field width.  */
+  register int flags;		/* Conversion flags as defined above */
 
   /* Type modifiers.  */
   char is_short, is_long, is_long_double;
@@ -175,15 +184,25 @@ DEFUN(_IO_vfscanf, (s, format, arg),
 	  continue;
 	}
 
+      /* That is the start of the coversion string. */
+      flags = 0;
+
       /* Check for the assignment-suppressant.  */
       if (*f == '*')
 	{
+	  flags = SUPPRESS;
 	  do_assign = 0;
 	  ++f;
 	}
       else
 	do_assign = 1;
 		
+      /* We have seen width. */
+      if (isdigit(*f))
+        {
+	  flags |= WIDTH;
+        }
+
       /* Find the maximum field width.  */
       width = 0;
       while (isdigit(*f))
@@ -200,21 +219,39 @@ DEFUN(_IO_vfscanf, (s, format, arg),
 	switch (*f++)
 	  {
 	  case 'h':
+	    if (flags & ~(SUPPRESS | WIDTH)) conv_error ();
+	    flags |= SHORT;
 	    /* int's are short int's.  */
 	    is_short = 1;
 	    break;
 	  case 'l':
 #ifdef HAVE_LONGLONG
 	    if (is_long)
+	    {
+	      if ((flags & ~(SUPPRESS | WIDTH)) && (flags & LONGDBL))
+		conv_error ();
+	      flags &= ~LONG;
+	      flags |= LONGDBL;
 	      /* A double `l' is equivalent to an `L'.  */
 	      is_longlong = 1;
+	    }
 	    else
-#endif
+	    {
+	      flags |= LONG;
 	      /* int's are long int's.  */
 	      is_long = 1;
+	    }
+#else
+	    if (flags & ~(SUPPRESS | WIDTH)) conv_error ();
+	    flags |= LONG;
+	    /* int's are long int's.  */
+	    is_long = 1;
+#endif
 	    break;
 	  case 'q':
 	  case 'L':
+	    if (flags & ~(SUPPRESS | WIDTH)) conv_error ();
+	    flags |= LONGDBL;
 	    /* double's are long double's, and int's are long long int's.  */
 	    is_long_double = 1;
 	    break;
@@ -310,7 +347,11 @@ DEFUN(_IO_vfscanf, (s, format, arg),
 	  do
 	    {
 	      if (isspace (c))
+	      {
+	        /* We are testing the current whitespace. */
+		read_in--;
 		break;
+	      }
 #define	STRING_ADD_CHAR(c)						      \
 	      if (do_assign)						      \
 		{							      \
@@ -627,7 +668,11 @@ DEFUN(_IO_vfscanf, (s, format, arg),
 	}
     }
 
+#ifdef USE_IN_LIBIO
+  return ((c == EOF || _IO_ungetc(c, s)), done);
+#else
   conv_error();
+#endif
 }
 
 #if 0

@@ -1,3 +1,158 @@
+Sat Mar 11 23:28:14 1995  H.J. Lu (hjl@fudan)
+
+	* version 4.8.0 is released.
+
+	* sysdeps/linux/seteuid.c (seteuid): set errno to EINVAL
+	  and return -1 if euid == 65535.
+
+	* libio/iovfscanf.c (_IO_vfscanf): just
+
+		return ((c == EOF || _IO_ungetc(c, s)), done);
+
+	  if USE_IN_LIBIO is defined.
+	  enforce the sequence of the conversion specifications.
+	  don't count in the whitespace when return for "%*s%n".
+
+	* libio/iovfprintf.c(vfprintf): don't add '0' nor "0x"/"0X"
+	  for '#' if number is zero.
+	  don't ignore leading zero pad for fp numbers.
+	  always pad ' ' if it is left justified for fp numbers.
+
+	* elf/d-link/vsprintf.c: include "string.h" instead of
+	  <asm/string.h>.
+
+	* elf/d-link/boot1.c: add '\n' to "statically linked" message.
+
+	* compat/:
+	* libio/floatconv.c:
+	* libio/floatio.h:
+	* libio/outfloat.c:
+	* libio/ldouble: removed.
+
+Sat Mar 11 01:41:27 1995  Mitch DSouza (Mitch.Dsouza@Dubai.Sun.COM)
+
+	* elf/d-link/Makefile (SRC2S): add vsprintf.c.
+
+	* elf/d-link/hash.h (_dl_printf): new prototype.
+
+	* elf/d-link/readelflib1.c (_dl_xmemcmp):
+	  (_dl_xmemcpy): removed.
+
+	* elf/d-link/readelflib1.c:
+	* elf/d-link/i386/boot1.c:
+	* elf/d-link/i386/elfinterp.c: use a ore general printf()
+	  style error reporting instead of SEND_STDERR ().
+
+	* elf/d-link/vsprintf.c: adapted from the Linux kernel sources.
+
+Sat Mar 11 01:21:39 1995  H.J. Lu (hjl@fudan)
+
+	* elf/Makefile (install): only install libc.so, libm.so,
+	  ibdl.so and ld-linux.so in $(TARGET_ELF_SO_DIR). Everything
+	  else goes to $(TARGET_ELF_SO_EXTRA_DIR).
+
+	* elf/libc/jump.params: new, set version to 4.8.0.
+	* elf/libcurses/jump.params: new, set version to 0.1.2.
+	* elf/libdb/jump.params: new, set version to 1.85.1.
+	* elf/libm/jump.params: new, set version to 4.6.28.
+
+	* termcap-1.2.2/:
+	* jump/:
+	* libio-4.6.26/:
+	* curses-old/: removed.
+
+	* configure: use i486-linux for ELF and i486-linuxaout.
+	  for a.out.
+
+	* Makeconfig (LD): add -m i386linux for a.out.
+
+	* stdlib/strtod.c (STRTOF): allow x.xe+MAX_10_EXP. If you
+	  use a fp number out of the range, you may get NaN.
+
+	* sysdeps/linux/set-init.c: add a dummy function to
+	  make sure the __libc_subinit section is always in for
+	  the static libraries.
+
+	* <unistd.h>: add "#ifdef __USE_MISC" and "#endif" around
+	  those Linux specific functions.
+	  (__llseek, llseek): new.
+
+	* sysdeps/linux/__llseek.c: new.
+
+	* sysdeps/linux/Makefile (SRC1S): add __llseek.c.
+
+	* Makefile (install): only support ELF.
+	  (CLEAN_DIRS): remove compat, curses-old and jump
+	  (DIRS):
+	  (DEPEND_DIRS): remove compat, curses-old.
+	  (install.lite):
+	  (install.shared):
+	  (install.static):
+	  (install.debug):
+	  (install.profile):
+	  (LITE): removed.
+
+
+	* Makeconfig (TARGET_ELF_LIB_DIR): set to $(TARGET_LIB_DIR).
+	  (TARGET_ELF_LIBEXTRA_DIR): set to $(TARGET_LIBEXTRA_DIR).
+	  (TARGET_ELF_SO_EXTRA_DIR): new, set to $(TARGET_LIBEXTRA_DIR).
+	  (ELF): only support ELF.
+	  (LITE): removed.
+
+Thu Mar  9 07:35:49 1995  Ulrich Drepper  (drepper@gnu.ai.mit.edu)
+
+	* <rx.h>:
+	* regex/rx.h: add
+
+		#define __need_size_t
+		#include <stddef.h>
+
+	* libio/iovfprintf.c(vfprintf): added 'Z'.
+
+	* assert/assert.c:
+	* assert/assert.c:
+	* assert/assert-perr.c: new.
+
+Fri Mar 10 00:24:54 1995  H.J. Lu (hjl@fudan)
+
+	* sysdeps/i386/addmul_1.c: change ""mull %4" to "mull %%ebx"
+	  for PIC.
+
+	* misc/init-misc.c (__init_misc): change it to static.
+
+	* <_G_config.h>: change verion to 4.8.0.
+
+	* jump/libc.lite/jump.params:
+	* jump/libc/jump.params: bump up to version 4.8.0.
+ 
+	* elf/crt/crtstuff.c (__init_dummy): new in crtbegin.o,
+	  dummy. put it in the __libc_subinit section.
+
+	* sysdeps/linux/set-init.c: skip the dummy.
+
+	* elf/libdl/jump.params: bump up to version 1.0.17.
+
+	* elf/d-link/hash.h (DL_ERROR_NOZERO): changed from
+	  DL_ERROR_NONULL.
+
+	* elf/d-link/readelflib1.c (_dl_internal_error_number): set
+	  to DL_ERROR_NOFILE if no library can be found.
+	  set to DL_ERROR_NOZERO if /dev/zero cannot be opened.
+
+	* elf/d-link/dlib.c (dl_error_names): fix a typo about
+	  /dev/null. it should be /dev/zero.
+	  (_dlsym): check return from _dl_find_hash () and set
+	  _dl_error_number to DL_NO_SYMBOL for NULL return.
+
+	* README.nys: add a "make depend" warning.
+
+	* posix/cfsetget.c:
+	* libbsd/cfsetspeed.c: add B230400 baud support.
+
+Mon Mar  6 10:50:57 1995  Mitch DSouza (Mitch.Dsouza@Dubai.Sun.COM)
+
+	* nls/msgcat.c (nlspath): add a missing ':'.
+
 Sat Mar  4 19:25:01 1995  H.J. Lu (hjl@fudan)
 
 	* version 4.6.30 is released.

@@ -37,7 +37,7 @@ SRC1S= __bsd_sig.c __flock.c __fpathconf.c __getdtsz.c \
 	semctl.c semget.c semop.c \
 	recv.c revcfrom.c send.c sendto.c setpgrp.c setsockopt.c \
 	shutdown.c socket.c socketpair.c tell.c ulimit.c \
-	set-init.c $(OPT_SRC1S)
+	set-init.c __llseek.c $(OPT_SRC1S)
 SRC2S=	__access.S __chdir.S __chmod.S __chown.S __close.S __dup.S \
 	__dup2.S __execve.S __fchmod.S __fchdir.S __fchown.S __fcntl.S \
 	__fork.S __fstat.S __fstatfs.S __getegid.S __geteuid.S \

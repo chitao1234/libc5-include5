@@ -546,7 +546,11 @@ STRTOF (nptr, endptr)
     exponent -= incr;
   }
 
+#if 0
   if (int_no + exponent > MAX_10_EXP)
+#else
+  if (int_no + exponent - 1 > MAX_10_EXP)
+#endif
     {
       errno = ERANGE;
       return negative ? -FLOAT_HUGE_VAL : FLOAT_HUGE_VAL;

@@ -183,6 +183,8 @@ DEFUN(vfprintf, (s, format, args),
 
       /* Padding character: ' ' or '0'.  */
       char pad;
+      /* Padding character: ' ' or '0' for fp numbers */
+      char fppad = 0;
       /* Width of a field.  */
       register int width;
       /* Precision of a field.  */
@@ -273,7 +275,7 @@ DEFUN(vfprintf, (s, format, args),
 	    break;
 	  case '0':
 	    /* Pad with 0s.  */
-	    pad = '0';
+	    fppad = pad = '0';
 	    break;
 	  case '\'':
 	    /* Show grouping in numbers if the locale information
@@ -334,6 +336,7 @@ DEFUN(vfprintf, (s, format, args),
 	    prec = 0;
 	}
 
+      /* It is only for diouXx conversions. -- ANSI X3J11. H.J. */
       /* If there was a precision specified, ignore the 0 flag and always
 	 pad with spaces.  */
       if (prec != -1)
@@ -341,7 +344,7 @@ DEFUN(vfprintf, (s, format, args),
 
       /* Check for type modifiers.  */
       is_short = is_long = is_long_double = 0;
-      while (*f == 'h' || *f == 'l' || *f == 'L' || *f == 'q')
+      while (*f == 'h' || *f == 'l' || *f == 'L' || *f == 'Z' || *f == 'q')
 	switch (*f++)
 	  {
 	  case 'h':
@@ -457,7 +460,8 @@ DEFUN(vfprintf, (s, format, args),
 	      width -= workend - w;
 	      prec -= workend - w;
 
-	      if (alt && base == 8 && prec <= 0)
+	      /* Only if num is not zero. */
+	      if (num && alt && base == 8 && prec <= 0)
 		{
 		  *w-- = '0';
 		  --width;
@@ -470,7 +474,8 @@ DEFUN(vfprintf, (s, format, args),
 		    *w-- = '0';
 		}
 
-	      if (alt && base == 16)
+	      /* Only if num is not zero. */
+	      if (num && alt && base == 16)
 		width -= 2;
 
 	      if (is_neg || showsign || space)
@@ -486,7 +491,8 @@ DEFUN(vfprintf, (s, format, args),
 	      else if (space)
 		outchar(' ');
 
-	      if (alt && base == 16)
+	      /* Only if num is not zero. */
+	      if (num && alt && base == 16)
 		{
 		  outchar ('0');
 		  outchar (fc);
@@ -659,7 +665,8 @@ DEFUN(vfprintf, (s, format, args),
 	  info.left = left;
 	  info.showsign = showsign;
 	  info.group = group;
-	  info.pad = pad;
+	  /* If it is left-justified, always pad ' '. H.J. */
+	  info.pad = left ? ' ' : (fppad ? fppad : pad);
 
 	  function_done = (*function) (s, &info, &args);
 	  if (function_done < 0)

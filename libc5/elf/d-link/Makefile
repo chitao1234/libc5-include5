@@ -10,7 +10,7 @@ INC_CFLAGS=-I. -I./$(TARGET_ARCH) -DNO_UNDERSCORE -DVERBOSE_DLINKER \
 
 PIC_OPT_CFLAGS=-fPIC -O2 -D__PIC__  # -funroll-loops
 
-SRC2S = hash.c readelflib1.c
+SRC2S = hash.c readelflib1.c vsprintf.c
 
 SRCS	= $(SRC1S) $(SRC2S)
 OBJ1S	= $(SRC1S:.S=.o)

@@ -69,6 +69,7 @@ extern int _dl_linux_dynamic_link(void);
 
 #define SEND_STDERR(X) _dl_write(2, X, strlen(X));
 extern int _dl_write(int, const char *, int);
+extern int _dl_printf(const char *, ...);
 extern char * _dl_library_path;
 extern char * _dl_not_lazy;
 extern char * _dl_strdup(const char *);
@@ -83,7 +84,7 @@ extern inline int _dl_symbol(char * name)
 }
 
 #define DL_ERROR_NOFILE 1
-#define DL_ERROR_NONULL 2
+#define DL_ERROR_NOZERO 2
 #define DL_ERROR_NOTELF 3
 #define DL_ERROR_NOTMAGIC 4
 #define DL_ERROR_NOTDYN 5

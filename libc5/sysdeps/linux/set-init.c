@@ -21,6 +21,18 @@ Cambridge, MA 02139, USA.  */
 
 #ifdef __ELF__
 #include <gnu-stabs.h>
+
+#if !defined(__PIC__) && !defined(__pic__)
+/* We use this to make sure the __libc_subinit section is always
+ * there for the static libraries. We may try weak symbol later. */
+static void
+__init_dummy ()
+{
+}
+
+text_set_element (__libc_subinit, __init_dummy);
+
+#endif
 #else
 struct
   {
@@ -33,7 +45,6 @@ void
 DEFUN(__libc_init, (argc, argv, envp),
       int argc AND char **argv AND char **envp)
 {
-#if 1
 #ifdef __ELF__
   typedef EXFUN((*__libc_subinit_t),
 	(int argc, char **argv, char **envp));
@@ -41,7 +52,7 @@ DEFUN(__libc_init, (argc, argv, envp),
   symbol_set_declare (__libc_subinit);
 
   for (fp = (__libc_subinit_t *)
-	symbol_set_first_element (__libc_subinit);
+	(symbol_set_first_element (__libc_subinit));
 	!symbol_set_end_p (__libc_subinit, fp); fp++)
     (*fp[0]) (argc, argv, envp);
 #else
@@ -49,6 +60,5 @@ DEFUN(__libc_init, (argc, argv, envp),
 
   for (i = 0; i < __libc_subinit.n; ++i)
     (*__libc_subinit.fn[i]) (argc, argv, envp);
-#endif
 #endif
 }

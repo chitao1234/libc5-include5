@@ -26,7 +26,7 @@ int _dlclose(void *);
 static const char * dl_error_names[] = {
 	"",
 	"File not found",
-	"Unable to open /dev/null",
+	"Unable to open /dev/zero",
 	"Not an ELF file",
 	"Not i386 binary",
 	"Not an ELF shared library",
@@ -185,6 +185,8 @@ void * _dlsym(void * vhandle, char * name)
 {	
 	struct dyn_elf * handle;
 	struct dyn_elf * rpnt;
+	void *ret;
+
 	/* First of all verify that we have a real handle
 	of some kind.  Return NULL if not a valid handle. */
 
@@ -198,7 +200,12 @@ void * _dlsym(void * vhandle, char * name)
 		return NULL;
 	}
 		
-	return _dl_find_hash(name, handle, 1, NULL, 0);
+	ret = _dl_find_hash(name, handle, 1, NULL, 0);
+	if (!ret)
+	{
+		_dl_error_number = DL_NO_SYMBOL;
+	}
+	return ret;
 }
 
 int _dlclose(void * vhandle)

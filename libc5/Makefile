@@ -10,24 +10,18 @@ ifeq ($(NYS),true)
 NYS_DIR_SUFFIX=-nys
 endif
 
-DEPEND_DIRS= bsd cvt ctype curses-bsd4.4 curses-old db des dirent \
+DEPEND_DIRS= bsd cvt ctype curses-bsd4.4 db des dirent \
 	gdbm  grp inet io libio locale login malloc math misc \
 	mntent netgroup posix pwd regex rpc setjmp signal stdlib \
-	string sysdeps termcap time ufc compat gcc libbsd \
+	string sysdeps termcap time ufc gcc libbsd \
 	malloc-930716 $(YPDIR) $(NLSDIR) elf/d-link
 
-CLEAN_DIRS= bsd cvt ctype curses-bsd4.4 curses-old db des dirent \
+CLEAN_DIRS= bsd cvt ctype curses-bsd4.4 db des dirent \
 	gdbm grp inet io libio locale login malloc math misc \
 	mntent netgroup posix pwd regex rpc setjmp signal stdlib \
-	string sysdeps termcap time ufc compat gcc libbsd \
-	malloc-930716 $(YPDIR) $(NLSDIR) sbin jump
+	string sysdeps termcap time ufc gcc libbsd \
+	malloc-930716 $(YPDIR) $(NLSDIR) sbin
 
-ifeq ($(LITE),true)
-# for light C library without curses, gdbm
-DIRS = bsd cvt ctype des dirent grp inet io libio locale login \
-	malloc-930716 misc mntent posix pwd regex rpc setjmp signal \
-	stdlib string sysdeps termcap time ufc compat gcc # $(YPDIR)
-else
 ifeq ($(CHECKER),true)
 DIRS= bsd cvt ctype des dirent grp inet io \
 	libio locale login math misc mntent netgroup posix pwd regex \
@@ -43,20 +37,12 @@ else
 ifeq ($(MATH),true)
 DIRS= math sysdeps
 else
-DIRS= bsd cvt ctype curses-bsd4.4 curses-old db des dirent gdbm grp \
+DIRS= bsd cvt ctype curses-bsd4.4 db des dirent gdbm grp \
 	inet io \
 	libio locale login malloc math misc mntent netgroup posix \
 	pwd regex rpc setjmp signal stdlib string sysdeps termcap \
-	time ufc compat gcc libbsd malloc-930716 $(YPDIR) $(NLSDIR)
+	time ufc gcc libbsd malloc-930716 $(YPDIR) $(NLSDIR)
 endif
-endif
-endif
-endif
-
-ifeq ($(SHARED),true)
-ifneq ($(ELF),true)
-DIRS:= $(DIRS) jump
-CLEAN_DIRS:= $(CLEAN_DIRS) jump
 endif
 endif
 
@@ -82,57 +68,7 @@ clean realclean:
 	   (cd $$i; $(MAKE) $@); \
 	done
 
-ifeq ($(ELF),true)
 install: install.elf
-else
-install: install.shared install.static install.debug install.profile
-endif
-
-install.lite:
-	(cd jump; $(MAKE) install LITE=true)
-
-install.shared:
-	(cd jump; $(MAKE) install)
-
-install.static:
-	-$(AR) -d static/libc.a __.SYMDEF
-	(cd static; $(RM) -rf tmpcopy; $(MKDIR) tmpcopy; \
-	 cd tmpcopy; \
-	 $(AR) -x ../../libalias.a; \
-	 $(AR) $(AR_FLAGS) ../libc.a *.o; \
-	 $(RM) *; \
-	 $(AR) -x ../../libmalias.a; \
-	 $(AR) $(AR_FLAGS) ../libm.a *.o; \
-	 cd ..; $(RM) -rf tmpcopy; \
-	 for l in *.a; do \
-	   $(REALRANLIB) $$l; done; \
-	 cp *.a crt0.o $(TARGET_LIB_DIR))
-	(cd $(TARGET_LIB_DIR); \
-	 rm -f libdbm.a; \
-	 ln -sf libgdbm.a libdbm.a)
-
-install.debug:
-	-$(AR) -d debug/libg.a __.SYMDEF
-	(cd debug; $(RM) -rf tmpcopy; $(MKDIR) tmpcopy; \
-	 cd tmpcopy; \
-	 $(AR) -x ../../libalias.a; \
-	 $(AR) $(AR_FLAGS) ../libg.a *.o; \
-	 cd ..; $(RM) -rf tmpcopy; \
-	 for l in *.a; do \
-	   $(REALRANLIB) $$l; done; \
-	 cp *.a $(TARGET_LIBEXTRA_DIR); \
-	 cp libc$(NYS_DIR_SUFFIX)/mcheck-init.o $(TARGET_LIBEXTRA_DIR)/libmcheck.a)
-
-install.profile:
-	-$(AR) -d profile/libc_p.a __.SYMDEF
-	(cd profile; $(RM) -rf tmpcopy; $(MKDIR) tmpcopy; \
-	 cd tmpcopy; \
-	 $(AR) -x ../../libalias.a; \
-	 $(AR) $(AR_FLAGS) ../libc_p.a *.o; \
-	 cd ..; $(RM) -rf tmpcopy; \
-	 for l in *.a; do \
-	   $(REALRANLIB) $$l; done; \
-	 cp *.a gcrt0.o $(TARGET_LIBEXTRA_DIR))
 
 install.elf:
 	$(MAKE) -C elf install ELF=true

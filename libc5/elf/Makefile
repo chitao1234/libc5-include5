@@ -62,6 +62,9 @@ install:
 	if [ ! -d $(TARGET_ELF_LIB_DIR) ]; then \
 	  $(MKDIR) $(TARGET_ELF_LIB_DIR); \
 	else true; fi
+	if [ ! -d $(TARGET_ELF_SO_EXTRA_DIR) ]; then \
+	  $(MKDIR) $(TARGET_ELF_SO_EXTRA_DIR); \
+	else true; fi
 	if [ ! -d $(TARGET_ELF_SO_DIR) ]; then \
 	  $(MKDIR) $(TARGET_ELF_SO_DIR); \
 	else true; fi
@@ -73,11 +76,15 @@ install:
 	  lib=$$l.so; \
 	  mlib=$$lib.$$MAJOR_VERSION; \
 	  flib=$$lib.$$SHLIB_VERSION; \
+	  case $$l in \
+	  libdl|libc|libm) so_dir=$(TARGET_ELF_SO_DIR);; \
+	  *) so_dir=$(TARGET_ELF_SO_EXTRA_DIR);; \
+	  esac; \
 	  if [ $$l = "libdl" ]; then \
 	    mdlinker=ld-linux.so.$$MAJOR_VERSION; \
 	    fdlinker=ld-linux.so.$$SHLIB_VERSION; \
-	    if [ -f $(TARGET_ELF_SO_DIR)/$$fdlinker ]; then \
-	      (cd $(TARGET_ELF_SO_DIR); \
+	    if [ -f $$so_dir/$$fdlinker ]; then \
+	      (cd $$so_dir; \
 	       cp $$fdlinker /tmp; \
 	       if [ $$? -eq 0 ]; then \
 	       ln -sf /tmp/$$fdlinker $$mdlinker; \
@@ -87,11 +94,11 @@ install:
 	       else true; fi; \
 	       mv $$fdlinker backup/$$fdlinker.$$$$); \
 	    else true; fi; \
-	    cp $(ELF_SHARED_DIR)/$$fdlinker $(TARGET_ELF_SO_DIR); \
-	    (cd $(TARGET_ELF_SO_DIR); ln -sf $$fdlinker $$mdlinker); \
+	    cp $(ELF_SHARED_DIR)/$$fdlinker $$so_dir; \
+	    (cd $$so_dir; ln -sf $$fdlinker $$mdlinker); \
 	  fi; \
-	  if [ -f $(TARGET_ELF_SO_DIR)/$$flib ]; then \
-	    (cd $(TARGET_ELF_SO_DIR); \
+	  if [ -f $$so_dir/$$flib ]; then \
+	    (cd $$so_dir; \
 	     cp $$flib /tmp; \
 	     if [ $$? -eq 0 ]; then \
 	       ln -sf /tmp/$$flib $$mlib; \
@@ -101,15 +108,17 @@ install:
 	     else true; fi; \
 	     mv $$flib backup/$$flib.$$$$); \
 	  else true; fi; \
-	  cp $(ELF_SHARED_DIR)/$$flib $(TARGET_ELF_SO_DIR); \
-	  (cd $(TARGET_ELF_SO_DIR); ln -sf $$flib $$mlib; \
+	  cp $(ELF_SHARED_DIR)/$$flib $$so_dir; \
+	  (cd $$so_dir; ln -sf $$flib $$mlib; \
 	   ln -sf $$mlib $$lib); \
-	  ln -sf $(TARGET_ELF_SO_DIR)/$$lib \
+	  if [ $$so_dir != $(TARGET_ELF_LIB_DIR) ]; then \
+	    ln -sf $$so_dir/$$lib \
 		$(TARGET_ELF_LIB_DIR)/$$lib; \
+	  else true; fi; \
 	done
 	(cd $(TARGET_ELF_LIB_DIR); rm -f libdbm.so; \
 	 ln -s libgdbm.so libdbm.so)
-	$(LDCONFIG) -v -n $(TARGET_ELF_SO_DIR)
+	$(LDCONFIG) -v
 
 else
 
@@ -120,6 +129,9 @@ install:
 	if [ ! -d $(TARGET_ELF_SO_DIR) ]; then \
 	  $(MKDIR) $(TARGET_ELF_SO_DIR); \
 	else true; fi
+	if [ ! -d $(TARGET_ELF_SO_EXTRA_DIR) ]; then \
+	  $(MKDIR) $(TARGET_ELF_SO_EXTRA_DIR); \
+	else true; fi
 	cp $(ELF_SHARED_DIR)/*.o $(TARGET_ELF_LIB_DIR)
 	for l in $(ELFLIBS) libdl; do \
 	  JUMP_PARAMS=$$l/jump.params; \
@@ -128,17 +140,23 @@ install:
 	  lib=$$l.so; \
 	  mlib=$$lib.$$MAJOR_VERSION; \
 	  flib=$$lib.$$SHLIB_VERSION; \
+	  case $$l in \
+	  libdl|libc|libm) so_dir=$(TARGET_ELF_SO_DIR);; \
+	  *) so_dir=$(TARGET_ELF_SO_EXTRA_DIR);; \
+	  esac; \
 	  if [ $$l = "libdl" ]; then \
 	    mdlinker=ld-linux.so.$$MAJOR_VERSION; \
 	    fdlinker=ld-linux.so.$$SHLIB_VERSION; \
-	    cp $(ELF_SHARED_DIR)/$$fdlinker $(TARGET_ELF_SO_DIR); \
-	    (cd $(TARGET_ELF_SO_DIR); ln -sf $$fdlinker $$mdlinker); \
+	    cp $(ELF_SHARED_DIR)/$$fdlinker $$so_dir; \
+	    (cd $$so_dir; ln -sf $$fdlinker $$mdlinker); \
 	  fi; \
-	  cp $(ELF_SHARED_DIR)/$$flib $(TARGET_ELF_SO_DIR); \
-	  (cd $(TARGET_ELF_SO_DIR); $(RM) -f $$lib; \
+	  cp $(ELF_SHARED_DIR)/$$flib $$so_dir; \
+	  (cd $$so_dir; $(RM) -f $$lib; \
 	   ln -sf $$mlib $$lib; ln -sf $$flib $$mlib); \
-	  (cd $(TARGET_ELF_LIB_DIR); $(RM) -f $$lib; \
-	   ln -sf /lib/elf/$$lib $$lib); \
+	  if [ $$so_dir != $(TARGET_ELF_LIB_DIR) ]; then \
+	    ln -sf $$so_dir/$$lib \
+		$(TARGET_ELF_LIB_DIR)/$$lib; \
+	  else true; fi; \
 	done
 	(cd $(TARGET_ELF_LIB_DIR); rm -f libdbm.so; \
 	 ln -s libgdbm.so libdbm.so)
