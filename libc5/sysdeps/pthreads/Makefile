@@ -7,7 +7,7 @@ TOPDIR=../..
 include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules
 
-DIRS:= libio linux malloc mit
+DIRS:= inet libio linux malloc mit
 
 lib depend realclean clean:
 	@for i in $(DIRS); \

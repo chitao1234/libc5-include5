@@ -1,3 +1,21 @@
+	* sysdeps/pthreads/Makefile (DIRS): add inet.
+
+	* sysdeps/pthreads/inet/Makefile:
+	* sysdeps/pthreads/inet/gethostby_r.c:
+	* sysdeps/pthreads/inet/getnetby_r.c:
+	* sysdeps/pthreads/inet/getprotoby_r.c:
+	* sysdeps/pthreads/inet/getservby_r.c: new.
+
+	* <pthread/mit/sys/compat.h>: support the new kernel.
+
+	* <sys/uio.h>: support the new kernel.
+
+	* <_G_config.h>: change verion to 5.2.7.
+
+	* elf/libc/jump.params: set version to 5.2.7.
+
+	* <netdb.h>: use Solaris style MT-safe functions.
+
 Wed Aug  9 21:53:04 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.6 is released.

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: compat.h,v 1.1 1995/06/11 00:26:05 hjl Exp $
+ * $Id: compat.h,v 1.2 1995/08/14 04:05:04 hjl Exp $
  *
  * Description : Basic timers header.
  *
@@ -41,8 +41,11 @@
 #define _PTHREAD_MIT_SYS_COMPAT_H
 
 #include <sys/types.h>
+#include <sys/socket.h>
 
 #define omsghdr msghdr
+
+#ifndef __LINUX_UIO_H
 
 /*
  * Message header for recvmsg and sendmsg calls.
@@ -55,5 +58,7 @@ struct msghdr {
 	caddr_t	msg_accrights;		/* access rights sent/received */
 	int	msg_accrightslen;
 };
+
+#endif
 
 #endif /* _PTHREAD_MIT_SYS_COMPAT_H */

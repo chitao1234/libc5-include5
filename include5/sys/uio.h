@@ -26,6 +26,12 @@ __BEGIN_DECLS
 #define	__need_size_t
 #include <stddef.h>
 
+/* That is a klude for Linux. */
+#ifdef __linux__
+#include <linux/socket.h>
+#endif
+
+#ifndef __LINUX_UIO_H
 
 /* Structure describing a section of memory.  */
 
@@ -37,6 +43,7 @@ struct iovec
   size_t iov_len;
 };
 
+#endif
 
 /* Read data from file descriptor FD, and put the result in the
    buffers described by VECTOR, which is a vector of COUNT `struct iovec's.
