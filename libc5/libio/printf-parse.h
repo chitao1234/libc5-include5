@@ -39,7 +39,7 @@ struct printf_spec
   {
     /* Pointers into the format string for the beginning of this format
        spec and the next (or to the end of the string if no more).  */
-    const char *fmt, *next_fmt;
+    const unsigned char *fmt, *next_fmt;
 
 
     /* Position of arguments for precision and width, or -1 if 'info'
@@ -76,7 +76,7 @@ union printf_arg
 /* Read a simple integer from a string.  
    It is assumed that the first character is a digit.  */
 static inline unsigned int
-read_int (const char **pstr)
+read_int (const unsigned char **pstr)
 {
   unsigned int retval = **pstr - '0';
 
@@ -115,8 +115,8 @@ find_spec (const char *format)
    MAXTYPES - POSN types are filled in TYPES.  If this is not sufficient
    -1 is returned.  */
 static inline size_t
-parse_one_spec (const char *format, size_t posn, struct printf_spec *spec,
-		size_t *max_ref_arg)
+parse_one_spec (const unsigned char *format, size_t posn,
+		struct printf_spec *spec, size_t *max_ref_arg)
 {
   unsigned int n;
   size_t nargs = 0;
@@ -147,7 +147,7 @@ parse_one_spec (const char *format, size_t posn, struct printf_spec *spec,
   /* Test for positional argument.  */
   if (isdigit (*format))
     {
-      const char *begin = format;
+      const unsigned char *begin = format;
 
       n = read_int (&format);
 
@@ -328,7 +328,7 @@ parse_one_spec (const char *format, size_t posn, struct printf_spec *spec,
   else
     {
       /* This is defined in reg-printf.c.  */
-      extern printf_arginfo_function *__printf_arginfo_table;
+      extern printf_arginfo_function __printf_arginfo_table [];
 
       if (__printf_arginfo_table[*format] != NULL)
 	/* We don't try to get the types for all arguments (if the
