@@ -33,10 +33,17 @@ Cambridge, MA 02139, USA.  */
 
 int __readv( int, const struct iovec *, size_t);
 
+/* Not all versions of the kernel support the large number of records.
+*/
+#ifndef UIO_FASTIOV
+# define UIO_FASTIOV	8	/* 8 is a safe number.  */
+#endif
+
 int
 DEFUN(__readv, (fd, vector, count),
       int fd AND CONST struct iovec *vector AND size_t count)
 {
+  int errno_saved = errno;
   char *buffer;
   size_t bytes;
   int bytes_read;
@@ -44,25 +51,14 @@ DEFUN(__readv, (fd, vector, count),
 
   /* We try the system call first. */
 #define        min(a, b)       ((a) > (b) ? (b) : (a))
-#ifdef MAX_IOVEC
-  for (i = 0, bytes = 0; i < count; i += MAX_IOVEC, bytes += bytes_read) {
-    bytes_read = __syscall_readv (fd, vector+i, min(count-i,MAX_IOVEC));
-    if (bytes_read < 0) {
-      if (errno != ENOSYS) return bytes_read;
-      else goto nonsyscall; /* probably shouldn't happen */
-    }
-  }
-  return bytes;
-  nonsyscall:
-#else /* this probably means syscall doesn't exist, but just in case... */
   bytes_read = __syscall_readv (fd, vector, count);
-  if (bytes_read >= 0 || (bytes_read < 0 && errno != ENOSYS))
+  if (bytes_read >= 0 ||
+	(errno != ENOSYS && (errno != EINVAL || count <= UIO_FASTIOV)))
   {
     return bytes_read;
   }
-#endif
   
-  errno = 0;
+  errno = errno_saved;
 
   /* Find the total number of bytes to be read.  */
   bytes = 0;

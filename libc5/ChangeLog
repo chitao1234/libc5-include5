@@ -10,6 +10,10 @@ Sun Mar 23 14:24:34 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 Sun Mar 23 14:21:04 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
+	* sysdeps/linux/readv.c:
+	* sysdeps/linux/writev.c: check count <= UIO_FASTIOV
+	for error and use emulation if necessary.
+
 	* posix/putenv.c: backed out the change on  Fri Feb 21 13:28:23
 	1997  H.J. Lu (hjl@gnu.ai.mit.edu) since it breaks many
 	TeX programs unless they are recompiled with -DSMART_PUTENV.

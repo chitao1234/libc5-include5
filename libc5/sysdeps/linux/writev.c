@@ -33,10 +33,17 @@ Cambridge, MA 02139, USA.  */
 
 int __writev( int, const struct iovec *, size_t);
 
+/* Not all versions of the kernel support the large number of records.
+*/
+#ifndef UIO_FASTIOV
+# define UIO_FASTIOV	8	/* 8 is a safe number.  */
+#endif
+
 int
 DEFUN(__writev, (fd, vector, count),
       int fd AND CONST struct iovec *vector AND size_t count)
 {
+  int errno_saved = errno;
   char *buffer;
   register char *bp;
   size_t bytes, to_copy;
@@ -45,29 +52,14 @@ DEFUN(__writev, (fd, vector, count),
 
   /* We try the system call first. */
 #define	min(a, b)	((a) > (b) ? (b) : (a))
-#ifdef MAX_IOVEC
-  for (i = 0, bytes = 0; i < count; i += MAX_IOVEC, bytes += bytes_write) {
-    bytes_write = __syscall_writev (fd, vector+i, min(count-i,MAX_IOVEC));
-    if (bytes_write < 0)
-    {
-      if (bytes > 0)
-        return bytes;
-      if (errno == ENOSYS)
-        goto nonsyscall; /* probably shouldn't happen */
-      return bytes_write;
-    }
-  }
-  return bytes;
-  nonsyscall:
-#else /* this probably means syscall doesn't exist, but just in case... */
   bytes_write = __syscall_writev (fd, vector, count);
-  if (bytes_write >= 0 || (bytes_write < 0 && errno != ENOSYS))
+  if (bytes_write >= 0 ||
+	(errno != ENOSYS && (errno != EINVAL || count <= UIO_FASTIOV)))
   {
     return bytes_write;
   }
-#endif
 
-  errno = 0;
+  errno = errno_saved;
 
   /* Find the total number of bytes to be written.  */
   bytes = 0;
