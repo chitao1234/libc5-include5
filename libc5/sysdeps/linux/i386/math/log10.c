@@ -22,7 +22,7 @@ domain (double x)
     if (x < 0.)
        return __infnan( EDOM);
     else /* i.e. x== 0. */
-      return __infnan( ERANGE);
+      return __infnan(-ERANGE);
 }
 
 double
