@@ -1,3 +1,31 @@
+	* version 5.4.29 is released.
+
+	* <_G_config.h>: change version to 5.4.29.
+
+	* elf/libc/jump.params: set version to 5.4.29.
+
+	* release.libc: update.
+
+Fri May 16 02:01:35 1997  Martin Mares <mj@mj.gts.cz>
+
+	* misc/syslog.c: fix several possible buffer
+	overruns.
+
+Thu May 15 01:13:58 1997  Rafael Moreno <etelvino@redestb.es>
+
+	* nls/linux/Spanish/LEEME:
+	* nls/linux/Spanish/auth.m:
+	* nls/linux/Spanish/clnt-misc.m:
+	* nls/linux/Spanish/errlist-u.m:
+	* nls/linux/Spanish/errlist.m:
+	* nls/linux/Spanish/gencat.m:
+	* nls/linux/Spanish/h-errlist.m:
+	* nls/linux/Spanish/net-misc.m:
+	* nls/linux/Spanish/rpc-errlist.m:
+	* nls/linux/Spanish/rpc-misc.m:
+	* nls/linux/Spanish/siglist-u.m:
+	* nls/linux/Spanish/siglist.m: new messages for Spanish.
+
 Sat May 10 14:39:26 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.28 is released.
@@ -29,7 +57,7 @@ Mon May  5 08:23:19 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 	xstrdup () for add_member (). Reported by Jason Mcmullan
 	<jmcc@m5.vi.ri.cmu.edu>.
 
-Sun May  4 08:50:33 1997  Thorsten Kukuk <kukuk@tk.uni-paderborn.de>
+Sun May  4 08:50:33 1997  Thorsten Kukuk <kukuk@vt.uni-paderborn.de>
 
 	* nys/nsw/src/nis/nis_hosts.c :
 	* nys/nsw/src/nis/nis_publickey.c: fixes some wrong return
