@@ -1,3 +1,26 @@
+Sun Feb  1 22:23:11 1998  H.J. Lu  (hjl@gnu.org)
+
+	* version 5.4.44 is released.
+
+	* <_G_config.h>: change version to 5.4.44.
+
+	* elf/libc/jump.params: set version to 5.4.44.
+
+	* release.libc: update.
+
+Wed Jan 21 08:09:29 1998  H.J. Lu  (hjl@gnu.org)
+
+	* stdlib/atoq.c: New frm glibc 2.
+
+	* stdlib/Makefile (SRC1S): add atoq.c.
+
+	* sysdeps/linux/ttyname.c:
+	* sysdeps/linux/ttyname_r.c: Handle symbolic links.
+
+Mon Jan 12 09:38:30 1998  H.J. Lu  (hjl@gnu.org)
+
+	* Makefile (depend): depend on include.
+
 Sun Jan 11 18:42:58 1998  H.J. Lu  (hjl@gnu.org)
 
 	* version 5.4.43 is released.

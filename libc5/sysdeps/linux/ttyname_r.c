@@ -27,48 +27,54 @@ Cambridge, MA 02139, USA.  */
 #include <string.h>
 #include <stdlib.h>
 
+static CONST char dev[] = "/dev";
+
 /* Return the pathname of the terminal FD is open on, or NULL on errors.
    The returned storage is good only until the next call to this function.  */
-char *ttyname_r (	int, char *, size_t );
+extern char *ttyname_r __P ((int, char *, size_t));
 
-char *
-DEFUN(ttyname_r, (fd, name, namelen),
-	int fd AND char *name AND size_t namelen)
+static char *getttyname_r __P ((int fd, char *name, size_t namelen,
+				dev_t mydev, ino_t myino, int save,
+				int *dostat));
+
+static char *getttyname_r (fd, name, namelen, mydev, myino, save, dostat)
+	int fd;
+	char *name;
+	size_t namelen;
+	dev_t mydev;
+	ino_t myino;
+	int save;
+	int *dostat;
 {
-  static CONST char dev[] = "/dev";
   struct stat st;
-  dev_t mydev;
-  ino_t myino;
   DIR *dirstream;
   struct dirent *d;
-  int save = errno;
   int d_namlen;
-
-  if (!name || !namelen) return NULL;
-
-  if (isatty (fd) && fstat (fd, &st) < 0)
-    return NULL;
-  mydev = st.st_dev;
-  myino = st.st_ino;
 
   dirstream = opendir (dev);
   if (dirstream == NULL)
+  {
+    *dostat = -1;
     return NULL;
+  }
 
-  (void) memcpy (name, dev, sizeof (dev) - 1);
-  name[sizeof (dev) - 1] = '/';
-  
   while ((d = readdir (dirstream)) != NULL)
-    if (d->d_ino == myino)
+    if ((d->d_ino == myino || *dostat)
+	&& strcmp (d->d_name, "stdin")
+	&& strcmp (d->d_name, "stdout")
+	&& strcmp (d->d_name, "stderr"))
       {
 	d_namlen = strlen (d->d_name) + 1;
 	/* Do we need this? */
 	if (sizeof (dev) + d_namlen > namelen)
 	  {
+	    *dostat = -1;
+	    (void) closedir (dirstream);
 	    return NULL;
 	  }
 	(void) memcpy (&name[sizeof (dev)], d->d_name, d_namlen);
-	if (stat (name, &st) == 0 && st.st_dev == mydev)
+	if (stat (name, &st) == 0 && S_ISCHR (st.st_mode)
+	    && st.st_rdev == mydev)
 	  {
 	    (void) closedir (dirstream);
 	    errno = save;
@@ -79,4 +85,34 @@ DEFUN(ttyname_r, (fd, name, namelen),
   (void) closedir (dirstream);
   errno = save;
   return NULL;
+}
+
+char *
+DEFUN(ttyname_r, (fd, name, namelen),
+	int fd AND char *name AND size_t namelen)
+{
+  struct stat st;
+  int save = errno;
+  int dostat = 0;
+  char *ret;
+
+  if (!name || namelen < (int) (sizeof (dev) + 1)) return NULL;
+
+  if (isatty (fd) && fstat (fd, &st) < 0)
+    return NULL;
+
+  (void) memcpy (name, dev, sizeof (dev) - 1);
+  name[sizeof (dev) - 1] = '/';
+  
+  ret = getttyname_r (fd, name, namelen, st.st_rdev, st.st_ino,
+		      save, &dostat);
+
+  if (!ret && dostat == -1)
+    {
+      dostat = 1;
+      ret = getttyname_r (fd, name, namelen, st.st_rdev, st.st_ino,
+			  save, &dostat);
+    }
+
+  return ret;
 }

@@ -70,7 +70,7 @@ lib:
 		$(MAKE) -C $$i $@; \
 	done
 
-depend:
+depend: include
 	set -e; for i in $(DEPEND_DIRS); do \
 		echo making $@ in $$i; \
 		$(MAKE) -C $$i $@; \

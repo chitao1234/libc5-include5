@@ -29,33 +29,37 @@ Cambridge, MA 02139, USA.  */
 
 char *__ttyname = NULL;
 
-/* Return the pathname of the terminal FD is open on, or NULL on errors.
-   The returned storage is good only until the next call to this function.  */
-char *
-DEFUN(ttyname, (fd), int fd)
+static char * getttyname __P ((int fd, dev_t mydev, ino_t myino,
+			       int save, int *dostat));
+
+static char *
+getttyname (fd, mydev, myino, save, dostat)
+  int fd;
+  dev_t mydev;
+  ino_t myino;
+  int save;
+  int *dostat;
 {
   static CONST char dev[] = "/dev";
   static char *name = NULL;
   static size_t namelen = 0;
   struct stat st;
-  dev_t mydev;
-  ino_t myino;
   DIR *dirstream;
   struct dirent *d;
-  int save = errno;
   int d_namlen;
-
-  if (isatty (fd) && fstat (fd, &st) < 0)
-    return NULL;
-  mydev = st.st_dev;
-  myino = st.st_ino;
 
   dirstream = opendir (dev);
   if (dirstream == NULL)
+  {
+    *dostat = -1;
     return NULL;
+  }
 
   while ((d = readdir (dirstream)) != NULL)
-    if (d->d_ino == myino)
+    if ((d->d_ino == myino || *dostat)
+	&& strcmp (d->d_name, "stdin")
+	&& strcmp (d->d_name, "stdout")
+	&& strcmp (d->d_name, "stderr"))
       {
 	d_namlen = strlen (d->d_name) + 1;
 	if (sizeof (dev) + d_namlen > namelen)
@@ -65,13 +69,18 @@ DEFUN(ttyname, (fd), int fd)
 	    namelen = (sizeof (dev) + d_namlen) << 1; /* Big enough.  */
 	    name = malloc (namelen);
 	    if (! name)
+	    {
+	      *dostat = -1;
+	      (void) closedir (dirstream);
 	      return NULL;
+	    }
 	    (void) memcpy (name, dev, sizeof (dev) - 1);
 	    name[sizeof (dev) - 1] = '/';
 	  }
 	(void) memcpy (&name[sizeof (dev)], d->d_name,
 		d_namlen);
-	if (stat (name, &st) == 0 && st.st_dev == mydev)
+	if (stat (name, &st) == 0 && S_ISCHR (st.st_mode)
+	    && st.st_rdev == mydev)
 	  {
 	    (void) closedir (dirstream);
 	    __ttyname = name;
@@ -83,4 +92,28 @@ DEFUN(ttyname, (fd), int fd)
   (void) closedir (dirstream);
   errno = save;
   return NULL;
+}
+
+/* Return the pathname of the terminal FD is open on, or NULL on errors.
+   The returned storage is good only until the next call to this function.  */
+char *
+DEFUN(ttyname, (fd), int fd)
+{
+  struct stat st;
+  int dostat = 0;
+  int save = errno;
+  char *name;
+
+  if (isatty (fd) && fstat (fd, &st) < 0)
+    return NULL;
+
+  name = getttyname (fd, st.st_rdev, st.st_ino, save, &dostat);
+
+  if (!name && dostat != -1)
+    {
+      dostat = 1;
+      name = getttyname (fd, st.st_rdev, st.st_ino, save, &dostat);
+    }
+
+  return name;
 }
