@@ -1,3 +1,68 @@
+Thu Jun 29 20:22:46 1995  adam@yggdrasil.com (Adam J. Richter)
+
+	* <rpc.h>:
+	* <wait.h>: new for SVR4 ABI.
+	
+	* <i386/jmp_buf.h>:
+	* <netinet/ip_tcp.h>:
+	* <protocols/routed.h>:
+	* <protocols/talkd.h>:
+	* <protocols/timed.h>:
+	* <pthread/mit/cleanup.h>:
+	* <pthread/mit/cond.h>:
+	* <pthread/mit/fd.h>:
+	* <pthread/mit/fd_pipe.h>:
+	* <pthread/mit/kthread.h>:
+	* <pthread/mit/mutex.h>:
+	* <pthread/mit/prio_queue.h>:
+	* <pthread/mit/pthread_attr.h>:
+	* <pthread/mit/pthread_once.h>:
+	* <pthread/mit/queue.h>:
+	* <pthread/mit/specific.h>:
+	* <pthread/mit/unistd.h>:
+	* <rpc/auth.h>:
+	* <rpc/auth_des.h>:
+	* <rpc/auth_unix.h>:
+	* <rpc/clnt.h>:
+	* <rpc/svc.h>:
+	* <rpc/xdr.h>:
+	* <sys/time.h>:
+	* <confname.h>:
+	* <ftw.h>:
+	* <langinfo.h>:
+	* <limits.h>:
+	* <locale.h>:
+	* <mpool.h>:
+	* <nl_types.h>:
+	* <pwd.h>:
+	* <resolv.h>:
+	* <search.h>:
+	* <setjmp.h>:
+	* <termios.h>: add SVR4 ABI support.
+
+Sat Jul  1 14:01:14 1995  H.J. Lu (hjl@nynexst.com)
+
+	* misc/Makefile (SRC1S): add __huge_val.c.
+
+	* misc/__huge_val.c: new.
+
+	* assert/asset.c (__assert): defined for SVR4 ABI.
+
+	* <assert.h>:
+	* <huge_val.h>: add SVR4 ABI support.
+
+	* sysdeps/linux/Makefile (SRC1S): remove phony.c.
+
+	* sysdeps/linux/__prev_fstat.S:
+	* sysdeps/linux/__prev_lstat.S:
+	* sysdeps/linux/__prev_stat.S:
+	* sysdeps/linux/__prev_mknod.S:
+	* sysdeps/linux/__prev_ustat.S: make a weak alias for xxxx.
+
+	* sysdeps/linux/sysdep.h (SYSCALL_WEAK_ALIAS): new.
+
+	* sysdeps/linux/phony.c: removed.
+
 Wed Jun 28 23:08:54 1995  H.J. Lu (hjl@nynexst.com)
 
 	* sysdeps/linux/Makefile (SRC2S): add __prev_fstat.S

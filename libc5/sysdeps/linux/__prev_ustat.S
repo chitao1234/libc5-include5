@@ -20,3 +20,5 @@ Cambridge, MA 02139, USA.  */
 
 SYSCALL__ (prev_ustat, 2)
 	ret
+
+SYSCALL_WEAK_ALIAS (ustat, prev_ustat)

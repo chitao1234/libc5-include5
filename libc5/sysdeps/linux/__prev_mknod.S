@@ -20,3 +20,5 @@ Cambridge, MA 02139, USA.  */
 
 SYSCALL__ (prev_mknod, 3)
 	ret
+
+SYSCALL_WEAK_ALIAS (mknod, prev_mknod)

@@ -23,6 +23,10 @@ Cambridge, MA 02139, USA.  */
 
 #ifdef __ELF__
 
+#define SYSCALL_WEAK_ALIAS(alias,orig) \
+	.weak alias; \
+	alias=__libc_##orig
+
 #ifdef _POSIX_THREADS
 
 #ifdef PTHREAD_KERNEL
@@ -88,6 +92,8 @@ Cambridge, MA 02139, USA.  */
 #endif /* _POSIX_THREADS */
 
 #else /* __ELF__ */
+
+#define SYSCALL_WEAK_ALIAS(alias,orig)
 
 /* Regular a.out definition */
 #define	SYSCALL__(name,args)	PSEUDO (__##name, name, args)

@@ -14,7 +14,7 @@ DIRS:=
 SRC1S= drand48.c getusersh.c insremque.c \
 	syslog.c usleep.c obstack.c ftok.c __getline.c hostid.c \
 	lfind.c lsearch.c tsearch.c hsearch.c init-misc.c progname.c \
-	basename.c
+	basename.c __huge_val.c
 # ldexp.c
 SRC2S = brk.c getdtsz.c gethstnm.c getpgsz.c getrusage.c ioctl.c \
 	mknod.c sbrk.c select.c setregid.c setreuid.c \

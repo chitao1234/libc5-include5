@@ -35,6 +35,29 @@ CONST char *__assert_program_name;
 #include FATAL_PREPARE_INCLUDE
 #endif
 
+#ifdef __SVR4_ABI_L1__
+
+void
+DEFUN(__assert, (assertion, file, line),
+      CONST char *assertion AND
+      CONST char *file AND unsigned int line)      
+{
+#ifdef FATAL_PREPARE
+  FATAL_PREPARE;
+#endif
+
+  /* Print the message.  */
+  (void) fprintf (stderr, "%s%s%s:%u: Assertion `%s' failed.\n",
+		  __assert_program_name ? __assert_program_name : "",
+		  __assert_program_name ? ": " : "",
+		  file, line,
+		  assertion);
+  (void) fflush (stderr);
+
+  abort ();
+}
+#else
+
 void
 DEFUN(__assert_fail, (assertion, file, line, function),
       CONST char *assertion AND
@@ -55,6 +78,8 @@ DEFUN(__assert_fail, (assertion, file, line, function),
 
   abort ();
 }
+
+#endif
 
 #if defined(HAVE_GNU_LD) || defined (__ELF__)
 
