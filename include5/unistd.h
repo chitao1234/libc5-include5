@@ -355,6 +355,9 @@ extern int setpgrp __P ((__pid_t __pid, __pid_t __pgrp));
 extern __pid_t __setsid __P ((void));
 extern __pid_t setsid __P ((void));
 
+extern __pid_t __getsid __P ((__pid_t __pid));
+extern __pid_t getsid __P ((__pid_t __pid));
+
 /* Get the real user ID of the calling process.  */
 extern __uid_t __getuid __P ((void));
 extern __uid_t getuid __P ((void));

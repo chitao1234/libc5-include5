@@ -18,5 +18,5 @@ Cambridge, MA 02139, USA.  */
 
 #include <sysdep.h>
 
-SYSCALL (getrlimit, 2)
+SYSCALL__ (getrlimit, 2)
 	ret

@@ -23,9 +23,7 @@ Cambridge, MA 02139, USA.  */
 #include <errno.h>
 #include <sys/uio.h>
 
-#ifdef _POSIX_THREADS
-#pragma weak readv
-#endif
+#pragma weak readv = __readv
 
 /* Read data from file descriptor FD, and put the result in the
    buffers described by VECTOR, which is a vector of COUNT `struct iovec's.
@@ -33,7 +31,7 @@ Cambridge, MA 02139, USA.  */
    Operates just like `read' (see <unistd.h>) except that data are
    put in VECTOR instead of a contiguous buffer.  */
 int
-DEFUN(readv, (fd, vector, count),
+DEFUN(__readv, (fd, vector, count),
       int fd AND CONST struct iovec *vector AND size_t count)
 {
   char *buffer;
@@ -42,11 +40,25 @@ DEFUN(readv, (fd, vector, count),
   register size_t i;
 
   /* We try the system call first. */
+#define        min(a, b)       ((a) > (b) ? (b) : (a))
+#ifdef MAX_IOVEC
+  for (i = 0, bytes = 0; i < count; i += MAX_IOVEC, bytes += bytes_read) {
+    bytes_read = __syscall_readv (fd, vector+i, min(count-i,MAX_IOVEC));
+    if (bytes_read < 0) {
+      if (errno != ENOSYS) return bytes_read;
+      else goto nonsyscall; /* probably shouldn't happen */
+    }
+  }
+  return bytes;
+#else /* this probably means syscall doesn't exist, but just in case... */
   bytes_read = __syscall_readv (fd, vector, count);
   if (bytes_read >= 0 || (bytes_read < 0 && errno != ENOSYS))
   {
     return bytes_read;
   }
+#endif
+  
+  nonsyscall:
   errno = 0;
 
   /* Find the total number of bytes to be read.  */
@@ -69,7 +81,6 @@ DEFUN(readv, (fd, vector, count),
   bytes = bytes_read;
   for (i = 0; i < count; ++i)
     {
-#define	min(a, b)	((a) > (b) ? (b) : (a))
       size_t copy = min(vector[i].iov_len, bytes);
 
       (void) memcpy((PTR) vector[i].iov_base, (PTR) buffer, copy);

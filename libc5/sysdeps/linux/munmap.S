@@ -18,5 +18,5 @@ Cambridge, MA 02139, USA.  */
 
 #include <sysdep.h>
 
-SYSCALL (munmap, 2)
+SYSCALL__ (munmap, 2)
 	ret

@@ -18,5 +18,5 @@ Cambridge, MA 02139, USA.  */
 
 #include <sysdep.h>
 
-SYSCALL (setgroups, 2)
+SYSCALL__ (setgroups, 2)
 	ret

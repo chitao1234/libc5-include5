@@ -18,5 +18,5 @@ Cambridge, MA 02139, USA.  */
 
 #include <sysdep.h>
 
-SYSCALL (sethostname, 2)
+SYSCALL__ (sethostname, 2)
 	ret

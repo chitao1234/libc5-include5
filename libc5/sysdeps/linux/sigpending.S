@@ -18,5 +18,5 @@ Cambridge, MA 02139, USA.  */
 
 #include <sysdep.h>
 
-SYSCALL (sigpending, 1)
+SYSCALL__ (sigpending, 1)
 	ret

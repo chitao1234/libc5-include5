@@ -151,5 +151,11 @@
 #define SYS_syscall_readv	145
 #define SYS_writev		146
 #define SYS_syscall_writev	146
+#define SYS_getsid		147
+
+#define SYS_mlock		150
+#define SYS_munlock		151
+#define SYS_mlockall		152
+#define SYS_munlockall		153
 
 #endif	/* <sys/syscall.h> */

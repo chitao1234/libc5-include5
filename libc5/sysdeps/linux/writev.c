@@ -23,9 +23,7 @@ Cambridge, MA 02139, USA.  */
 #include <string.h>
 #include <sys/uio.h>
 
-#ifdef _POSIX_THREADS
-#pragma weak writev
-#endif
+#pragma weak writev = __writev
 
 /* Write data pointed by the buffers described by VECTOR, which
    is a vector of COUNT `struct iovec's, to file descriptor FD.
@@ -33,7 +31,7 @@ Cambridge, MA 02139, USA.  */
    Operates just like `write' (see <unistd.h>) except that the data
    are taken from VECTOR instead of a contiguous buffer.  */
 int
-DEFUN(writev, (fd, vector, count),
+DEFUN(__writev, (fd, vector, count),
       int fd AND CONST struct iovec *vector AND size_t count)
 {
   char *buffer;
@@ -43,11 +41,25 @@ DEFUN(writev, (fd, vector, count),
   int bytes_write;
 
   /* We try the system call first. */
+#define	min(a, b)	((a) > (b) ? (b) : (a))
+#ifdef MAX_IOVEC
+  for (i = 0, bytes = 0; i < count; i += MAX_IOVEC, bytes += bytes_write) {
+    bytes_write = __syscall_writev (fd, vector+i, min(count-i,MAX_IOVEC));
+    if (bytes_write < 0) {
+      if (errno != ENOSYS) return bytes_write;
+      else goto nonsyscall; /* probably shouldn't happen */
+    }
+  }
+  return bytes;
+#else /* this probably means syscall doesn't exist, but just in case... */
   bytes_write = __syscall_writev (fd, vector, count);
   if (bytes_write >= 0 || (bytes_write < 0 && errno != ENOSYS))
   {
     return bytes_write;
   }
+#endif
+
+  nonsyscall:
   errno = 0;
 
   /* Find the total number of bytes to be written.  */
@@ -66,7 +78,6 @@ DEFUN(writev, (fd, vector, count),
   bp = buffer;
   for (i = 0; i < count; ++i)
     {
-#define	min(a, b)	((a) > (b) ? (b) : (a))
       size_t copy = min(vector[i].iov_len, to_copy);
 
       (void) memcpy((PTR) bp, (PTR) vector[i].iov_base, copy);

@@ -18,5 +18,5 @@ Cambridge, MA 02139, USA.  */
 
 #include <sysdep.h>
 
-SYSCALL (setpgid, 2)
+SYSCALL__ (setpgid, 2)
 	ret

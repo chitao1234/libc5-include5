@@ -18,5 +18,5 @@ Cambridge, MA 02139, USA.  */
 
 #include <sysdep.h>
 
-SYSCALL (swapon, 2)
+SYSCALL__ (swapon, 2)
 	ret

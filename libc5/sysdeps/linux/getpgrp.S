@@ -18,5 +18,5 @@ Cambridge, MA 02139, USA.  */
 
 #include <sysdep.h>
 
-SYSCALL (getpgrp, 0)
+SYSCALL__ (getpgrp, 0)
 	ret

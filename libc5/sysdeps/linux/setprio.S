@@ -18,5 +18,5 @@ Cambridge, MA 02139, USA.  */
 
 #include <sysdep.h>
 
-SYSCALL (setpriority, 3)
+SYSCALL__ (setpriority, 3)
 	ret
