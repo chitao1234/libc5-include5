@@ -63,6 +63,12 @@ extern struct sgrp *_yp_getsgent(void);
 extern struct sgrp *_yp_getsgnam(const char *name);
 
 
+extern void _compat_setsgent(void);
+extern void _compat_endsgent(void);
+extern struct sgrp *_compat_getsgent(void);
+extern struct sgrp *_compat_getsgnam(const char *name);
+
+
 extern void _nis_setsgent(void);
 extern void _nis_endsgent(void);
 extern struct sgrp *_nis_getsgent(void);

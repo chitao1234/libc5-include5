@@ -157,7 +157,8 @@ again:
 		cp++;
 	host.h_name = cp;
 	q = host.h_aliases = host_aliases;
-	if (cp = strpbrk(cp, " \t"))
+	cp = strpbrk(cp, " \t");
+	if (cp)
 		*cp++ = '\0';
 	while (cp && *cp) {
 		if (*cp == ' ' || *cp == '\t') {
@@ -166,7 +167,8 @@ again:
 		}
 		if (q < &host_aliases[MAXALIASES - 1])
 			*q++ = cp;
-		if (cp = strpbrk(cp, " \t"))
+		cp = strpbrk(cp, " \t");
+		if (cp)
 			*cp++ = '\0';
 	}
 	*q = NULL;
@@ -192,7 +194,7 @@ struct hostent *_gethostbyname(const char *name)
 	 * they end in a dot.
 	 */
 	if (isdigit(name[0]))
-		for (cp = name;; ++cp) {
+		for (cp = name; ; ++cp) {
 			if (!*cp) {
 				if (*--cp == '.')
 					break;

@@ -54,6 +54,11 @@ static void CONCAT(_nsw_end,FUNCOBJENT)(int ptr)
 	CONCAT(_yp_end,FUNCOBJENT)();
 	break;
 #endif
+#ifdef ENABLE_COMPAT
+      case NSWO_COMPAT:
+	CONCAT(_compat_end,FUNCOBJENT)();
+	break;
+#endif
 #ifdef ENABLE_DNS
       case NSWO_DNS:
 	CONCAT(_dns_end,FUNCOBJENT)();

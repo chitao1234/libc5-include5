@@ -47,6 +47,12 @@ extern struct rpcent *_yp_getrpcent(void);
 extern struct rpcent *_yp_getrpcbyname(const char *name);
 extern struct rpcent *_yp_getrpcbynumber(int number);
 
+extern void _compat_setrpcent(int stayopen);
+extern void _compat_endrpcent(void);
+extern struct rpcent *_compat_getrpcent(void);
+extern struct rpcent *_compat_getrpcbyname(const char *name);
+extern struct rpcent *_compat_getrpcbynumber(int number);
+
 extern void _nis_setrpcent(int stayopen);
 extern void _nis_endrpcent(void);
 extern struct rpcent *_nis_getrpcent(void);

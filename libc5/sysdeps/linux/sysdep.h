@@ -22,34 +22,62 @@ Cambridge, MA 02139, USA.  */
 #ifdef	__STDC__
 
 #ifdef __ELF__
+
+#ifdef _POSIX_THREADS
+
+#ifdef PTHREADS_SYSCALL
+
 /* Use the regular ELF conventions about underscores, and provide the
    weak symbol, as required */
-
-/*
- * Is is very tricky with pthread:
- *	1. define an internal version, __machdep_sys_foo.
- *	2. make machdep_sys_foo as an aliase for __machdep_sys_foo.
- *	FIXED: pthreads should use __machdep_sys_foo.
- *	3. make a weak alias foo for __machdep_sys_foo.
- */
 #define	SYSCALL__(name,args)	PSEUDO (__machdep_sys_##name, name, args) \
-.globl machdep_sys_##name; \
-machdep_sys_##name = __machdep_sys_##name; \
-.weak __##name;  \
-  __##name = __machdep_sys_##name; \
-.weak name;  \
-  name = __machdep_sys_##name; \
-.type name,@function; \
+.weak machdep_sys_##name; \
+  machdep_sys_##name = __machdep_sys_##name; \
 .type __machdep_sys_##name,@function; \
-.L__##name##end: .size __machdep_sys_##name,.L__##name##end - __machdep_sys_##name
+.type machdep_sys_##name,@function; \
+.L__machdep_sys_##name##end: .size __machdep_sys_##name,.L__machdep_sys_##name##end - __machdep_sys_##name
 
 #define	SYSCALL(name,args)	PSEUDO (__machdep_sys_##name, name, args) \
-.globl machdep_sys_##name; \
-machdep_sys_##name = __machdep_sys_##name; \
-.weak name;  \
-  name = __machdep_sys_##name; \
+.weak machdep_sys_##name; \
+  machdep_sys_##name = __machdep_sys_##name; \
 .type __machdep_sys_##name,@function; \
-.L_##name##end: .size __machdep_sys_##name,.L_##name##end - __machdep_sys_##name
+.type machdep_sys_##name,@function; \
+.L__machdep_sys_##name##end: .size __machdep_sys_##name,.L__machdep_sys_##name##end - __machdep_sys_##name
+
+#else /* PTHREADS_SYSCALL */
+
+/* Use the regular ELF conventions about underscores, and provide the
+   weak symbol, as required */
+#define	SYSCALL__(name,args)	PSEUDO (__##name, name, args) \
+.weak __##name; \
+.weak name;  \
+  name = __##name; \
+.type name,@function; \
+.type __##name,@function; \
+.L__##name##end: .size __##name,.L__##name##end - __##name
+
+#define	SYSCALL(name,args)	PSEUDO (name, name, args) \
+.weak name; \
+.type name,@function; \
+.L_##name##end: .size name,.L_##name##end - name
+
+#endif /* PTHREADS_SYSCALL */
+
+#else /* _POSIX_THREADS */
+
+/* Use the regular ELF conventions about underscores, and provide the
+   weak symbol, as required */
+#define	SYSCALL__(name,args)	PSEUDO (__##name, name, args) \
+.weak name;  \
+  name = __##name; \
+.type name,@function; \
+.type __##name,@function; \
+.L__##name##end: .size __##name,.L__##name##end - __##name
+
+#define	SYSCALL(name,args)	PSEUDO (name, name, args) \
+.type name,@function; \
+.L_##name##end: .size name,.L_##name##end - name
+
+#endif /* _POSIX_THREADS */
 
 #else /* __ELF__ */
 

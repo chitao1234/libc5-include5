@@ -48,6 +48,12 @@ extern struct servent *_yp_getservent(void);
 extern struct servent *_yp_getservbyname(const char *name, const char *proto);
 extern struct servent *_yp_getservbyport(int port, const char *proto);
 
+extern void _compat_setservent(int stayopen);
+extern void _compat_endservent(void);
+extern struct servent *_compat_getservent(void);
+extern struct servent *_compat_getservbyname(const char *name, const char *proto);
+extern struct servent *_compat_getservbyport(int port, const char *proto);
+
 extern void _nis_setservent(int stayopen);
 extern void _nis_endservent(void);
 extern struct servent *_nis_getservent(void);

@@ -43,7 +43,8 @@ static int savekeylen = 0;
 static char *pbuf = NULL;
 
 
-static struct rpcent *rpcent_parse(char *str, int len)
+static struct rpcent *
+rpcent_parse(char *str, int len)
 {
     static struct rpcent rpe;
     char *cp;
@@ -90,7 +91,8 @@ static struct rpcent *rpcent_parse(char *str, int len)
 
 
 
-void _yp_setrpcent(int stayopen)
+void
+_yp_setrpcent(int stayopen)
 {
     rewind_flag = 1;
     if (savekey) {
@@ -100,7 +102,8 @@ void _yp_setrpcent(int stayopen)
 }
 
 
-void _yp_endrpcent(void)
+void
+_yp_endrpcent(void)
 {
     rewind_flag = 1;
     if (savekey) {
@@ -110,7 +113,8 @@ void _yp_endrpcent(void)
 }
 
 
-struct rpcent *_yp_getrpcent(void)
+struct rpcent *
+_yp_getrpcent(void)
 {
     struct rpcent *rpe;
     char *map;
@@ -183,7 +187,8 @@ struct rpcent *_yp_getrpcent(void)
 }
 
 
-struct rpcent *_yp_getrpcbyname(const char *name)
+struct rpcent *
+_yp_getrpcbyname(const char *name)
 {
     struct rpcent *rpp;
     char *map;
@@ -211,7 +216,8 @@ struct rpcent *_yp_getrpcbyname(const char *name)
 }
 
 
-struct rpcent *_yp_getrpcbynumber(int number)
+struct rpcent *
+_yp_getrpcbynumber(int number)
 {
     char buf[32];
     struct rpcent *rpp;

@@ -30,33 +30,36 @@
 #include <netdb.h>
 
 
-void _dns_setservent(int stayopen)
+void
+_dns_setservent(int stayopen)
 {
 }
 
 
-void _dns_endservent(void)
+void
+_dns_endservent(void)
 {
 }
 
 
-struct servent *_dns_getservent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct servent *_dns_getservbyname(const char *name,
-				  const char *protocol)
+struct servent *
+_dns_getservent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct servent *_dns_getservbyport(int port,
-				  const char *protocol)
+struct servent *
+_dns_getservbyname(const char *name, const char *protocol)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct servent *
+_dns_getservbyport(int port, const char *protocol)
 {
     errno = ECONNREFUSED;
     return NULL;

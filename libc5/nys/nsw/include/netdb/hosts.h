@@ -61,6 +61,12 @@ extern struct hostent *_yp_gethostent(void);
 extern struct hostent *_yp_gethostbyname(const char *name);
 extern struct hostent *_yp_gethostbyaddr(const char *addr, int len, int type);
 
+extern void _compat_sethostent(int stayopen);
+extern void _compat_endhostent(void);
+extern struct hostent *_compat_gethostent(void);
+extern struct hostent *_compat_gethostbyname(const char *name);
+extern struct hostent *_compat_gethostbyaddr(const char *addr, int len, int type);
+
 extern void _nis_sethostent(int stayopen);
 extern void _nis_endhostent(void);
 extern struct hostent *_nis_gethostent(void);

@@ -118,6 +118,19 @@ RETOBJTYPE CONCAT(NSWPREFIX,FUNCNAME)
 		 );		 
 	    break;
 #endif
+#ifdef ENABLE_COMPAT
+	  case NSWO_COMPAT:
+	    robj = CONCAT(_compat_,FUNCNAME)
+		(rqobj
+#ifdef REQOBJTYPE2
+		 , rqobj2
+#endif
+#ifdef REQOBJTYPE3
+		 , rqobj3
+#endif
+		 );		 
+	    break;
+#endif
 #ifdef ENABLE_DNS
 	  case NSWO_DNS:
 	    robj = CONCAT(_dns_,FUNCNAME)

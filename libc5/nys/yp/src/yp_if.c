@@ -30,15 +30,23 @@
 
 #include <stdio.h>
 #include <errno.h>
+#include <string.h>
 #include <rpc/rpc.h>
+#include <rpc/xdr.h>
 #include "yp.h"
 #include "yp_conf.h"
 #include "rpcsvc/ypclnt.h"
 
-extern char *strdup();
-
 static int ypsetup_flag = 0;
 
+void *ypall_data;
+typedef int (*ypall_foreach_t)(int, char *, int, char *, int, void *);
+ypall_foreach_t ypall_foreach;
+void yp_prnick2real(FILE *);
+char *yp_nick2real(char *);
+int yp_bind(char *);
+void yp_unbind(char *);
+bool_t xdr_ypresp_all_seq(XDR *, u_long *);
 
 static struct
 {
@@ -233,11 +241,12 @@ int yp_get_default_domain(char **outdomain)
     char buf[1025];
     char *cp;
     
-    
-    if ((code = yp_setup()) != 0)
+    code = yp_setup();
+    if (code!= 0)
 	return code;
 
-    if (cp = getenv("YPDOMAIN"))
+    cp = getenv("YPDOMAIN");
+    if (cp)
     {
 	*outdomain = strdup(cp);
 	return 0;
@@ -315,7 +324,7 @@ int yp_match(const char *indomain,
     *outval = xstrdup(ypres->val.valdat_val, ypres->val.valdat_len);
     *outvallen = ypres->val.valdat_len;
 
-    xdr_free(xdr_ypresp_val, (char *) ypres);
+    xdr_free((xdrproc_t)xdr_ypresp_val, (char *) ypres);
     
     return 0;
 }
@@ -364,7 +373,7 @@ int yp_first(const char *indomain,
     *outvallen = ypres->val.valdat_len;
 #endif
     
-    xdr_free(xdr_ypresp_key_val, (char *) ypres);
+    xdr_free((xdrproc_t) xdr_ypresp_key_val, (char *) ypres);
 
     return 0;
 }
@@ -414,7 +423,7 @@ int yp_next(const char *indomain,
     *outvallen = ypres->val.valdat_len;
 #endif
     
-    xdr_free(xdr_ypresp_key_val, (char *) ypres);
+    xdr_free((xdrproc_t) xdr_ypresp_key_val, (char *) ypres);
 
     return 0;
 }
@@ -447,63 +456,103 @@ void yp_unbind(char *indomain)
 }
 
 
-/*
-** XXXX FIXME! Should be changed to use a TCP link to transfer
-** the whole map and not this kludgy emulation...
-*/
+bool_t
+xdr_ypresp_all_seq(XDR *xdrs, u_long *objp)
+{
+  struct ypresp_all response;
+  char *inkey, *inval;
+  int inkeylen, invallen;
+  int result;
+  u_long status;
+  
+  bzero(&response, sizeof(struct ypresp_all));
+  *objp = YP_FALSE;
+  for (;;)
+    {
+      if (!xdr_ypresp_all(xdrs, &response))
+	{
+	  xdr_free((xdrproc_t) xdr_ypresp_all, (char *)&response);
+	  *objp = YP_YPERR;
+	  return (FALSE);
+	}
+      if (0 == response.more)
+	{
+	  xdr_free((xdrproc_t) xdr_ypresp_all, (char *)&response);
+	  return (FALSE);
+	}
+      status = response.ypresp_all_u.val.stat;
+      switch (status)
+	{
+	 case YP_TRUE:
+	  inkeylen = response.ypresp_all_u.val.key.keydat_len;
+	  invallen = response.ypresp_all_u.val.val.valdat_len;
+	  inkey = malloc(inkeylen + 1);
+	  memcpy(inkey, response.ypresp_all_u.val.key.keydat_val, inkeylen);
+	  inkey[inkeylen] = '\0';
+	  inval = malloc(invallen + 1);
+	  memcpy(inval, response.ypresp_all_u.val.val.valdat_val, invallen);
+	  inval[invallen] = '\0';
+	  xdr_free((xdrproc_t) xdr_ypresp_all, (char *)&response);
+	  result = (*ypall_foreach)(status, 
+				    inkey, inkeylen, 
+				    inval, invallen,
+				    ypall_data);
+	  *objp = status;
+	  free(inkey);
+	  free(inval);
+	  if (result)
+	    return TRUE;
+	  break;
+	 case YP_NOMORE:
+	  xdr_free ((xdrproc_t) xdr_ypresp_all, (char *)&result);
+	  return TRUE;
+	  break;
+	 default:
+	  xdr_free ((xdrproc_t) xdr_ypresp_all, (char *)&result);
+	  *objp = status;
+	  return TRUE;
+	}
+    }
+}
+
+
+
 int yp_all(char *indomain,
 	   char *inmap,
 	   struct ypall_callback *incbp)
 {
-    int code;
-    char *key;
-    int keylen;
-    char *val;
-    int vallen;
+  struct ypreq_nokey yprnk;
+  u_long status;
+  struct timeval timeout;
+  CLIENT *clnt_handle;
+  char *address;
 
+  if (0 != yp_setup())
+    return 1;
 
-    key = NULL;
-    val = NULL;
+  address = ypconf_domain2address(indomain, NULL);
+  if (NULL == address)
+    return YPERR_DOMAIN;
 
-    code = yp_first(indomain, inmap,
-		    &key, &keylen,
-		    &val, &vallen);
+  clnt_handle = clnt_create(address, YPPROG, YPVERS, "tcp");
+  if (NULL == clnt_handle)
+    return YPERR_RPC;
 
-    while (code == 0)
-    {
-	char *savekey = key;
-	
-	if ((*incbp->foreach)(code,
-			      key, keylen,
-			      val, vallen,
-			      incbp->data) != 0)
-	{
-	    free(key);
-	    free(val);
-
-	    return 0;
-	}
-	
-
-	free(val);
-	
-	key = NULL;
-	val = NULL;
-	
-	code = yp_next(indomain, inmap,
-		       savekey, keylen,
-		       &key, &keylen,
-		       &val, &vallen);
-
-	free(savekey);
-    }
-
-    if (key)
-	free(key);
-    if (val)
-	free(val);
-
-    return (code == YPERR_NOMORE ? 0 : code);
+  yprnk.domain = indomain;
+  yprnk.map = inmap;
+  ypall_foreach = (ypall_foreach_t)incbp->foreach;
+  ypall_data = incbp->data;
+  timeout.tv_sec = 5;
+  timeout.tv_usec = 0;
+  
+  (void) clnt_call(clnt_handle, YPPROC_ALL,
+		   (xdrproc_t) xdr_ypreq_nokey, &yprnk,
+		   (xdrproc_t) xdr_ypresp_all_seq, &status,
+		   timeout);
+  
+  clnt_destroy(clnt_handle);
+  
+  return (status == YP_FALSE ? 0 : ypprot_err(status));
 }
 
 int yp_order(char *indomain,
@@ -530,7 +579,7 @@ int yp_order(char *indomain,
     
     *outorder = ypres->ordernum;
     
-    xdr_free(xdr_ypresp_order, (char *) ypres);
+    xdr_free((xdrproc_t) xdr_ypresp_order, (char *) ypres);
     
     return 0;
 }
@@ -559,7 +608,7 @@ int yp_master(char *indomain,
     
     *outname = strdup(ypres->peer);
 
-    xdr_free(xdr_ypresp_master, (char *) ypres);
+    xdr_free((xdrproc_t) xdr_ypresp_master, (char *) ypres);
 
     return 0;
 }

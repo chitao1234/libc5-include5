@@ -33,31 +33,36 @@
 #include <pwd.h>
 
 
-void _dns_setpwent(void)
+void
+_dns_setpwent(void)
 {
 }
 
 
-void _dns_endpwent(void)
+void
+_dns_endpwent(void)
 {
 }
 
 
-struct passwd *_dns_getpwent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct passwd *_dns_getpwuid(uid_t uid)
+struct passwd *
+_dns_getpwent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct passwd *_dns_getpwnam(const char *name)
+struct passwd *
+_dns_getpwuid(uid_t uid)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct passwd *
+_dns_getpwnam(const char *name)
 {
     errno = ECONNREFUSED;
     return NULL;

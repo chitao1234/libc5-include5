@@ -50,7 +50,7 @@ static char *rcsid = "yplib.c,v 2.6 1994/05/27 14:34:43 swen Exp";
 #define BINDINGDIR "/var/yp/binding"
 #endif
 #define YPMATCHCACHE
-#define USE_BINDINGDIR 0 /* We don't want it */
+#define USE_BINDINGDIR 1
 
 static void ypmatch_add (char *, char *, int, char *, int);
 static bool_t ypmatch_find (char *, char *, int, char **, int *);
@@ -63,10 +63,11 @@ void *ypresp_data;
 
 struct dom_binding *__ypbindlist;
 static char __yp_domain[MAXHOSTNAMELEN];
-int __yplib_timeout = 10;
+int const __yplib_timeout = 10;
+int const __yplib_maxtries = 5;
 
 #ifdef YPMATCHCACHE
-int __yplib_cache = 5;
+int const __yplib_cache = 5;
 
 static struct ypmatch_ent
 {
@@ -185,7 +186,7 @@ __yp_dobind (char *dom, struct dom_binding **ypdb)
   int new = 0, r;
   
   gpid = getpid ();
-  if (!(-1 == pid || gpid == pid))
+  if (-1 != pid && gpid != pid)
     {
       ysd = __ypbindlist;
       while (ysd)
@@ -221,67 +222,52 @@ __yp_dobind (char *dom, struct dom_binding **ypdb)
 #if USE_BINDINGDIR
   if (0 == ysd->dom_vers)
     {
+      struct iovec iov[2];
+      struct ypbind_resp ybr;
+      u_short ypb_port;
+
       sprintf (path, "%s/%s.%d", BINDINGDIR, dom, 2);
-      if ((fd = open (path, O_RDONLY)) == -1)
+      fd = open (path, O_RDONLY);
+      if (fd < 0)
+              /* no binding file, try RPC */
+        goto try_ypbind;
+        
+      iov[0].iov_base = (caddr_t) & ypb_port;
+      iov[0].iov_len = sizeof ypb_port;
+      iov[1].iov_base = (caddr_t) & ybr;
+      iov[1].iov_len = sizeof ybr;
+      
+      r = readv (fd, iov, 2);
+      if (r != iov[0].iov_len + iov[1].iov_len)
         {
-              /* no binding file, YP is dead. */
-          if (new)
-            free (ysd);
-          return YPERR_YPBIND;
-        }
-      if (flock (fd, LOCK_EX | LOCK_NB) == -1 && errno == EWOULDBLOCK)
-        {
-          struct iovec iov[2];
-          struct ypbind_resp ybr;
-          u_short ypb_port;
-          
-          iov[0].iov_base = (caddr_t) & ypb_port;
-          iov[0].iov_len = sizeof ypb_port;
-          iov[1].iov_base = (caddr_t) & ybr;
-          iov[1].iov_len = sizeof ybr;
-          
-          r = readv (fd, iov, 2);
-          if (r != iov[0].iov_len + iov[1].iov_len)
-            {
-              close (fd);
-              ysd->dom_vers = -1;
-              goto again;
-            }
-          
-          bzero (&ysd->dom_server_addr, sizeof ysd->dom_server_addr);
-          ysd->dom_server_addr.sin_family = AF_INET;
-          ysd->dom_server_addr.sin_addr.s_addr =
-            ybr.ypbind_respbody.ypbind_bindinfo.ypbind_binding_addr.s_addr;
-          ysd->dom_server_addr.sin_port =
-            ybr.ypbind_respbody.ypbind_bindinfo.ypbind_binding_port;
-          ysd->dom_server_port = ysd->dom_server_addr.sin_port;
           close (fd);
-          goto gotit;
+          ysd->dom_vers = -1;
+          goto again;
         }
-      else
-        {
-              /* no lock on binding file, YP is dead. */
-          close (fd);
-          if (new)
-            free (ysd);
-          return YPERR_YPBIND;
-        }
+      
+      bzero (&ysd->dom_server_addr, sizeof ysd->dom_server_addr);
+      ysd->dom_server_addr.sin_family = AF_INET;
+      ysd->dom_server_addr.sin_addr.s_addr =
+        ybr.ypbind_respbody.ypbind_bindinfo.ypbind_binding_addr.s_addr;
+      ysd->dom_server_addr.sin_port =
+        ybr.ypbind_respbody.ypbind_bindinfo.ypbind_binding_port;
+      ysd->dom_server_port = ysd->dom_server_addr.sin_port;
+      close (fd);
+      goto gotit;
     }
 #endif
+  try_ypbind:
   if (-1 == ysd->dom_vers || 0 == ysd->dom_vers)
     {
       bzero ((char *) &clnt_sin, sizeof clnt_sin);
       clnt_sin.sin_family = AF_INET;
-      clnt_sin.sin_addr.s_addr = htonl (INADDR_LOOPBACK);
+      clnt_sin.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
       clnt_sock = RPC_ANYSOCK;
       client = clnttcp_create (&clnt_sin,
                                YPBINDPROG, YPBINDVERS,
                                &clnt_sock, 0, 0);
       if (NULL == client)
         {
-#if 0
-          clnt_pcreateerror ("clnttcp_create");
-#endif
           if (new)
             free (ysd);
           return YPERR_YPBIND;
@@ -295,17 +281,14 @@ __yp_dobind (char *dom, struct dom_binding **ypdb)
                      tv);
       if (r != RPC_SUCCESS)
         {
-          fprintf (stderr,
-                   "YP: server for domain %s not responding, still trying\n",
-                   dom);
           clnt_destroy (client);
-          ysd->dom_vers = -1;
-          goto again;
+          if (new)
+            free (ysd);
+          return YPERR_YPBIND;
         }
       clnt_destroy (client);
-      switch (ypbr.ypbind_status)
+      if (YPBIND_SUCC_VAL != ypbr.ypbind_status)
         {
-        case YPBIND_FAIL_VAL:
           switch(ypbr.ypbind_respbody.ypbind_error)
             {
             case YPBIND_ERR_ERR:
@@ -314,7 +297,6 @@ __yp_dobind (char *dom, struct dom_binding **ypdb)
             case YPBIND_ERR_NOSERV:
               fprintf(stderr,
                       "YPBINDPROC_DOMAIN: No bound server for domain %s\n",
-
                       dom);
               break;
             case YPBIND_ERR_RESC:
@@ -324,18 +306,20 @@ __yp_dobind (char *dom, struct dom_binding **ypdb)
               fprintf(stderr, "YPBINDPROC_DOMAIN: Unknown error\n");
               break;
             }
+          if (new)
+            free (ysd);
           return YPERR_DOMAIN;
-        case YPBIND_SUCC_VAL:
-          {
-            bzero ((char *) &ysd->dom_server_addr, sizeof ysd->dom_server_addr);
-            ysd->dom_server_addr.sin_family = AF_INET;
-            ysd->dom_server_addr.sin_port = 
-              ypbr.ypbind_respbody.ypbind_bindinfo.ypbind_binding_port;
-            ysd->dom_server_addr.sin_addr.s_addr =
-              ypbr.ypbind_respbody.ypbind_bindinfo.ypbind_binding_addr.s_addr;
-            ysd->dom_server_port = 
-              ypbr.ypbind_respbody.ypbind_bindinfo.ypbind_binding_port;
-          }
+        }
+      else
+        {
+          bzero ((char *) &ysd->dom_server_addr, sizeof ysd->dom_server_addr);
+          ysd->dom_server_addr.sin_family = AF_INET;
+          ysd->dom_server_addr.sin_port = 
+            ypbr.ypbind_respbody.ypbind_bindinfo.ypbind_binding_port;
+          ysd->dom_server_addr.sin_addr.s_addr =
+            ypbr.ypbind_respbody.ypbind_bindinfo.ypbind_binding_addr.s_addr;
+          ysd->dom_server_port = 
+            ypbr.ypbind_respbody.ypbind_bindinfo.ypbind_binding_port;
         }
       gotit:
       ysd->dom_vers = YPVERS;
@@ -351,9 +335,6 @@ __yp_dobind (char *dom, struct dom_binding **ypdb)
                                     tv, &ysd->dom_socket);
   if (NULL == ysd->dom_client)
     {
-#if 0
-      clnt_pcreateerror ("clntudp_create");
-#endif
       ysd->dom_vers = -1;
       goto again;
     }
@@ -415,19 +396,20 @@ yp_match (char *indomain, char *inmap, char *inkey, int inkeylen, char **outval,
   struct ypresp_val yprv;
   struct timeval tv;
   struct ypreq_key yprk;
-  int r;
-  
+  int result, tries = 0;
+
   *outval = NULL;
   *outvallen = 0;
   
   again:
-  if (__yp_dobind (indomain, &ysd) != 0)
-    return YPERR_DOMAIN;
+  result = __yp_dobind(indomain, &ysd);
+  if (0 != result)
+    return result;
   
 #ifdef YPMATCHCACHE
-  if (!strcmp (__yp_domain, indomain)
-      && ypmatch_find (inmap, inkey,
-                       inkeylen, &yprv.valdat.dptr, &yprv.valdat.dsize))
+  if (!strcmp(__yp_domain, indomain)
+      && ypmatch_find (inmap, inkey, inkeylen,
+                       &yprv.valdat.dptr, &yprv.valdat.dsize))
     {
       *outvallen = yprv.valdat.dsize;
       *outval = (char *) malloc (*outvallen + 2);
@@ -448,17 +430,21 @@ yp_match (char *indomain, char *inmap, char *inkey, int inkeylen, char **outval,
   
   bzero ((char *) &yprv, sizeof yprv);
   
-  r = clnt_call (ysd->dom_client, YPPROC_MATCH,
-                 xdr_ypreq_key, &yprk,
-                 xdr_ypresp_val, &yprv,
-                 tv);
-  if (r != RPC_SUCCESS)
+  result = clnt_call (ysd->dom_client, YPPROC_MATCH,
+                      xdr_ypreq_key, &yprk,
+                      xdr_ypresp_val, &yprv,
+                      tv);
+  if (RPC_SUCCESS != result)
     {
       clnt_perror (ysd->dom_client, "yp_match: clnt_call");
       ysd->dom_vers = -1;
-      goto again;
+      __yp_unbind (ysd);
+      if (tries++ < __yplib_maxtries)
+        goto again;
+      return YPERR_RPC;
     }
-  if (!(r = ypprot_err (yprv.status)))
+  result = ypprot_err (yprv.status);
+  if (0 == result)
     {
       *outvallen = yprv.valdat.dsize;
       *outval = (char *) malloc (*outvallen + 2);
@@ -472,7 +458,7 @@ yp_match (char *indomain, char *inmap, char *inkey, int inkeylen, char **outval,
     }
   xdr_free (xdr_ypresp_val, (char *) &yprv);
   __yp_unbind (ysd);
-  return r;
+  return result;
 }
 
 int
@@ -493,7 +479,7 @@ yp_first (char *indomain, char *inmap, char **outkey, int *outkeylen, char **out
   struct ypreq_nokey yprnk;
   struct dom_binding *ysd;
   struct timeval tv;
-  int r;
+  int result, tries = 0;
 
   *outkey = *outval = NULL;
   *outkeylen = *outvallen = 0;
@@ -509,17 +495,21 @@ yp_first (char *indomain, char *inmap, char **outkey, int *outkeylen, char **out
   yprnk.map = inmap;
   bzero ((char *) &yprkv, sizeof yprkv);
   
-  r = clnt_call (ysd->dom_client, YPPROC_FIRST,
-                 xdr_ypreq_nokey, &yprnk,
-                 xdr_ypresp_key_val, &yprkv,
-                 tv);
-  if (r != RPC_SUCCESS)
+  result = clnt_call (ysd->dom_client, YPPROC_FIRST,
+                      xdr_ypreq_nokey, &yprnk,
+                      xdr_ypresp_key_val, &yprkv,
+                      tv);
+  if (result != RPC_SUCCESS)
     {
       clnt_perror (ysd->dom_client, "yp_first: clnt_call");
       ysd->dom_vers = -1;
-      goto again;
+      __yp_unbind (ysd);
+      if (tries++ < __yplib_maxtries)
+        goto again;
+      return YPERR_RPC;
     }
-  if (!(r = ypprot_err (yprkv.status)))
+  result = ypprot_err (yprkv.status);
+  if (0 == result)
     {
       *outkeylen = yprkv.keydat.dsize;
       *outkey = (char *) malloc (*outkeylen + 2);
@@ -534,7 +524,7 @@ yp_first (char *indomain, char *inmap, char **outkey, int *outkeylen, char **out
     }
   xdr_free (xdr_ypresp_key_val, (char *) &yprkv);
   __yp_unbind (ysd);
-  return r;
+  return result;
 }
 
 int
@@ -544,7 +534,7 @@ yp_next (char *indomain, char *inmap, char *inkey, int inkeylen, char **outkey, 
   struct ypreq_key yprk;
   struct dom_binding *ysd;
   struct timeval tv;
-  int r;
+  int result, tries = 0;
   
   *outkey = *outval = NULL;
   *outkeylen = *outvallen = 0;
@@ -562,15 +552,21 @@ yp_next (char *indomain, char *inmap, char *inkey, int inkeylen, char **outkey, 
   yprk.keydat.dsize = inkeylen;
   bzero ((char *) &yprkv, sizeof yprkv);
   
-  r = clnt_call (ysd->dom_client, YPPROC_NEXT,
-                 xdr_ypreq_key, &yprk, xdr_ypresp_key_val, &yprkv, tv);
-  if (r != RPC_SUCCESS)
+  result = clnt_call (ysd->dom_client, YPPROC_NEXT,
+                      xdr_ypreq_key, &yprk,
+                      xdr_ypresp_key_val, &yprkv,
+                      tv);
+  if (result != RPC_SUCCESS)
     {
       clnt_perror (ysd->dom_client, "yp_next: clnt_call");
       ysd->dom_vers = -1;
-      goto again;
+      __yp_unbind(ysd);
+      if (tries++ < __yplib_maxtries)
+        goto again;
+      return YPERR_RPC;
     }
-  if (!(r = ypprot_err (yprkv.status)))
+  result = ypprot_err (yprkv.status);
+  if (0 == result)
     {
       *outkeylen = yprkv.keydat.dsize;
       *outkey = (char *) malloc (*outkeylen + 2);
@@ -585,7 +581,7 @@ yp_next (char *indomain, char *inmap, char *inkey, int inkeylen, char **outkey, 
     }
   xdr_free (xdr_ypresp_key_val, (char *) &yprkv);
   __yp_unbind (ysd);
-  return r;
+  return result;
 }
 
 int
@@ -610,7 +606,7 @@ yp_all (char *indomain, char *inmap, struct ypall_callback *incallback)
   clnt = clnttcp_create (&clnt_sin, YPPROG, YPVERS, &clnt_sock, 0, 0);
   if (NULL == clnt)
     {
-      printf ("clnttcp_create failed\n");
+      perror("clnttcp_create failed\n");
       return YPERR_PMAP;
     }
   
@@ -637,7 +633,7 @@ yp_order (char *indomain, char *inmap, int *outorder)
   struct ypresp_order ypro;
   struct ypreq_nokey yprnk;
   struct timeval tv;
-  int r;
+  int result, tries = 0;
   
   again:
   if (__yp_dobind (indomain, &ysd) != 0)
@@ -651,15 +647,20 @@ yp_order (char *indomain, char *inmap, int *outorder)
   
   bzero ((char *) (char *) &ypro, sizeof ypro);
   
-  r = clnt_call (ysd->dom_client, YPPROC_ORDER,
-                 xdr_ypreq_nokey, &yprnk, xdr_ypresp_order, &ypro, tv);
-  if (r != RPC_SUCCESS)
+  result = clnt_call (ysd->dom_client, YPPROC_ORDER,
+                      xdr_ypreq_nokey, &yprnk,
+                      xdr_ypresp_order, &ypro,
+                      tv);
+  if (result != RPC_SUCCESS)
     {
       clnt_perror (ysd->dom_client, "yp_order: clnt_call");
       ysd->dom_vers = -1;
-      goto again;
+      __yp_unbind(ysd);
+      if (tries++ < __yplib_maxtries)
+        goto again;
+      return YPERR_RPC;
     }
-
+  
   *outorder = ypro.ordernum;
   xdr_free (xdr_ypresp_order, (char *) &ypro);
   __yp_unbind (ysd);
@@ -673,7 +674,7 @@ yp_master (char *indomain, char *inmap, char **outname)
   struct ypresp_master yprm;
   struct ypreq_nokey yprnk;
   struct timeval tv;
-  int r;
+  int result, tries = 0;
   
   again:
   if (__yp_dobind (indomain, &ysd) != 0)
@@ -687,21 +688,27 @@ yp_master (char *indomain, char *inmap, char **outname)
   
   bzero ((char *) &yprm, sizeof yprm);
 
-  r = clnt_call (ysd->dom_client, YPPROC_MASTER,
-                 xdr_ypreq_nokey, &yprnk, xdr_ypresp_master, &yprm, tv);
-  if (r != RPC_SUCCESS)
+  result = clnt_call (ysd->dom_client, YPPROC_MASTER,
+                      xdr_ypreq_nokey, &yprnk,
+                      xdr_ypresp_master, &yprm,
+                      tv);
+  if (result != RPC_SUCCESS)
     {
       clnt_perror (ysd->dom_client, "yp_master: clnt_call");
       ysd->dom_vers = -1;
-      goto again;
+      __yp_unbind(ysd);
+      if (tries++ < __yplib_maxtries)
+        goto again;
+      return YPERR_RPC;
     }
-  if (!(r = ypprot_err (yprm.status)))
+  result = ypprot_err (yprm.status);
+  if (0 == result)
     {
       *outname = (char *) strdup (yprm.master);
     }
   xdr_free (xdr_ypresp_master, (char *) &yprm);
   __yp_unbind (ysd);
-  return r;
+  return result;
 }
 
 int
@@ -710,7 +717,7 @@ yp_maplist (char *indomain, struct ypmaplist **outmaplist)
   struct dom_binding *ysd;
   struct ypresp_maplist ypml;
   struct timeval tv;
-  int r;
+  int result, tries = 0;
   
   again:
   if (__yp_dobind (indomain, &ysd) != 0)
@@ -721,13 +728,18 @@ yp_maplist (char *indomain, struct ypmaplist **outmaplist)
   
   bzero ((char *) &ypml, sizeof ypml);
   
-  r = clnt_call (ysd->dom_client, YPPROC_MAPLIST,
-                 xdr_domainname, indomain, xdr_ypresp_maplist, &ypml, tv);
-  if (r != RPC_SUCCESS)
+  result = clnt_call (ysd->dom_client, YPPROC_MAPLIST,
+                      xdr_domainname, indomain,
+                      xdr_ypresp_maplist, &ypml,
+                      tv);
+  if (result != RPC_SUCCESS)
     {
       clnt_perror (ysd->dom_client, "yp_maplist: clnt_call");
       ysd->dom_vers = -1;
-      goto again;
+      __yp_unbind(ysd);
+      if (tries++ < __yplib_maxtries)
+        goto again;
+      return YPERR_RPC;
     }
   *outmaplist = ypml.list;
       /* NO: xdr_free(xdr_ypresp_maplist, &ypml);*/

@@ -6,9 +6,7 @@
 #include "rpcsvc/nis.h"
 
 bool_t
-xdr_nis_attr(xdrs, objp)
-	XDR *xdrs;
-	nis_attr *objp;
+xdr_nis_attr(XDR *xdrs, nis_attr *objp)
 {
 	if (!xdr_string(xdrs, &objp->zattr_ndx, ~0)) {
 		return (FALSE);
@@ -20,9 +18,7 @@ xdr_nis_attr(xdrs, objp)
 }
 
 bool_t
-xdr_nis_name(xdrs, objp)
-	XDR *xdrs;
-	nis_name *objp;
+xdr_nis_name(XDR *xdrs, nis_name *objp)
 {
 	if (!xdr_string(xdrs, objp, ~0)) {
 		return (FALSE);
@@ -31,9 +27,7 @@ xdr_nis_name(xdrs, objp)
 }
 
 bool_t
-xdr_zotypes(xdrs, objp)
-	XDR *xdrs;
-	zotypes *objp;
+xdr_zotypes(XDR *xdrs, zotypes *objp)
 {
 	if (!xdr_enum(xdrs, (enum_t *)objp)) {
 		return (FALSE);
@@ -42,9 +36,7 @@ xdr_zotypes(xdrs, objp)
 }
 
 bool_t
-xdr_nstype(xdrs, objp)
-	XDR *xdrs;
-	nstype *objp;
+xdr_nstype(XDR *xdrs, nstype *objp)
 {
 	if (!xdr_enum(xdrs, (enum_t *)objp)) {
 		return (FALSE);
@@ -53,9 +45,7 @@ xdr_nstype(xdrs, objp)
 }
 
 bool_t
-xdr_oar_mask(xdrs, objp)
-	XDR *xdrs;
-	oar_mask *objp;
+xdr_oar_mask(XDR *xdrs, oar_mask *objp)
 {
 	if (!xdr_u_long(xdrs, &objp->oa_rights)) {
 		return (FALSE);
@@ -67,9 +57,7 @@ xdr_oar_mask(xdrs, objp)
 }
 
 bool_t
-xdr_endpoint(xdrs, objp)
-	XDR *xdrs;
-	endpoint *objp;
+xdr_endpoint(XDR *xdrs, endpoint *objp)
 {
 	if (!xdr_string(xdrs, &objp->uaddr, ~0)) {
 		return (FALSE);
@@ -84,14 +72,12 @@ xdr_endpoint(xdrs, objp)
 }
 
 bool_t
-xdr_nis_server(xdrs, objp)
-	XDR *xdrs;
-	nis_server *objp;
+xdr_nis_server(XDR *xdrs, nis_server *objp)
 {
 	if (!xdr_nis_name(xdrs, &objp->name)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->ep.ep_val, (u_int *)&objp->ep.ep_len, ~0, sizeof(endpoint), xdr_endpoint)) {
+	if (!xdr_array(xdrs, (char **)&objp->ep.ep_val, (u_int *)&objp->ep.ep_len, ~0, sizeof(endpoint), (xdrproc_t) xdr_endpoint)) {
 		return (FALSE);
 	}
 	if (!xdr_u_long(xdrs, &objp->key_type)) {
@@ -104,9 +90,7 @@ xdr_nis_server(xdrs, objp)
 }
 
 bool_t
-xdr_directory_obj(xdrs, objp)
-	XDR *xdrs;
-	directory_obj *objp;
+xdr_directory_obj(XDR *xdrs, directory_obj *objp)
 {
 	if (!xdr_nis_name(xdrs, &objp->do_name)) {
 		return (FALSE);
@@ -114,22 +98,20 @@ xdr_directory_obj(xdrs, objp)
 	if (!xdr_nstype(xdrs, &objp->do_type)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->do_servers.do_servers_val, (u_int *)&objp->do_servers.do_servers_len, ~0, sizeof(nis_server), xdr_nis_server)) {
+	if (!xdr_array(xdrs, (char **)&objp->do_servers.do_servers_val, (u_int *)&objp->do_servers.do_servers_len, ~0, sizeof(nis_server), (xdrproc_t) xdr_nis_server)) {
 		return (FALSE);
 	}
 	if (!xdr_u_long(xdrs, &objp->do_ttl)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->do_armask.do_armask_val, (u_int *)&objp->do_armask.do_armask_len, ~0, sizeof(oar_mask), xdr_oar_mask)) {
+	if (!xdr_array(xdrs, (char **)&objp->do_armask.do_armask_val, (u_int *)&objp->do_armask.do_armask_len, ~0, sizeof(oar_mask), (xdrproc_t) xdr_oar_mask)) {
 		return (FALSE);
 	}
 	return (TRUE);
 }
 
 bool_t
-xdr_entry_col(xdrs, objp)
-	XDR *xdrs;
-	entry_col *objp;
+xdr_entry_col(XDR *xdrs, entry_col *objp)
 {
 	if (!xdr_u_long(xdrs, &objp->ec_flags)) {
 		return (FALSE);
@@ -141,42 +123,36 @@ xdr_entry_col(xdrs, objp)
 }
 
 bool_t
-xdr_entry_obj(xdrs, objp)
-	XDR *xdrs;
-	entry_obj *objp;
+xdr_entry_obj(XDR *xdrs, entry_obj *objp)
 {
 	if (!xdr_string(xdrs, &objp->en_type, ~0)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->en_cols.en_cols_val, (u_int *)&objp->en_cols.en_cols_len, ~0, sizeof(entry_col), xdr_entry_col)) {
+	if (!xdr_array(xdrs, (char **)&objp->en_cols.en_cols_val, (u_int *)&objp->en_cols.en_cols_len, ~0, sizeof(entry_col), (xdrproc_t) xdr_entry_col)) {
 		return (FALSE);
 	}
 	return (TRUE);
 }
 
 bool_t
-xdr_group_obj(xdrs, objp)
-	XDR *xdrs;
-	group_obj *objp;
+xdr_group_obj(XDR *xdrs, group_obj *objp)
 {
 	if (!xdr_u_long(xdrs, &objp->gr_flags)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->gr_members.gr_members_val, (u_int *)&objp->gr_members.gr_members_len, ~0, sizeof(nis_name), xdr_nis_name)) {
+	if (!xdr_array(xdrs, (char **)&objp->gr_members.gr_members_val, (u_int *)&objp->gr_members.gr_members_len, ~0, sizeof(nis_name), (xdrproc_t) xdr_nis_name)) {
 		return (FALSE);
 	}
 	return (TRUE);
 }
 
 bool_t
-xdr_link_obj(xdrs, objp)
-	XDR *xdrs;
-	link_obj *objp;
+xdr_link_obj(XDR *xdrs, link_obj *objp)
 {
 	if (!xdr_zotypes(xdrs, &objp->li_rtype)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->li_attrs.li_attrs_val, (u_int *)&objp->li_attrs.li_attrs_len, ~0, sizeof(nis_attr), xdr_nis_attr)) {
+	if (!xdr_array(xdrs, (char **)&objp->li_attrs.li_attrs_val, (u_int *)&objp->li_attrs.li_attrs_len, ~0, sizeof(nis_attr), (xdrproc_t) xdr_nis_attr)) {
 		return (FALSE);
 	}
 	if (!xdr_nis_name(xdrs, &objp->li_name)) {
@@ -186,9 +162,7 @@ xdr_link_obj(xdrs, objp)
 }
 
 bool_t
-xdr_table_col(xdrs, objp)
-	XDR *xdrs;
-	table_col *objp;
+xdr_table_col(XDR *xdrs, table_col *objp)
 {
 	if (!xdr_string(xdrs, &objp->tc_name, 64)) {
 		return (FALSE);
@@ -203,9 +177,7 @@ xdr_table_col(xdrs, objp)
 }
 
 bool_t
-xdr_table_obj(xdrs, objp)
-	XDR *xdrs;
-	table_obj *objp;
+xdr_table_obj(XDR *xdrs, table_obj *objp)
 {
 	if (!xdr_string(xdrs, &objp->ta_type, 64)) {
 		return (FALSE);
@@ -216,7 +188,7 @@ xdr_table_obj(xdrs, objp)
 	if (!xdr_u_char(xdrs, &objp->ta_sep)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->ta_cols.ta_cols_val, (u_int *)&objp->ta_cols.ta_cols_len, ~0, sizeof(table_col), xdr_table_col)) {
+	if (!xdr_array(xdrs, (char **)&objp->ta_cols.ta_cols_val, (u_int *)&objp->ta_cols.ta_cols_len, ~0, sizeof(table_col), (xdrproc_t) xdr_table_col)) {
 		return (FALSE);
 	}
 	if (!xdr_string(xdrs, &objp->ta_path, ~0)) {
@@ -226,9 +198,7 @@ xdr_table_obj(xdrs, objp)
 }
 
 bool_t
-xdr_objdata(xdrs, objp)
-	XDR *xdrs;
-	objdata *objp;
+xdr_objdata(XDR *xdrs, objdata *objp)
 {
 	if (!xdr_zotypes(xdrs, &objp->zo_type)) {
 		return (FALSE);
@@ -273,9 +243,7 @@ xdr_objdata(xdrs, objp)
 }
 
 bool_t
-xdr_nis_oid(xdrs, objp)
-	XDR *xdrs;
-	nis_oid *objp;
+xdr_nis_oid(XDR *xdrs, nis_oid *objp)
 {
 	if (!xdr_u_long(xdrs, &objp->ctime)) {
 		return (FALSE);
@@ -287,9 +255,7 @@ xdr_nis_oid(xdrs, objp)
 }
 
 bool_t
-xdr_nis_object(xdrs, objp)
-	XDR *xdrs;
-	nis_object *objp;
+xdr_nis_object(XDR *xdrs, nis_object *objp)
 {
 	if (!xdr_nis_oid(xdrs, &objp->zo_oid)) {
 		return (FALSE);
@@ -319,9 +285,7 @@ xdr_nis_object(xdrs, objp)
 }
 
 bool_t
-xdr_nis_error(xdrs, objp)
-	XDR *xdrs;
-	nis_error *objp;
+xdr_nis_error(XDR *xdrs, nis_error *objp)
 {
 	if (!xdr_enum(xdrs, (enum_t *)objp)) {
 		return (FALSE);
@@ -330,14 +294,12 @@ xdr_nis_error(xdrs, objp)
 }
 
 bool_t
-xdr_nis_result(xdrs, objp)
-	XDR *xdrs;
-	nis_result *objp;
+xdr_nis_result(XDR *xdrs, nis_result *objp)
 {
 	if (!xdr_nis_error(xdrs, &objp->status)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->objects.objects_val, (u_int *)&objp->objects.objects_len, ~0, sizeof(nis_object), xdr_nis_object)) {
+	if (!xdr_array(xdrs, (char **)&objp->objects.objects_val, (u_int *)&objp->objects.objects_len, ~0, sizeof(nis_object), (xdrproc_t) xdr_nis_object)) {
 		return (FALSE);
 	}
 	if (!xdr_netobj(xdrs, &objp->cookie)) {
@@ -359,37 +321,33 @@ xdr_nis_result(xdrs, objp)
 }
 
 bool_t
-xdr_ns_request(xdrs, objp)
-	XDR *xdrs;
-	ns_request *objp;
+xdr_ns_request(XDR *xdrs, ns_request *objp)
 {
 	if (!xdr_nis_name(xdrs, &objp->ns_name)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->ns_object.ns_object_val, (u_int *)&objp->ns_object.ns_object_len, 1, sizeof(nis_object), xdr_nis_object)) {
+	if (!xdr_array(xdrs, (char **)&objp->ns_object.ns_object_val, (u_int *)&objp->ns_object.ns_object_len, 1, sizeof(nis_object), (xdrproc_t) xdr_nis_object)) {
 		return (FALSE);
 	}
 	return (TRUE);
 }
 
 bool_t
-xdr_ib_request(xdrs, objp)
-	XDR *xdrs;
-	ib_request *objp;
+xdr_ib_request(XDR *xdrs, ib_request *objp)
 {
 	if (!xdr_nis_name(xdrs, &objp->ibr_name)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->ibr_srch.ibr_srch_val, (u_int *)&objp->ibr_srch.ibr_srch_len, ~0, sizeof(nis_attr), xdr_nis_attr)) {
+	if (!xdr_array(xdrs, (char **)&objp->ibr_srch.ibr_srch_val, (u_int *)&objp->ibr_srch.ibr_srch_len, ~0, sizeof(nis_attr), (xdrproc_t) xdr_nis_attr)) {
 		return (FALSE);
 	}
 	if (!xdr_u_long(xdrs, &objp->ibr_flags)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->ibr_obj.ibr_obj_val, (u_int *)&objp->ibr_obj.ibr_obj_len, 1, sizeof(nis_object), xdr_nis_object)) {
+	if (!xdr_array(xdrs, (char **)&objp->ibr_obj.ibr_obj_val, (u_int *)&objp->ibr_obj.ibr_obj_len, 1, sizeof(nis_object), (xdrproc_t) xdr_nis_object)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->ibr_cbhost.ibr_cbhost_val, (u_int *)&objp->ibr_cbhost.ibr_cbhost_len, 1, sizeof(nis_server), xdr_nis_server)) {
+	if (!xdr_array(xdrs, (char **)&objp->ibr_cbhost.ibr_cbhost_val, (u_int *)&objp->ibr_cbhost.ibr_cbhost_len, 1, sizeof(nis_server), (xdrproc_t) xdr_nis_server)) {
 		return (FALSE);
 	}
 	if (!xdr_u_long(xdrs, &objp->ibr_bufsize)) {
@@ -402,9 +360,7 @@ xdr_ib_request(xdrs, objp)
 }
 
 bool_t
-xdr_ping_args(xdrs, objp)
-	XDR *xdrs;
-	ping_args *objp;
+xdr_ping_args(XDR *xdrs, ping_args *objp)
 {
 	if (!xdr_nis_name(xdrs, &objp->dir)) {
 		return (FALSE);
@@ -416,9 +372,7 @@ xdr_ping_args(xdrs, objp)
 }
 
 bool_t
-xdr_log_entry_t(xdrs, objp)
-	XDR *xdrs;
-	log_entry_t *objp;
+xdr_log_entry_t(XDR *xdrs, log_entry_t *objp)
 {
 	if (!xdr_enum(xdrs, (enum_t *)objp)) {
 		return (FALSE);
@@ -427,9 +381,7 @@ xdr_log_entry_t(xdrs, objp)
 }
 
 bool_t
-xdr_log_entry(xdrs, objp)
-	XDR *xdrs;
-	log_entry *objp;
+xdr_log_entry(XDR *xdrs, log_entry *objp)
 {
 	if (!xdr_u_long(xdrs, &objp->le_time)) {
 		return (FALSE);
@@ -443,7 +395,7 @@ xdr_log_entry(xdrs, objp)
 	if (!xdr_nis_name(xdrs, &objp->le_name)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->le_attrs.le_attrs_val, (u_int *)&objp->le_attrs.le_attrs_len, ~0, sizeof(nis_attr), xdr_nis_attr)) {
+	if (!xdr_array(xdrs, (char **)&objp->le_attrs.le_attrs_val, (u_int *)&objp->le_attrs.le_attrs_len, ~0, sizeof(nis_attr), (xdrproc_t) xdr_nis_attr)) {
 		return (FALSE);
 	}
 	if (!xdr_nis_object(xdrs, &objp->le_object)) {
@@ -453,9 +405,7 @@ xdr_log_entry(xdrs, objp)
 }
 
 bool_t
-xdr_log_result(xdrs, objp)
-	XDR *xdrs;
-	log_result *objp;
+xdr_log_result(XDR *xdrs, log_result *objp)
 {
 	if (!xdr_nis_error(xdrs, &objp->lr_status)) {
 		return (FALSE);
@@ -463,16 +413,14 @@ xdr_log_result(xdrs, objp)
 	if (!xdr_netobj(xdrs, &objp->lr_cookie)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->lr_entries.lr_entries_val, (u_int *)&objp->lr_entries.lr_entries_len, ~0, sizeof(log_entry), xdr_log_entry)) {
+	if (!xdr_array(xdrs, (char **)&objp->lr_entries.lr_entries_val, (u_int *)&objp->lr_entries.lr_entries_len, ~0, sizeof(log_entry), (xdrproc_t) xdr_log_entry)) {
 		return (FALSE);
 	}
 	return (TRUE);
 }
 
 bool_t
-xdr_cp_result(xdrs, objp)
-	XDR *xdrs;
-	cp_result *objp;
+xdr_cp_result(XDR *xdrs, cp_result *objp)
 {
 	if (!xdr_nis_error(xdrs, &objp->cp_status)) {
 		return (FALSE);
@@ -487,9 +435,7 @@ xdr_cp_result(xdrs, objp)
 }
 
 bool_t
-xdr_nis_tag(xdrs, objp)
-	XDR *xdrs;
-	nis_tag *objp;
+xdr_nis_tag(XDR *xdrs, nis_tag *objp)
 {
 	if (!xdr_u_long(xdrs, &objp->tag_type)) {
 		return (FALSE);
@@ -501,20 +447,16 @@ xdr_nis_tag(xdrs, objp)
 }
 
 bool_t
-xdr_nis_taglist(xdrs, objp)
-	XDR *xdrs;
-	nis_taglist *objp;
+xdr_nis_taglist(XDR *xdrs, nis_taglist *objp)
 {
-	if (!xdr_array(xdrs, (char **)&objp->tags.tags_val, (u_int *)&objp->tags.tags_len, ~0, sizeof(nis_tag), xdr_nis_tag)) {
+	if (!xdr_array(xdrs, (char **)&objp->tags.tags_val, (u_int *)&objp->tags.tags_len, ~0, sizeof(nis_tag), (xdrproc_t) xdr_nis_tag)) {
 		return (FALSE);
 	}
 	return (TRUE);
 }
 
 bool_t
-xdr_dump_args(xdrs, objp)
-	XDR *xdrs;
-	dump_args *objp;
+xdr_dump_args(XDR *xdrs, dump_args *objp)
 {
 	if (!xdr_nis_name(xdrs, &objp->da_dir)) {
 		return (FALSE);
@@ -522,16 +464,14 @@ xdr_dump_args(xdrs, objp)
 	if (!xdr_u_long(xdrs, &objp->da_time)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->da_cbhost.da_cbhost_val, (u_int *)&objp->da_cbhost.da_cbhost_len, 1, sizeof(nis_server), xdr_nis_server)) {
+	if (!xdr_array(xdrs, (char **)&objp->da_cbhost.da_cbhost_val, (u_int *)&objp->da_cbhost.da_cbhost_len, 1, sizeof(nis_server), (xdrproc_t) xdr_nis_server)) {
 		return (FALSE);
 	}
 	return (TRUE);
 }
 
 bool_t
-xdr_fd_args(xdrs, objp)
-	XDR *xdrs;
-	fd_args *objp;
+xdr_fd_args(XDR *xdrs, fd_args *objp)
 {
 	if (!xdr_nis_name(xdrs, &objp->dir_name)) {
 		return (FALSE);
@@ -543,9 +483,7 @@ xdr_fd_args(xdrs, objp)
 }
 
 bool_t
-xdr_fd_result(xdrs, objp)
-	XDR *xdrs;
-	fd_result *objp;
+xdr_fd_result(XDR *xdrs, fd_result *objp)
 {
 	if (!xdr_nis_error(xdrs, &objp->status)) {
 		return (FALSE);

@@ -30,33 +30,36 @@
 #include <netdb/services.h>
 
 
-void _nis_setservent(int stayopen)
+void
+_nis_setservent(int stayopen)
 {
 }
 
 
-void _nis_endservent(void)
+void
+_nis_endservent(void)
 {
 }
 
 
-struct servent *_nis_getservent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct servent *_nis_getservbyname(const char *name,
-				  const char *protocol)
+struct servent *
+_nis_getservent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct servent *_nis_getservbyport(int port,
-				  const char *protocol)
+struct servent *
+_nis_getservbyname(const char *name, const char *protocol)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct servent *
+_nis_getservbyport(int port, const char *protocol)
 {
     errno = ECONNREFUSED;
     return NULL;

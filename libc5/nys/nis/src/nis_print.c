@@ -29,22 +29,25 @@
 #include "nis_print.h"
 
 
-void nis_fprint_directory(const directory_obj *dob, int ind, FILE *fp)
+void
+nis_fprint_directory(const directory_obj *dob, int ind, FILE *fp)
 {
     fprintf(fp, "%*sName = %s\n", ind, "", dob->do_name);
     fprintf(fp, "%*sType = %d\n", ind, "", dob->do_type);
     fprintf(fp, "%*sTTL = %lu (seconds)\n", ind, "", dob->do_ttl);
 }
 
-void nis_print_directory(const directory_obj *dob)
+void
+nis_print_directory(const directory_obj *dob)
 {
     nis_fprint_directory(dob, 0, stdout);
 }
 
 
-void nis_fprint_group(const group_obj *go, int ind, FILE *fp)
+void
+nis_fprint_group(const group_obj *go, int ind, FILE *fp)
 {
-    int i;
+    unsigned int i;
     
     fprintf(fp, "%*sFlags = 0x%08lX\n", ind, "", go->gr_flags);
     fprintf(fp, "%*sMembers = %d:\n", ind, "", go->gr_members.gr_members_len);
@@ -54,13 +57,15 @@ void nis_fprint_group(const group_obj *go, int ind, FILE *fp)
 		go->gr_members.gr_members_val[i]);
 }
 
-void nis_print_group(const group_obj *go)
+void
+nis_print_group(const group_obj *go)
 {
     nis_fprint_group(go, 0, stdout);
 }
 
 
-void nis_fprint_table_col(const table_col *tc, int ind, FILE *fp)
+void
+nis_fprint_table_col(const table_col *tc, int ind, FILE *fp)
 {
    fprintf(fp, "%*sName   = %s\n", ind, "", tc->tc_name);
    fprintf(fp, "%*sFlags  = 0x%08lX (%s)\n", ind, "", tc->tc_flags,
@@ -70,9 +75,10 @@ void nis_fprint_table_col(const table_col *tc, int ind, FILE *fp)
 }
 
 
-void nis_fprint_table(const table_obj *to, int ind, FILE *fp)
+void
+nis_fprint_table(const table_obj *to, int ind, FILE *fp)
 {
-    int i;
+    unsigned int i;
     
     fprintf(fp, "%*sType = %s\n", ind, "", to->ta_type);
     fprintf(fp, "%*sMaxCol = %d\n", ind, "", to->ta_maxcol);
@@ -87,13 +93,15 @@ void nis_fprint_table(const table_obj *to, int ind, FILE *fp)
     fprintf(fp, "%*sPath = %s\n", ind, "", to->ta_path);
 }
 
-void nis_print_table(const table_obj *to)
+void
+nis_print_table(const table_obj *to)
 {
     nis_fprint_table(to, 0, stdout);
 }
 
 
-void nis_fprint_entry_col(const entry_col *ec, int ind, FILE *fp)
+void
+nis_fprint_entry_col(const entry_col *ec, int ind, FILE *fp)
 {
     fprintf(fp, "%*sFlags = %08lX (%s)\n", ind, "", ec->ec_flags,
 	   nis_enflags2str(ec->ec_flags, NULL));
@@ -102,9 +110,10 @@ void nis_fprint_entry_col(const entry_col *ec, int ind, FILE *fp)
 }
 
 
-void nis_fprint_entry(const entry_obj *eo, int ind, FILE *fp)
+void
+nis_fprint_entry(const entry_obj *eo, int ind, FILE *fp)
 {
-    int i;
+    unsigned int i;
     
     fprintf(fp, "%*sType = %s\n", ind, "", eo->en_type);
     fprintf(fp, "%*sValues = %d\n", ind, "", eo->en_cols.en_cols_len);
@@ -115,27 +124,31 @@ void nis_fprint_entry(const entry_obj *eo, int ind, FILE *fp)
     }
 }
 
-void nis_print_entry(const entry_obj *eo)
+void
+nis_print_entry(const entry_obj *eo)
 {
     nis_fprint_entry(eo, 0, stdout);
 }
 
 
-void nis_fprint_attr(const nis_attr *at, int ind, FILE *fp)
+void
+nis_fprint_attr(const nis_attr *at, int ind, FILE *fp)
 {
     fprintf(fp, "%*sNDX = %s\n", ind, "", at->zattr_ndx);
     fprintf(fp, "%*sLength = %d\n", ind, "", at->zattr_val.zattr_val_len);
 }
 
-void nis_print_attr(const nis_attr *at)
+void
+nis_print_attr(const nis_attr *at)
 {
     nis_fprint_attr(at, 0, stdout);
 }
 
 
-void nis_fprint_link(const link_obj *lo, int ind, FILE *fp)
+void
+nis_fprint_link(const link_obj *lo, int ind, FILE *fp)
 {
-    int i;
+    unsigned int i;
     
     fprintf(fp, "%*sType = %d\n", ind, "", lo->li_rtype);
     fprintf(fp, "%*sName = %s\n", ind, "", lo->li_name);
@@ -147,13 +160,15 @@ void nis_fprint_link(const link_obj *lo, int ind, FILE *fp)
     }
 }
 
-void nis_print_link(const link_obj *lo)
+void
+nis_print_link(const link_obj *lo)
 {
     nis_fprint_link(lo, 0, stdout);
 }
 
 
-void nis_fprint_objdata(const objdata *obd, int ind, FILE *fp)
+void
+nis_fprint_objdata(const objdata *obd, int ind, FILE *fp)
 {
     fprintf(fp, "%*sObjType = %d ", ind, "", obd->zo_type);
     switch (obd->zo_type)
@@ -204,7 +219,8 @@ void nis_fprint_objdata(const objdata *obd, int ind, FILE *fp)
 }
 
 
-void nis_fprint_object(const nis_object *ob, int ind, FILE *fp)
+void
+nis_fprint_object(const nis_object *ob, int ind, FILE *fp)
 {
     fprintf(fp, "%*sObject created at %s", ind, "", ctime(&ob->zo_oid.ctime));
     fprintf(fp, "%*s last modified at %s", ind, "", ctime(&ob->zo_oid.mtime));
@@ -219,15 +235,17 @@ void nis_fprint_object(const nis_object *ob, int ind, FILE *fp)
     nis_fprint_objdata(&ob->zo_data, ind+4, fp);
 }
 
-void nis_print_object(const nis_object *ob)
+void
+nis_print_object(const nis_object *ob)
 {
     nis_fprint_object(ob, 0, stdout);
 }
 
 
-void nis_fprint_result(const nis_result *nsres, int ind, FILE *fp)
+void
+nis_fprint_result(const nis_result *nsres, int ind, FILE *fp)
 {
-    int i;
+    unsigned int i;
 
     
     fprintf(fp, "%*sStatus = %d\n", ind, "", nsres->status);
@@ -241,7 +259,8 @@ void nis_fprint_result(const nis_result *nsres, int ind, FILE *fp)
     }
 }
 
-void nis_print_result(const nis_result *res)
+void
+nis_print_result(const nis_result *res)
 {
     nis_fprint_result(res, 0, stdout);
 }

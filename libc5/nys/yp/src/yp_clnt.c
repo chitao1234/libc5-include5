@@ -17,7 +17,7 @@ ypproc_null_2(argp, clnt)
 	static char res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPROC_NULL, xdr_void, argp, xdr_void, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPROC_NULL, (xdrproc_t) xdr_void, argp, (xdrproc_t) xdr_void, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return ((void *)&res);
@@ -32,7 +32,7 @@ ypproc_domain_2(argp, clnt)
 	static bool_t res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPROC_DOMAIN, xdr_domainname, argp, xdr_bool, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPROC_DOMAIN, (xdrproc_t) xdr_domainname, argp, (xdrproc_t) xdr_bool, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return (&res);
@@ -47,7 +47,7 @@ ypproc_domain_nonack_2(argp, clnt)
 	static bool_t res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPROC_DOMAIN_NONACK, xdr_domainname, argp, xdr_bool, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPROC_DOMAIN_NONACK, (xdrproc_t) xdr_domainname, argp, (xdrproc_t) xdr_bool, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return (&res);
@@ -62,7 +62,7 @@ ypproc_match_2(argp, clnt)
 	static ypresp_val res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPROC_MATCH, xdr_ypreq_key, argp, xdr_ypresp_val, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPROC_MATCH, (xdrproc_t) xdr_ypreq_key, argp, (xdrproc_t) xdr_ypresp_val, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return (&res);
@@ -78,7 +78,7 @@ ypproc_first_2(argp, clnt)
 
 	bzero((char *)&res, sizeof(res));
 	
-	if (clnt_call(clnt, YPPROC_FIRST, xdr_ypreq_key, argp, xdr_ypresp_key_val, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPROC_FIRST, (xdrproc_t) xdr_ypreq_key, argp, (xdrproc_t) xdr_ypresp_key_val, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 
@@ -94,7 +94,7 @@ ypproc_next_2(argp, clnt)
 	static ypresp_key_val res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPROC_NEXT, xdr_ypreq_key, argp, xdr_ypresp_key_val, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPROC_NEXT, (xdrproc_t) xdr_ypreq_key, argp, (xdrproc_t) xdr_ypresp_key_val, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return (&res);
@@ -109,7 +109,7 @@ ypproc_xfr_2(argp, clnt)
 	static ypresp_xfr res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPROC_XFR, xdr_ypreq_xfr, argp, xdr_ypresp_xfr, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPROC_XFR, (xdrproc_t) xdr_ypreq_xfr, argp, (xdrproc_t) xdr_ypresp_xfr, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return (&res);
@@ -124,25 +124,10 @@ ypproc_clear_2(argp, clnt)
 	static char res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPROC_CLEAR, xdr_void, argp, xdr_void, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPROC_CLEAR, (xdrproc_t) xdr_void, argp, (xdrproc_t) xdr_void, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return ((void *)&res);
-}
-
-
-ypresp_all *
-ypproc_all_2(argp, clnt)
-	ypreq_nokey *argp;
-	CLIENT *clnt;
-{
-	static ypresp_all res;
-
-	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPROC_ALL, xdr_ypreq_nokey, argp, xdr_ypresp_all, &res, TIMEOUT) != RPC_SUCCESS) {
-		return (NULL);
-	}
-	return (&res);
 }
 
 
@@ -154,7 +139,7 @@ ypproc_master_2(argp, clnt)
 	static ypresp_master res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPROC_MASTER, xdr_ypreq_nokey, argp, xdr_ypresp_master, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPROC_MASTER, (xdrproc_t) xdr_ypreq_nokey, argp, (xdrproc_t) xdr_ypresp_master, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return (&res);
@@ -169,7 +154,7 @@ ypproc_order_2(argp, clnt)
 	static ypresp_order res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPROC_ORDER, xdr_ypreq_nokey, argp, xdr_ypresp_order, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPROC_ORDER, (xdrproc_t) xdr_ypreq_nokey, argp, (xdrproc_t) xdr_ypresp_order, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return (&res);
@@ -184,7 +169,7 @@ ypproc_maplist_2(argp, clnt)
 	static ypresp_maplist res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPROC_MAPLIST, xdr_domainname, argp, xdr_ypresp_maplist, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPROC_MAPLIST, (xdrproc_t) xdr_domainname, argp, (xdrproc_t) xdr_ypresp_maplist, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return (&res);
@@ -199,7 +184,7 @@ yppushproc_null_1(argp, clnt)
 	static char res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPUSHPROC_NULL, xdr_void, argp, xdr_void, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPUSHPROC_NULL, (xdrproc_t) xdr_void, argp, (xdrproc_t) xdr_void, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return ((void *)&res);
@@ -214,7 +199,7 @@ yppushproc_xfrresp_1(argp, clnt)
 	static yppushresp_xfr res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPPUSHPROC_XFRRESP, xdr_void, argp, xdr_yppushresp_xfr, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPPUSHPROC_XFRRESP, (xdrproc_t) xdr_void, argp, (xdrproc_t) xdr_yppushresp_xfr, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return (&res);
@@ -229,7 +214,7 @@ ypbindproc_null_2(argp, clnt)
 	static char res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPBINDPROC_NULL, xdr_void, argp, xdr_void, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPBINDPROC_NULL, (xdrproc_t) xdr_void, argp, (xdrproc_t) xdr_void, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return ((void *)&res);
@@ -244,7 +229,7 @@ ypbindproc_domain_2(argp, clnt)
 	static ypbind_resp res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPBINDPROC_DOMAIN, xdr_domainname, argp, xdr_ypbind_resp, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPBINDPROC_DOMAIN, (xdrproc_t) xdr_domainname, argp, (xdrproc_t) xdr_ypbind_resp, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return (&res);
@@ -259,7 +244,7 @@ ypbindproc_setdom_2(argp, clnt)
 	static char res;
 
 	bzero((char *)&res, sizeof(res));
-	if (clnt_call(clnt, YPBINDPROC_SETDOM, xdr_ypbind_setdom, argp, xdr_void, &res, TIMEOUT) != RPC_SUCCESS) {
+	if (clnt_call(clnt, YPBINDPROC_SETDOM, (xdrproc_t) xdr_ypbind_setdom, argp, (xdrproc_t) xdr_void, &res, TIMEOUT) != RPC_SUCCESS) {
 		return (NULL);
 	}
 	return ((void *)&res);

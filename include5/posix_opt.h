@@ -15,4 +15,29 @@
 /* Implemented, for whatever good it is */
 #define _POSIX_SAVED_IDS	1 
 
+#if defined(_POSIX_THREAD_PRIO_INHERIT) || \
+	defined(_POSIX_THREAD_PRIO_PROTECT)
+#ifndef _POSIX_THREAD_PRIORITY_SCHEDULING
+#define _POSIX_THREAD_PRIORITY_SCHEDULING 1
+#endif
+#endif
+
+#ifdef _POSIX_THREAD_PRIORITY_SCHEDULING
+#ifndef _POSIX_THREADS
+#define _POSIX_THREADS	1
+#endif
+#endif
+
+#ifdef _MIT_POSIX_THREADS
+#ifndef _POSIX_THREADS
+#define _POSIX_THREADS	1
+#endif
+#endif
+
+#ifdef _POSIX_THREADS
+#ifndef _POSIX_THREAD_SAFE_FUNCTIONS
+#define _POSIX_THREAD_SAFE_FUNCTIONS	1
+#endif
+#endif
+
 #endif

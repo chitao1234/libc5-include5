@@ -30,31 +30,36 @@
 #include <netdb.h>
 
 
-void _dbm_setrpcent(int stayopen)
+void
+_dbm_setrpcent(int stayopen)
 {
 }
 
 
-void _dbm_endrpcent(void)
+void
+_dbm_endrpcent(void)
 {
 }
 
 
-struct rpcent *_dbm_getrpcent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct rpcent *_dbm_getrpcbyname(const char *name)
+struct rpcent *
+_dbm_getrpcent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct rpcent *_dbm_getrpcbynumber(int number)
+struct rpcent *
+_dbm_getrpcbyname(const char *name)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct rpcent *
+_dbm_getrpcbynumber(int number)
 {
     errno = ECONNREFUSED;
     return NULL;

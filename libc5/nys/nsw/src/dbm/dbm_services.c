@@ -30,33 +30,36 @@
 #include <netdb.h>
 
 
-void _dbm_setservent(int stayopen)
+void
+_dbm_setservent(int stayopen)
 {
 }
 
 
-void _dbm_endservent(void)
+void
+_dbm_endservent(void)
 {
 }
 
 
-struct servent *_dbm_getservent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct servent *_dbm_getservbyname(const char *name,
-				  const char *protocol)
+struct servent *
+_dbm_getservent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct servent *_dbm_getservbyport(int port,
-				  const char *protocol)
+struct servent *
+_dbm_getservbyname(const char *name, const char *protocol)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct servent *
+_dbm_getservbyport(int port, const char *protocol)
 {
     errno = ECONNREFUSED;
     return NULL;

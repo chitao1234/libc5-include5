@@ -22,6 +22,10 @@ Cambridge, MA 02139, USA.  */
 #include <string.h>
 #include <sys/uio.h>
 
+#ifdef _POSIX_THREADS
+#pragma weak readv
+#endif
+
 /* Read data from file descriptor FD, and put the result in the
    buffers described by VECTOR, which is a vector of COUNT `struct iovec's.
    The buffers are filled in the order specified.

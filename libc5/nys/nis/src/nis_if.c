@@ -28,6 +28,7 @@
 #ifdef ENABLE_NISEMU
 
 #include <stdio.h>
+#include <string.h>
 #include <rpc/rpc.h>
 #include "rpcsvc/nis.h"
 #include "nis_alloc.h"
@@ -35,10 +36,14 @@
 #include "xalloc.h"
 
 
-extern char *strstr();
-
 
 static int nissetup_flag = 0;
+nis_name nis_splitname(const nis_name, int *, nis_attr **);
+typedef struct nis_result * (*_nis_cbf_t)(void *, CLIENT *);
+nis_result * _nis_call(_nis_cbf_t, void *, int);
+struct ib_request * _nis_build_ib_request(const nis_name,
+                                          struct ib_request *,
+                                          u_long);
 
 
 int nis_setup(void)
@@ -137,7 +142,7 @@ nis_name nis_splitname(const nis_name name, int *len, nis_attr **val)
 
 
 nis_result *
-  _nis_call(struct nis_result * (*cfh)(void *req, CLIENT *clh),
+_nis_call(struct nis_result * (*cfh)(void *req, CLIENT *clh),
 	    void *req,
 	    int tcp_flag)
 			     
@@ -172,7 +177,7 @@ nis_result *
     {
 	nres = nis_dupresult(res);
 
-	xdr_free(xdr_nis_result, (char *) res);
+	xdr_free((xdrproc_t) xdr_nis_result, (char *) res);
     }
     else
 	nres = NULL;
@@ -213,7 +218,7 @@ nis_result *nis_lookup(nis_name name, u_long flags)
             nsreq.ns_object.ns_object_len = 0;
             nsreq.ns_object.ns_object_val = NULL;
 	
-            res = _nis_call(&nis_lookup_3, &nsreq, 0);
+            res = _nis_call((_nis_cbf_t) nis_lookup_3, &nsreq, 0);
 
 	    i++;
         }
@@ -230,7 +235,7 @@ nis_result *nis_lookup(nis_name name, u_long flags)
 	nsreq.ns_object.ns_object_len = 0;
 	nsreq.ns_object.ns_object_val = NULL;
 	
-	res = _nis_call(&nis_lookup_3, &nsreq, 0);
+	res = _nis_call((_nis_cbf_t) nis_lookup_3, &nsreq, 0);
     }
 
     return res;
@@ -324,7 +329,7 @@ nis_result *nis_first_entry(const nis_name name)
     if (_nis_build_ib_request(name, &ibreq, 0) == NULL)
       return NULL;
 
-    res = _nis_call(&nis_ibfirst_3, &ibreq, 0);
+    res = _nis_call((_nis_cbf_t) nis_ibfirst_3, &ibreq, 0);
 
     _nis_clean_ib_request(&ibreq);
     
@@ -352,7 +357,7 @@ nis_result *nis_next_entry(const nis_name name, netobj *cookie)
     if (cookie)
       nis_copynetobj(&ibreq.ibr_cookie, cookie);
 
-    res = _nis_call(&nis_ibnext_3, &ibreq, 0);
+    res = _nis_call((_nis_cbf_t) nis_ibnext_3, &ibreq, 0);
 
     _nis_clean_ib_request(&ibreq);
 
@@ -387,7 +392,7 @@ nis_result *nis_list(const nis_name name,
     if (_nis_build_ib_request(name, &ibreq, flags) == NULL)
       return NULL;
 
-    res = _nis_call(&nis_iblist_3, &ibreq, 1);
+    res = _nis_call((_nis_cbf_t) nis_iblist_3, &ibreq, 1);
 
     _nis_clean_ib_request(&ibreq);
     
@@ -398,7 +403,7 @@ nis_result *nis_list(const nis_name name,
     
     if (callback != NULL)
     {
-	int i;
+	unsigned int i;
 	
 	if (res->status > 1)
 	    return res;

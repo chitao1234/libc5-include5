@@ -26,7 +26,7 @@ Cambridge, MA 02139, USA.  */
    to the position specified in ENV, causing the sigsetjmp
    call there to return VAL, or 1 if VAL is 0.  */
 void
-DEFUN(siglongjmp, (env, val), CONST sigjmp_buf env AND int val)
+DEFUN(siglongjmp, (env, val), sigjmp_buf env AND int val)
 {
   if (env[0].__mask_was_saved)
     (void) sigprocmask (SIG_SETMASK, &env[0].__saved_mask, (sigset_t *) NULL);

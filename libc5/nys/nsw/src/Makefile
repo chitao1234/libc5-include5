@@ -47,6 +47,10 @@ BOBJS=	dbm/dbm_passwd.o dbm/dbm_group.o dbm/dbm_shadow.o dbm/dbm_hosts.o \
 	dbm/dbm_services.o dbm/dbm_rpc.o dbm/dbm_protocols.o \
 	dbm/dbm_networks.o dbm/dbm_ethers.o dbm/dbm_gshadow.o
 
+COBJS=	compat/compat_passwd.o compat/compat_group.o compat/compat_shadow.o compat/compat_hosts.o \
+	compat/compat_services.o compat/compat_rpc.o compat/compat_protocols.o \
+	compat/compat_networks.o compat/compat_ethers.o compat/compat_gshadow.o
+
 
 ifdef NYS_LIBC
 
@@ -75,7 +79,7 @@ nsw_passwd.o: nsw/nsw_passwd.c
 
 else
 
-OBJS=	$(SOBJS) $(WOBJS) $(FOBJS) $(YOBJS) $(NOBJS) $(DOBJS) $(BOBJS) $(LOBJS)
+OBJS=	$(SOBJS) $(WOBJS) $(FOBJS) $(YOBJS) $(NOBJS) $(DOBJS) $(BOBJS) $(COBJS) $(LOBJS)
 
 LIB=	../lib/libnsw.a
 

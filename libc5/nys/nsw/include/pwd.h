@@ -62,6 +62,13 @@ extern struct passwd *_yp_getpwent(void);
 extern struct passwd *_yp_getpwnam(const char *name);
 extern struct passwd *_yp_getpwuid(uid_t uid);
 
+/* COMPAT access functions */
+extern void _compat_setpwent(void);
+extern void _compat_endpwent(void);
+extern struct passwd *_compat_getpwent(void);
+extern struct passwd *_compat_getpwnam(const char *name);
+extern struct passwd *_compat_getpwuid(uid_t uid);
+
 /* NIS+ access functions */
 extern void _nis_setpwent(void);
 extern void _nis_endpwent(void);

@@ -30,31 +30,36 @@
 #include <ethers.h>
 
 
-void _dns_setethent(void)
+void
+_dns_setethent(void)
 {
 }
 
 
-void _dns_endethent(void)
+void
+_dns_endethent(void)
 {
 }
 
 
-struct ether *_dns_getethent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct ether *_dns_getethbyname(const char *name)
+struct ether *
+_dns_getethent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct ether *_dns_getethbyaddr(const struct ether_addr *addr)
+struct ether *
+_dns_getethbyname(const char *name)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct ether *
+_dns_getethbyaddr(const struct ether_addr *addr)
 {
     errno = ECONNREFUSED;
     return NULL;

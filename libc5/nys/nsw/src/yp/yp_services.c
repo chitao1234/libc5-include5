@@ -48,7 +48,8 @@ static int savekeylen = 0;
 static char *pbuf = NULL;
 
 
-static struct servent *servent_parse(char *str, int len)
+static struct servent *
+servent_parse(char *str, int len)
 {
     static struct servent sb;
     char *cp;
@@ -97,7 +98,8 @@ static struct servent *servent_parse(char *str, int len)
     return &sb;
 }
 
-void _yp_setservent(int stayopen)
+void
+_yp_setservent(int stayopen)
 {
     rewind_flag = 1;
     if (savekey) {
@@ -106,7 +108,8 @@ void _yp_setservent(int stayopen)
     }
 }
 
-void _yp_endservent(void)
+void
+_yp_endservent(void)
 {
     rewind_flag = 1;
     if (savekey) {
@@ -116,7 +119,8 @@ void _yp_endservent(void)
 }
 
 
-struct servent *_yp_getservent(void)
+struct servent *
+_yp_getservent(void)
 {
     struct servent *sp;
     char *map;
@@ -196,8 +200,9 @@ struct servent *_yp_getservent(void)
 **
 ** This is *not* an efficient way to do it...
 */
-struct servent *_yp_getservbyname(const char *name,
-				 const char *protocol)
+struct servent *
+_yp_getservbyname(const char *name,
+                  const char *protocol)
 {
     struct servent *sp;
 
@@ -214,8 +219,8 @@ struct servent *_yp_getservbyname(const char *name,
 }
 
 
-struct servent *_yp_getservbyport(int port,
-				  const char *protocol)
+struct servent *
+_yp_getservbyport(int port, const char *protocol)
 {
     struct servent *sp;
     char buf[256];

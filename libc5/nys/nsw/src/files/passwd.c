@@ -31,6 +31,7 @@
 
 static FILE *pfp = NULL;
 static const char *path_passwd = _PATH_PASSWD;
+struct passwd *_sgetpwent(char *);
 
 void _setpwent(void)
 {

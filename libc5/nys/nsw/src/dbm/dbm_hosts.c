@@ -36,29 +36,37 @@
 
 
 
-void _dbm_sethostent(int stayopen)
+void
+_dbm_sethostent(int stayopen)
 {
 }
 
 
-void _dbm_endhostent(void)
+void
+_dbm_endhostent(void)
 {
 }
 
 
-struct hostent *_dbm_gethostent(void)
+struct hostent *
+_dbm_gethostent(void)
 {
 }
 
 
-struct hostent *_dbm_gethostbyname(const char *name)
+struct hostent *
+_dbm_gethostbyname(const char *name)
 {
+    errno = ECONNREFUSED;
+    return NULL;
 }
 
 
-struct hostent *_dbm_gethostbyaddr(const char *addr,
-				  int alen, int type)
+struct hostent *
+_dbm_gethostbyaddr(const char *addr, int alen, int type)
 {
+    errno = ECONNREFUSED;
+    return NULL;
 }
 
 #endif /* ENABLE_DBM */

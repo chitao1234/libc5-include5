@@ -31,31 +31,36 @@
 #include <gdbm.h>
 
 
-void _dbm_setnetent(int stayopen)
+void
+_dbm_setnetent(int stayopen)
 {
 }
 
 
-void _dbm_endnetent(void)
+void
+_dbm_endnetent(void)
 {
 }
 
 
-struct netent *_dbm_getnetent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct netent *_dbm_getnetbyname(const char *name)
+struct netent *
+_dbm_getnetent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct netent *_dbm_getnetbyaddr(unsigned long net, int type)
+struct netent *
+_dbm_getnetbyname(const char *name)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct netent *
+_dbm_getnetbyaddr(unsigned long net, int type)
 {
     errno = ECONNREFUSED;
     return NULL;

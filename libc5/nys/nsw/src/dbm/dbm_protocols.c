@@ -30,31 +30,36 @@
 #include <netdb.h>
 
 
-void _dbm_setprotoent(int stayopen)
+void
+_dbm_setprotoent(int stayopen)
 {
 }
 
 
-void _dbm_endprotoent(void)
+void
+_dbm_endprotoent(void)
 {
 }
 
 
-struct protoent *_dbm_getprotoent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct protoent *_dbm_getprotobyname(const char *name)
+struct protoent *
+_dbm_getprotoent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct protoent *_dbm_getprotobynumber(int number)
+struct protoent *
+_dbm_getprotobyname(const char *name)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct protoent *
+_dbm_getprotobynumber(int number)
 {
     errno = ECONNREFUSED;
     return NULL;

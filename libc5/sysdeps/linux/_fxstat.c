@@ -2,6 +2,10 @@
 #include <errno.h>
 #include <sys/stat.h>
 
+#ifdef _POSIX_THREADS
+#pragma weak _fxstat
+#endif
+
 static inline
 _syscall2(int,prev_fstat,int,fd, struct stat *,statbuf)
 

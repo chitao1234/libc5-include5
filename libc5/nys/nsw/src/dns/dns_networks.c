@@ -101,10 +101,7 @@ typedef union {
 } align;
 
 static struct netent *
-getnetanswer(answer, anslen, net_i)
-	querybuf *answer;
-	int anslen;
-	int net_i;
+getnetanswer(querybuf *answer, int anslen, int net_i)
 {
 
 	register HEADER *hp;
@@ -216,9 +213,7 @@ static	char *net_aliases[MAXALIASES], netbuf[BUFSIZ+1];
 }
 
 struct netent *
-_dns_getnetbyaddr(net, net_type)
-	register unsigned long net;
-	register int net_type;
+_dns_getnetbyaddr(register long unsigned int net, register int net_type)
 {
 	unsigned int netbr[4];
 	int nn, anslen;
@@ -273,8 +268,7 @@ _dns_getnetbyaddr(net, net_type)
 }
 
 struct netent *
-_dns_getnetbyname(net)
-	register const char *net;
+_dns_getnetbyname(register const char *net)
 {
 	unsigned int netbr[4];
 	int anslen;
@@ -297,17 +291,20 @@ _dns_getnetbyname(net)
 	return (NULL);
 }
 
-void _dns_setnetent(int stayopen)
+void
+_dns_setnetent(int stayopen)
 {
 }
 
 
-void _dns_endnetent(void)
+void
+_dns_endnetent(void)
 {
 }
 
 
-struct netent *_dns_getnetent(void)
+struct netent *
+_dns_getnetent(void)
 {
     errno = ECONNREFUSED;
     return NULL;

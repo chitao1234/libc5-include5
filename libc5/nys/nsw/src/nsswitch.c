@@ -39,8 +39,6 @@ char *_nsw_opts = NULL;
 
 int setnswent(void)
 {
-    extern char *getenv();
-
     if (nswfp)
 	fclose(nswfp);
 
@@ -124,6 +122,10 @@ struct nsw *getnswent(void)
 #ifdef ENABLE_YP	
 	else if (strcmp(tmp, "nis") == 0 || strcmp(tmp, "yp") == 0)
 	    nswb.orderl[nswb.orderc] = NSWO_NIS;
+#endif
+#ifdef ENABLE_COMPAT
+	else if (strcmp(tmp, "compat") == 0)
+	    nswb.orderl[nswb.orderc] = NSWO_COMPAT;
 #endif
 #ifdef ENABLE_NIS
 	else if (strcmp(tmp, "nisplus") == 0 || strcmp(tmp, "nis+") == 0)

@@ -145,7 +145,10 @@ typedef enum
   _NL_NUM_LC_MESSAGES,
 
   /* Stubs for unfinished categories.  */
-  _NL_NUM_LC_COLLATE = 0,
+  _NL_dummy = _NL_ITEM (LC_COLLATE, 0),
+  _NL_NUM_LC_COLLATE,
+
+  _NL_LAST_USED = _NL_ITEM (LC_ALL, 0)
 
 } nl_item;
 
@@ -156,7 +159,7 @@ typedef enum
    The string returned will not change until `setlocale' is called;
    it is usually in read-only memory and cannot be modified.  */
 
-extern __const char *nl_langinfo __P ((nl_item item));
+extern char *nl_langinfo __P ((nl_item item));
 
 
 __END_DECLS

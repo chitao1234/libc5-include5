@@ -43,7 +43,8 @@ static int savekeylen = 0;
 static char *pbuf = NULL;
 
 
-static struct protoent *protoent_parse(char *str, int len)
+static struct protoent *
+protoent_parse(char *str, int len)
 {
     static struct protoent poe;
     char *cp;
@@ -91,7 +92,8 @@ static struct protoent *protoent_parse(char *str, int len)
 
 
 
-void _yp_setprotoent(int stayopen)
+void
+_yp_setprotoent(int stayopen)
 {
     rewind_flag = 1;
     if (savekey) {
@@ -101,7 +103,8 @@ void _yp_setprotoent(int stayopen)
 }
 
 
-void _yp_endprotoent(void)
+void
+_yp_endprotoent(void)
 {
     rewind_flag = 1;
     if (savekey) {
@@ -111,7 +114,8 @@ void _yp_endprotoent(void)
 }
 
 
-struct protoent *_yp_getprotoent(void)
+struct protoent *
+_yp_getprotoent(void)
 {
     struct protoent *poe;
     char *map;
@@ -184,7 +188,8 @@ struct protoent *_yp_getprotoent(void)
 }
 
 
-struct protoent *_yp_getprotobyname(const char *name)
+struct protoent *
+_yp_getprotobyname(const char *name)
 {
     struct protoent *pep;
     char *map;
@@ -212,7 +217,8 @@ struct protoent *_yp_getprotobyname(const char *name)
 }
 
 
-struct protoent *_yp_getprotobynumber(int number)
+struct protoent *
+_yp_getprotobynumber(int number)
 {
     char buf[32];
     struct protoent *pep;

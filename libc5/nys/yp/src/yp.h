@@ -17,7 +17,7 @@ enum ypstat {
 	YP_VERS = -8,
 };
 typedef enum ypstat ypstat;
-bool_t xdr_ypstat();
+bool_t xdr_ypstat(XDR *, ypstat*);
 
 
 enum ypxfrstat {
@@ -39,33 +39,33 @@ enum ypxfrstat {
 	YPXFR_REFUSED = -14,
 };
 typedef enum ypxfrstat ypxfrstat;
-bool_t xdr_ypxfrstat();
+bool_t xdr_ypxfrstat(XDR *, ypxfrstat*);
 
 
 typedef char *domainname;
-bool_t xdr_domainname();
+bool_t xdr_domainname(XDR *, domainname*);
 
 
 typedef char *mapname;
-bool_t xdr_mapname();
+bool_t xdr_mapname(XDR *, mapname*);
 
 
 typedef char *peername;
-bool_t xdr_peername();
+bool_t xdr_peername(XDR *, peername*);
 
 
 typedef struct {
 	u_int keydat_len;
 	char *keydat_val;
 } keydat;
-bool_t xdr_keydat();
+bool_t xdr_keydat(XDR *, keydat*);
 
 
 typedef struct {
 	u_int valdat_len;
 	char *valdat_val;
 } valdat;
-bool_t xdr_valdat();
+bool_t xdr_valdat(XDR *, valdat*);
 
 
 struct ypmap_parms {
@@ -75,7 +75,7 @@ struct ypmap_parms {
 	peername peer;
 };
 typedef struct ypmap_parms ypmap_parms;
-bool_t xdr_ypmap_parms();
+bool_t xdr_ypmap_parms(XDR *, ypmap_parms*);
 
 
 struct ypreq_key {
@@ -84,7 +84,7 @@ struct ypreq_key {
 	keydat key;
 };
 typedef struct ypreq_key ypreq_key;
-bool_t xdr_ypreq_key();
+bool_t xdr_ypreq_key(XDR *, ypreq_key*);
 
 
 struct ypreq_nokey {
@@ -92,7 +92,7 @@ struct ypreq_nokey {
 	mapname map;
 };
 typedef struct ypreq_nokey ypreq_nokey;
-bool_t xdr_ypreq_nokey();
+bool_t xdr_ypreq_nokey(XDR *, ypreq_nokey*);
 
 
 struct ypreq_xfr {
@@ -102,7 +102,7 @@ struct ypreq_xfr {
 	u_int port;
 };
 typedef struct ypreq_xfr ypreq_xfr;
-bool_t xdr_ypreq_xfr();
+bool_t xdr_ypreq_xfr(XDR *, ypreq_xfr*);
 
 
 struct ypresp_val {
@@ -110,7 +110,7 @@ struct ypresp_val {
 	valdat val;
 };
 typedef struct ypresp_val ypresp_val;
-bool_t xdr_ypresp_val();
+bool_t xdr_ypresp_val(XDR *, ypresp_val*);
 
 
 struct ypresp_key_val {
@@ -119,7 +119,7 @@ struct ypresp_key_val {
 	keydat key;
 };
 typedef struct ypresp_key_val ypresp_key_val;
-bool_t xdr_ypresp_key_val();
+bool_t xdr_ypresp_key_val(XDR *, ypresp_key_val*);
 
 
 struct ypresp_master {
@@ -127,7 +127,7 @@ struct ypresp_master {
 	peername peer;
 };
 typedef struct ypresp_master ypresp_master;
-bool_t xdr_ypresp_master();
+bool_t xdr_ypresp_master(XDR *, ypresp_master*);
 
 
 struct ypresp_order {
@@ -135,7 +135,7 @@ struct ypresp_order {
 	u_int ordernum;
 };
 typedef struct ypresp_order ypresp_order;
-bool_t xdr_ypresp_order();
+bool_t xdr_ypresp_order(XDR *, ypresp_order*);
 
 
 struct ypresp_all {
@@ -145,7 +145,7 @@ struct ypresp_all {
 	} ypresp_all_u;
 };
 typedef struct ypresp_all ypresp_all;
-bool_t xdr_ypresp_all();
+bool_t xdr_ypresp_all(XDR *, ypresp_all*);
 
 
 struct ypresp_xfr {
@@ -153,7 +153,7 @@ struct ypresp_xfr {
 	ypxfrstat xfrstat;
 };
 typedef struct ypresp_xfr ypresp_xfr;
-bool_t xdr_ypresp_xfr();
+bool_t xdr_ypresp_xfr(XDR *, ypresp_xfr*);
 
 
 struct ypmaplist {
@@ -161,7 +161,7 @@ struct ypmaplist {
 	struct ypmaplist *next;
 };
 typedef struct ypmaplist ypmaplist;
-bool_t xdr_ypmaplist();
+bool_t xdr_ypmaplist(XDR *, ypmaplist*);
 
 
 struct ypresp_maplist {
@@ -169,7 +169,7 @@ struct ypresp_maplist {
 	ypmaplist *maps;
 };
 typedef struct ypresp_maplist ypresp_maplist;
-bool_t xdr_ypresp_maplist();
+bool_t xdr_ypresp_maplist(XDR *, ypresp_maplist*);
 
 
 enum yppush_status {
@@ -191,7 +191,7 @@ enum yppush_status {
 	YPPUSH_REFUSED = -14,
 };
 typedef enum yppush_status yppush_status;
-bool_t xdr_yppush_status();
+bool_t xdr_yppush_status(XDR *, yppush_status*);
 
 
 struct yppushresp_xfr {
@@ -199,7 +199,7 @@ struct yppushresp_xfr {
 	yppush_status status;
 };
 typedef struct yppushresp_xfr yppushresp_xfr;
-bool_t xdr_yppushresp_xfr();
+bool_t xdr_yppushresp_xfr(XDR *, yppushresp_xfr*);
 
 
 enum ypbind_resptype {
@@ -207,7 +207,7 @@ enum ypbind_resptype {
 	YPBIND_FAIL_VAL = 2,
 };
 typedef enum ypbind_resptype ypbind_resptype;
-bool_t xdr_ypbind_resptype();
+bool_t xdr_ypbind_resptype(XDR *, ypbind_resptype*);
 
 
 struct ypbind_binding {
@@ -215,7 +215,7 @@ struct ypbind_binding {
 	char ypbind_binding_port[2];
 };
 typedef struct ypbind_binding ypbind_binding;
-bool_t xdr_ypbind_binding();
+bool_t xdr_ypbind_binding(XDR *, ypbind_binding*);
 
 
 struct ypbind_resp {
@@ -226,7 +226,7 @@ struct ypbind_resp {
 	} ypbind_resp_u;
 };
 typedef struct ypbind_resp ypbind_resp;
-bool_t xdr_ypbind_resp();
+bool_t xdr_ypbind_resp(XDR *, ypbind_resp*);
 
 #define YPBIND_ERR_ERR 1
 #define YPBIND_ERR_NOSERV 2
@@ -238,51 +238,51 @@ struct ypbind_setdom {
 	u_int ypsetdom_vers;
 };
 typedef struct ypbind_setdom ypbind_setdom;
-bool_t xdr_ypbind_setdom();
+bool_t xdr_ypbind_setdom(XDR *, ypbind_setdom*);
 
 
 #define YPPROG ((u_long)100004)
 #define YPVERS ((u_long)2)
 #define YPPROC_NULL ((u_long)0)
-extern void *ypproc_null_2();
+extern void *ypproc_null_2(void *, CLIENT *);
 #define YPPROC_DOMAIN ((u_long)1)
-extern bool_t *ypproc_domain_2();
+extern bool_t *ypproc_domain_2(domainname *, CLIENT *);
 #define YPPROC_DOMAIN_NONACK ((u_long)2)
-extern bool_t *ypproc_domain_nonack_2();
+extern bool_t *ypproc_domain_nonack_2(domainname *, CLIENT *);
 #define YPPROC_MATCH ((u_long)3)
-extern ypresp_val *ypproc_match_2();
+extern ypresp_val *ypproc_match_2(ypreq_key *, CLIENT *);
 #define YPPROC_FIRST ((u_long)4)
-extern ypresp_key_val *ypproc_first_2();
+extern ypresp_key_val *ypproc_first_2(ypreq_key *, CLIENT *);
 #define YPPROC_NEXT ((u_long)5)
-extern ypresp_key_val *ypproc_next_2();
+extern ypresp_key_val *ypproc_next_2(ypreq_key *, CLIENT *);
 #define YPPROC_XFR ((u_long)6)
-extern ypresp_xfr *ypproc_xfr_2();
+extern ypresp_xfr *ypproc_xfr_2(ypreq_xfr *, CLIENT *);
 #define YPPROC_CLEAR ((u_long)7)
-extern void *ypproc_clear_2();
+extern void *ypproc_clear_2(void *, CLIENT *);
 #define YPPROC_ALL ((u_long)8)
-extern ypresp_all *ypproc_all_2();
+extern ypresp_all *ypproc_all_2(ypreq_nokey *, CLIENT *);
 #define YPPROC_MASTER ((u_long)9)
-extern ypresp_master *ypproc_master_2();
+extern ypresp_master *ypproc_master_2(ypreq_nokey *, CLIENT *);
 #define YPPROC_ORDER ((u_long)10)
-extern ypresp_order *ypproc_order_2();
+extern ypresp_order *ypproc_order_2(ypreq_nokey *, CLIENT *);
 #define YPPROC_MAPLIST ((u_long)11)
-extern ypresp_maplist *ypproc_maplist_2();
+extern ypresp_maplist *ypproc_maplist_2(domainname *, CLIENT *);
 
 
 #define YPPUSH_XFRRESPPROG ((u_long)0x40000000)
 #define YPPUSH_XFRRESPVERS ((u_long)1)
 #define YPPUSHPROC_NULL ((u_long)0)
-extern void *yppushproc_null_1();
+extern void *yppushproc_null_1(void *, CLIENT *);
 #define YPPUSHPROC_XFRRESP ((u_long)1)
-extern yppushresp_xfr *yppushproc_xfrresp_1();
+extern yppushresp_xfr *yppushproc_xfrresp_1(void *, CLIENT *);
 
 
 #define YPBINDPROG ((u_long)100007)
 #define YPBINDVERS ((u_long)2)
 #define YPBINDPROC_NULL ((u_long)0)
-extern void *ypbindproc_null_2();
+extern void *ypbindproc_null_2(void *, CLIENT *);
 #define YPBINDPROC_DOMAIN ((u_long)1)
-extern ypbind_resp *ypbindproc_domain_2();
+extern ypbind_resp *ypbindproc_domain_2(domainname *, CLIENT *);
 #define YPBINDPROC_SETDOM ((u_long)2)
-extern void *ypbindproc_setdom_2();
+extern void *ypbindproc_setdom_2(ypbind_setdom *, CLIENT *);
 

@@ -6,9 +6,7 @@
 #include "yp.h"
 
 bool_t
-xdr_ypstat(xdrs, objp)
-	XDR *xdrs;
-	ypstat *objp;
+xdr_ypstat(XDR *xdrs, ypstat *objp)
 {
 	if (!xdr_enum(xdrs, (enum_t *)objp)) {
 		return (FALSE);
@@ -20,9 +18,7 @@ xdr_ypstat(xdrs, objp)
 
 
 bool_t
-xdr_ypxfrstat(xdrs, objp)
-	XDR *xdrs;
-	ypxfrstat *objp;
+xdr_ypxfrstat(XDR *xdrs, ypxfrstat *objp)
 {
 	if (!xdr_enum(xdrs, (enum_t *)objp)) {
 		return (FALSE);
@@ -34,9 +30,7 @@ xdr_ypxfrstat(xdrs, objp)
 
 
 bool_t
-xdr_domainname(xdrs, objp)
-	XDR *xdrs;
-	domainname *objp;
+xdr_domainname(XDR *xdrs, domainname *objp)
 {
 	if (!xdr_string(xdrs, objp, YPMAXDOMAIN)) {
 		return (FALSE);
@@ -48,9 +42,7 @@ xdr_domainname(xdrs, objp)
 
 
 bool_t
-xdr_mapname(xdrs, objp)
-	XDR *xdrs;
-	mapname *objp;
+xdr_mapname(XDR *xdrs, mapname *objp)
 {
 	if (!xdr_string(xdrs, objp, YPMAXMAP)) {
 		return (FALSE);
@@ -62,9 +54,7 @@ xdr_mapname(xdrs, objp)
 
 
 bool_t
-xdr_peername(xdrs, objp)
-	XDR *xdrs;
-	peername *objp;
+xdr_peername(XDR *xdrs, peername *objp)
 {
 	if (!xdr_string(xdrs, objp, YPMAXPEER)) {
 		return (FALSE);
@@ -76,9 +66,7 @@ xdr_peername(xdrs, objp)
 
 
 bool_t
-xdr_keydat(xdrs, objp)
-	XDR *xdrs;
-	keydat *objp;
+xdr_keydat(XDR *xdrs, keydat *objp)
 {
 	if (!xdr_bytes(xdrs, (char **)&objp->keydat_val, (u_int *)&objp->keydat_len, YPMAXRECORD)) {
 		return (FALSE);
@@ -90,9 +78,7 @@ xdr_keydat(xdrs, objp)
 
 
 bool_t
-xdr_valdat(xdrs, objp)
-	XDR *xdrs;
-	valdat *objp;
+xdr_valdat(XDR *xdrs, valdat *objp)
 {
 	if (!xdr_bytes(xdrs, (char **)&objp->valdat_val, (u_int *)&objp->valdat_len, YPMAXRECORD)) {
 		return (FALSE);
@@ -104,9 +90,7 @@ xdr_valdat(xdrs, objp)
 
 
 bool_t
-xdr_ypmap_parms(xdrs, objp)
-	XDR *xdrs;
-	ypmap_parms *objp;
+xdr_ypmap_parms(XDR *xdrs, ypmap_parms *objp)
 {
 	if (!xdr_domainname(xdrs, &objp->domain)) {
 		return (FALSE);
@@ -127,9 +111,7 @@ xdr_ypmap_parms(xdrs, objp)
 
 
 bool_t
-xdr_ypreq_key(xdrs, objp)
-	XDR *xdrs;
-	ypreq_key *objp;
+xdr_ypreq_key(XDR *xdrs, ypreq_key *objp)
 {
 	if (!xdr_domainname(xdrs, &objp->domain)) {
 		return (FALSE);
@@ -147,9 +129,7 @@ xdr_ypreq_key(xdrs, objp)
 
 
 bool_t
-xdr_ypreq_nokey(xdrs, objp)
-	XDR *xdrs;
-	ypreq_nokey *objp;
+xdr_ypreq_nokey(XDR *xdrs, ypreq_nokey *objp)
 {
 	if (!xdr_domainname(xdrs, &objp->domain)) {
 		return (FALSE);
@@ -164,9 +144,7 @@ xdr_ypreq_nokey(xdrs, objp)
 
 
 bool_t
-xdr_ypreq_xfr(xdrs, objp)
-	XDR *xdrs;
-	ypreq_xfr *objp;
+xdr_ypreq_xfr(XDR *xdrs, ypreq_xfr *objp)
 {
 	if (!xdr_ypmap_parms(xdrs, &objp->map_parms)) {
 		return (FALSE);
@@ -187,9 +165,7 @@ xdr_ypreq_xfr(xdrs, objp)
 
 
 bool_t
-xdr_ypresp_val(xdrs, objp)
-	XDR *xdrs;
-	ypresp_val *objp;
+xdr_ypresp_val(XDR *xdrs, ypresp_val *objp)
 {
 	if (!xdr_ypstat(xdrs, &objp->stat)) {
 		return (FALSE);
@@ -204,9 +180,7 @@ xdr_ypresp_val(xdrs, objp)
 
 
 bool_t
-xdr_ypresp_key_val(xdrs, objp)
-	XDR *xdrs;
-	ypresp_key_val *objp;
+xdr_ypresp_key_val(XDR *xdrs, ypresp_key_val *objp)
 {
 	if (!xdr_ypstat(xdrs, &objp->stat)) {
 		return (FALSE);
@@ -224,9 +198,7 @@ xdr_ypresp_key_val(xdrs, objp)
 
 
 bool_t
-xdr_ypresp_master(xdrs, objp)
-	XDR *xdrs;
-	ypresp_master *objp;
+xdr_ypresp_master(XDR *xdrs, ypresp_master *objp)
 {
 	if (!xdr_ypstat(xdrs, &objp->stat)) {
 		return (FALSE);
@@ -241,9 +213,7 @@ xdr_ypresp_master(xdrs, objp)
 
 
 bool_t
-xdr_ypresp_order(xdrs, objp)
-	XDR *xdrs;
-	ypresp_order *objp;
+xdr_ypresp_order(XDR *xdrs, ypresp_order *objp)
 {
 	if (!xdr_ypstat(xdrs, &objp->stat)) {
 		return (FALSE);
@@ -258,9 +228,7 @@ xdr_ypresp_order(xdrs, objp)
 
 
 bool_t
-xdr_ypresp_all(xdrs, objp)
-	XDR *xdrs;
-	ypresp_all *objp;
+xdr_ypresp_all(XDR *xdrs, ypresp_all *objp)
 {
 	if (!xdr_bool(xdrs, &objp->more)) {
 		return (FALSE);
@@ -281,11 +249,8 @@ xdr_ypresp_all(xdrs, objp)
 
 
 
-
 bool_t
-xdr_ypresp_xfr(xdrs, objp)
-	XDR *xdrs;
-	ypresp_xfr *objp;
+xdr_ypresp_xfr(XDR *xdrs, ypresp_xfr *objp)
 {
 	if (!xdr_u_int(xdrs, &objp->transid)) {
 		return (FALSE);
@@ -300,14 +265,12 @@ xdr_ypresp_xfr(xdrs, objp)
 
 
 bool_t
-xdr_ypmaplist(xdrs, objp)
-	XDR *xdrs;
-	ypmaplist *objp;
+xdr_ypmaplist(XDR *xdrs, ypmaplist *objp)
 {
 	if (!xdr_mapname(xdrs, &objp->map)) {
 		return (FALSE);
 	}
-	if (!xdr_pointer(xdrs, (char **)&objp->next, sizeof(ypmaplist), xdr_ypmaplist)) {
+	if (!xdr_pointer(xdrs, (char **)&objp->next, sizeof(ypmaplist), (xdrproc_t) xdr_ypmaplist)) {
 		return (FALSE);
 	}
 	return (TRUE);
@@ -317,14 +280,12 @@ xdr_ypmaplist(xdrs, objp)
 
 
 bool_t
-xdr_ypresp_maplist(xdrs, objp)
-	XDR *xdrs;
-	ypresp_maplist *objp;
+xdr_ypresp_maplist(XDR *xdrs, ypresp_maplist *objp)
 {
 	if (!xdr_ypstat(xdrs, &objp->stat)) {
 		return (FALSE);
 	}
-	if (!xdr_pointer(xdrs, (char **)&objp->maps, sizeof(ypmaplist), xdr_ypmaplist)) {
+	if (!xdr_pointer(xdrs, (char **)&objp->maps, sizeof(ypmaplist), (xdrproc_t) xdr_ypmaplist)) {
 		return (FALSE);
 	}
 	return (TRUE);
@@ -334,9 +295,7 @@ xdr_ypresp_maplist(xdrs, objp)
 
 
 bool_t
-xdr_yppush_status(xdrs, objp)
-	XDR *xdrs;
-	yppush_status *objp;
+xdr_yppush_status(XDR *xdrs, yppush_status *objp)
 {
 	if (!xdr_enum(xdrs, (enum_t *)objp)) {
 		return (FALSE);
@@ -348,9 +307,7 @@ xdr_yppush_status(xdrs, objp)
 
 
 bool_t
-xdr_yppushresp_xfr(xdrs, objp)
-	XDR *xdrs;
-	yppushresp_xfr *objp;
+xdr_yppushresp_xfr(XDR *xdrs, yppushresp_xfr *objp)
 {
 	if (!xdr_u_int(xdrs, &objp->transid)) {
 		return (FALSE);
@@ -365,9 +322,7 @@ xdr_yppushresp_xfr(xdrs, objp)
 
 
 bool_t
-xdr_ypbind_resptype(xdrs, objp)
-	XDR *xdrs;
-	ypbind_resptype *objp;
+xdr_ypbind_resptype(XDR *xdrs, ypbind_resptype *objp)
 {
 	if (!xdr_enum(xdrs, (enum_t *)objp)) {
 		return (FALSE);
@@ -379,9 +334,7 @@ xdr_ypbind_resptype(xdrs, objp)
 
 
 bool_t
-xdr_ypbind_binding(xdrs, objp)
-	XDR *xdrs;
-	ypbind_binding *objp;
+xdr_ypbind_binding(XDR *xdrs, ypbind_binding *objp)
 {
 	if (!xdr_opaque(xdrs, objp->ypbind_binding_addr, 4)) {
 		return (FALSE);
@@ -396,9 +349,7 @@ xdr_ypbind_binding(xdrs, objp)
 
 
 bool_t
-xdr_ypbind_resp(xdrs, objp)
-	XDR *xdrs;
-	ypbind_resp *objp;
+xdr_ypbind_resp(XDR *xdrs, ypbind_resp *objp)
 {
 	if (!xdr_ypbind_resptype(xdrs, &objp->ypbind_status)) {
 		return (FALSE);
@@ -424,9 +375,7 @@ xdr_ypbind_resp(xdrs, objp)
 
 
 bool_t
-xdr_ypbind_setdom(xdrs, objp)
-	XDR *xdrs;
-	ypbind_setdom *objp;
+xdr_ypbind_setdom(XDR *xdrs, ypbind_setdom *objp)
 {
 	if (!xdr_domainname(xdrs, &objp->ypsetdom_domain)) {
 		return (FALSE);

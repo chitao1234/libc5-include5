@@ -24,8 +24,7 @@ Cambridge, MA 02139, USA.  */
 #ifdef YP
 #include <time.h>
 #define USE_NETGROUP 1
-/* Don't define this if you're short of memory */
-#define USE_YP_ALL 1
+#define USE_YP_ALL   1  /* Don't define this if you're short of memory */
 #include <rpcsvc/yp_prot.h>
 #include <rpcsvc/ypclnt.h>
 extern int __yp_check(char **);
@@ -151,7 +150,7 @@ DEFUN_VOID(getpwent)
     }
 #ifdef YP
   if (NULL == stored_pwd)
-      stored_pwd = __nis_alloc_pwd_args();
+    stored_pwd = __nis_alloc_pwd_args();
 #if USE_NETGROUP
   if ( 1 == netgroupmode)
     {
@@ -160,10 +159,10 @@ DEFUN_VOID(getpwent)
       if (NULL != pwtmp)
         return pwtmp;
       else
-	{
-	  netgroupmode = 0;
-	  __nis_clear_pwd_args(stored_pwd);
-	}
+        {
+          netgroupmode = 0;
+          __nis_clear_pwd_args(stored_pwd);
+        }
     }
 #endif /* USE_NETGROUP */
   if ( 1 == ypmode )
@@ -173,10 +172,10 @@ DEFUN_VOID(getpwent)
       if (NULL != pwtmp)
         return pwtmp;
       else
-	{
-	  ypmode = 0;
-	  __nis_clear_pwd_args(stored_pwd);
-	}
+        {
+          ypmode = 0;
+          __nis_clear_pwd_args(stored_pwd);
+        }
     }
   
   again:
@@ -191,10 +190,10 @@ DEFUN_VOID(getpwent)
     {
       pwtmp = __netgroup_getpwent(&pwtmp->pw_name[2], 1, info);
       while (NULL != pwtmp)
-	{
-	  __blacklist_store_name(pwtmp->pw_name);
-	  pwtmp = __netgroup_getpwent(pwtmp->pw_name, 0, info);
-	}
+        {
+          __blacklist_store_name(pwtmp->pw_name);
+          pwtmp = __netgroup_getpwent(pwtmp->pw_name, 0, info);
+        }
       goto again;
     }
       /* Handle +@netgroup entries */
@@ -209,7 +208,7 @@ DEFUN_VOID(getpwent)
       if (NULL == pwtmp) 
         {
           netgroupmode = 0;
-	  __nis_clear_pwd_args(stored_pwd);
+          __nis_clear_pwd_args(stored_pwd);
           goto again;
         }
       __nis_copy_pwd_args(stored_pwd, pwtmp, 1);
@@ -277,7 +276,7 @@ __nis_getpwent(int first, void *info)
           if ((time(NULL) - nis_cache.update ) > NIS_CACHE_TIMEOUT )
             {
               struct ypall_callback ypcb;
-	      nis_cache.current = 0;
+              nis_cache.current = 0;
               ypcb.foreach = __nis_store_map;
               ypcb.data = NULL;
               status = yp_all(nisdomain, "passwd.byname", &ypcb);
@@ -335,14 +334,14 @@ __netgroup_getpwent(const char *netgr, int first, void *info)
   static char *nisdomain = NULL;
   char *host, *user, *domain;
   int status;
-
+  
   if (NULL == nisdomain)
     yp_get_default_domain(&nisdomain);
   
   if (1 == first)
-      setnetgrent(netgr);
+    setnetgrent(netgr);
   
-
+  
   while (1 == (status = getnetgrent(&host, &user, &domain))
          && NULL == user
          && NULL != domain
@@ -374,12 +373,12 @@ __blacklist_store_name(char *name)
     return;   /* no duplicates */
   
   namelen = strlen(name);
-  /* first call, setup cache */
+      /* first call, setup cache */
   if (0 == blacklist.size)
     {
       blacklist.data = malloc(BLACKLIST_INITIAL_SIZE);
       if (NULL == blacklist.data)
-	return;
+        return;
       blacklist.size = BLACKLIST_INITIAL_SIZE;
       blacklist.current = 0;
     }
@@ -396,13 +395,13 @@ __blacklist_store_name(char *name)
       blacklist.size += BLACKLIST_INCREMENT;
       blacklist.data = tmp;
     }
-
+  
   strncpy(blacklist.data + blacklist.current, name, namelen);
   tmp = blacklist.data + blacklist.current + namelen;
   *tmp++ = '\n';
   *tmp = '\0'; 
   blacklist.current += namelen + 1 ;
-
+  
   return;
 }
 
@@ -426,7 +425,7 @@ __nis_store_map(int instatus, char *inkey, int inkeylen,
     {
       return 1;
     }
-
+  
       /* first call, setup cache */
   if (0 == nis_cache.size)
     {
@@ -449,13 +448,13 @@ __nis_store_map(int instatus, char *inkey, int inkeylen,
       nis_cache.size += NIS_CACHE_INCREMENT;
       nis_cache.data = tmp;
     }
-
+  
   strncpy(nis_cache.data + nis_cache.current, inval, invallen);
   tmp = nis_cache.data + nis_cache.current + invallen;
   *tmp++ = '\n';
   *tmp++ = '\0';
   nis_cache.current += invallen + 2 ;
-
+  
   return 0;
 }
 

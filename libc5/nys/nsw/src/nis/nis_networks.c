@@ -30,31 +30,36 @@
 #include <netdb/networks.h>
 
 
-void _nis_setnetent(int stayopen)
+void
+_nis_setnetent(int stayopen)
 {
 }
 
 
-void _nis_endnetent(void)
+void
+_nis_endnetent(void)
 {
 }
 
 
-struct netent *_nis_getnetent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct netent *_nis_getnetbyname(const char *name)
+struct netent *
+_nis_getnetent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct netent *_nis_getnetbyaddr(unsigned long net, int type)
+struct netent *
+_nis_getnetbyname(const char *name)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct netent *
+_nis_getnetbyaddr(unsigned long net, int type)
 {
     errno = ECONNREFUSED;
     return NULL;

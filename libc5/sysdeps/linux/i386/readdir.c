@@ -2,6 +2,14 @@
 #include <errno.h>
 #include <sys/syscall.h>
 
+#ifdef PTHREADS_SYSCALL
+
+#else /* PTHREADS_SYSCALL */
+
+#ifdef _POSIX_THREADS
+#pragma weak readdir
+#endif
+
 /*
  * readdir fills up the buffer with the readdir system call. it also
  * gives a third parameter (currently ignored, but should be 1) that
@@ -63,3 +71,5 @@ struct dirent *readdir(DIR * dir)
 
   return &(dir->dd_buf [(dir->dd_loc)++]);
 }
+
+#endif /* PTHREADS_SYSCALL */

@@ -32,8 +32,6 @@ Cambridge, MA 02139, USA.  */
 #define SYMBOL_NAME_LABEL(X) _##X##:
 #endif
 
-#define ERRNO_LOCATION SYMBOL_NAME(__errno_location)
-
 #ifdef __ELF__
 #define	ENTRY(name)							      \
   .globl SYMBOL_NAME(name);						      \
@@ -57,6 +55,49 @@ Cambridge, MA 02139, USA.  */
 #define LL(X) X##:
 #endif
 
+#ifdef PTHREADS_SYSCALL
+
+#if defined(__PIC__) || defined (__pic__)
+#define	PSEUDO(name, syscall_name, args)				      \
+  .text;								      \
+  ENTRY (name)								      \
+    pushl %ebp;								      \
+    movl %esp,%ebp;							      \
+    PUSH_##args								      \
+    call L(L5);								      \
+   LL(L5)								      \
+    popl %ebx;								      \
+    addl $_GLOBAL_OFFSET_TABLE_+[.-L(L4)],%ebx;				      \
+    pushl %ebx;								      \
+    movl $SYS_##syscall_name, %eax;					      \
+    MOVE_##args								      \
+    int $0x80;								      \
+    popl %ebx;								      \
+    POP_##args 								      \
+    movl %ebp,%esp;							      \
+    popl %ebp;
+
+#else
+
+#define	PSEUDO(name, syscall_name, args)				      \
+  .text;								      \
+  ENTRY (name)								      \
+    pushl %ebp;								      \
+    movl %esp,%ebp;							      \
+    PUSH_##args								      \
+    movl $(SYS_##syscall_name), %eax;					      \
+    MOVE_##args								      \
+    int $0x80;								      \
+    POP_##args								      \
+    movl %ebp,%esp;							      \
+    popl %ebp;
+ 
+#endif
+
+#else /* PTHREADS_SYSCALL */
+
+#define ERRNO_LOCATION SYMBOL_NAME(__errno_location)
+
 #if defined(__PIC__) || defined (__pic__)
 #define	PSEUDO(name, syscall_name, args)				      \
   .text;								      \
@@ -77,7 +118,9 @@ Cambridge, MA 02139, USA.  */
     test %edx,%edx;							      \
     jge	L(Lexit);							      \
     negl %edx;								      \
+    pushl %edx;								      \
     call ERRNO_LOCATION@PLT;						      \
+    popl %edx;								      \
     movl %edx,(%eax);							      \
     movl $-1,%eax;							      \
    LL(Lexit)								      \
@@ -100,7 +143,9 @@ Cambridge, MA 02139, USA.  */
     test %edx,%edx;							      \
     jge	L(Lexit);							      \
     negl %edx;								      \
+    pushl %edx;								      \
     call ERRNO_LOCATION;						      \
+    popl %edx;								      \
     movl %edx,(%eax);							      \
     movl $-1,%eax;							      \
    LL(Lexit)								      \
@@ -109,6 +154,8 @@ Cambridge, MA 02139, USA.  */
     popl %ebp;
  
 #endif
+
+#endif /* PTHREADS_SYSCALL */
 
 /* Linux takes system call arguments in registers:
 	0: %eax	This is the system call number.

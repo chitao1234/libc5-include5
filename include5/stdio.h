@@ -196,20 +196,24 @@ extern int pclose __P((FILE*));
 extern int __underflow __P((struct _IO_FILE*));
 extern int __overflow __P((struct _IO_FILE*, int));
 
-#define getc(fp) _IO_getc(fp)
-#define putc(c, fp) _IO_putc(c, fp)
-#define putchar(c) putc(c, stdout)
-#define getchar() getc(stdin)
+#if 0 && (defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT))
 
-#ifdef _POSIX_THREADS
-#define getc_unlocked(fp)	/* to be implemented. */
+#define getc_unlocked(fp)	_IO_getc_unlocked(fp)
 #define getchar_unlocked()	getc_unlocked(stdin)
-#define putc_unlocked(x, fp)	/* to be implemented. */
+#define putc_unlocked(x, fp)	_IO_putc_unlocked (x,fp);
 #define putchar_unlocked(x)	putc_unlocked(x, stdout)
 
 extern void flockfile __P((FILE *));
 extern void funlockfile __P((FILE *));
 extern int ftrylockfile __P((FILE *));
+
+#else
+
+#define getc(fp) _IO_getc(fp)
+#define putc(c, fp) _IO_putc(c, fp)
+#define putchar(c) putc(c, stdout)
+#define getchar() getc(stdin)
+
 #endif
 
 __END_DECLS

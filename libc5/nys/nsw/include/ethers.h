@@ -57,6 +57,13 @@ extern struct ether *_yp_getethent(void);
 extern struct ether *_yp_getethbyname(const char *name);
 extern struct ether *_yp_getethbyaddr(const struct ether_addr *addr);
 
+/* COMPAT access functions */
+extern void _compat_setethent(void);
+extern void _compat_endethent(void);
+extern struct ether *_compat_getethent(void);
+extern struct ether *_compat_getethbyname(const char *name);
+extern struct ether *_compat_getethbyaddr(const struct ether_addr *addr);
+
 /* NIS+ access functions */
 extern void _nis_setethent(void);
 extern void _nis_endethent(void);

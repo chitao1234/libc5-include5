@@ -37,6 +37,7 @@
 #include <malloc.h>
 
 #ifdef _POSIX_VERSION
+#include <unistd.h>
 #include <limits.h>
 #if !defined(NGROUPS_MAX) || NGROUPS_MAX < 1
 #undef NGROUPS_MAX
@@ -44,22 +45,25 @@
 #endif /* !NGROUPS_MAX */
 
 #else /* not _POSIX_VERSION */
-struct passwd *getpwuid ();
-struct group *getgrgid ();
-uid_t getuid ();
-gid_t getgid ();
-uid_t geteuid ();
-gid_t getegid ();
+struct passwd *getpwuid (uid_t);
+struct group *getgrgid (gid_t);
+uid_t getuid (void);
+gid_t getgid (void);
+uid_t geteuid (void);
+gid_t getegid (void);
 #include <sys/param.h>
 #if !defined(NGROUPS_MAX) && defined(NGROUPS)
 #define NGROUPS_MAX NGROUPS
 #endif /* not NGROUPS_MAX and NGROUPS */
 #endif /* not _POSIX_VERSION */
 
+
+extern int getgroups (int, gid_t *);
+extern int setgroups (int, const gid_t *);
+extern int getugroups (int, gid_t *, char *);
+
 int
-initgroups (username, basegid)
-     const char *username;
-     gid_t basegid;
+initgroups (const char *username, gid_t basegid)
 {
 int err;
 

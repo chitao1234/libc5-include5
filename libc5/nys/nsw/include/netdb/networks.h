@@ -48,6 +48,12 @@ extern struct netent *_yp_getnetent(void);
 extern struct netent *_yp_getnetbyname(const char *name);
 extern struct netent *_yp_getnetbyaddr(unsigned long net, int type);
 
+extern void _compat_setnetent(int stayopen);
+extern void _compat_endnetent(void);
+extern struct netent *_compat_getnetent(void);
+extern struct netent *_compat_getnetbyname(const char *name);
+extern struct netent *_compat_getnetbyaddr(unsigned long net, int type);
+
 extern void _nis_setnetent(int stayopen);
 extern void _nis_endnetent(void);
 extern struct netent *_nis_getnetent(void);

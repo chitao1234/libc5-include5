@@ -53,6 +53,12 @@ extern struct group *_yp_getgrent(void);
 extern struct group *_yp_getgrnam(const char *name);
 extern struct group *_yp_getgrgid(gid_t gid);
 
+extern void _compat_setgrent(void);
+extern void _compat_endgrent(void);
+extern struct group *_compat_getgrent(void);
+extern struct group *_compat_getgrnam(const char *name);
+extern struct group *_compat_getgrgid(gid_t gid);
+
 extern void _nis_setgrent(void);
 extern void _nis_endgrent(void);
 extern struct group *_nis_getgrent(void);

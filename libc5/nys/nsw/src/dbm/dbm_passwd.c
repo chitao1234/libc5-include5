@@ -33,31 +33,36 @@
 #include <pwd.h>
 
 
-void _dbm_setpwent(void)
+void
+_dbm_setpwent(void)
 {
 }
 
 
-void _dbm_endpwent(void)
+void
+_dbm_endpwent(void)
 {
 }
 
 
-struct passwd *_dbm_getpwent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct passwd *_dbm_getpwuid(uid_t uid)
+struct passwd *
+_dbm_getpwent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct passwd *_dbm_getpwnam(const char *name)
+struct passwd *
+_dbm_getpwuid(uid_t uid)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct passwd *
+_dbm_getpwnam(const char *name)
 {
     errno = ECONNREFUSED;
     return NULL;

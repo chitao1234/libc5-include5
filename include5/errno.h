@@ -37,16 +37,20 @@ extern char *_sys_errlist[];
 
 __BEGIN_DECLS
 
-extern int*	__errno_location  __P((void));
 extern void	perror __P ((__const char* __s));
 extern char*	strerror __P ((int __errno));
 
-__END_DECLS
-
+#if defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT)
+extern int*	__errno_location  __P((void));
 #define errno	(*__errno_location ())
+#else
+extern int errno;
+#endif
 
 #if _MIT_POSIX_THREADS
 #define pthread_errno(x)        pthread_run->error_p =(x)
 #endif
+
+__END_DECLS
 
 #endif

@@ -48,6 +48,12 @@ extern struct protoent *_yp_getprotoent(void);
 extern struct protoent *_yp_getprotobyname(const char *name);
 extern struct protoent *_yp_getprotobynumber(int proto);
 
+extern void _compat_setprotoent(int stayopen);
+extern void _compat_endprotoent(void);
+extern struct protoent *_compat_getprotoent(void);
+extern struct protoent *_compat_getprotobyname(const char *name);
+extern struct protoent *_compat_getprotobynumber(int proto);
+
 extern void _nis_setprotoent(int stayopen);
 extern void _nis_endprotoent(void);
 extern struct protoent *_nis_getprotoent(void);

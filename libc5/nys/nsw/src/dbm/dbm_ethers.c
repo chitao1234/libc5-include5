@@ -47,7 +47,8 @@ static datum dkey, dval;
 #endif
 
 
-void _dbm_setethent(void)
+void
+_dbm_setethent(void)
 {
 #ifdef USE_GDBM
     char path[1025];
@@ -80,7 +81,8 @@ void _dbm_setethent(void)
 }
 
 
-void _dbm_endethent(void)
+void
+_dbm_endethent(void)
 {
 #ifdef USE_GDBM
     if (dbp_byaddr)
@@ -98,7 +100,8 @@ void _dbm_endethent(void)
 }
 
 
-struct ether *_dbm_getethent(void)
+struct ether *
+_dbm_getethent(void)
 {
 #ifdef USE_GDBM
     datum nkey;
@@ -136,7 +139,8 @@ struct ether *_dbm_getethent(void)
 }
 
 
-struct ether *_dbm_getethbyname(const char *name)
+struct ether *
+_dbm_getethbyname(const char *name)
 {
 #ifdef USE_GDBM
     datum dkey;
@@ -160,7 +164,8 @@ struct ether *_dbm_getethbyname(const char *name)
 }
 
 
-struct ether *_dbm_getethbyaddr(const struct ether_addr *addr)
+struct ether *
+_dbm_getethbyaddr(const struct ether_addr *addr)
 {
 #ifdef USE_GDBM
     datum dkey;

@@ -22,8 +22,6 @@
 #define SYMBOL_NAME_LABEL(X) _##X##:
 #endif
 
-#define ERRNO_LOCATION SYMBOL_NAME(__errno_location)
-
 #ifdef __ELF__
 #define	ENTRY(name)							      \
   .globl SYMBOL_NAME(name);						      \
@@ -47,6 +45,47 @@
 #define LL(X) X##:
 #endif
 
+#ifdef PTHREADS_SYSCALL
+
+#if defined(__PIC__) || defined (__pic__)
+#define	PSEUDO(name, args)						      \
+  .text;								      \
+  ENTRY (name)								      \
+    pushl %ebp;								      \
+    movl %esp,%ebp;							      \
+    PUSH_##args								      \
+    call L(L5);								      \
+   LL(L5)								      \
+    popl %ebx;								      \
+    addl $_GLOBAL_OFFSET_TABLE_+[.-L(L4)],%ebx;				      \
+    pushl %ebx;								      \
+    MOVE_##args								      \
+    int $0x80;								      \
+    popl %ebx;								      \
+    POP_##args 								      \
+    movl %ebp,%esp;							      \
+    popl %ebp;
+
+#else
+
+#define	PSEUDO(name, args)						      \
+  .text;								      \
+  ENTRY (name)								      \
+    pushl %ebp;								      \
+    movl %esp,%ebp;							      \
+    PUSH_##args								      \
+    MOVE_##args								      \
+    int $0x80;								      \
+    POP_##args								      \
+    movl %ebp,%esp;							      \
+    popl %ebp;
+ 
+#endif
+
+#else /* PTHREADS_SYSCALL */
+
+#define ERRNO_LOCATION SYMBOL_NAME(__errno_location)
+
 #if defined(__PIC__) || defined (__pic__)
 #define	PSEUDO(name, args)						      \
   .text;								      \
@@ -66,7 +105,9 @@
     test %edx,%edx;							      \
     jge	L(Lexit);							      \
     negl %edx;								      \
+    pushl %edx;								      \
     call ERRNO_LOCATION@PLT;						      \
+    popl %edx;								      \
     movl %edx,(%eax);							      \
     movl $-1,%eax;							      \
    LL(Lexit)								      \
@@ -88,7 +129,9 @@
     test %edx,%edx;							      \
     jge	L(Lexit);							      \
     negl %edx;								      \
+    pushl %edx;								      \
     call ERRNO_LOCATION;						      \
+    popl %edx;								      \
     movl %edx,(%eax);							      \
     movl $-1,%eax;							      \
    LL(Lexit)								      \
@@ -98,6 +141,7 @@
  
 #endif
 
+#endif /* PTHREADS_SYSCALL */
 
 /* Linux takes system call arguments in registers:
 	0: %eax	This is the system call number.
@@ -137,10 +181,27 @@
 #define POP_4	POP_3 popl %esi;
 #define POP_5	POP_4 popl %edi;
 
+#ifdef PTHREADS_SYSCALL
+
+PSEUDO(__machdep_syscall, 5)
+	ret
+#ifdef __ELF__
+	.type __machdep_syscall,@function
+.L_machdep_syscall_end:
+	.size __machdep_syscall,.L_machdep_syscall_end - __machdep_syscall
+#endif
+
+#else /* PTHREADS_SYSCALL */
+
 PSEUDO (syscall, 5)
 	ret
 #ifdef __ELF__
+#ifdef _POSIX_THREADS
+	.weak syscall
+#endif
 	.type syscall,@function
 .L_syscall_end:
 	.size syscall,.L_syscall_end - syscall
 #endif
+
+#endif /* PTHREADS_SYSCALL */

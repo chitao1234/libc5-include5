@@ -75,6 +75,9 @@
 
 #include "res_options.h"
 
+extern void _res_close(void);
+extern struct hostent *_gethtbyaddr(const char *, int, int);
+
 #ifndef LOG_AUTH
 # define LOG_AUTH 0
 #endif
@@ -118,9 +121,7 @@ typedef union {
 
 #ifdef DEBUG
 static void
-dprintf(msg, num)
-	char *msg;
-	int num;
+dprintf(char *msg, int num)
 {
 	if (_res.options & RES_DEBUG) {
 		int save = errno;
@@ -134,11 +135,7 @@ dprintf(msg, num)
 #endif
 
 static struct hostent *
-getanswer(answer, anslen, qname, qclass, qtype)
-	const querybuf *answer;
-	int anslen;
-	const char *qname;
-	int qclass, qtype;
+getanswer(const querybuf *answer, int anslen, const char *qname, int qclass, int qtype)
 {
 	register const HEADER *hp;
 	register const u_char *cp;
@@ -364,21 +361,24 @@ getanswer(answer, anslen, qname, qclass, qtype)
 	}
 }
 
-void _dns_sethostent(int stayopen)
+void
+_dns_sethostent(int stayopen)
 {
     if (stayopen)
 	_res.options |= RES_STAYOPEN+RES_USEVC;
 }
 
 
-void _dns_endhostent(void)
+void
+_dns_endhostent(void)
 {
     _res.options &= ~(RES_STAYOPEN+RES_USEVC);
     _res_close();
 }
 
 
-struct hostent *_dns_gethostent(void)
+struct hostent *
+_dns_gethostent(void)
 {
     /* We can't do that... This would imply fetching information about
        all hosts on the whole internet. Hmm.. I suppose one could try to
@@ -391,9 +391,7 @@ struct hostent *_dns_gethostent(void)
 
 #ifdef RESOLVSORT
 static void
-addrsort(ap, num)
-	char **ap;
-	int num;
+addrsort(char **ap, int num)
 {
 	int i, j;
 	char **p;
@@ -435,8 +433,7 @@ addrsort(ap, num)
 #endif
 
 struct hostent *
-_dns_gethostbyname(name)
-	const char *name;
+_dns_gethostbyname(const char *name)
 {
 	querybuf buf;
 	register const char *cp;
@@ -495,9 +492,7 @@ _dns_gethostbyname(name)
 }
 
 struct hostent *
-_dns_gethostbyaddr(addr, len, type)
-	const char *addr;
-	int len, type;
+_dns_gethostbyaddr(const char *addr, int len, int type)
 {
 	int n;
 	querybuf buf;
@@ -509,7 +504,6 @@ _dns_gethostbyaddr(addr, len, type)
 	u_long old_options;
 	char hname2[MAXDNAME+1];
 #endif /*SUNSECURITY*/
-	extern struct hostent *_gethtbyaddr();
 	
 	if (type != AF_INET) {
 		errno = EAFNOSUPPORT;

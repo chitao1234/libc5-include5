@@ -36,7 +36,8 @@ enum nsw_type
     NSWO_NIS,
     NSWO_NISPLUS,
     NSWO_DNS,
-    NSWO_DBM
+    NSWO_DBM,
+    NSWO_COMPAT
 };
 
 struct nsw

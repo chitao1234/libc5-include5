@@ -33,31 +33,36 @@
 #include <grp.h>
 
 
-void _dns_setgrent(void)
+void
+_dns_setgrent(void)
 {
 }
 
 
-void _dns_endgrent(void)
+void
+_dns_endgrent(void)
 {
 }
 
 
-struct group *_dns_getgrent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct group *_dns_getgrgid(gid_t gid)
+struct group *
+_dns_getgrent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct group *_dns_getgrnam(const char *name)
+struct group *
+_dns_getgrgid(gid_t gid)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct group *
+_dns_getgrnam(const char *name)
 {
     errno = ECONNREFUSED;
     return NULL;

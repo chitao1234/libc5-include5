@@ -34,24 +34,28 @@
 #include <gdbm.h>
 
 
-void _dbm_setsgent(void)
+void
+_dbm_setsgent(void)
 {
 }
 
 
-void _dbm_endsgent(void)
+void
+_dbm_endsgent(void)
 {
 }
 
 
-struct sgrp *_dbm_getsgent(void)
+struct sgrp *
+_dbm_getsgent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct sgrp *_dbm_getsgnam(const char *name)
+struct sgrp *
+_dbm_getsgnam(const char *name)
 {
     errno = ECONNREFUSED;
     return NULL;

@@ -48,7 +48,8 @@ static int savekeylen = 0;
 static char *pbuf = NULL;
 
 
-static struct hostent *hostent_parse(char *str, int len)
+static struct hostent *
+hostent_parse(char *str, int len)
 {
     static struct hostent heb;
     char *cp;
@@ -104,7 +105,8 @@ static struct hostent *hostent_parse(char *str, int len)
 }
 
 
-void _yp_sethostent(int stayopen)
+void
+_yp_sethostent(int stayopen)
 {
     rewind_flag = 1;
     if (savekey) {
@@ -114,7 +116,8 @@ void _yp_sethostent(int stayopen)
 }
 
 
-void _yp_endhostent(void)
+void
+_yp_endhostent(void)
 {
     rewind_flag = 1;
     if (savekey) {
@@ -124,7 +127,8 @@ void _yp_endhostent(void)
 }
 
 
-struct hostent *_yp_gethostent(void)
+struct hostent *
+_yp_gethostent(void)
 {
     struct hostent *host;
     char *map;
@@ -174,8 +178,9 @@ struct hostent *_yp_gethostent(void)
 }
 
 
-struct hostent *_yp_gethostbyaddr(const char *addr,
-				 int alen, int type)
+struct hostent *
+_yp_gethostbyaddr(const char *addr,
+                  int alen, int type)
 {
     struct hostent *host;
     char *map;
@@ -206,7 +211,8 @@ struct hostent *_yp_gethostbyaddr(const char *addr,
 }
 
 
-struct hostent *_yp_gethostbyname(const char *name)
+struct hostent *
+_yp_gethostbyname(const char *name)
 {
     struct hostent *host;
     char *map;

@@ -48,7 +48,7 @@
    so header files might not declare them.
    If you don't have them at all, we can't implement this function.
    You lose!  */
-struct group *getgrent ();
+struct group *getgrent (void);
 
 #if defined(STDC_HEADERS) || defined(HAVE_STRING_H)
 #include <string.h>
@@ -60,10 +60,7 @@ struct group *getgrent ();
    the current process. */
 
 int
-getugroups (maxcount, grouplist, username)
-     int maxcount;
-     gid_t *grouplist;
-     char *username;
+getugroups (int maxcount, gid_t *grouplist, char *username)
 {
   struct group *grp;
   register char **cp;

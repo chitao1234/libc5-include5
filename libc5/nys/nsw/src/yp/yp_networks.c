@@ -51,7 +51,8 @@ static int savekeylen = 0;
 static char *pbuf = NULL;
 
 
-static struct netent *netent_parse(char *str, int len)
+static struct netent *
+netent_parse(char *str, int len)
 {
     static struct netent ne;
     char *cp;
@@ -103,7 +104,8 @@ static struct netent *netent_parse(char *str, int len)
 
 
 
-void _yp_setnetent(int stayopen)
+void
+_yp_setnetent(int stayopen)
 {
     rewind_flag = 1;
     if (savekey) {
@@ -113,7 +115,8 @@ void _yp_setnetent(int stayopen)
 }
 
 
-void _yp_endnetent(void)
+void
+_yp_endnetent(void)
 {
     rewind_flag = 1;
     if (savekey) {
@@ -123,7 +126,8 @@ void _yp_endnetent(void)
 }
 
 
-struct netent *_yp_getnetent(void)
+struct netent *
+_yp_getnetent(void)
 {
     struct netent *net;
     char *map;
@@ -174,7 +178,8 @@ struct netent *_yp_getnetent(void)
 }
 
 
-struct netent *_yp_getnetbyaddr(unsigned long net, int type)
+struct netent *
+_yp_getnetbyaddr(unsigned long net, int type)
 {
     struct netent *nep;
     char *map;
@@ -217,7 +222,8 @@ struct netent *_yp_getnetbyaddr(unsigned long net, int type)
 }
 
 
-struct netent *_yp_getnetbyname(const char *name)
+struct netent *
+_yp_getnetbyname(const char *name)
 {
     struct netent *net;
     char *map;

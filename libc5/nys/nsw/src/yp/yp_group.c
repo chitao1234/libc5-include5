@@ -78,7 +78,6 @@ static char **yp_parse_grp_members(char *buf)
 static struct group *grent_parse(char *str, int len)
 {
     static struct group grd;
-    extern char *strtok();
     char *cp;
     
 

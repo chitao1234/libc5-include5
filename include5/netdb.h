@@ -31,7 +31,7 @@
  * SUCH DAMAGE.
  *
  *	@(#)netdb.h	8.1 (Berkeley) 6/2/93
- *      $Id: netdb.h,v 1.2 1995/05/26 04:19:24 hjl Exp $
+ *      $Id: netdb.h,v 1.3 1995/06/01 05:13:30 hjl Exp $
  * -
  * Portions Copyright (c) 1993 by Digital Equipment Corporation.
  *
@@ -57,7 +57,11 @@
 #ifndef _NETDB_H_
 #define _NETDB_H_
 
+#if defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT)
 #include <stdio.h>
+#include <netinet/in.h>
+#endif
+
 #include <paths.h>
 
 #define _PATH_HEQUIV	__PATH_ETC_INET"/hosts.equiv"
@@ -114,6 +118,8 @@ struct rpcent {
 	int	r_number;	/* rpc program number */
 };
 
+#if defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT)
+
 #define __NETDB_MAXALIASES	35
 #define __NETDB_MAXADDRS	35
 
@@ -155,10 +161,9 @@ struct	protoent_answer {
  * Error return codes from gethostbyname() and gethostbyaddr()
  * (left in extern int h_errno).
  */
-#if 0
-extern int h_errno;
-#else
 #define h_errno		(*__h_errno_location ())
+#else
+extern int h_errno;
 #endif
 
 #define	NETDB_INTERNAL -1 /* see errno */
@@ -201,6 +206,7 @@ void		setprotoent __P((int));
 void		setservent __P((int));
 void		setrpcent __P((int));
 
+#if defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT)
 void		endhostent_r __P((FILE **));
 void		endnetent_r __P((FILE **));
 void		endprotoent_r __P((FILE **));
@@ -239,6 +245,8 @@ struct servent	*getservbyname_r_file __P((const char *, const char *,
 struct servent	*getservbyport_r_file __P((int, const char *,
 					   struct servent_answer *, FILE **));
 int *__h_errno_location __P((void));
+
+#endif
 
 __END_DECLS
 

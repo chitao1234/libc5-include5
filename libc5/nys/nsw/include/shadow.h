@@ -90,6 +90,15 @@ extern struct spwd *_yp_getspnam(const char *name);
 
 
 /*
+** Access functions for COMPAT
+*/
+extern void _compat_setspent(void);
+extern void _compat_endspent(void);
+extern struct spwd *_compat_getspent(void);
+extern struct spwd *_compat_getspnam(const char *name);
+
+
+/*
 ** Access functions for NIS+ (NIS version 3)
 */
 extern void _nis_setspent(void);

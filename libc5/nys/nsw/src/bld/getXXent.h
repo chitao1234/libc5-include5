@@ -90,6 +90,11 @@ RETOBJTYPE CONCAT(CONCAT(NSWPREFIX,get),FUNCOBJENT)(void)
 	    robj = CONCAT(_yp_get,FUNCOBJENT)();
 	    break;
 #endif
+#ifdef ENABLE_COMPAT
+	  case NSWO_COMPAT:
+	    robj = CONCAT(_compat_get,FUNCOBJENT)();
+	    break;
+#endif
 #ifdef ENABLE_DNS
 	  case NSWO_DNS:
 	    robj = CONCAT(_dns_get,FUNCOBJENT)();

@@ -22,15 +22,35 @@ SYSCALL__ (fork, 0)
 	ret
 
 #ifdef __ELF__
-.global __machdep_sys_vfork
+
+#ifdef _POSIX_THREADS
+
+#ifdef PTHREADS_SYSCALL
+
+.globl __machdep_sys_vfork
 __machdep_sys_vfork=__machdep_sys_fork
 
-.global machdep_sys_vfork
+.weak machdep_sys_vfork
 machdep_sys_vfork=__machdep_sys_fork
 
+#else
+
 .weak __vfork
-__vfork=__machdep_sys_fork
+__vfork=__fork;
 
 .weak vfork
-vfork=__machdep_sys_fork
+vfork=__fork;
+
+#endif
+
+#else /* _POSIX_THREADS */
+
+.globl __vfork
+__vfork=__fork;
+
+.globl vfork
+vfork=__fork;
+
+#endif /* _POSIX_THREADS */
+
 #endif

@@ -34,31 +34,36 @@
 #include <gdbm.h>
 
 
-void _dbm_setgrent(void)
+void
+_dbm_setgrent(void)
 {
 }
 
 
-void _dbm_endgrent(void)
+void
+_dbm_endgrent(void)
 {
 }
 
 
-struct group *_dbm_getgrent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct group *_dbm_getgrgid(gid_t gid)
+struct group *
+_dbm_getgrent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct group *_dbm_getgrnam(const char *name)
+struct group *
+_dbm_getgrgid(gid_t gid)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct group *
+_dbm_getgrnam(const char *name)
 {
     errno = ECONNREFUSED;
     return NULL;

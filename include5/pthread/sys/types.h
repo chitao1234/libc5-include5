@@ -10,6 +10,5 @@ typedef long pthread_time_t;
 typedef long pthread_fpos_t;
 typedef long pthread_off_t;
 typedef void * pthread_va_list;
-typedef void * pthread_va_list;
 
 #endif /* _PTHREAD_SYS_TYPES_H */

@@ -33,24 +33,28 @@
 #include <shadow.h>
 
 
-void _dbm_setspent(void)
+void
+_dbm_setspent(void)
 {
 }
 
 
-void _dbm_endspent(void)
+void
+_dbm_endspent(void)
 {
 }
 
 
-struct spwd *_dbm_getspent(void)
+struct spwd *
+_dbm_getspent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct spwd *_dbm_getspnam(const char *name)
+struct spwd *
+_dbm_getspnam(const char *name)
 {
     errno = ECONNREFUSED;
     return NULL;

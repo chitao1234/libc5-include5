@@ -49,6 +49,10 @@
 
 /* Function prototypes */
 
+extern int yp_bind(char *);
+
+extern void yp_unbind(char *);
+
 extern int yp_get_default_domain(char **outdomain);
 
 extern int yp_match(const char *indomain,

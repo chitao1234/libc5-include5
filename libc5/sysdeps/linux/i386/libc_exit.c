@@ -1,11 +1,20 @@
 #include <unistd.h>
-#include <gnu-stabs.h>
 #include <sys/syscall.h>
 
-#pragma weak _exit = __machdep_sys__exit
+#ifdef PTHREADS_SYSCALL
+#pragma weak machdep_sys__exit = __machdep_sys__exit
 
 void
 __machdep_sys__exit(int exit_code)
+#else /* PTHREADS_SYSCALL */
+
+#ifdef _POSIX_THREADS
+#pragma weak _exit
+#endif
+
+void
+_exit(int exit_code)
+#endif /* PTHREADS_SYSCALL */
 {
 #if defined(__PIC__) || defined(__pic__)
 	__asm__("pushl %%ebx\n\t"
@@ -18,5 +27,3 @@ __machdep_sys__exit(int exit_code)
 		::"a" (SYS_exit),"b" (exit_code));
 #endif
 }
-
-elf_alias (__machdep_sys__exit, machdep_sys__exit);

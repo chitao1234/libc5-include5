@@ -73,6 +73,15 @@ static void CONCAT(_nsw_set,FUNCOBJENT)(int ptr)
 #endif
 	break;
 #endif
+#ifdef ENABLE_COMPAT
+      case NSWO_COMPAT:
+#ifdef SETARGTYPE
+	CONCAT(_compat_set,FUNCOBJENT)(saved_setarg);
+#else
+	CONCAT(_compat_set,FUNCOBJENT)();
+#endif
+	break;
+#endif
 #ifdef ENABLE_DNS
       case NSWO_DNS:
 #ifdef SETARGTYPE

@@ -30,31 +30,36 @@
 #include <netdb.h>
 
 
-void _dns_setprotoent(int stayopen)
+void
+_dns_setprotoent(int stayopen)
 {
 }
 
 
-void _dns_endprotoent(void)
+void
+_dns_endprotoent(void)
 {
 }
 
 
-struct protoent *_dns_getprotoent(void)
-{
-    errno = ECONNREFUSED;
-    return NULL;
-}
-
-
-struct protoent *_dns_getprotobyname(const char *name)
+struct protoent *
+_dns_getprotoent(void)
 {
     errno = ECONNREFUSED;
     return NULL;
 }
 
 
-struct protoent *_dns_getprotobynumber(int number)
+struct protoent *
+_dns_getprotobyname(const char *name)
+{
+    errno = ECONNREFUSED;
+    return NULL;
+}
+
+
+struct protoent *
+_dns_getprotobynumber(int number)
 {
     errno = ECONNREFUSED;
     return NULL;

@@ -3,7 +3,9 @@
 
 #include <pthread/xtypes.h>
 #include <pthread/sys/types.h>
+/*
 #include <pthread/ac-types.h>
+*/
 
 #if !defined (pthread_va_list) && defined (__GNUC__)
 #define __need_va_list
