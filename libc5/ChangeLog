@@ -6,6 +6,18 @@ Sat May  6 11:05:46 1995  H.J. Lu (hjl@nynexst.com)
 
 	* elf/libc/jump.params: set version to 5.0.6.
 
+	* inet/Makefile (SRCS): remove ifeq for NYS.
+
+	* nys/dns/Makefile (all, clean, install): remove src.
+
+	* nys/dns/src/Makefile:
+	* nys/dns/src/nsap_addr.c:
+	* nys/dns/src/res_comp.c:
+	* nys/dns/src/res_debug.c:
+	* nys/dns/src/res_init.c:
+	* nys/dns/src/res_mkquery.c
+	* nys/dns/src/res_query.c:
+	* nys/dns/src/res_send.c:
 	* nys/dns/include/arpa/nameser.h: removed.
 
 	* inet/res_init.c (_res): initialized to 0.

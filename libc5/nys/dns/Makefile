@@ -22,13 +22,11 @@
 #
 
 all:
-	(cd src     ; $(MAKE) $(ALLFLAGS))
 
 clnts:
 	(cd clients ; $(MAKE) $(ALLFLAGS))
 
 clean:
-	(cd src ; $(MAKE) clean)
 	(cd clients ; $(MAKE) clean)
 	rm -f *~ \#* core
 
@@ -37,7 +35,6 @@ distclean:	clean
 	(cd lib ; rm -f *)
 
 install:	all
-	(cd src ; $(MAKE) install)
 	(cd clients ; $(MAKE) install)
 
 include ../Makeconfig
