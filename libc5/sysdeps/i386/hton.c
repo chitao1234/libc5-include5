@@ -2,10 +2,8 @@
 #include <netinet/in.h>
 #ifdef __linux__
 # include <linux/version.h>
-# ifdef LINUX_VERSION_CODE
-#  if LINUX_VERSION_CODE >= 131328
-#   include <asm/byteorder.h>
-#  endif
+# if defined(LINUX_VERSION_CODE) && LINUX_VERSION_CODE >= 131328
+#  include <asm/byteorder.h>
 # endif
 #endif
 
@@ -24,13 +22,21 @@ extern unsigned short int       __htons(unsigned short int);
 unsigned long int
 __htonl(unsigned long int x)
 {
+#if defined(LINUX_VERSION_CODE) && LINUX_VERSION_CODE >= 131400
+  return ___ntohl (x);
+#else
   return __ntohl (x);
+#endif
 }
 
 unsigned short int
 __htons(unsigned short int x)
 {
+#if defined(LINUX_VERSION_CODE) && LINUX_VERSION_CODE >= 131400
+  return ___ntohs (x);
+#else
   return __ntohs (x);
+#endif
 }
 
 #include <gnu-stabs.h>

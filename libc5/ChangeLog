@@ -1,3 +1,23 @@
+Sun Jan 11 18:42:58 1998  H.J. Lu  (hjl@gnu.org)
+
+	* version 5.4.43 is released.
+
+	* <_G_config.h>: change version to 5.4.43.
+
+	* elf/libc/jump.params: set version to 5.4.43.
+
+	* release.libc: update.
+
+	* libc6: update.
+
+Sat Jan 10 16:01:58 1998  H.J. Lu  (hjl@gnu.org)
+
+	* sysdeps/i386/hton.c: Support kernel 2.1.72 and above.
+
+Fri Jan  9 12:33:18 1998  H.J. Lu  (hjl@gnu.org)
+
+	* time/strftime.c (strftime): Use 1 digit for "%w".
+
 Sun Dec 14 13:42:53 1997  H.J. Lu  (hjl@gnu.org)
 
 	* version 5.4.42 is released.

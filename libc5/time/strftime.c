@@ -427,7 +427,7 @@ DEFUN(strftime, (s, maxsize, format, tp),
 	  DO_NUMBER (2, y_week1);
 
 	case 'w':
-	  DO_NUMBER (2, tp->tm_wday);
+	  DO_NUMBER (1, tp->tm_wday);
 
 	case 'Y':
 	  DO_NUMBER (4, 1900 + tp->tm_year);
