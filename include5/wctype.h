@@ -30,14 +30,14 @@ Boston, MA 02111-1307, USA.  */
 __BEGIN_DECLS
 
 /* FIXME: should this go into <stddef.h>???  */
-#if 0
 #define __need_wint_t
 #include <stddef.h>
-#else
+#ifndef _WINT_T
 /* Integral type unchanged by default argument promotions that can
    hold any value corresponding to members of the extended character
    set, as well as at least one value that does not correspond to any
    member of the extended character set.  */
+#define _WINT_T
 typedef unsigned int wint_t;
 #endif
 
