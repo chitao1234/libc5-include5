@@ -290,12 +290,13 @@ clean:
 	$(RM) -f asm linux
 
 install:
-	@for f in $(files); \
+	-@for f in $(files); \
 	do \
 	  cmp -s $$f $(TARGET_ROOTDIR)/usr/include/$$f; \
 	  if [ $$? != 0 ]; \
 	  then \
 	    echo cp $$f $(TARGET_ROOTDIR)/usr/include/$$f; \
+	    mkdir -p `dirname $(TARGET_ROOTDIR)/usr/include/$$f`; \
 	    cp $$f $(TARGET_ROOTDIR)/usr/include/$$f; \
 	  fi; \
 	done

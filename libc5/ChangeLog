@@ -21,7 +21,10 @@ Thu Sep 11 08:49:20 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* <libio.h> (NULL): support newer gcc/egcs.
 
-	* include/Makefile (install): fix a typo.
+	* include/Makefile (install): fix a typo. create the dest
+	dir first.
+
+	* Makefile (install): check if library exists before install.
 
 Thu Sep 11 08:04:03 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 

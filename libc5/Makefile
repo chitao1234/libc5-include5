@@ -109,13 +109,15 @@ install.elf.real:
 	   $(REALRANLIB) $(TARGET_ELF_LIB_DIR)/$$name ; \
 	done
 	for l in $(ELF_DEBUG_DIR)/lib*.a $(ELF_PROFILE_DIR)/lib*.a; do \
-	   if [ x$(NYS_DIR_SUFFIX)x = "xx" ]; then \
-	     name=`basename $$l`; \
-	   else \
-	     name=`basename $$l | sed s/$(NYS_DIR_SUFFIX)//` ; \
-	   fi; \
-	   cp $$l $(TARGET_ELF_LIBEXTRA_DIR)/$$name ; \
-	   $(REALRANLIB) $(TARGET_ELF_LIBEXTRA_DIR)/$$name ; \
+	  if [ -f $$l ]; then \
+	    if [ x$(NYS_DIR_SUFFIX)x = "xx" ]; then \
+	      name=`basename $$l`; \
+	    else \
+	      name=`basename $$l | sed s/$(NYS_DIR_SUFFIX)//` ; \
+	    fi; \
+	    cp $$l $(TARGET_ELF_LIBEXTRA_DIR)/$$name ; \
+	    $(REALRANLIB) $(TARGET_ELF_LIBEXTRA_DIR)/$$name ; \
+	  fi; \
 	done
 	cp $(ELF_PROFILE_DIR)/*.o $(TARGET_ELF_LIBEXTRA_DIR)
 	cp $(ELF_DEBUG_DIR)/libc$(NYS_DIR_SUFFIX)/mcheck-init.o \
