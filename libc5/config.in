@@ -5,16 +5,16 @@ HOST_ROOTDIR=/usr
 HOST_BINDIR=/usr/bin
 TARGET_ROOTDIR=/
 ifeq ($(ELF), true)
-TARGET_MACHINE=i486-linux
+TARGET_MACHINE=i586-unknown-linux-gnulibc1
 TARGET__MACHINE=i386-linux
 else
-TARGET_MACHINE=i486-linuxaout
+TARGET_MACHINE=i586-unknown-linux-gnulibc1aout
 TARGET__MACHINE=i386-linuxaout
 endif
 TARGET_OS=linux
 TARGET_ARCH=i386
-TARGET_ARCH_x86=4
+TARGET_ARCH_x86=5
 MALLOC=dl-malloc
 OLD_GCC=true
-GCCVERSION=2.7.2
-GCC_ARCH_INC_DIR=/usr/lib/gcc-lib/i486-linux/2.7.2/include
+GCCVERSION=2.7.2.3
+GCC_ARCH_INC_DIR=/usr/lib/gcc-lib/i586-unknown-linux-gnulibc1/2.7.2.3/include

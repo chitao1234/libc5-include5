@@ -1,3 +1,32 @@
+Fri Aug  8 08:07:22 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.37 is released.
+
+	* <_G_config.h>: change version to 5.4.37.
+
+	* elf/libc/jump.params: set version to 5.4.37.
+
+	* release.libc: update.
+
+Mon Aug  4 21:11:35 1997  Thorsten Kukuk (kukuk@vt.uni-paderborn.de)
+
+	* clnt_udp.c (clntudp_call): don't decode xargs, if
+	  xargs == NULL.
+
+Sun Aug  3 05:25:00 1997  Ulrich Drepper (drepper@cygnus.com)
+
+	* libio/printf_fp.c (__printf_fp): Round number to even
+	according to IEEE 754-1985 4.1.
+
+Thu Jul 31 12:57:14 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* Makefile (clean.include): fix a typo.
+
+Thu Jul 31 10:34:55 1997  "Tomer Verona" <t_tverona@hns.com>
+
+	* inet/rcmd.c (_validuser): Support "+" entries for host and
+	user.
+
 Sun Jul 20 12:06:57 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.36 is released.

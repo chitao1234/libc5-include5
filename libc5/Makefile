@@ -61,7 +61,7 @@ include:
 install.include:
 	$(MAKE) -C $(INCLUDE_DIR) install
 
-install.clean:
+clean.include:
 	$(MAKE) -C $(INCLUDE_DIR) clean
 
 lib:
