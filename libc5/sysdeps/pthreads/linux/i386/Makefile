@@ -13,7 +13,7 @@ include $(TOPDIR)/Makerules
 
 INC_CFLAGS= -I$(TOPDIR)/sysdeps/linux/$(TARGET_ARCH) -I$(TOPDIR)
 BASE_CFLAGS:= $(BASE_CFLAGS) -DTARGET_MACHINE=\"$(TARGET_MACHINE)\" \
-	-DPTHREADS_SYSCALL
+	-DPTHREAD_KERNEL
 
 override STATIC_LIB=$(STATIC_DIR)/libpthread.a
 override SHARED_LIB=$(SHARED_DIR)/libpthread.a
@@ -22,7 +22,7 @@ override SHARED_LIB=$(SHARED_DIR)/libpthread.a
 DIRS:=
 
 # libpthreads
-SRC1S=	__select.c sigsuspend.c __sigact.c readdir.c libc_exit.c
+SRC1S=	__select.c sigsuspend.c __sigact.c libc_exit.c
 
 # We get them from LINUX_SYSCALL_DIR
 VPATH=../../../linux/i386

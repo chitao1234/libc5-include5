@@ -10,9 +10,7 @@
 static struct timeval TIMEOUT = { 25, 0 };
 
 void *
-ypproc_null_2(argp, clnt)
-	void *argp;
-	CLIENT *clnt;
+ypproc_null_2(void *argp, CLIENT *clnt)
 {
 	static char res;
 
@@ -25,9 +23,7 @@ ypproc_null_2(argp, clnt)
 
 
 bool_t *
-ypproc_domain_2(argp, clnt)
-	domainname *argp;
-	CLIENT *clnt;
+ypproc_domain_2(domainname argp, CLIENT *clnt)
 {
 	static bool_t res;
 
@@ -40,9 +36,7 @@ ypproc_domain_2(argp, clnt)
 
 
 bool_t *
-ypproc_domain_nonack_2(argp, clnt)
-	domainname *argp;
-	CLIENT *clnt;
+ypproc_domain_nonack_2(domainname argp, CLIENT *clnt)
 {
 	static bool_t res;
 
@@ -55,9 +49,7 @@ ypproc_domain_nonack_2(argp, clnt)
 
 
 ypresp_val *
-ypproc_match_2(argp, clnt)
-	ypreq_key *argp;
-	CLIENT *clnt;
+ypproc_match_2(ypreq_key *argp, CLIENT *clnt)
 {
 	static ypresp_val res;
 
@@ -70,9 +62,7 @@ ypproc_match_2(argp, clnt)
 
 
 ypresp_key_val *
-ypproc_first_2(argp, clnt)
-	ypreq_key *argp;
-	CLIENT *clnt;
+ypproc_first_2(ypreq_key *argp, CLIENT *clnt)
 {
 	static ypresp_key_val res;
 
@@ -87,9 +77,7 @@ ypproc_first_2(argp, clnt)
 
 
 ypresp_key_val *
-ypproc_next_2(argp, clnt)
-	ypreq_key *argp;
-	CLIENT *clnt;
+ypproc_next_2(ypreq_key *argp, CLIENT *clnt)
 {
 	static ypresp_key_val res;
 
@@ -102,9 +90,7 @@ ypproc_next_2(argp, clnt)
 
 
 ypresp_xfr *
-ypproc_xfr_2(argp, clnt)
-	ypreq_xfr *argp;
-	CLIENT *clnt;
+ypproc_xfr_2(ypreq_xfr *argp, CLIENT *clnt)
 {
 	static ypresp_xfr res;
 
@@ -117,9 +103,7 @@ ypproc_xfr_2(argp, clnt)
 
 
 void *
-ypproc_clear_2(argp, clnt)
-	void *argp;
-	CLIENT *clnt;
+ypproc_clear_2(void *argp, CLIENT *clnt)
 {
 	static char res;
 
@@ -132,9 +116,7 @@ ypproc_clear_2(argp, clnt)
 
 
 ypresp_master *
-ypproc_master_2(argp, clnt)
-	ypreq_nokey *argp;
-	CLIENT *clnt;
+ypproc_master_2(ypreq_nokey *argp, CLIENT *clnt)
 {
 	static ypresp_master res;
 
@@ -147,9 +129,7 @@ ypproc_master_2(argp, clnt)
 
 
 ypresp_order *
-ypproc_order_2(argp, clnt)
-	ypreq_nokey *argp;
-	CLIENT *clnt;
+ypproc_order_2(ypreq_nokey *argp, CLIENT *clnt)
 {
 	static ypresp_order res;
 
@@ -162,9 +142,7 @@ ypproc_order_2(argp, clnt)
 
 
 ypresp_maplist *
-ypproc_maplist_2(argp, clnt)
-	domainname *argp;
-	CLIENT *clnt;
+ypproc_maplist_2(domainname argp, CLIENT *clnt)
 {
 	static ypresp_maplist res;
 
@@ -177,9 +155,7 @@ ypproc_maplist_2(argp, clnt)
 
 
 void *
-yppushproc_null_1(argp, clnt)
-	void *argp;
-	CLIENT *clnt;
+yppushproc_null_1(void *argp, CLIENT *clnt)
 {
 	static char res;
 
@@ -192,9 +168,7 @@ yppushproc_null_1(argp, clnt)
 
 
 yppushresp_xfr *
-yppushproc_xfrresp_1(argp, clnt)
-	void *argp;
-	CLIENT *clnt;
+yppushproc_xfrresp_1(void *argp, CLIENT *clnt)
 {
 	static yppushresp_xfr res;
 
@@ -207,9 +181,7 @@ yppushproc_xfrresp_1(argp, clnt)
 
 
 void *
-ypbindproc_null_2(argp, clnt)
-	void *argp;
-	CLIENT *clnt;
+ypbindproc_null_2(void *argp, CLIENT *clnt)
 {
 	static char res;
 
@@ -222,9 +194,7 @@ ypbindproc_null_2(argp, clnt)
 
 
 ypbind_resp *
-ypbindproc_domain_2(argp, clnt)
-	domainname *argp;
-	CLIENT *clnt;
+ypbindproc_domain_2(domainname argp, CLIENT *clnt)
 {
 	static ypbind_resp res;
 
@@ -237,9 +207,7 @@ ypbindproc_domain_2(argp, clnt)
 
 
 void *
-ypbindproc_setdom_2(argp, clnt)
-	ypbind_setdom *argp;
-	CLIENT *clnt;
+ypbindproc_setdom_2(ypbind_setdom *argp, CLIENT *clnt)
 {
 	static char res;
 

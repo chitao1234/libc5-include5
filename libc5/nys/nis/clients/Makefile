@@ -22,6 +22,8 @@
 #
 all: ../bin/nisinfo ../bin/niscat ../bin/nistest
 
+ifneq ($(NYS),true)
+
 ../bin/nisinfo: nis_info.o ../lib/libnis.a
 	$(CC) -o ../bin/nisinfo nis_info.o $(LIBS)
 	
@@ -30,6 +32,19 @@ all: ../bin/nisinfo ../bin/niscat ../bin/nistest
 
 ../bin/nistest: nis_test.o ../lib/libnis.a
 	$(CC) -o ../bin/nistest nis_test.o $(LIBS)
+
+else
+
+../bin/nisinfo: nis_info.o
+	$(CC) -o $@ $^
+
+../bin/niscat: nis_cat.o
+	$(CC) -o $@ $^
+
+../bin/nistest: nis_test.o
+	$(CC) -o $@ $^
+
+endif
 
 clean:
 	rm -f core *.o *~ \#*

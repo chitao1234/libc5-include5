@@ -5,7 +5,7 @@
 extern void ___sig_restore();
 extern void ___masksig_restore();
 
-#ifdef PTHREADS_SYSCALL
+#ifdef PTHREAD_KERNEL
 
 #pragma weak machdep_sys_sigaction = __machdep_sys_sigaction
 
@@ -33,7 +33,7 @@ __machdep_sys_sigaction(int sig,struct sigaction * new, struct sigaction * old)
 	return sig;
 }
 
-#else /* PTHREADS_SYSCALL */
+#else /* PTHREAD_KERNEL */
 
 #ifdef _POSIX_THREADS
 #pragma weak __sigaction
@@ -71,4 +71,4 @@ __sigaction(int sig,struct sigaction * new, struct sigaction * old)
 weak_alias (__sigaction, sigaction);
 #endif
 
-#endif /* PTHREADS_SYSCALL */
+#endif /* PTHREAD_KERNEL */

@@ -1,7 +1,7 @@
 #include <syscall.h>
 #include <sys/signal.h>
 
-#ifdef PTHREADS_SYSCALL
+#ifdef PTHREAD_KERNEL
 
 #pragma weak machdep_sys_sigsuspend = __machdep_sys_sigsuspend
 
@@ -25,7 +25,7 @@ __machdep_sys_sigsuspend (const sigset_t *sigmask)
 	return res;
 }
 
-#else /* PTHREADS_SYSCALL */
+#else /* PTHREAD_KERNEL */
 
 #ifdef _POSIX_THREADS
 #pragma weak sigsuspend
@@ -54,4 +54,4 @@ sigsuspend(const sigset_t *sigmask)
 	return -1;
 }
 
-#endif /* PTHREADS_SYSCALL */
+#endif /* PTHREAD_KERNEL */

@@ -13,6 +13,7 @@ NYS_DIR_SUFFIX=-nys
 endif
 
 # Use the same version numbering as the jumptable a.out libraries.
+BUILD_ELFLIBS=libc libm libtermcap libcurses libgdbm libdb libpthread
 ELFLIBS=libc libm libtermcap libcurses libgdbm libdb
 
 CRTBEGIN=$(ELF_SHARED_DIR)/crtbeginS.o
@@ -26,7 +27,7 @@ lib::
 	  ($(MAKE) -C crt crt);
 
 lib::
-	for l in $(ELFLIBS); do \
+	for l in $(BUILD_ELFLIBS); do \
 	  JUMP_PARAMS=$$l/jump.params; \
 	  SHLIB_VERSION=`awk -F= ' { if ($$1 == "Version")  print $$2 }' $$JUMP_PARAMS`; \
 	  MAJOR_VERSION=`echo $$SHLIB_VERSION | sed 's/\.[0-9]*\.[0-9]*//'`; \

@@ -166,7 +166,7 @@ clean::
 #	$(MAKE) subdir TARGET=clean
 
 #.depend: $(SRCS)
-depend:: .depend
+depend::
 	$(CC) $(CFLAGS) -M $(SRCS) | \
 		sed -e 's,^[ 	]*\(.*\.o\)[ 	]*:,$(STATIC_DIR)/$(SUBDIR)/\1 $(SHARED_DIR)/$(SUBDIR)/\1 $(SHARED_LITE_DIR)/$(SUBDIR)/\1 $(DEBUG_DIR)/$(SUBDIR)/\1 $(PROFILE_DIR)/$(SUBDIR)/\1 $(ELF_STATIC_DIR)/$(SUBDIR)/\1 $(ELF_SHARED_DIR)/$(SUBDIR)/\1 $(ELF_DEBUG_DIR)/$(SUBDIR)/\1 $(ELF_PROFILE_DIR)/$(SUBDIR)/\1 $(CHECKER_DIR)/$(SUBDIR)/\1 $(REENTRENT_DIR)/$(SUBDIR)/\1:,' > .depend
 #	$(MAKE) subdir TARGET=depend

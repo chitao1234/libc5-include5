@@ -13,6 +13,9 @@
 #include <stdlib.h>
 #include "malloc.h"
 
+#include <libc-lock.h>
+__libc_lock_define (extern, __libc_malloc_lock);
+
 /* Return memory to the heap. */
 void
 _free_internal (void *ptr)
@@ -142,6 +145,8 @@ free(void *ptr)
   if (ptr == NULL)
     return;
 	 
+  __libc_lock_lock(__libc_malloc_lock);
+
   for (l = _aligned_blocks; l != NULL; l = l->next)
   {
     if (l->aligned == ptr)
@@ -153,6 +158,8 @@ free(void *ptr)
   }
 
   _free_internal (ptr);
+
+  __libc_lock_unlock(__libc_malloc_lock);
 }
 
 #include <gnu-stabs.h>

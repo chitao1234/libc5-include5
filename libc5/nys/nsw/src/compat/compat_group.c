@@ -37,7 +37,7 @@ Cambridge, MA 02139, USA.  */
 #include <rpcsvc/ypclnt.h>
 
 extern ssize_t __getline(char **, size_t *, FILE *);
-extern int __yp_check(void);
+extern int __yp_check(char **);
 
 static FILE * __grpopen(void);
 static void * __grpalloc(void);
@@ -423,7 +423,7 @@ __nis_getgrent(int first, void *info)
   int outkeylen, outvallen, status;
   struct group *grptr;
   
-  if (1 == __yp_check())
+  if (1 == __yp_check(NULL))
     {
       if (NULL == nisdomain)
         yp_get_default_domain(&nisdomain);
@@ -473,7 +473,7 @@ __nis_getgrgid(gid_t gid, void *info)
   int status, outkeylen ;
   struct group *gptr = NULL;
   
-  if (1 == __yp_check())
+  if (1 == __yp_check(NULL))
     {
       char gidbuf[20] ;
       if (NULL == nisdomain)
@@ -500,7 +500,7 @@ __nis_getgrnam(const char *name, char **more_members, void *info)
   struct group *gptr = NULL;
   int i;
     
-  if (1 == __yp_check())
+  if (1 == __yp_check(NULL))
     {
       if (NULL == nisdomain)
         yp_get_default_domain(&nisdomain);

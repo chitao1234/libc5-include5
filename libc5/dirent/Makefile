@@ -11,8 +11,7 @@ INC_CFLAGS= -I.
 
 DIRS:=
 
-SRCS = alphasort.c closedir.c opendir.c rewinddir.c scandir.c \
-	seekdir.c telldir.c
+SRCS = alphasort.c  scandir.c
 ASMS= $(SRCS:.c=.s)
 OBJS= $(SRCS:.c=.o)
 ALIASES=

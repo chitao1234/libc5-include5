@@ -5,7 +5,7 @@
 static inline
 _syscall3(int,prev_mknod,const char *,path, mode_t, mode, dev_t, dev)
 
-#ifdef PTHREADS_SYSCALL
+#ifdef PTHREAD_KERNEL
 
 int
 __machdep_sys__xmknod (int version, const char * path, mode_t mode,

@@ -23,6 +23,8 @@
 
 all:	../bin/ypmatch ../bin/ypcat ../bin/domainname
 
+ifneq ($(NYS),true)
+
 ../bin/ypmatch:	ypmatch.o ../lib/libyp.a
 	$(CC) $(CFLAGS) -o ../bin/ypmatch ypmatch.o $(LIBS)
 
@@ -32,6 +34,18 @@ all:	../bin/ypmatch ../bin/ypcat ../bin/domainname
 ../bin/domainname: domainname.o
 	$(CC) $(CFLAGS) -o ../bin/domainname domainname.o
 
+else
+
+../bin/ypmatch:	ypmatch.o
+	$(CC) $(CFLAGS) -o $@ $^
+
+../bin/ypcat:	ypcat.o
+	$(CC) $(CFLAGS) -o $@ $^
+
+../bin/domainname:	domainname.o
+	$(CC) $(CFLAGS) -o $@ $^
+
+endif
 
 clean:
 	-rm -f *.o core *~ \#*

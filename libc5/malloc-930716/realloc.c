@@ -14,6 +14,9 @@
 #include <string.h>
 #include "malloc.h"
 
+#include <libc-lock.h>
+__libc_lock_define (extern, __libc_malloc_lock);
+
 #define MIN(A, B) ((A) < (B) ? (A) : (B))
 
 /* Resize the given region to the new size, returning a pointer
@@ -35,6 +38,8 @@ realloc(void *ptr, size_t size)
 	return malloc(0);
     }
 
+    __libc_lock_lock(__libc_malloc_lock);
+
     block = BLOCK(ptr);
 
     switch (type = _heapinfo[block].busy.type) {
@@ -50,6 +55,7 @@ realloc(void *ptr, size_t size)
 #endif
 
 	    }
+	    __libc_lock_unlock(__libc_malloc_lock);
 	    return result;
 	}
 
@@ -68,10 +74,14 @@ realloc(void *ptr, size_t size)
 #else
 	    _free_internal(ADDRESS(block + blocks));
 #endif
+	    __libc_lock_unlock(__libc_malloc_lock);
 	    return ptr;
 	} else if (blocks == _heapinfo[block].busy.info.size)
+	{
 	    /* No size change necessary. */
+	    __libc_lock_unlock(__libc_malloc_lock);
 	    return ptr;
+	}
 	else {
 	    /* Won't fit, so allocate a new region that will.  Free
 	       the old region first in case there is sufficient adjacent
@@ -106,6 +116,7 @@ realloc(void *ptr, size_t size)
 	    }
 	    if (ptr != result)
 		memmove(result, ptr, blocks * BLOCKSIZE);
+	    __libc_lock_unlock(__libc_malloc_lock);
 	    return result;
 	}
 	break;
@@ -114,16 +125,23 @@ realloc(void *ptr, size_t size)
 	/* Old size is a fragment; type is logarithm to base two of
 	   the fragment size. */
 	if ((size > 1 << (type - 1)) && (size <= 1 << type))
+	{
 	    /* New size is the same kind of fragment. */
+	    __libc_lock_unlock(__libc_malloc_lock);
 	    return ptr;
+	}
 	else {
 	    /* New size is different; allocate a new space, and copy
 	       the lesser of the new size and the old. */
 	    result = malloc(size);
 	    if (!result)
+	    {
+		__libc_lock_unlock(__libc_malloc_lock);
 		return NULL;
+	    }
 	    memcpy(result, ptr, MIN(size, 1 << type));
 	    free(ptr);
+	    __libc_lock_unlock(__libc_malloc_lock);
 	    return result;
 	}
 	break;

@@ -140,7 +140,7 @@ _start:
 
 #endif
 
-#if 0
+#if 1
 /*
  *	This is important, and was missing from the new version...
  */

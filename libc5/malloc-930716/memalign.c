@@ -21,6 +21,9 @@ Cambridge, MA 02139, USA.  */
 #include <malloc.h>
 #endif
 
+#include <libc-lock.h>
+__libc_lock_define (extern, __libc_malloc_lock);
+
 __ptr_t
 memalign (alignment, size)
      size_t alignment;
@@ -39,6 +42,9 @@ memalign (alignment, size)
   if (adj != 0)
     {
       struct alignlist *l;
+
+      __libc_lock_lock(__libc_malloc_lock);
+
       for (l = _aligned_blocks; l != NULL; l = l->next)
 	if (l->aligned == NULL)
 	  /* This slot is free.  Use it.  */
@@ -53,6 +59,7 @@ memalign (alignment, size)
 #else
 	      _free_internal (result);
 #endif
+	      __libc_lock_unlock(__libc_malloc_lock);
 	      return NULL;
 	    }
 	  l->next = _aligned_blocks;
@@ -60,6 +67,7 @@ memalign (alignment, size)
 	}
       l->exact = result;
       result = l->aligned = (char *) result + alignment - adj;
+      __libc_lock_unlock(__libc_malloc_lock);
     }
 
   return result;

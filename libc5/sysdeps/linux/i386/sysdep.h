@@ -55,7 +55,7 @@ Cambridge, MA 02139, USA.  */
 #define LL(X) X##:
 #endif
 
-#ifdef PTHREADS_SYSCALL
+#ifdef PTHREAD_KERNEL
 
 #if defined(__PIC__) || defined (__pic__)
 #define	PSEUDO(name, syscall_name, args)				      \
@@ -94,7 +94,7 @@ Cambridge, MA 02139, USA.  */
  
 #endif
 
-#else /* PTHREADS_SYSCALL */
+#else /* PTHREAD_KERNEL */
 
 #define ERRNO_LOCATION SYMBOL_NAME(__errno_location)
 
@@ -155,7 +155,7 @@ Cambridge, MA 02139, USA.  */
  
 #endif
 
-#endif /* PTHREADS_SYSCALL */
+#endif /* PTHREAD_KERNEL */
 
 /* Linux takes system call arguments in registers:
 	0: %eax	This is the system call number.

@@ -5,7 +5,7 @@
 static inline
 _syscall2(int,prev_ustat,dev_t,dev, struct ustat *,ustatbuf)
 
-#ifdef PTHREADS_SYSCALL
+#ifdef PTHREAD_KERNEL
 
 int
 __machdep_sys__xustat(int version, dev_t dev, struct ustat * ustatbuf)

@@ -25,6 +25,9 @@ Cambridge, MA 02139, USA.
 #include <malloc.h>
 #endif
 
+#include <libc-lock.h>
+__libc_lock_define (extern, __libc_malloc_lock);
+
 /* How to really get more memory.  */
 __ptr_t (*__morecore) __P ((ptrdiff_t __size))
 	= __default_morecore_init;
@@ -161,13 +164,21 @@ malloc (size)
     return NULL;
 #endif
 
+  __libc_lock_lock(__libc_malloc_lock);
 
   if (__malloc_hook != NULL)
-    return (*__malloc_hook) (size);
+  {
+    result = (*__malloc_hook) (size);
+    __libc_lock_unlock(__libc_malloc_lock);
+    return result;
+  }
 
   if (!__malloc_initialized)
     if (!initialize ())
+    {
+      __libc_lock_unlock(__libc_malloc_lock);
       return NULL;
+    }
 
   if (size < sizeof (struct list))
       size = sizeof (struct list);
@@ -212,7 +223,10 @@ malloc (size)
 	     and break it into fragments, returning the first.  */
 	  result = malloc (BLOCKSIZE);
 	  if (result == NULL)
+	  {
+ 	    __libc_lock_unlock(__libc_malloc_lock);
 	    return NULL;
+	  }
 #if 1	/* Adapted from Mike */
 	  ++_fragblocks[log];
 #endif
@@ -275,12 +289,16 @@ malloc (size)
 		}
 	      result = morecore (blocks * BLOCKSIZE);
 	      if (result == NULL)
+	      {
+		__libc_lock_unlock(__libc_malloc_lock);
 		return NULL;
+	      }
 	      block = BLOCK (result);
 	      _heapinfo[block].busy.type = 0;
 	      _heapinfo[block].busy.info.size = blocks;
 	      ++_chunks_used;
 	      _bytes_used += blocks * BLOCKSIZE;
+	      __libc_lock_unlock(__libc_malloc_lock);
 	      return result;
 	    }
 	}
@@ -320,5 +338,6 @@ malloc (size)
       _bytes_free -= blocks * BLOCKSIZE;
     }
 
+  __libc_lock_unlock(__libc_malloc_lock);
   return result;
 }

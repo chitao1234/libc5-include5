@@ -25,6 +25,9 @@ Cambridge, MA 02139, USA.
 #include <malloc.h>
 #endif
 
+#include <libc-lock.h>
+__libc_lock_define (extern, __libc_malloc_lock);
+
 /* Debugging hook for free.  */
 void (*__free_hook) __P ((__ptr_t __ptr));
 
@@ -203,6 +206,8 @@ free (ptr)
   if (ptr == NULL)
     return;
 
+  __libc_lock_lock (__libc_malloc_lock);
+
   for (l = _aligned_blocks; l != NULL; l = l->next)
     if (l->aligned == ptr)
       {
@@ -215,4 +220,6 @@ free (ptr)
     (*__free_hook) (ptr);
   else
     _free_internal (ptr);
+
+  __libc_lock_unlock (__libc_malloc_lock);
 }

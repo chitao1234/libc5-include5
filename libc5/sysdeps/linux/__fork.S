@@ -25,7 +25,7 @@ SYSCALL__ (fork, 0)
 
 #ifdef _POSIX_THREADS
 
-#ifdef PTHREADS_SYSCALL
+#ifdef PTHREAD_KERNEL
 
 .globl __machdep_sys_vfork
 __machdep_sys_vfork=__machdep_sys_fork

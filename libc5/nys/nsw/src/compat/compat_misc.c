@@ -35,7 +35,7 @@
 #include <rpcsvc/yp_prot.h>
 
 extern int
-__yp_check (void)
+__yp_check (char **dom)
 {
   static char *__yp_domain = NULL;
   
@@ -45,6 +45,14 @@ __yp_check (void)
   if ('\0' == __yp_domain[0])
     if (yp_get_default_domain (&__yp_domain))
       return 0;
+#ifdef __linux__
+  /* If you didn't specify the domain name while building the Linux
+   * kernel, your domain name will be set to "(none)".
+   */
+    else
+      if (strcmp(__yp_domain,"(none)") == 0)
+	return 0;
+#endif
   
   if (yp_bind (__yp_domain) == 0)
     return 1;

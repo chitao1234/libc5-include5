@@ -14,6 +14,9 @@
 #include <string.h>
 #include "malloc.h"
 
+#include <libc-lock.h>
+__libc_lock_define (extern, __libc_malloc_lock);
+
 /* How to really get more memory. */
 void *(*__morecore)(long) = __default_morecore_init;
 
@@ -124,14 +127,19 @@ malloc(size_t size)
     int log, block, blocks, i, lastblocks, start;
     struct list *next;
 
-    if (!initialized && !initialize())
-	return NULL;
-
     /* Some programs will call malloc (0). We let them pass. */
 #if 0
     if (size == 0)
 	return NULL;
 #endif
+
+    __libc_lock_lock(__libc_malloc_lock);
+ 
+    if (!initialized && !initialize())
+    {
+        __libc_lock_unlock(__libc_malloc_lock);
+	return NULL;
+    }
 
     if (size < sizeof (struct list))
 	size = sizeof (struct list);
@@ -164,7 +172,10 @@ malloc(size_t size)
 	       and break it into fragments, returning the first. */
 	    result = malloc(BLOCKSIZE);
 	    if (!result)
+	    {
+		__libc_lock_unlock(__libc_malloc_lock);
 		return NULL;
+	    }
 	    ++_fragblocks[log];
 
 	    /* Link all fragments but the first into the free list. */
@@ -214,10 +225,14 @@ malloc(size_t size)
 		}
 		result = morecore(blocks * BLOCKSIZE);
 		if (!result)
+		{
+		    __libc_lock_unlock(__libc_malloc_lock);
 		    return NULL;
+		}
 		block = BLOCK(result);
 		_heapinfo[block].busy.type = 0;
 		_heapinfo[block].busy.info.size = blocks;
+		__libc_lock_unlock(__libc_malloc_lock);
 		return result;
 	    }
 	}
@@ -250,5 +265,6 @@ malloc(size_t size)
 	_heapinfo[block].busy.info.size = blocks;
     }
 
+    __libc_lock_unlock(__libc_malloc_lock);
     return result;
 }

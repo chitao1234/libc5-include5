@@ -1,39 +1,45 @@
-#include <dirent.h>
 #include <errno.h>
 #include <sys/syscall.h>
+#include "../dirstream.h"
 
-#ifdef PTHREADS_SYSCALL
-
-#else /* PTHREADS_SYSCALL */
-
-#ifdef _POSIX_THREADS
-#pragma weak readdir
-#endif
+#define NAME_OFFSET(de) ((int) ((de)->d_name - (char *) (de)))
+#define ROUND_UP(x) (((x)+3) & ~3)
 
 /*
- * readdir fills up the buffer with the readdir system call. it also
- * gives a third parameter (currently ignored, but should be 1) that
- * can with a future kernel be enhanced to be the number of entries
- * to be gotten.
+ * readdir fills up the buffer with the readdir system call. 
  *
- * Right now the readdir system call return the number of characters
- * in the name - in the future it will probably return the number of
- * entries gotten. No matter - right now we just check for positive:
- * that will always work (as we know that it cannot be bigger than 1
- * in the future: we just asked for one entry).
+ * The old-style kernel readdir interface accepted, but ignored, a
+ * third parameter which was set to one by the library and which was
+ * reserved to allow future libraries to read more than one dirent at
+ * a time.  The return value in this case was simply the length of the
+ * name of the dirent returned.
+ *
+ * Right now the readdir system call accepts a buffer size as its
+ * third argument, and returns the number of bytes written into this
+ * buffer.  The dirents returned are of variable length, and the
+ * d_reclen member gives the length, in bytes, of each entry in the
+ * buffer.  Currently only the ext2fs filesystem ever returns more
+ * than one dirent, but all filesystems return the number of bytes
+ * written.
+ *
+ * For compatibility with older kernels, the library must still accept
+ * return values less than the length of a dirent.
  */
 struct dirent *readdir(DIR * dir)
 {
   int result;
-  int count = NUMENT;
+  int count;
+  struct dirent *de;
+  char *p;
 
   if (!dir) {
     errno = EBADF;
     return NULL; 
   }
 
-  if (dir->dd_size <= dir->dd_loc) {
-    /* read count of directory entries. For now it should be one. */
+repeat:
+  if (dir->dd_max == 1 || dir->dd_size <= dir->dd_nextloc) {
+  	count = dir->dd_max;
 #if defined(__PIC__) || defined (__pic__)
 	__asm__ volatile ("pushl %%ebx\n\t"
 			  "movl %%esi,%%ebx\n\t"
@@ -54,22 +60,36 @@ struct dirent *readdir(DIR * dir)
       return NULL;
     }
 
-    /*
-     * Right now the readdir system call return the number of
-     * characters in the name - in the future it will probably return
-     * the number of entries gotten. No matter - right now we just
-     * check for positive:
-     */
-#if 0
+    if (result > dir->dd_max) {
+	/* This should never happen on modern multi-dirent kernels.
+           If it does occur, resort to old-style one-at-a-time dirent
+           access, and assume the kernel has returned only one dirent
+           this time. */
+	result = 1;
+	dir->dd_max = 1;
+    }
     dir->dd_size = result;
-#else
-    dir->dd_size = 1;
-#endif
-
-    dir->dd_loc = 0;
+    dir->dd_nextloc = 0;
   }
 
-  return &(dir->dd_buf [(dir->dd_loc)++]);
-}
+  de = (struct dirent *) (((char *)dir->dd_buf) + dir->dd_nextloc);
 
-#endif /* PTHREADS_SYSCALL */
+  /* Do some sanity checks to getting confused by old kernels */
+  p = (char *) de;
+  p += de->d_off;
+  if (dir->dd_max > 1 && 
+      (p > (((char *) dir->dd_buf) + dir->dd_size) ||
+       de->d_reclen < 1 ||
+       de->d_off < (NAME_OFFSET(de) + de->d_reclen))) {
+    /* If the kernel doesn't appear to adhere to modern readdir()
+       semantics, only rely on it to return one dirent at a time. */
+    dir->dd_max = 1;
+    dir->dd_size = 0;
+    if (dir->dd_nextloc) {
+      goto repeat;
+    }
+  }
+
+  dir->dd_nextloc += de->d_off;
+  return de;
+}

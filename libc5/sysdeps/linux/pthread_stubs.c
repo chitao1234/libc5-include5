@@ -1,3 +1,5 @@
+#include <libc-lock.h>
+
 #pragma weak pthread_mutex_lock = __pthread_success
 #pragma weak pthread_mutex_unlock =__pthread_success
 #pragma weak pthread_cond_wait = __pthread_success
@@ -26,3 +28,6 @@ __pthread_void ()
 
 /* It should never be changed. */
 const int __pthreaded = 0;
+
+/* malloc lock. */
+__libc_lock_define_initialized(, __libc_malloc_lock);

@@ -43,7 +43,7 @@ bool_t xdr_ypxfrstat(XDR *, ypxfrstat*);
 
 
 typedef char *domainname;
-bool_t xdr_domainname(XDR *, domainname*);
+bool_t xdr_domainname(XDR *, char *);
 
 
 typedef char *mapname;
@@ -246,9 +246,9 @@ bool_t xdr_ypbind_setdom(XDR *, ypbind_setdom*);
 #define YPPROC_NULL ((u_long)0)
 extern void *ypproc_null_2(void *, CLIENT *);
 #define YPPROC_DOMAIN ((u_long)1)
-extern bool_t *ypproc_domain_2(domainname *, CLIENT *);
+extern bool_t *ypproc_domain_2(domainname, CLIENT *);
 #define YPPROC_DOMAIN_NONACK ((u_long)2)
-extern bool_t *ypproc_domain_nonack_2(domainname *, CLIENT *);
+extern bool_t *ypproc_domain_nonack_2(domainname, CLIENT *);
 #define YPPROC_MATCH ((u_long)3)
 extern ypresp_val *ypproc_match_2(ypreq_key *, CLIENT *);
 #define YPPROC_FIRST ((u_long)4)
@@ -266,7 +266,7 @@ extern ypresp_master *ypproc_master_2(ypreq_nokey *, CLIENT *);
 #define YPPROC_ORDER ((u_long)10)
 extern ypresp_order *ypproc_order_2(ypreq_nokey *, CLIENT *);
 #define YPPROC_MAPLIST ((u_long)11)
-extern ypresp_maplist *ypproc_maplist_2(domainname *, CLIENT *);
+extern ypresp_maplist *ypproc_maplist_2(domainname, CLIENT *);
 
 
 #define YPPUSH_XFRRESPPROG ((u_long)0x40000000)
@@ -282,7 +282,7 @@ extern yppushresp_xfr *yppushproc_xfrresp_1(void *, CLIENT *);
 #define YPBINDPROC_NULL ((u_long)0)
 extern void *ypbindproc_null_2(void *, CLIENT *);
 #define YPBINDPROC_DOMAIN ((u_long)1)
-extern ypbind_resp *ypbindproc_domain_2(domainname *, CLIENT *);
+extern ypbind_resp *ypbindproc_domain_2(domainname, CLIENT *);
 #define YPBINDPROC_SETDOM ((u_long)2)
 extern void *ypbindproc_setdom_2(ypbind_setdom *, CLIENT *);
 

@@ -399,8 +399,7 @@ DEFUN(_IO_file_seekoff, (fp, offset, dir, mode),
   _IO_off_t delta, new_offset;
   long count;
 
-  /* If we are asked for dir == _IO_seek_set, we should honor it. */
-  if (dir != _IO_seek_set && mode == 0)
+  if (mode == 0)
     dir = _IO_seek_cur, offset = 0; /* Don't move any pointers. */
 
   /* Flush unwritten characters.

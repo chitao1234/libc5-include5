@@ -2,7 +2,7 @@
 #include <sys/syscall.h>
 #include <sys/time.h>
 
-#ifdef PTHREADS_SYSCALL
+#ifdef PTHREAD_KERNEL
 
 #pragma weak machdep_sys_select = __machdep_sys_select
 
@@ -26,7 +26,7 @@ __machdep_sys_select(int nd, fd_set * in, fd_set * out, fd_set * ex,
 	return (int) __res;
 }
 
-#else /* PTHREADS_SYSCALL */
+#else /* PTHREAD_KERNEL */
 
 #ifdef _POSIX_THREADS
 #pragma weak __select
@@ -60,4 +60,4 @@ __select(int nd, fd_set * in, fd_set * out, fd_set * ex,
 weak_alias (__select, select);
 #endif
 
-#endif /* PTHREADS_SYSCALL */
+#endif /* PTHREAD_KERNEL */

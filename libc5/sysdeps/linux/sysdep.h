@@ -25,7 +25,7 @@ Cambridge, MA 02139, USA.  */
 
 #ifdef _POSIX_THREADS
 
-#ifdef PTHREADS_SYSCALL
+#ifdef PTHREAD_KERNEL
 
 /* Use the regular ELF conventions about underscores, and provide the
    weak symbol, as required */
@@ -43,47 +43,47 @@ Cambridge, MA 02139, USA.  */
 .type machdep_sys_##name,@function; \
 .L__machdep_sys_##name##end: .size __machdep_sys_##name,.L__machdep_sys_##name##end - __machdep_sys_##name
 
-#else /* PTHREADS_SYSCALL */
+#else /* PTHREAD_KERNEL */
 
 /* Use the regular ELF conventions about underscores, and provide the
    weak symbol, as required */
-#define	SYSCALL__(name,args)	PSEUDO (__syscall_##name, name, args) \
+#define	SYSCALL__(name,args)	PSEUDO (__libc_##name, name, args) \
 .weak __##name; \
 .weak name;  \
-  __##name = __syscall_##name; \
-  name = __syscall_##name; \
-.type __syscall_##name,@function; \
+  __##name = __libc_##name; \
+  name = __libc_##name; \
+.type __libc_##name,@function; \
 .type name,@function; \
 .type __##name,@function; \
-.L__syscall_##name##end: .size __syscall_##name,.L__syscall_##name##end - __syscall_##name
+.L__libc_##name##end: .size __libc_##name,.L__libc_##name##end - __libc_##name
 
-#define	SYSCALL(name,args)	PSEUDO (__syscall_##name, name, args) \
+#define	SYSCALL(name,args)	PSEUDO (__libc_##name, name, args) \
 .weak name; \
-  name = __syscall_##name; \
-.type __syscall_##name,@function; \
+  name = __libc_##name; \
+.type __libc_##name,@function; \
 .type name,@function; \
-.L__syscall_##name##end: .size __syscall_##name,.L__syscall_##name##end - __syscall_##name
+.L__libc_##name##end: .size __libc_##name,.L__libc_##name##end - __libc_##name
 
-#endif /* PTHREADS_SYSCALL */
+#endif /* PTHREAD_KERNEL */
 
 #else /* _POSIX_THREADS */
 
 /* Use the regular ELF conventions about underscores, and provide the
    weak symbol, as required */
-#define	SYSCALL__(name,args)	PSEUDO (__syscall_##name, name, args) \
+#define	SYSCALL__(name,args)	PSEUDO (__libc_##name, name, args) \
 .weak name;  \
-  __##name = __syscall_##name; \
-  name = __syscall_##name; \
-.type __syscall_##name,@function; \
+  __##name = __libc_##name; \
+  name = __libc_##name; \
+.type __libc_##name,@function; \
 .type name,@function; \
 .type __##name,@function; \
-.L__syscall_##name##end: .size __syscall_##name,.L__syscall_##name##end - __syscall_##name
+.L__libc_##name##end: .size __libc_##name,.L__libc_##name##end - __libc_##name
 
-#define	SYSCALL(name,args)	PSEUDO (__syscall_##name, name, args) \
-  name = __syscall_##name; \
-.type __syscall_##name,@function; \
+#define	SYSCALL(name,args)	PSEUDO (__libc_##name, name, args) \
+  name = __libc_##name; \
+.type __libc_##name,@function; \
 .type name,@function; \
-.L__syscall_##name##end: .size __syscall_##name,.L__syscall_##name##end - __syscall_##name
+.L__libc_##name##end: .size __libc_##name,.L__libc_##name##end - __libc_##name
 
 #endif /* _POSIX_THREADS */
 

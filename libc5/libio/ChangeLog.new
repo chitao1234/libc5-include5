@@ -1,3 +1,13 @@
+Mon Jun  5 15:03:47 1995  Per Bothner  <bothner@kalessin.cygnus.com>
+
+	* iolibio.h (_IO_rewind):  Add missing flags when calling
+	  _IO_seekoff.
+
+Mon Jun  5 19:30:57 1995  H.J. Lu (hjl@nynexst.com)
+
+	* fileops.c (_IO_file_seekoff): undo the change of
+	  Sun Jun  4 00:25:41 1995 by H.J. Lu (hjl@nynexst.com).
+
 Sun Jun  4 00:25:41 1995  H.J. Lu (hjl@nynexst.com)
 
 	* fileops.c (_IO_file_seekoff): check if any pointers
@@ -32,8 +42,7 @@ Thu Jun  1 20:50:37 1995  H.J. Lu (hjl@fudan)
 	* ioungetc.c:
 	* iovfprintf.c:
 	* iovsprintf.c:
-	* iovsscanf.c: use weak_alias for ELF instead of
-	  elf_alias.
+	* iovsscanf.c: add weak_alias for ELF.
 
 	* cleanup.c: for linux, make _cleanup () an alias of
 	  _IO_flush_all (). Only used by a.out.
@@ -42,9 +51,9 @@ Thu Jun  1 20:50:37 1995  H.J. Lu (hjl@fudan)
 	  stuff for Linux. it is handled in cleanup.c.
 
 	* fileops.c (_IO_file_fopen): don't return NULL if 
-	  errno == ESPIPE if seek failes.
+	  errno == ESPIPE when seek failse.
 	  (_IO_file_attach): seek to the current R/W pointer and don't
-	  return NULL if errno == ESPIPE if seek failes.
+	  return NULL if errno == ESPIPE when seek failse.
 	  (_IO_file_underflow): set the EOF flag if errno from read
 	  is EAGAIN or EWOULDBLOCK.
 

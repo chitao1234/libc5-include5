@@ -1,12 +1,12 @@
 #include <unistd.h>
 #include <sys/syscall.h>
 
-#ifdef PTHREADS_SYSCALL
+#ifdef PTHREAD_KERNEL
 #pragma weak machdep_sys__exit = __machdep_sys__exit
 
 void
 __machdep_sys__exit(int exit_code)
-#else /* PTHREADS_SYSCALL */
+#else /* PTHREAD_KERNEL */
 
 #ifdef _POSIX_THREADS
 #pragma weak _exit
@@ -14,7 +14,7 @@ __machdep_sys__exit(int exit_code)
 
 void
 _exit(int exit_code)
-#endif /* PTHREADS_SYSCALL */
+#endif /* PTHREAD_KERNEL */
 {
 #if defined(__PIC__) || defined(__pic__)
 	__asm__("pushl %%ebx\n\t"

@@ -45,7 +45,7 @@
 #define LL(X) X##:
 #endif
 
-#ifdef PTHREADS_SYSCALL
+#ifdef PTHREAD_KERNEL
 
 #if defined(__PIC__) || defined (__pic__)
 #define	PSEUDO(name, args)						      \
@@ -82,7 +82,7 @@
  
 #endif
 
-#else /* PTHREADS_SYSCALL */
+#else /* PTHREAD_KERNEL */
 
 #define ERRNO_LOCATION SYMBOL_NAME(__errno_location)
 
@@ -141,7 +141,7 @@
  
 #endif
 
-#endif /* PTHREADS_SYSCALL */
+#endif /* PTHREAD_KERNEL */
 
 /* Linux takes system call arguments in registers:
 	0: %eax	This is the system call number.
@@ -181,7 +181,7 @@
 #define POP_4	POP_3 popl %esi;
 #define POP_5	POP_4 popl %edi;
 
-#ifdef PTHREADS_SYSCALL
+#ifdef PTHREAD_KERNEL
 
 PSEUDO(__machdep_syscall, 5)
 	ret
@@ -191,7 +191,7 @@ PSEUDO(__machdep_syscall, 5)
 	.size __machdep_syscall,.L_machdep_syscall_end - __machdep_syscall
 #endif
 
-#else /* PTHREADS_SYSCALL */
+#else /* PTHREAD_KERNEL */
 
 /* No weak syscall?. */
 #undef _POSIX_THREADS
@@ -207,4 +207,4 @@ PSEUDO (syscall, 5)
 	.size syscall,.L_syscall_end - syscall
 #endif
 
-#endif /* PTHREADS_SYSCALL */
+#endif /* PTHREAD_KERNEL */

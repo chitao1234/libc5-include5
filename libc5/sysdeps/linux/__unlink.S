@@ -21,10 +21,6 @@ Cambridge, MA 02139, USA.  */
 SYSCALL__ (unlink, 1)
 	ret
 #ifdef __ELF__
-#ifdef _POSIX_THREADS
-.weak remove
-#else
 .globl remove
-#endif
 remove = __unlink
 #endif

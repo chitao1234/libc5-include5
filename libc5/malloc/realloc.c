@@ -25,6 +25,9 @@ Cambridge, MA 02139, USA.
 #include <malloc.h>
 #endif
 
+#include <libc-lock.h>
+__libc_lock_define (extern, __libc_malloc_lock);
+
 #define min(A, B) ((A) < (B) ? (A) : (B))
 
 /* Debugging hook for realloc.  */
@@ -53,8 +56,14 @@ realloc (ptr, size)
       return malloc (0);
     }
 
+  __libc_lock_lock (__libc_malloc_lock);
+
   if (__realloc_hook != NULL)
-    return (*__realloc_hook) (ptr, size);
+  {
+    result = (*__realloc_hook) (ptr, size);
+    __libc_lock_unlock (__libc_malloc_lock);
+    return result;
+  }
 
   block = BLOCK (ptr);
 
@@ -70,6 +79,7 @@ realloc (ptr, size)
 	    {
 	      memcpy (result, ptr, size);
 	      free (ptr);
+	      __libc_lock_unlock (__libc_malloc_lock);
 	      return result;
 	    }
 	}
@@ -116,6 +126,7 @@ realloc (ptr, size)
 		  (void) malloc (blocks * BLOCKSIZE);
 		  free (previous);
 		}
+	      __libc_lock_unlock (__libc_malloc_lock);
 	      return NULL;
 	    }
 	  if (ptr != result)
@@ -135,12 +146,16 @@ realloc (ptr, size)
 	     and copy the lesser of the new size and the old. */
 	  result = malloc (size);
 	  if (result == NULL)
+	  {
+	    __libc_lock_unlock (__libc_malloc_lock);
 	    return NULL;
+	  }
 	  memcpy (result, ptr, min (size, (size_t) 1 << type));
 	  free (ptr);
 	}
       break;
     }
 
+  __libc_lock_unlock (__libc_malloc_lock);
   return result;
 }
