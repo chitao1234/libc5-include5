@@ -1,3 +1,19 @@
+Fri May 30 07:56:13 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.32 is released.
+
+	* <_G_config.h>: change version to 5.4.32.
+
+	* elf/libc/jump.params: set version to 5.4.32.
+
+	* release.libc: update.
+
+Wed May 28 07:31:49 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* time/strptime.c: use 9999 as the limit for year, instead
+	  of INT_MAX. Yes, we got a year 9999 problem.
+	  Always use 1900 for offset.
+
 Sat May 24 17:13:25 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.31 is released.
