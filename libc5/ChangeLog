@@ -8,6 +8,8 @@ Tue Jan 23 23:49:37 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* stdlib/strtod.c (MPN_VAR): clear the array. 
 
+	* libio/printf-parse.h: put back the CHECKER stuff.
+
 Tue Jan 23 17:59:56 1996  Ulrich Drepper <drepper@myware.rz.uni-karlsruhe.de>
 
 	* <printf.h>:
