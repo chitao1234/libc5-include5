@@ -5,6 +5,11 @@ I was told libc 5.4.26 doesn't work with shadow-970211. I couldn't
 reproduce the problem. I'd like to hear the results of libc 5.4.31
 and shadow-970211 before I release 5.4.31 to public. Thanks.
 
+I modified sysdeps/linux/i386/crt/gcrt0.S to call sbrk () before any
+calls to malloc () which may be used by atexit () since not all malloc
+implemenation allow the outside sbrk () calls. Please check if profile
+still works fine.
+
 The NYS bug is suppposed to be fixed. If a service is not available,
 the some NIS/NIS+ routines will give back a NULL pointer, but the
 other functions expect a struct with the error code. Please check

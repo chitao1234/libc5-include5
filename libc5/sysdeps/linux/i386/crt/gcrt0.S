@@ -164,13 +164,13 @@ _start:
 /*
  *	Setup profiling
  */
-	pushl V_MCLEANUP
-	call ATEXIT
-	addl $4,%esp
 	pushl V_ETEXT
 	pushl V_ENTRY
 	call MONSTARTUP
 	addl $8,%esp
+	pushl V_MCLEANUP
+	call ATEXIT
+	addl $4,%esp
 /*
  *	ok, set up the  ___environ and call _main
  */	
