@@ -334,8 +334,10 @@ PTHREAD_CFLAGS=-D_POSIX_THREAD_SAFE_FUNCTIONS -D_POSIX_THREADS \
 	-D_MIT_POSIX_THREADS
 INTERNAL_INC_CFLAGS=-I$(TOPDIR)/internal
 
-# You can put your system header files in somewhere else.
-SYSTEM_INC_CFLAGS=
+# You can put your system header files in somewhere else. We
+# assume they are in ../include.
+SYSTEM_INC_DIR=$(TOPDIR)/../include
+SYSTEM_INC_CFLAGS=-I$(SYSTEM_INC_DIR)
 
 BASE_CFLAGS= $(INC_CFLAGS) \
 		$(NEWSTDIOFLAGS) \
@@ -358,7 +360,6 @@ endif
 ifeq ($(PIC_OPT_CFLAGS),)
 PIC_OPT_CFLAGS= -fPIC -O1 -funroll-loops -fomit-frame-pointer
 PIC_OPT_CFLAGS= -fPIC -O6 -funroll-loops -fomit-frame-pointer
-#PIC_OPT_CFLAGS= -fPIC -g -O
 endif
 ifeq ($(DEBUG_OPT_CFLAGS),)
 DEBUG_OPT_CFLAGS=-O -g # -mreg-alloc=d

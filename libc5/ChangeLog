@@ -1,3 +1,27 @@
+	* <_G_config.h>: change verion to 5.2.12.
+
+	* elf/libc/jump.params: set version to 5.2.12.
+
+Tue Nov  7 03:54:58 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <_G_config.h>:
+	* libio/_G_config.h:
+	* libio/iopopen.c:
+	* libio/libioP.h:
+	* libio/filedoalloc.c:
+	* libio/iostdio.h:
+	* libio/libio.h: updated from the libg++ snapshot 2.7.0.90.
+
+	* libbsd/Makefile (INC_CFLAGS, SYSTEM_INC_CFLAGS): modified.
+
+	* Makeconfig (SYSTEM_INC_DIR): set to $(TOPDIR)/../include.
+	  (SYSTEM_INC_CFLAGS): set to -I$(SYSTEM_INC_DIR).
+
+	* <i386/fpu_control.h> (_FPU_DEFAULT): set to 0x137f for IEEE.
+
+	* sysdeps/linux/readv.c:
+	* sysdeps/linux/writev.c: don't use system call.
+
 Thu Nov  2 21:04:09 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.11 is released.

@@ -40,6 +40,7 @@ DEFUN(writev, (fd, vector, count),
   register char *bp;
   size_t bytes, to_copy;
   register size_t i;
+#if 0
   int bytes_write;
 
   /* We try the system call first. */
@@ -49,6 +50,7 @@ DEFUN(writev, (fd, vector, count),
     return bytes_write;
   }
   errno = 0;
+#endif
 
   /* Find the total number of bytes to be written.  */
   bytes = 0;

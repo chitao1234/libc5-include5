@@ -32,6 +32,7 @@ the executable file might be covered by the GNU General Public License. */
 #ifdef __STDC__
 #include <stdlib.h>
 #endif
+#include <sys/types.h>
 #include <sys/wait.h>
 
 #ifndef _IO_fork

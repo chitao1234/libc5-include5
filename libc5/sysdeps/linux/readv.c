@@ -41,6 +41,7 @@ DEFUN(readv, (fd, vector, count),
   int bytes_read;
   register size_t i;
 
+#if 0
   /* We try the system call first. */
   bytes_read = __syscall_readv (fd, vector, count);
   if (bytes_read >= 0 || (bytes_read < 0 && errno != ENOSYS))
@@ -48,6 +49,7 @@ DEFUN(readv, (fd, vector, count),
     return bytes_read;
   }
   errno = 0;
+#endif
 
   /* Find the total number of bytes to be read.  */
   bytes = 0;

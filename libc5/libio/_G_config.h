@@ -2,7 +2,7 @@
 #ifndef _G_config_h
 #define _G_config_h
 
-#define _G_LIB_VERSION "0.67"
+#define _G_LIB_VERSION "2.7.0"
 
 #ifdef __ELF__
 #define _G_NAMES_HAVE_UNDERSCORE 0
@@ -41,20 +41,20 @@ typedef void * _G_va_list;
 #define _G_signal_return_type void
 #define _G_sprintf_return_type int
 
-#ifdef __GNUC__
-typedef          int   _G_int8_t __attribute__ ((mode (QI)));
-typedef unsigned int  _G_uint8_t __attribute__ ((mode (QI)));
-typedef          int  _G_int16_t __attribute__ ((mode (HI)));
-typedef unsigned int _G_uint16_t __attribute__ ((mode (HI)));
-typedef          int  _G_int32_t __attribute__ ((mode (SI)));
-typedef unsigned int _G_uint32_t __attribute__ ((mode (SI)));
-typedef          int  _G_int64_t __attribute__ ((mode (DI)));
-typedef unsigned int _G_uint64_t __attribute__ ((mode (DI)));
+#if __GNUC__ > 2 || (__GNUC__ == 2 && __GNUC_MINOR__ >= 7)
+typedef          int   _G_int8_t __attribute__((__mode__(__QI__)));
+typedef unsigned int  _G_uint8_t __attribute__((__mode__(__QI__)));
+typedef          int  _G_int16_t __attribute__((__mode__(__HI__)));
+typedef unsigned int _G_uint16_t __attribute__((__mode__(__HI__)));
+typedef          int  _G_int32_t __attribute__((__mode__(__SI__)));
+typedef unsigned int _G_uint32_t __attribute__((__mode__(__SI__)));
+typedef          int  _G_int64_t __attribute__((__mode__(__DI__)));
+typedef unsigned int _G_uint64_t __attribute__((__mode__(__DI__)));
 #else
-typedef  short /* deduced */  _G_int16_t;
-typedef unsigned short /* deduced */ _G_uint16_t;
-typedef  long /* deduced */  _G_int32_t;
-typedef unsigned long /* deduced */ _G_uint32_t;
+typedef  short  _G_int16_t;
+typedef unsigned short _G_uint16_t;
+typedef  int  _G_int32_t;
+typedef unsigned int _G_uint32_t;
 #endif
 
 #define _G_BUFSIZ 1024
@@ -76,6 +76,7 @@ typedef unsigned long /* deduced */ _G_uint32_t;
 #define _G_HAVE_SYS_RESOURCE 1
 #define _G_HAVE_SYS_TIMES 1
 #define _G_HAVE_SYS_SOCKET 1
+#define _G_HAVE_SYS_CDEFS 1
 #define _G_HAVE_SYS_WAIT 1
 #define _G_HAVE_UNISTD 1
 #define _G_HAVE_DIRENT 1

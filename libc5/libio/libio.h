@@ -51,10 +51,14 @@ the executable file might be covered by the GNU General Public License. */
 #endif
 
 #ifndef __P
+#if _G_HAVE_SYS_CDEFS
+#include <sys/cdefs.h>
+#else
 #ifdef __STDC__
 #define __P(protos) protos
 #else
 #define __P(protos) ()
+#endif
 #endif
 #endif /*!__P*/
 
@@ -202,10 +206,6 @@ struct _IO_FILE {
   
   struct _IO_FILE *_chain;
   
-#if  !_IO_UNIFIED_JUMPTABLES
-  struct _IO_jump_t *_jumps; /* Jump table */
-#endif
-  
   int _fileno;
   int _blksize;
   _IO_off_t _offset;
@@ -263,6 +263,9 @@ extern int _IO_vfscanf __P((_IO_FILE*, const char*, _IO_va_list, int*));
 extern int _IO_vfprintf __P((_IO_FILE*, const char*, _IO_va_list));
 extern _IO_ssize_t _IO_padn __P((_IO_FILE *, int, _IO_ssize_t));
 extern _IO_size_t _IO_sgetn __P((_IO_FILE *, void*, _IO_size_t));
+
+extern _IO_fpos_t _IO_seekoff __P((_IO_FILE*, _IO_off_t, int, int));
+extern _IO_fpos_t _IO_seekpos __P((_IO_FILE*, _IO_fpos_t, int));
 
 extern void _IO_free_backup_area __P((_IO_FILE*));
 
