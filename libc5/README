@@ -7,6 +7,15 @@ first to generate the "config.in."
 make clean
 make depend
 
+"make depend" may generate warnings in
+
+sysdeps/pthreads/linux/i386
+sysdeps/pthreads/linux/m68k/Makefile
+sysdeps/pthreads/linux/Makefile
+sysdeps/pthreads/libio/Makefile
+
+for sources via VPATH. You can ignore them
+
 Then you can do
 
 make			# compile all the a.out libraries.
@@ -33,4 +42,4 @@ Thanks.
 
 H.J.
 hjl@nynexst.com
-09/25/94
+12/15/95

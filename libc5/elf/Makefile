@@ -23,8 +23,8 @@ ifeq ($(ELF),true)
 #lib::
 #	  $(MAKE) -C d-link lib;
 
-lib::
-	  $(MAKE) -C crt crt
+#lib::
+#	  $(MAKE) -C crt crt
 
 lib::
 	for l in $(BUILD_ELFLIBS); do \
@@ -36,7 +36,7 @@ lib::
 		-o $(ELF_SHARED_DIR)/$$l.so.$$SHLIB_VERSION \
 		-Wl,-soname,$$l.so.$$MAJOR_VERSION \
 		`case $$l in \
-		libc) echo $(ELF_SHARED_DIR)/libc$(NYS_DIR_SUFFIX)/*.o $(ELF_SHARED_DIR)/libgcc/*.o;; \
+		libc) echo $(ELF_SHARED_DIR)/libc$(NYS_DIR_SUFFIX)/*.o;;  \
 		libcurses) echo $(ELF_SHARED_DIR)/$$l/*.o $(ELF_SHARED_DIR)/libtermcap.so;; \
 		*) echo $(ELF_SHARED_DIR)/$$l/*.o;; \
 		esac`; \

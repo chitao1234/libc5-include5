@@ -1,3 +1,56 @@
+	* <_G_config.h>: change verion to 5.2.19.
+
+	* elf/libc/jump.params: set version to 5.2.19.
+
+	* Makefile (*_DIR): change malloc-930716 to $(MALLOC) 
+	  (MALLOC): set to dl-malloc.
+
+	* dl-malloc/Makefile: new.
+
+	* dl-malloc/malloc.c (MORECOE): (*__morecore) for
+	  linux, sbrk for others.
+	  (MORECORE_FAILURE): 0 for Linux, -1 for others.
+	  (cfree): only define if __linux__ or __ELF__ is not defined.
+	  (CALLOC): __libc_calloc for linux and calloc for others.
+	  (FREE): __libc_free for linux and free for others.
+	  (MEMALIGN): __libc_memlign for linux and memlign for others.
+	  (MALLOC): __libc_malloc for linux and malloc for others.
+	  (REALLOC): __libc_realloc for linux and realloc for others.
+	  (VALLOC): __libc_valloc for linux and valloc for others.
+
+	* stdlib/strtol.c (__strtol): define as __strtol if it is
+	  defined.
+
+Fri Dec 15 10:17:31 1995  Doug Lea (dl@cs.oswego.edu)
+
+	* dl-malloc/malloc.c: new, preliminary VERSION 2.6.2g.
+
+Sat Dec 16 01:19:21 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <netinet/in.h> (IPPORT_WHOIS): fix a typo.
+
+	* libio/iovfscanf.c: use ELF weak aliase.
+
+	* libio/stdio/Makefile (SRC1S): remove vfscanf.c.
+
+	* sysdeps/pthreads/libio/vfscanf.c: new.
+
+Fri Dec 15 17:52:08 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <endian.h>: don't define XXXXXX_ENDIAN if __STRICT_ANSI__
+	  is defined.
+
+	* Makefile (*_DIR): remove gcc.
+
+	* elf/Makefile (lib): don't go into crt, don't include libgcc 
+	  stuff for shared library. need gcc 2.7.3 or above.
+
+Fri Dec 15 12:51:28 1995  Ulrich Drepper <drepper@myware.rz.uni-karlsruhe.de>
+
+	* stdlib/strtol.c: bug fix for "0x".
+
+	* libio/iovfscanf.c: new version.
+
 Wed Dec 13 23:12:26 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* <_G_config.h>: change verion to 5.2.18.
