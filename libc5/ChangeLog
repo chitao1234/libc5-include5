@@ -1,3 +1,80 @@
+Sat Apr 29 10:31:24 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.0.3 is released.
+
+Fri Apr 28 23:29:27 1995  H.J. Lu (hjl@nynexst.com)
+
+	* rpc/openchild.c (basename): commented out. use __basename ().
+
+	* pwd/grpread.c:
+	* pwd/pwdread.c: if NO_SKIP_BAD is not defined, we skip a
+	  bad entry.
+
+	* sysdeps/generic/addmul_1.c:
+	* sysdeps/generic/lshift.c:
+	* sysdeps/generic/mul_1.c:
+	* sysdeps/generic/sub_n.c:
+	* sysdeps/generic/submul_1.c: new, from glibc 950411.
+
+	* <unistd.h> (basename): comment out.
+
+	* misc/basename.c: define __basename () and make basename as
+	  an alias of __basename.
+
+	* <bytesex.h>: include <linux/version.h> and <asm/byteorder.h>.
+	  undef all bogus macros.
+	  add support for MIPS, Sparc and Alpha.
+
+	* grp/Makefile (SRC1S): add gshadow.c.
+
+	* pwd/Makefile (SRC1S): add shadow.c.
+
+	* <shadow.h>: updated with shadow.h and gshadow.h from John F.
+	  Haugh II with LGPL.
+
+	* grp/gshadow.c:
+	* pwd/shadow.c: undef USE_NIS and NDBM.
+
+Thu Apr 27 11:09:40 1995  Ulrich Drepper  <drepper@gnu.ai.mit.edu>
+
+	* sysdeps/i386/add_n.c:
+	* sysdeps/i386/sub_n.c: add PIC support for direct jump.
+
+Tue Apr 25 17:01:18 1995  Jaakko Hyvatti <Jaakko.Hyvatti@www.fi>
+
+	* grp/gshadow.c:
+	* pwd/shadow.c: modified for Linux.
+
+Sun Feb 13 18:32:42 1994  John F. Haugh II (jfh@rpp386)
+
+	* grp/gshadow.c:
+	* pwd/shadow.c: updated with LGPL.
+
+Wed Apr 26 16:48:36 1995  Uwe Ohse (uwe@tirka.gun.de)
+
+	* <dirent.h>: if dirent.h is included after sys/time.h, gcc
+	   -Wshadow will raise a warning about __select shadowing a
+	   global declaration.
+
+Tue Apr 25 22:14:50 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <sys/procfs.h>: check if it is for gdb/bfd and we have the
+	  ELF patches installed.  if yes, define HAVE_PROCFS. if not,
+	  undef HAVE_PROCFS.
+
+	* <stdio.h>: fix a typo in comments.
+
+	* <_G_config.h>: change verion to 5.0.3.
+
+	* elf/libc/jump.params: set version to 5.0.3.
+
+	* libio/iogetdelim.c (getdelim): weak alias for _IO_getdelim.
+
+Tue Apr 25 17:16:13 1995  Roland McGrath <roland@gnu.ai.mit.edu>
+
+	* posix/glob.c: GLOB_MARK sets the directory mark (trailing
+	  slash) on all files, not just directories.
+
 Sat Apr 22 11:04:21 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.0.2 is released.

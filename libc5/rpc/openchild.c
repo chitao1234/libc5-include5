@@ -45,7 +45,8 @@ extern char *malloc();
 extern char *rindex();
 extern int sprintf();
 
-static char *basename();
+extern char *__basename();
+#define basename __basename
 static char SHELL[] = "/bin/sh";
 
 
@@ -118,6 +119,7 @@ error1:
 	return (-1);
 }
 
+#if 0
 static char *
 basename(path)
 	char *path;
@@ -131,3 +133,4 @@ basename(path)
 		return (p + 1);
 	}
 }
+#endif

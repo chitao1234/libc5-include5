@@ -77,6 +77,9 @@ DEFUN(__pwdread, (stream, p), FILE *stream AND PTR CONST p)
       return NULL;
     }
 
+/* We use it to skip a bad entry */
+restart:
+
   do
     if (__getline (&info->buf, &info->buflen, stream) == -1)
       return NULL;
@@ -96,7 +99,11 @@ DEFUN(__pwdread, (stream, p), FILE *stream AND PTR CONST p)
   if (end == NULL)
     {
       if (!is_nis_entry)
+#ifdef NO_SKIP_BAD
         return NULL;
+#else
+	goto restart;
+#endif
       end = strchr(info->p.pw_name, '\n');
       if (NULL != end)
         *end = '\0';
@@ -107,7 +114,14 @@ DEFUN(__pwdread, (stream, p), FILE *stream AND PTR CONST p)
   start = end + 1;
   end = strchr (start, ':');
   if (end == NULL)
+#ifdef NO_SKIP_BAD
     return ( is_nis_entry ? &info->p : NULL );
+#else
+    if (is_nis_entry)
+      return &info->p;
+    else
+      goto restart;
+#endif
   *end = '\0';
   info->p.pw_passwd = start;
 
@@ -122,10 +136,24 @@ DEFUN(__pwdread, (stream, p), FILE *stream AND PTR CONST p)
 
   info->p.pw_uid = (uid_t) strtol (end + 1, &end, 10);
   if (*end != ':')
+#ifdef NO_SKIP_BAD
     return ( is_nis_entry ? &info->p : NULL );
+#else
+    if (is_nis_entry)
+      return &info->p;
+    else
+      goto restart;
+#endif
   info->p.pw_gid = (gid_t) strtol (end + 1, &end, 10);
   if (*end != ':')
+#ifdef NO_SKIP_BAD
     return ( is_nis_entry ? &info->p : NULL );
+#else
+    if (is_nis_entry)
+      return &info->p;
+    else
+      goto restart;
+#endif
 
   start = end + 1;
   info->p.pw_gecos = start;
@@ -133,7 +161,11 @@ DEFUN(__pwdread, (stream, p), FILE *stream AND PTR CONST p)
   if (end == NULL)
     {
       if (!is_nis_entry)
+#ifdef NO_SKIP_BAD
         return NULL;
+#else
+	goto restart;
+#endif
       end = strchr(info->p.pw_gecos, '\n');
       if (NULL != end)
         *end = '\0';
@@ -147,7 +179,11 @@ DEFUN(__pwdread, (stream, p), FILE *stream AND PTR CONST p)
   if (end == NULL)
     {
       if (!is_nis_entry)
+#ifdef NO_SKIP_BAD
         return NULL;
+#else
+	goto restart;
+#endif
       end = strchr(info->p.pw_dir, '\n');
       if (NULL != end)
         *end = '\0';
@@ -159,7 +195,14 @@ DEFUN(__pwdread, (stream, p), FILE *stream AND PTR CONST p)
   info->p.pw_shell = start;
   end = strchr (start, '\n');
   if (end == NULL)
+#ifdef NO_SKIP_BAD
     return ( is_nis_entry ? &info->p : NULL );
+#else
+    if (is_nis_entry)
+      return &info->p;
+    else
+      goto restart;
+#endif
   *end = '\0';
 
   return &info->p;

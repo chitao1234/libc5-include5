@@ -1,20 +1,37 @@
 /*
- * Copyright 1988, 1989, 1990, John F. Haugh II
+ * Copyright 1988 - 1994, John F. Haugh II
  * All rights reserved.
  *
- * Use, duplication, and disclosure prohibited without
- * the express written permission of the author.
+ * This software is derived from the Shadow Password Suite, version 3.3.2.
+ * No portion of this comment block or copyright statement may be altered
+ * without the written permission of the copyright holder.
+ *
+ *    This library is free software; you can redistribute it and/or modify
+ *    it under the terms of the GNU Library General Public License as
+ *    published by the Free Software Foundation; either version 2 of the
+ *    License, or (at your option) any later version.
+ *
+ *    This library is distributed in the hope that it will be useful,
+ *    but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *    GNU Library General Public License for more details.
+ *
+ *    You should have received a copy of the GNU Library General Public
+ *    License along with this program; if not, write to the Free Software
+ *    Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+ *
  */
 
 #ifndef _SHADOW_H
-
 #define _SHADOW_H	1
+
 #include <features.h>
 
 __BEGIN_DECLS
 
 #include <gnu/types.h>
 #include <stdio.h>
+#include <time.h>
 #include <pwd.h>
 #include <grp.h>
 
@@ -22,10 +39,9 @@ __BEGIN_DECLS
  * This information is not derived from AT&T licensed sources.  Posted
  * to the USENET 11/88, and updated 11/90 with information from SVR4.
  *
- *	@(#)shadow.h	3.3	09:06:50	12/7/90
+ *     @(#)shadow.h    1.1     12:23:13        13 Feb 1994     (GNU Shadow Library Suite)
  */
 
-typedef __time_t sptime;
 
 /*
  * Shadow password security file structure.
@@ -35,14 +51,14 @@ struct spwd
 {
   char *sp_namp;		/* login name */
   char *sp_pwdp;		/* encrypted password */
-  sptime sp_lstchg;		/* date of last change */
-  sptime sp_min;		/* minimum number of days between changes */
-  sptime sp_max;		/* maximum number of days between changes */
-  sptime sp_warn;		/* number of days of warning before password
+  time_t sp_lstchg;		/* date of last change */
+  time_t sp_min;		/* minimum number of days between changes */
+  time_t sp_max;		/* maximum number of days between changes */
+  time_t sp_warn;		/* number of days of warning before password
 				   expires */
-  sptime sp_inact;		/* number of days after password expires
+  time_t sp_inact;		/* number of days after password expires
 				   until the account becomes unusable. */
-  sptime sp_expire;		/* days since 1/1/70 until account expires */
+  time_t sp_expire;		/* days since 1/1/70 until account expires */
   unsigned long sp_flag;	/* reserved for future use */
 };
 
@@ -61,6 +77,8 @@ extern int putspent __P ((__const struct spwd *__sp, FILE *__fp));
 #define SHADOW "/etc/shadow"
 
 /*
+ *     @(#)gshadow.h   1.1     12:22:59        13 Feb 1994     (GNU Shadow Library Suite)
+ *
  * Shadow group security file structure
  */
 

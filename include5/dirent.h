@@ -110,8 +110,8 @@ typedef int (*__dir_compar_fn_t) __P ((
    *NAMELIST.  Returns the number of entries selected, or -1 on error.  */
 extern int scandir __P ((__const char *__dir,
 			 struct dirent ***__namelist,
-			 __dir_select_fn_t __select,
-			 __dir_compar_fn_t __compar));
+			 __dir_select_fn_t __dir_select_fn,
+			 __dir_compar_fn_t __dir_compar_fn));
 
 /* Function to compare two `struct dirent's alphabetically.  */
 extern int alphasort __P ((

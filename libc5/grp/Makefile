@@ -12,7 +12,7 @@ INC_CFLAGS= -I. -I$(TOPDIR)
 DIRS:=
 ifeq ($(NYS),)
 SRCS= fgetgrent.c getgrent.c getgrgid.c getgrnam.c grpopen.c \
-	grpread.c initgroups.c # gshadow.c
+	grpread.c initgroups.c gshadow.c
 else
 SRCS=
 endif

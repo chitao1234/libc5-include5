@@ -100,3 +100,10 @@ _IO_getdelim (lineptr, n, delimiter, fp)
   (*lineptr)[cur_len] = '\0';
   return cur_len;
 }
+
+#if defined(__ELF__) || defined(__GNU_LIBRARY__)
+#include <gnu-stabs.h>
+#ifdef weak_alias
+weak_alias (_IO_getdelim, getdelim);
+#endif
+#endif

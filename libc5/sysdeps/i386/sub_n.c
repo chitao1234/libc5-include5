@@ -43,11 +43,20 @@ __asm__(
 	"incl	%%ecx\n\t"			/* adjust loop count */
 	"shll	$2,%%eax\n\t"			/* adjustment for pointers... */
 	"subl	%%eax,%%edi\n\t"		/* ... since they are offset ... */
-	"subl	%%eax,%%esi\n\t"		/* ... by a constant when we enter ... */
-	"subl	%%eax,%%edx\n\t"		/* ... the loop */
-	"shrl	$2,%%eax\n\t"			/* restore previous value */
+	"subl	%%eax,%%esi\n\t"	/* ... by a constant when we enter ... */
+	"subl	%%eax,%%edx\n\t"	/* ... the loop */
+	"shrl	$2,%%eax\n\t"		/* restore previous value */
+#if defined(__PIC__) || defined(__pic__)
+	"pushl	%%ebx\n\t"		/* save PIC register */
+	"call	here\n"
+"here:\tpopl	%%ebx\n\t"		/* load EIP into EBX */
+	"leal	Loop-3-here(%%eax,%%eax,8),%%eax\n\t"
+	"addl	%%ebx,%%eax\n\t"	/* calc start addr in loop */
+	"popl	%%ebx\n\t"		/* restore PIC register */
+#else
 	"leal	Loop-3(%%eax,%%eax,8),%%eax\n\t"	/* calc start addr in loop */
-	"jmp	*%%eax\n\t"			/* jump into loop */
+#endif
+	"jmp	*%%eax\n\t"		/* jump into loop */
 	ALIGN	"\n"
 "Loop:\tmovl	(%%esi),%%eax\n\t"
 	"sbbl	(%%edx),%%eax\n\t"

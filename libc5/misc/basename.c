@@ -24,10 +24,17 @@ Cambridge, MA 02139, USA.  */
 /* Return NAME with any leading path stripped off.  */
 
 CONST char *
-DEFUN(basename, (name), CONST char *name)
+DEFUN(__basename, (name), CONST char *name)
 {
   char *base;
 
   base = strrchr (name, '/');
   return base ? base + 1 : name;
 }
+
+#if defined(__ELF__) || defined(__GNU_LIBRARY__)
+#include <gnu-stabs.h>
+#ifdef weak_alias
+weak_alias (__basename, basename);
+#endif
+#endif

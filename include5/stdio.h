@@ -175,7 +175,7 @@ extern void psignal __P ((int __sig, __const char *__s));
 #ifdef __USE_GNU
 extern _IO_ssize_t getdelim __P ((char **, size_t *, int, FILE*));
 #if 0 
-/* Don't use this name. It is way to common. H.J. */
+/* Don't use this name. It is way too common. H.J. */
 extern _IO_ssize_t getline __P ((char **, size_t *, FILE *));
 #endif
 

@@ -81,7 +81,10 @@ DEFUN(__grpread, (stream, g), FILE *stream AND PTR CONST g)
       errno = EINVAL;
       return NULL;
     }
-  
+
+/* We use it to skip a bad entry */
+restart:
+
   do
     {
       if (__getline (&info->buf, &info->buflen, stream) == -1)
@@ -101,7 +104,11 @@ DEFUN(__grpread, (stream, g), FILE *stream AND PTR CONST g)
   if (end == NULL)
     {
       if(!is_nis_entry)
+#ifdef NO_SKIP_BAD
         return NULL;
+#else
+	goto restart;
+#endif
       end = strchr(info->g.gr_name, '\n');
       if (NULL != end)
         *end = '\0';
@@ -115,7 +122,11 @@ DEFUN(__grpread, (stream, g), FILE *stream AND PTR CONST g)
   if (end == NULL)
     {
       if(!is_nis_entry)
+#ifdef NO_SKIP_BAD
         return NULL;
+#else
+	goto restart;
+#endif
       end = strchr(info->g.gr_passwd, '\n');
       if (NULL != end)
         *end = '\0';
@@ -125,7 +136,14 @@ DEFUN(__grpread, (stream, g), FILE *stream AND PTR CONST g)
   
   info->g.gr_gid = (gid_t) strtol (end + 1, &end, 10);
   if (*end != ':')
+#ifdef NO_SKIP_BAD
     return ( is_nis_entry ? &info->g : NULL );
+#else
+    if (is_nis_entry)
+      return &info->g;
+    else
+      goto restart;
+#endif
   
   i = 0;
   do
@@ -138,7 +156,11 @@ DEFUN(__grpread, (stream, g), FILE *stream AND PTR CONST g)
           if (end == start)
             break;
           if (end == NULL)
+#ifdef NO_SKIP_BAD
             return NULL;
+#else
+	    goto restart;
+#endif
           *end = '\0';
           end = NULL;
         }
@@ -151,7 +173,11 @@ DEFUN(__grpread, (stream, g), FILE *stream AND PTR CONST g)
           info->members = (char **)
             realloc ((PTR) info->members, info->max_members * sizeof (char *));
           if (info->members == NULL)
+#ifdef NO_SKIP_BAD
             return NULL;
+#else
+	    goto restart;
+#endif
         }
       
       info->members[i++] = start;
