@@ -8,7 +8,6 @@ Tue Nov 14 19:26:38 1995  H.J. Lu (hjl@nynexst.com)
 
 Tue Nov 14 20:38:15 1995  lan@spri.levels.unisa.edu.au (Alan Modra)
 
-	* libio/stdio:
 	* libio/NEWS:
 	* libio/ChangeLog:
 	* libio/filedoalloc.c:
