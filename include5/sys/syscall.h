@@ -114,7 +114,7 @@
 #define SYS_iopl		110
 #define SYS_vhangup		111
 #define SYS_idle		112
-#define SYS_vm86		113
+#define SYS_vm86old		113
 #define SYS_wait4		114
 #define SYS_swapoff		115
 #define SYS_sysinfo		116
@@ -168,5 +168,9 @@
 #define SYS_sched_rr_get_interval	161
 #define SYS_nanosleep		162
 #define SYS_mremap		163
+#define SYS_setresuid		164
+#define SYS_getresuid		165
+#define SYS_vm86		166
+#define SYS_query_module	167
 
 #endif	/* <sys/syscall.h> */

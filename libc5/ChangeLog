@@ -1,8 +1,26 @@
+Sun Jan 26 21:03:51 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
 	* version 5.4.21 is released.
 
 	* <_G_config.h>: change version to 5.4.21.
 
 	* elf/libc/jump.params: set version to 5.4.21.
+
+	* <sys/vm86.h> (vm86old): renamed from vm86.
+	(vm86): new.
+
+	* <sys/syscall.h> (SYS_vm86old): renamed from SYS_vm86.
+	(SYS_setresuid, SYS_getresuid, SYS_vm86, SYS_query_module): new.
+
+	* sysdeps/linux/Makefile (SRC1S): remove vm86.S.
+
+	* sysdeps/linux/Makefile (SRC3S): add vm86old.S and vm86.S.
+
+	* sysdeps/linux/vm86.S: removed.
+
+	* sysdeps/linux/i386/vm86.S: new.
+
+	* sysdeps/linux/i386/vm86old.S: new.
 
 Thu Jan 23 13:22:34 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 

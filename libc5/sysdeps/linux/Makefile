@@ -60,7 +60,7 @@ SRC2S=	__access.S __chdir.S __chmod.S __chown.S __close.S __dup.S \
 	rename.S setdnnm.S setgroups.S sethstnm.S setpgid.S \
 	setprio.S setrlimit.S sigpending.S stime.S swapoff.S \
 	swapon.S sync.S time.S truncate.S umount.S uselib.S \
-	utime.S vhangup.S vm86.S mprotect.S \
+	utime.S vhangup.S mprotect.S \
 	__adjtimex.S getpgid.S __ipc.S __setfsgid.S __setfsuid.S \
 	__syscall_flock.S __getdents.S \
 	__prev_fstat.S __prev_lstat.S __prev_stat.S __prev_mknod.S \

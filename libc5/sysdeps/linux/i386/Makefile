@@ -35,7 +35,7 @@ SRC1S = __brk.c  __sbrk.c __select.c __sigact.c getprio.c \
 # shutdown.c connect.c getpeernam.c getsocknam.c getsockopt.c
 # shmget.c shmat.c shmdt.c shmctl.c
 #SRC2S = __vfork.c vfork.c
-SRC3S = ____sig.S syscall.S # __adjtimex.S
+SRC3S = ____sig.S syscall.S vm86.S vm86old.S # __adjtimex.S
 
 SRCS= $(SRC1S) $(SRC2S) $(SRC3S)
 ASMS= $(SRC1S:.c=.s) $(SRC2S:.c=.s) $(SRC3S:.S=.s)
