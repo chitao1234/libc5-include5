@@ -2,6 +2,11 @@ Sun Feb 19 23:30:52 1995  H.J. Lu (hjl@fudan)
 
 	* version 4.6.28 is released.
 
+	* jump/libc.lite/jump.funcs: comment out _nl_langinfo.
+
+	* locale/Makefile (NL_SCRS): new, nl_langinfo.c.
+	  don't set it if LITE is true.
+
 	* sysdeps/linux/i386/crt/defaultlocale.c: new file,
 	  used to extract LC_ALL.
 

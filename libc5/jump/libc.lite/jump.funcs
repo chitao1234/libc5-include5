@@ -893,7 +893,7 @@
 00000000 T ___setfsuid          libc           __setfsuid
 00000000 T _asprintf            libc           asprintf
 00000000 T _vasprintf           libc           vasprintf
-00000000 T _nl_langinfo         libc           nl_langinfo
+00000000 U _nl_langinfo         libc           nl_langinfo
 00000000 T _strtoq              libc           strtoq
 00000000 T _strtouq             libc           strtouq
 00000000 U _get__7istreamRSc    libc           iostream
