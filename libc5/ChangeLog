@@ -6,6 +6,8 @@ Thu Sep 13 02:10:26 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* elf/libc/jump.params: set version to 5.4.5.
 
+	* release.libc: update.
+
 Thu Sep 12 23:15:36 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* README.distributors: add a note for linux 2.0.
