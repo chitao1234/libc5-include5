@@ -2,10 +2,10 @@
 #ifndef _G_config_h
 #define _G_config_h
 
-#define _LINUX_C_LIB_VERSION		"5.4.38"
+#define _LINUX_C_LIB_VERSION		"5.4.39"
 #define _LINUX_C_LIB_VERSION_MAJOR	5
 #define _LINUX_C_LIB_VERSION_MINOR	4
-#define _LINUX_C_LIB_VERSION_SUBMINOR	38
+#define _LINUX_C_LIB_VERSION_SUBMINOR	39
 
 #define _G_LIB_VERSION "2.7.2"
 
@@ -86,6 +86,7 @@ typedef unsigned int _G_uint32_t;
 #define _G_HAVE_UNISTD 1
 #define _G_HAVE_DIRENT 1
 #define _G_HAVE_CURSES 1
+#define _G_HAVE_FEATURES 1
 #define _G_MATH_H_INLINES 0
 #if defined(__GNUG__) && defined(__GNUC__) && (__GNUC__ > 2 || \
 	(__GNUC__ == 2 && __GNUC_MINOR__ >= 6))
@@ -93,5 +94,9 @@ typedef unsigned int _G_uint32_t;
 #else
 #define _G_HAVE_BOOL 0
 #endif
+
+#define	_G_HAVE_LONG_DOUBLE_IO 1
+#define _G_HAVE_PRINTF_FP 1
+#define _G_HAVE_MMAP 1
 
 #endif /* !_G_config_h */

@@ -297,5 +297,5 @@ install:
 	  then \
 	    echo cp $$f $(TARGET_ROOTDIR)/usr/include/$$f; \
 	    cp $$f $(TARGET_ROOTDIR)/usr/include/$$f; \
-	  fi \
+	  fi; \
 	done
