@@ -481,7 +481,8 @@ __vfscanf (s, format, arg)
 	    }
 
 	  /* Look for a leading indication of base.  */
-	  if (base == 0 && c == '0')
+	  /* We have to check if width != 0. H.J. */
+	  if (width != 0 && c == '0')
 	    {
 	      if (width > 0)
 		--width;
@@ -489,7 +490,10 @@ __vfscanf (s, format, arg)
 
 	      (void) inchar ();
 
-	      if (tolower (c) == 'x')
+	      /* We have to check if width != 0. H.J. */
+	      if (width != 0)
+	      {
+		if (tolower (c) == 'x')
 		{
 		  if (base == 0)
 		    base = 16;
@@ -500,15 +504,19 @@ __vfscanf (s, format, arg)
 		      (void) inchar ();
 		    }
 		}
-	      else if (base == 0)
-		base = 8;
+		else if (base == 0)
+		  base = 8;
+	      }
 	    }
 
 	  if (base == 0)
 	    base = 10;
 
 	  /* Read the number into WORK.  */
-	  do
+	  /* We have to check if width != 0. H.J. */
+	  if (width != 0)
+	  {
+	    do
 	    {
 	      if (base == 16 ? !isxdigit (c) :
 		  (!isdigit (c) || c - '0' >= base))
@@ -517,7 +525,8 @@ __vfscanf (s, format, arg)
 	      if (width > 0)
 		--width;
 	    }
-	  while (inchar () != EOF && width != 0);
+	    while (inchar () != EOF && width != 0);
+	  }
 
 	  if (w == work ||
 	      (w - work == 1 && (work[0] == '+' || work[0] == '-')))

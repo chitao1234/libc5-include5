@@ -61,22 +61,27 @@ getresponse ()
     TMP=m;
     ;;
   esac
-  TARGET_ARCH=`response "Build 386, 486 or m68k library code (486 default) 4/3/m" "${TMP}"`
+  TARGET_ARCH=`response "Build 386, 486, 586 or m68k library code 3/4/5/m" "${TMP}"`
 
   case i${TARGET_ARCH} in
+  i5)
+    TARGET_MACHINE=i586-linux
+    TARGET_ARCH_x86=5;
+    TARGET_ARCH=i386;
+    ;;
   i4)
     TARGET_MACHINE=i486-linux
-    TARGET_ARCH_486=true;
+    TARGET_ARCH_x86=4;
     TARGET_ARCH=i386;
     ;;
   i3)
     TARGET_MACHINE=i386-linux
-    TARGET_ARCH_486=false;
+    TARGET_ARCH_x86=3;
     TARGET_ARCH=i386;
     ;;
   im)
     TARGET_MACHINE=m68k-linux
-    TARGET_ARCH_486=false;
+    TARGET_ARCH_x86=;
     TARGET_ARCH=m68k;
     ;;
   *)
@@ -89,7 +94,7 @@ getresponse ()
   TARGET_OS=`response "The target OS" "${TARGET_OS}"`
 
   TMP=a
-  STATIC_SHARED=`response "Build targets (static/shared default) s/a" "${TMP}"`
+  STATIC_SHARED=`response "Build targets (static,shared/all) s/a" "${TMP}"`
   case i${STATIC_SHARED} in
   is)
     STATIC_SHARED=true
@@ -137,8 +142,8 @@ showdefaults ()
   echo 
   echo *******Current defaults********
   echo
-  if [ ${TARGET_ARCH_486} = "true" ]; then
-    echo "Build ${S}${TARGET_MACHINE}${E} library for ${S}i486${E} running ${S}${TARGET_OS}${E}"
+  if [ -n ${TARGET_ARCH_x86} ]; then
+    echo "Build ${S}${TARGET_MACHINE}${E} library for ${S}i${TARGET_ARCH_x86}86${E} running ${S}${TARGET_OS}${E}"
   else
     echo "Build ${S}${TARGET_MACHINE}${E} library for ${S}${TARGET_ARCH}${E} running ${S}${TARGET_OS}${E}"
   fi
@@ -288,16 +293,20 @@ get_target_info ()
       fi
       TARGET_OS=linux
       case $TARGET_MACHINE in
+      *586*)
+	TARGET_ARCH_x86=5
+	TARGET_ARCH=i386
+	;;
       *486*)
-	TARGET_ARCH_486=true
+	TARGET_ARCH_x86=4
 	TARGET_ARCH=i386
 	;;
       *386*)
-	TARGET_ARCH_486=false
+	TARGET_ARCH_x86=3
 	TARGET_ARCH=i386
 	;;
       *68*)
-	TARGET_ARCH_486=false
+	TARGET_ARCH_x86=
 	TARGET_ARCH=m68k
 	;;
       *)
@@ -323,15 +332,19 @@ get_host_info ()
     TARGET_ARCH=`uname -m`
     case $TARGET_ARCH in
     *386*)
-     TARGET_ARCH_486=false
+     TARGET_ARCH_x86=3
      TARGET_ARCH=i386
      ;;
     *486*)
-     TARGET_ARCH_486=true
+     TARGET_ARCH_x86=4
+     TARGET_ARCH=i386
+     ;;
+    *586*)
+     TARGET_ARCH_x86=5
      TARGET_ARCH=i386
      ;;
     *68*)
-     TARGET_ARCH_486=false
+     TARGET_ARCH_x86=
      TARGET_ARCH=m68k
      ;;
     esac
@@ -387,7 +400,7 @@ done
   echo endif
   echo TARGET_OS="${TARGET_OS}"
   echo TARGET_ARCH="${TARGET_ARCH}"
-  echo TARGET_ARCH_486="${TARGET_ARCH_486}"
+  echo TARGET_ARCH_x86="${TARGET_ARCH_x86}"
   echo GCCVERSION="${GCCVERSION}"
   if [ x${NYS} != x -a x${NYSDIR} != x ]; then
 	echo NYS="${NYS}"

@@ -570,12 +570,16 @@ vfprintf (s, format, ap)
 		    str = "";
 		    len = 0;
 		  }
+	      else if (specs[cnt].info.prec != -1)
+		{
+		  len = 0;
+		  while (len < (size_t) specs[cnt].info.prec
+			 && str[len] != '\0')
+		    ++len;
+		}
 	      else
 		len = strlen (str);
 
-	      if (specs[cnt].info.prec != -1
-		  && (size_t) specs[cnt].info.prec < len)
-		len = specs[cnt].info.prec;
 	      specs[cnt].info.width -= len;
 
 	      if (!specs[cnt].info.left)

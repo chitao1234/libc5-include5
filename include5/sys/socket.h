@@ -95,6 +95,16 @@ int recvfrom __P ((int __sockfd, void *__buff, size_t __len,
 		 unsigned int __flags, struct sockaddr *__from,
 		 int *__fromlen));
 
+/* Send a message described MESSAGE on socket FD.
+   Returns the number of bytes sent, or -1 for errors.  */
+extern int sendmsg __P ((int __fd, __const struct msghdr *__message,
+			unsigned int __flags));
+
+/* Receive a message as described by MESSAGE from socket FD.
+   Returns the number of bytes read or -1 for errors.  */
+extern int recvmsg __P ((int __fd, struct msghdr *__message,
+			unsigned int __flags));
+ 
 /* Shut down all or part of the connection open on socket FD.
    HOW determines what to shut down:
 	0 = No more receptions;

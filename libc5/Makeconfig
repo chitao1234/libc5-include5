@@ -169,7 +169,12 @@ PICASDIR=$(CROSS_ROOTDIR)/pic/bin
 #
 # Don't change anything below unless you know what you are doing.
 #
-ifeq ($(TARGET_ARCH_486),true)
+ifeq ($(TARGET_ARCH_x86),5)
+TARGET_ARCH=i386
+IX86FLAGS=-m486 -malign-loops=2 -malign-jumps=2 -malign-functions=2
+IX86LDFLAGS=-m486
+else
+ifeq ($(TARGET_ARCH_x86),4)
 TARGET_ARCH=i386
 IX86FLAGS=-m486
 IX86LDFLAGS=-m486
@@ -177,6 +182,7 @@ else
 ifeq ($(TARGET_ARCH),i386)
 IX86FLAGS=-m386
 IX86LDFLAGS=
+endif
 endif
 endif
 

@@ -1,26 +1,24 @@
-/*
- *	There is more to this for better BSD compatibility than we do, but
- *	its the start!
- *
- *	The constants etc are from smilie@poodle.mpx.com.au (Anthony Rumble)
- */
-
 #ifndef _NETINET_IGMP_H
 #define _NETINET_IGMP_H
 
-#include <netinet/in.h>
 #include <linux/igmp.h>
 
-struct igmp {
-        unsigned char  igmp_type;      /* version & type of IGMP message  */
-        unsigned char  igmp_code;      /* unused, should be zero          */
-        unsigned short igmp_cksum;     /* IP-style checksum               */
-        struct in_addr igmp_group;     /* group address being reported    */
-};                                     /*  (zero for queries)             */
+#ifdef __BSD_SOURCE
 
-#define IGMP_MINLEN                  8
+struct igmp
+{
+	__u8 igmp_type;
+	__u8 igmp_code;
+	__u16 igmp_cksum;
+	struct in_addr igmp_group;
+};
 
-#define IGMP_DVMRP                     0x13    /* for experimental multicast */+                                               /*  routing protocol */
-#define IGMP_MAX_HOST_REPORT_DELAY     10      /* max delay for response to */
-                                               /*  query (in seconds) */
+#define IGMP_MINLEN 			8
+#define IGMP_MAX_HOST_REPORT_DELAY	10
+#define IGMP_TIMER_SCALE		10
+
+#define IGMP_AGE_THRESHOLD		540
+
 #endif
+
+#endif /* _NETINET_IGMP_H */

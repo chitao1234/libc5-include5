@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: fd.c,v 1.3 1995/09/10 19:30:52 hjl Exp $";
+static const char rcsid[] = "$Id: fd.c,v 1.4 1995/09/11 02:26:36 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -760,7 +760,7 @@ int fcntl(int fd, int cmd, ...)
 			flags = va_arg(ap, int);
      		if ((ret = fd_table[fd]->ops->fcntl(fd_table[fd]->fd,
 			  fd_table[fd]->flags, cmd, flags | __FD_NONBLOCK)) == OK) {
-				fd_table[fd]->flags = flags & ~__FD_NONBLOCK;
+				fd_table[fd]->flags = flags;
 			}
 			break;
 /*		case F_SETLKW: */
