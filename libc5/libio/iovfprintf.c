@@ -139,9 +139,11 @@ static int buffered_vfprintf __P ((FILE *stream, const char *fmt, va_list));
 /* Get the next arg, of type TYPE, and put it in VAR.  */
 #define	nextarg(var, type)	castarg(var, type, type)
 
-static printf_function printf_unknown;
+static int printf_unknown __P ((FILE *, const struct printf_info *,
+				const void **const));
 
-extern printf_function **__printf_function_table;
+/* Defined in reg-printf.c.  */
+extern printf_function *__printf_function_table;
 
 static char *group_number __P ((char *, char *, const char *, wchar_t));
 
@@ -267,9 +269,9 @@ vfprintf (s, format, ap)
 	  /* We have more than one argument for this format specification.
 	     Get all types.  */
 	  /* This is defined in reg-printf.c.  */
-	  extern printf_arginfo_function **__printf_arginfo_table;
+	  extern printf_arginfo_function *__printf_arginfo_table;
 
-	  (void) __printf_arginfo_table[specs[cnt].info.spec]
+	  (void)(* __printf_arginfo_table[specs[cnt].info.spec])
 	    (&specs[cnt].info, specs[cnt].ndata_args,
 	     &args_type[specs[cnt].data_arg]);
 	}
@@ -307,11 +309,8 @@ vfprintf (s, format, ap)
   /* Now walk through all format specifiers and process them.  */
   for (cnt = 0; cnt < nspecs; ++cnt)
     {
-      /* Defined in reg-printf.c.  */
-      extern printf_function **__printf_function_table;
-
       /* Auxiliary function to do output.  */
-      printf_function *function;
+      printf_function function;
 
       /* Decimal integer is negative.  */
       char is_neg;
@@ -528,7 +527,9 @@ vfprintf (s, format, ap)
 	  case 'G':
 	    {
 	      /* Floating-point number.  */
-	      extern printf_function __printf_fp;
+	      extern int __printf_fp __P ((FILE *,
+					   const struct printf_info *,
+					   const void **const));
 
 	      function = __printf_fp;
 	      goto use_function;

@@ -55,10 +55,10 @@ struct printf_info
    The function should return the number of characters written,
    or -1 for errors.  */
 
-typedef int printf_function __P ((FILE * __stream,
+typedef int (*printf_function) __P ((FILE * __stream,
 				  __const struct printf_info * __info,
 				  const void **const __args));
-typedef int printf_arginfo_function __P ((__const struct printf_info * __info,
+typedef int (*printf_arginfo_function) __P ((__const struct printf_info * __info,
 					  size_t __n,
 					  int *__argtypes));
 

@@ -12,8 +12,6 @@
 #include <asm/byteorder.h>
 #undef BIG_ENDIAN
 #undef LITTLE_ENDIAN
-#undef BIG_ENDIAN_BITFIELD
-#undef LITTLE_ENDIAN_BITFIELD
 #endif
 
 #if defined(__i386__) || defined(__alpha__) \

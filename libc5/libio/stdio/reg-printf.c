@@ -22,10 +22,10 @@ Cambridge, MA 02139, USA.  */
 #include <printf.h>
 
 /* Array of functions indexed by format character.  */
-static printf_function *printf_funcs[UCHAR_MAX + 1];
-printf_arginfo_function *__printf_arginfo_table[UCHAR_MAX + 1];
+static printf_function printf_funcs[UCHAR_MAX + 1];
+printf_arginfo_function __printf_arginfo_table[UCHAR_MAX + 1];
 
-printf_function **__printf_function_table;
+printf_function *__printf_function_table = NULL;
 
 /* Register FUNC to be called to format SPEC specifiers.  */
 int

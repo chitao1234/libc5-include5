@@ -94,7 +94,7 @@ parse_printf_format (fmt, n, argtypes)
 	/* We have more than one argument for this format specification.  */
 	{
 	  /* This is defined in reg-printf.c.  */
-	  extern printf_arginfo_function **__printf_arginfo_table;
+	  extern printf_arginfo_function *__printf_arginfo_table;
 
 	  /* Perhaps the arguments for this format are out of the range
 	     in which we are interested.  */
@@ -102,7 +102,7 @@ parse_printf_format (fmt, n, argtypes)
 			    (size_t) specs[cnt].ndata_args);
 
 	  if (to_get > 0)
-	    (void) __printf_arginfo_table[specs[cnt].info.spec]
+	    (void) (*__printf_arginfo_table[specs[cnt].info.spec])
 		(&specs[cnt].info, to_get, &argtypes[specs[cnt].data_arg]);
 	}
 

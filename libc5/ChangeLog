@@ -1,3 +1,43 @@
+Wed May  3 20:18:02 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.0.4 is released.
+
+	* libio/printf-parse.h (__printf_arginfo_table): just a
+	  pointer.
+	  (__printf_arginfo_table[*format]): dereference when call.
+
+	* libip/iovprintf.c (function): not a pointer.
+	  (printf_unknown): redeclare it with the proper prototype.
+	  (__printf_arginfo_table[specs[cnt].info.spec]): dereference
+	  when call.
+	  (__printf_fp): redeclare it with the proper prototype.
+	  (__printf_function_table):
+	  (__printf_arginfo_table): just a pointer.
+
+	* libio/stdio/reg-printf.c (printf_funcs):
+	  (__printf_arginfo_table): just an array and initialized
+	  as NULL.
+
+	* libio/stdio/printf-prs.c (__printf_arginfo_table): just an
+	  array.
+	  (__printf_arginfo_table[specs[cnt].info.spec]): dereference
+	  when call.
+
+	* <printf.h> (printf_function):
+	  (printf_arginfo_function): changed to pointer to function.
+
+	* <bytesex.h>: don't undef BIG_ENDIAN_BITFIELD nor
+	  LITTLE_ENDIAN_BITFIELD.
+
+Mon May  1 22:33:26 1995  alan@spri.levels.unisa.edu.au (Alan Modra)
+
+	* configure: use eval `grep = ./config.in`.
+
+Mon May  1 02:31:35 1995  H.J. Lu (hjl@nynexst.com)
+
+	* nys/nsw/src/yp/yp_services.c: include <netinet/in.h> for
+	  linux.
+
 Mon May  1 02:06:06 1995  Charles Lopes  <tjarls@infm.ulst.ac.uk>
 
 	* nys/dns/include/res_opts.h:

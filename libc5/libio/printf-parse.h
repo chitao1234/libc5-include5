@@ -328,14 +328,14 @@ parse_one_spec (const char *format, size_t posn, struct printf_spec *spec,
   else
     {
       /* This is defined in reg-printf.c.  */
-      extern printf_arginfo_function **__printf_arginfo_table;
+      extern printf_arginfo_function *__printf_arginfo_table;
 
       if (__printf_arginfo_table[*format] != NULL)
 	/* We don't try to get the types for all arguments (if the
 	   format uses more than one).  The normal case is covered
 	   though.  */
 	spec->ndata_args =
-	  __printf_arginfo_table[*format] (&spec->info, 1,
+	  (*__printf_arginfo_table[*format]) (&spec->info, 1,
 					   &spec->data_arg_type);
       else
 	/* All internal formats but 'm' use one argument.  If an

@@ -36,7 +36,11 @@
 
 #include "xalloc.h"
 
+#ifdef __linux__
+#include <netinet/in.h> 
+#else
 extern unsigned short int htons(unsigned short int);
+#endif
 
 static int rewind_flag = 1;
 static char *savekey = NULL;

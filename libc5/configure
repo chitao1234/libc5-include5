@@ -35,7 +35,8 @@ LIBGCC=`gcc --print-libgcc-file-name`
 NYSDIR="`echo nys* | awk '{print $NF}'`"
 
 if [ -f ./config.in ]; then 
-	 grep = ./config.in | .
+#	 grep = ./config.in | .
+	eval `grep = ./config.in`
 fi
 
 response() {
