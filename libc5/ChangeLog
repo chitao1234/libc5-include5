@@ -1,3 +1,27 @@
+	* <_G_config.h>: change verion to 5.2.16.
+
+	* elf/libc/jump.params: set version to 5.2.16.
+
+	* Maketargets: (.PHONY): remove that target.
+
+Thu Nov 30 00:22:55 1995  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
+
+        * malloc/malloc.c (__libc_malloc): Check __malloc_hook only
+	  after it has been initialized.
+
+Mon Nov 20 23:35:08 1995  wfs@math.utexas.edu
+
+	* pwd/getpwnam.c (__nis_getpwnam): 
+	Look up NAME if the RESULT from a regular password lookup has
+	an entry starting with '##' in the encrypted section, then
+	lookup in passwd.adjunct, and merge that into the data already
+	found, returning a parsed password entry.
+	[if your nis server uses some other name for the database,
+	simply change your servers /var/yp/makefile to emit it under
+	passwd.adjunct too!   I dont know of any standard other than
+	sun's ..  we could also use some secure file to store this
+	name. Otherwise return NULL.
+
 Wed Nov 29 19:42:10 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.15 is released.

@@ -169,13 +169,12 @@ __libc_malloc (size)
     return NULL;
 #endif
 
-
-  if (__malloc_hook != NULL)
-    return (*__malloc_hook) (size);
-
   if (!__malloc_initialized)
     if (!initialize ())
       return NULL;
+
+  if (__malloc_hook != NULL)
+    return (*__malloc_hook) (size);
 
   if (size < sizeof (struct list))
       size = sizeof (struct list);

@@ -52,7 +52,7 @@ ifeq ($(STATIC),true)
 STATIC_OBJS:= $(addprefix $(STATIC_DIR)/$(SUBDIR)/, $(OBJS))
 
 ifeq ($(SPEED),fast)
-.PHONY: $(STATIC_LIB)
+#.PHONY: $(STATIC_LIB)
 
 lib:: $(STATIC_OBJS) $(STATIC_LIB)
 
@@ -70,7 +70,7 @@ ifeq ($(ELF),true)
 lib:: $(SHARED_OBJS)
 else
 ifeq ($(SPEED),fast)
-.PHONY: $(SHARED_LIB)
+#.PHONY: $(SHARED_LIB)
 
 lib:: $(SHARED_OBJS) $(SHARED_LIB)
 
@@ -86,7 +86,7 @@ ifeq ($(DEBUG),true)
 DEBUG_OBJS:= $(addprefix $(DEBUG_DIR)/$(SUBDIR)/, $(OBJS))
 
 ifeq ($(SPEED),fast)
-.PHONY: $(DEBUG_LIB)
+#.PHONY: $(DEBUG_LIB)
 
 lib:: $(DEBUG_OBJS) $(DEBUG_LIB)
 
@@ -98,7 +98,7 @@ endif
 endif
 
 ifeq ($(PROFILE),true)
-.PHONY: $(PROFILE_LIB)
+#.PHONY: $(PROFILE_LIB)
 
 PROFILE_OBJS:= $(addprefix $(PROFILE_DIR)/$(SUBDIR)/, $(OBJS))
 
@@ -113,7 +113,7 @@ endif
 endif
 
 ifeq ($(CHECKER),true)
-.PHONY: $(CHECKER_LIB)
+#.PHONY: $(CHECKER_LIB)
 
 CHECKER_OBJS:= $(addprefix $(CHECKER_DIR)/$(SUBDIR)/, $(OBJS))
 
@@ -131,7 +131,7 @@ ifeq ($(REENTRENT),true)
 REENTRENT_OBJS:= $(addprefix $(REENTRENT_DIR)/$(SUBDIR)/, $(OBJS_R))
 
 ifeq ($(SPEED),fast)
-.PHONY: $(REENTRENT_LIB)
+#.PHONY: $(REENTRENT_LIB)
 
 lib:: $(REENTRENT_OBJS) $(REENTRENT_LIB)
 
@@ -145,7 +145,7 @@ endif
 ifneq ($(ELF),true)
 ifneq ($(ALIASES),)
 ifeq ($(SPEED),fast)
-.PHONY: $(LIBALIAS)
+#.PHONY: $(LIBALIAS)
 
 lib:: $(ALIASES) $(LIBALIAS)
 

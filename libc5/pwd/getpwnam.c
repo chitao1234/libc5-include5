@@ -126,6 +126,55 @@ DEFUN(getpwnam, (name), register CONST char *name)
 }
 
 #ifdef YP
+
+#define USE_PASSWD_ADJUNCT
+#ifdef USE_PASSWD_ADJUNCT
+  /* Look up NAME if the RESULT from a regular password lookup has 
+     an entry starting with '##' in the encrypted section, then
+     lookup in passwd.adjunct, and merge that into the data already
+     found, returning a parsed password entry.
+     [if your nis server uses some other name for the database,
+      simply change your servers /var/yp/makefile to emit it under
+      passwd.adjunct too!   I dont know of any standard other than
+      sun's ..  we could also use some secure file to store this name...
+      ]
+   
+     Otherwise return NULL.
+  */     
+     
+static
+struct passwd *
+__nis_lookup_password_adjunct(char *nisdomain,  char *name,const char *result,void *info)
+{char *tem;
+  struct passwd * pw = 0;
+  char buf[500];
+ char *result1;
+ int len;
+  if (result && (tem=strchr(result,':')) && tem[1]=='#' && tem[2]=='#' &&
+      yp_match(nisdomain, "passwd.adjunct.byname", name, strlen(name), &result1, &len) == 0)
+    /* this looks like a shadow entry  and we found an entry in passwd.adjunct */
+    {
+      /* merge the result of the regular password with the actual encrypted password */
+      char * encrypted = strchr(result1,':');
+      if (encrypted)
+	{ char *p ;
+	  p = strchr(encrypted+1,':');
+	  if (p)
+	    {  *p = 0;
+	       tem =  strchr(tem+1,':');
+	       if (tem)
+		 { sprintf(buf,"%s:%s:%s",name,encrypted+1,tem+1);
+		   pw = __nis_parsepwddata(buf , info);
+		 }
+	     }
+	}
+      free(result1);
+	
+   }
+ return pw;
+}
+#endif
+
 struct passwd *
 __nis_getpwnam(const char *name, void *info)
 {
@@ -133,7 +182,7 @@ __nis_getpwnam(const char *name, void *info)
   char *outkey;
   int status, outkeylen ;
   struct passwd *pwptr = NULL;
-  
+  if (name == 0) abort();
   if (1 == __yp_check(NULL))
     {
       if (NULL == nisdomain)
@@ -143,9 +192,15 @@ __nis_getpwnam(const char *name, void *info)
                         &outkey, &outkeylen) ;
       if (0 != status)
         return NULL;
+
+#ifdef USE_PASSWD_ADJUNCT
+     if(0 == (pwptr=__nis_lookup_password_adjunct(nisdomain,name,outkey,info)))
+#endif      
       pwptr = __nis_parsepwddata(outkey, info) ;
       free (outkey);
     }
   return (pwptr);
 }
+
+
 #endif
