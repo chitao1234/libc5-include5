@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: cond.c,v 1.2 1995/09/10 19:30:51 hjl Exp $";
+static const char rcsid[] = "$Id: cond.c,v 1.3 1995/09/13 02:10:27 hjl Exp $";
 #endif
 
 #include <sys/time.h>
@@ -109,7 +109,7 @@ int pthread_cond_init(pthread_cond_t *cond, const pthread_condattr_t *cond_attr)
 		pthread_mutex_unlock(&pthread_cond_debug_mutex);
         break;
     case COND_TYPE_STATIC_FAST:
-	defualt:
+	default:
         return(EINVAL);
         break;
 	}
@@ -145,7 +145,7 @@ int pthread_cond_destroy(pthread_cond_t *cond)
 		/* Remove the cond from the list of debug condition variables */
 		pthread_cond_debug_ptrs[i] = 
 		  pthread_cond_debug_ptrs[--pthread_cond_debug_count];
-		pthread_cond_debug_ptrs[pthread_cond_debug_count] == NULL;
+		pthread_cond_debug_ptrs[pthread_cond_debug_count] = NULL;
 		pthread_mutex_unlock(&pthread_cond_debug_mutex);
         break;
 	case COND_TYPE_STATIC_FAST:

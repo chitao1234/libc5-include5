@@ -30,7 +30,7 @@
 
 #else
 
-#define __libc_lock_define (CLASS,NAME)
+#define __libc_lock_define(CLASS,NAME)
 #define __libc_lock_define_initialized(CLASS,NAME)
 #define __libc_lock_lock(NAME)
 #define __libc_lock_unlock(NAME)

@@ -65,7 +65,7 @@
 
 	.file "crt0.S"
 
-#ifdef __ELF__
+#if defined (__ELF__) && defined (CALL_DEFAULT_LOCALE)
 	.section .rodata
 	.align 4
 	.type ___null_string,@object
@@ -99,6 +99,7 @@ _start:
 	movel d0,sp@-
 #endif
 	
+#if 0
 /*
  *	This is important, and was missing from the new version...
  */
@@ -106,6 +107,7 @@ _start:
 	moveq #0,d1
 	trap  #0
 	movel d0,____brk_addr
+#endif
 /*
  *	ok, set up the  ___environ and call _main
  */
@@ -115,11 +117,13 @@ _start:
 	addql #4,sp
 /* Some functions may be needed. */
 	jbsr  ___libc_init    
+#ifdef CALL_DEFAULT_LOCALE
 /* Set up the default locale */
 	movel ___null_string,sp@-
 	pea DEFAULT_LOCALE
 	jbsr _setlocale
 	addql #8,sp
+#endif
 #ifdef ELF_INIT_FINI
 	pea _fini
 	jbsr atexit
@@ -152,8 +156,10 @@ __environ:
 	environ = __environ
 #else
 	.align	2
+#ifdef CALL_DEFAULT_LOCALE
 ___null_string:
 	.long ___shared_dummy__
+#endif
 ___shared_dummy__:
 	.asciz ""
 	.stabs "___SHARED_LIBRARIES__",25,0,0,___shared_dummy__

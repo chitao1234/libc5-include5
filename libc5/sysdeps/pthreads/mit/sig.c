@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: sig.c,v 1.3 1995/09/10 19:30:55 hjl Exp $";
+static const char rcsid[] = "$Id: sig.c,v 1.4 1995/09/13 02:10:29 hjl Exp $";
 #endif
 
 #include <errno.h>
@@ -112,6 +112,7 @@ int pthread_sig_register(int sig)
 	}
 
 	sigaddset(&pending_signals, sig);
+	return 0;
 }
 
 /* ==========================================================================
@@ -155,6 +156,7 @@ int pthread_sig_process()
 			}
 		}
 	}
+	return 0; /* ????? */
 }
 
 /* ==========================================================================

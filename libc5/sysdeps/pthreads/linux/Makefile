@@ -4,6 +4,7 @@
 
 TOPDIR=../../..
 
+override STATIC=false
 override DEBUG=false
 override PROFILE=false
 JUMP_LIB=libpthread
@@ -21,7 +22,7 @@ override STATIC_LIB=$(STATIC_DIR)/libpthread.a
 override SHARED_LIB=$(SHARED_DIR)/libpthread.a
 
 
-DIRS:= i386
+DIRS:= $(TARGET_ARCH)
 
 # libpthreads
 SRC1S=	_fxstat.c dirent.c

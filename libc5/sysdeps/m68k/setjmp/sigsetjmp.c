@@ -36,24 +36,28 @@ DEFUN(sigsetjmp, (env, savemask), sigjmp_buf env AND int savemask)
   else
     env[0].__savemask = 0;
 
-#define REGS \
-  REG (bx);\
-  REG (si);\
-  REG (di)
+  /* Save data registers D1 through D7.  */
+  asm volatile ("movem%.l %/d1-%/d7, %0"
+		: : "m" (env[0].__jmpbuf[0].__dregs[0]));
 
-  /* Save the general registers.  */
-#define REG(xx) asm volatile ("movl %%e" #xx ",%0" : \
-	"=m" ((long int) ((env[0].__jmpbuf)[0].__##xx)) : )
-  REGS;
+  /* Save return address in place of register A0.  */
+  env[0].__jumpbuf[0].__aregs[0] = (PTR) ((PTR *) &env)[-1];
 
-  /* Save the return PC.  */
-  (env[0].__jmpbuf)[0].__pc = (PTR) ((PTR *) &env)[-1];
+  /* Save address registers A1 through A5.  */
+  asm volatile ("movem%.l %/a1-%/a5, %0"
+		: : "m" (env[0].__jumpbuf[0].__aregs[1]));
 
   /* Save caller's FP, not our own.  */
-  (env[0].__jmpbuf)[0].__bp = (PTR) ((PTR *) &env)[-2];
+  (env[0].__jmpbuf)[0].__fp = (PTR) ((PTR *) &env)[-2];
 
   /* Save caller's SP, not our own.  */
   (env[0].__jmpbuf)[0].__sp = (PTR) &env;
+
+#if	defined(__HAVE_68881__) || defined(__HAVE_FPU__)
+  /* Save floating-point (68881) registers FP0 through FP7.  */
+  asm volatile ("fmovem%.x %/fp0-%/fp7, %0"
+		: : "m" (env[0].__jumpbuf[0].__fpregs[0]));
+#endif
 
   return 0;
 }

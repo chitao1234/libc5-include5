@@ -69,8 +69,8 @@ $ #21 Original Message:(Stopped (tty input))
 $ #22 Original Message:(Stopped (tty output))
 # Angehalten (tty Ausgabe)
 
-$ #23 Original Message:(Possible I/O)
-# Möglicherweise E/A
+$ #23 Original Message:(Urgent condition)
+# Dringender Zustand
 
 $ #24 Original Message:(CPU time limit exceeded)
 # Prozessor-Zeit-Beschränkung überschritten
@@ -87,8 +87,8 @@ $ #27 Original Message:(Profile signal)
 $ #28 Original Message:(Window size changed)
 # Fenstergröße verändert
 
-$ #29 Original Message:(File lock lost)
-# Datei-Sperre verloren
+$ #29 Original Message:(Possible I/O)
+# Möglicherweise E/A
 
 $ #30 Original Message:(Power Failure)
 # Fehler bei der Stromversorgung

@@ -41,24 +41,6 @@ DEFUN(__setjmp, (env), jmp_buf env)
   /* Save caller's FP, not our own.  */
   env[0].__fp = (PTR) ((PTR *) &env)[-2];
 
-/* XXX FIX ME */
-/*
- * The Amiga GCC uses A5 as the frame pointer, rather than A6, so this
- * code loses on that compiler, since this code expects A6 to be the
- * frame pointer.
- * This change fix will only be compiled occur if __amiga__ is defined.
- *
- * The long term solution is to create a "linux/68k" gcc which uses a6
- * as the frame pointer.
- */
-
-#ifdef __amiga__
-  env[0].__aregs[5] = env[0].__fp;
-  asm volatile ("move%.l a6, %0" : : "m" (env[0].__fp));
-#endif
-
-/* XXX */
-
   /* Save caller's SP, not our own.  */
   env[0].__sp = (PTR) &env;
 

@@ -576,7 +576,16 @@ INTERNAL (STRTOF) (nptr, endptr, group)
       return negative ? -FLOAT_HUGE_VAL : FLOAT_HUGE_VAL;
     }
 
-  if (exponent - MAX(0, lead_zero) < MIN_10_EXP - (DIG + 1))
+  if (lead_zero)
+  {
+    /* Find the decimal point */
+    while (*startp != decimal) startp++;
+    startp += lead_zero + 1;
+    exponent -= lead_zero;
+    dig_no -= lead_zero;
+  }
+
+  if (exponent < MIN_10_EXP - (DIG + 1))
     {
       errno = ERANGE;
       return 0.0;

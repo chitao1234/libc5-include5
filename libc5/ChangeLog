@@ -1,6 +1,132 @@
-Sun Sep 10 22:23:05 1995  H.J. Lu (hjl@nynexst.com)
+Mon Sep 11 21:10:15 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.9 is released.
+
+	* sysdeps/linux/__llseek.c: don't use inline for x86. There
+	  aren't that many registers in x86 to go around.
+
+	* sysdeps/pthreads/linux/i386/Makefile:
+	* sysdeps/pthreads/linux/Makefile:
+	* sysdeps/pthreads/linux/m68k/Makefile:
+	* sysdeps/pthreads/inet/Makefile:
+	* sysdeps/pthreads/mit/linux/i386/Makefile:
+	* sysdeps/pthreads/mit/linux/m68k/Makefile:
+	* sysdeps/pthreads/mit/Makefile:
+	* sysdeps/pthreads/malloc/Makefile:
+	* sysdeps/pthreads/libio/Makefile: add override STATIC=false.
+
+	* stdlib/strtod.c: check leading zeros.
+
+Sun Sep 10 13:11:32 1995  Andreas Schwab  <schwab@issan.informatik.uni-dortmund.de>
+
+	* sysdeps/linux/i386/readdir.c (__libc_readdir): Don't set errno
+ 	before calling old_readdir.
+
+Thu Sep  7 19:06:52 1995  Andreas Schwab  <schwab@issan.informatik.uni-dortmund.de>
+
+	* <_G_config.h>, libio/_G_config.h (_G_MATH_H_INLINES): always
+	define to 0.  It's a property of the library, not the
+	architecture (see <g++/builtin.h>).
+
+	* <alloca.h>: Fix logic in built-in check for alloca.
+
+	* <m68k/syscall.h>:
+	* sysdeps/linux/m68k/__fcntl.c:
+	* sysdeps/linux/m68k/__ioctl.c:
+	* sysdeps/linux/m68k/__open.c:
+	* sysdeps/linux/m68k/__select.c:
+	* sysdeps/linux/m68k/syscall.c: Don't use the register variable in
+ 	%d0 across function call.
+
+	* <setjmp.h> (sigsetjmp): Protect GCC extensions from -ansi
+	-pedantic.
+
+	* Makeconfig (JUMP_CFLAGS): Don't define if ELF.
+	(LD): Use the proper emulation name for m68k.
+	(CANONICAL_TARGET_NAME): Set to m68k-linux if compiling for m68k.
+
+	* Makefile (DEPEND_DIRS): Don't make depend in elf/d-link.
+
+	* Makerules (.../%.o: %.S): Split into three rules, otherwise make
+	thinks all targets are made at once.
+
+	* Maketargets (lib): Don't generate archives from the pic
+	objects, they are not used.
+	(depend): Depend on $(SRCS) and use $^ to get the dependencies
+ 	right when using VPATH.
+
+	* cvt/gcvt.c (gcvt): Rewrite subtraction into addition to avoid
+	cast to signed.
+
+	* elf/crt/Makefile (tm.h): Use the right machine dependent file.
+	* gcc/Makefile (config.h, hconfig.h, tconfig.h, tm.h): Likewise.
+
+	* elf/crt/config/linux.h:
+ 	* elf/crt/config/m68k/linux.h:
+	* elf/crt/config/m68k/m68k.h:
+	* gcc/config/m68k/linux.h:
+	* gcc/config/m68k/m68k.h:
+	* gcc/config/m68k/xm-linux.h:
+	* gcc/config/m68k/xm-m68k.h: New files, from gcc.
+
+	* internal/libc-lock.h (__libc_lock_define) [!_POSIX_THREADS]: Fix
+	typo that made it a parameter-less macro.
+
+	* nls/linux/English/siglist.m:
+	* nls/linux/French/siglist.m:
+	* nls/linux/German/siglist.m:
+	* sysdeps/linux/_siglist.c: Fix the signal names for SIGURG (23)
+	and SIGIO (29).
+
+	* sysdeps/linux/__llseek.c (_llseek): Define inline syscall.
+
+	* sysdeps/linux/m68k/____sig.S: Finish ELF support.
+
+	* sysdeps/linux/m68k/crt/crt0.S:
+	* sysdeps/linux/m68k/crt/gcrt0.S:
+	* sysdeps/linux/m68k/readdir.c:
+	* sysdeps/linux/m68k/__sbrk.c: Updated to match x86 version.
+
+	* sysdeps/linux/m68k/__init_brk.c:
+	* sysdeps/linux/m68k/math/fp.h: New files.
+
+	* sysdeps/m68k/setjmp/__longjmp.c (__longjmp): Remove CONST.
+
+	* sysdeps/m68k/setjmp/__setjmp.c (__setjmp): Remove obsolete amiga
+	kludge.
+
+	* sysdeps/m68k/setjmp/sigsetjmp.c (sigsetjmp): Ported to m68k,
+	in case this function is ever needed.
+
+	* sysdeps/linux/m68k/readdir_r.c: New file.
+	* sysdeps/linux/m68k/Makefile (SRC1S): Add readdir_r.c.
+
+	* <pthread/mit/machdep.h> (SEMAPHORE_TEST_AND_SET,
+ 	machdep_pthread): Add m68k version.
+
+	* <m68k/syscall.h>:
+	* sysdeps/linux/m68k/__select.c:
+	* sysdeps/linux/m68k/__sigact.c:
+	* sysdeps/linux/m68k/libc_exit.c:
+	* sysdeps/linux/m68k/sigsuspend.c:
+	* sysdeps/linux/m68k/syscall.c:
+	* sysdeps/linux/m68k/sysdep.h: Add pthread support.
+
+	* sysdeps/pthreads/linux/Makefile (DIRS):
+	* sysdeps/pthreads/mit/linux/Makefile (DIRS): Set it to
+	$(TARGET_ARCH).
+
+	* sysdeps/pthreads/linux/m68k/Makefile:
+	* sysdeps/pthreads/mit/linux/m68k/Makefile:
+	* sysdeps/pthreads/mit/linux/m68k/machdep.c: New files.
+
+	* sysdeps/pthreads/mit/cond.c:
+	* sysdeps/pthreads/mit/fd_kern.c:
+	* sysdeps/pthreads/mit/mutex.c:
+	* sysdeps/pthreads/mit/sig.c:
+	* sysdeps/pthreads/mit/signal.c: Fix bugs found by gcc.
+
+Sun Sep 10 22:23:05 1995  H.J. Lu (hjl@nynexst.com)
 
 	* posix/sleep.c: make it weak.
 

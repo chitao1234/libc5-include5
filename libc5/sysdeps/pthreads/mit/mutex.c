@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: mutex.c,v 1.1 1995/06/11 00:21:37 hjl Exp $";
+static const char rcsid[] = "$Id: mutex.c,v 1.2 1995/09/13 02:10:28 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -163,7 +163,7 @@ int pthread_mutex_destroy(pthread_mutex_t *mutex)
 		/* Remove the mutex from the list of debug mutexes */
 		pthread_mutex_debug_ptrs[i] = 
 		  pthread_mutex_debug_ptrs[--pthread_mutex_debug_count];
-		pthread_mutex_debug_ptrs[pthread_mutex_debug_count] == NULL;
+		pthread_mutex_debug_ptrs[pthread_mutex_debug_count] = NULL;
         break;
 	default:
 		pthread_sched_resume();

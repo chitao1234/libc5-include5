@@ -21,62 +21,73 @@ Cambridge, MA 02139, USA.  */
 #ifdef __ELF__
 #define SYMBOL_NAME(X) X
 #define SYMBOL_NAME_LABEL(X) X##:
-#define d0 %D0
-#define d1 %D1
-#define d2 %D2
-#define d3 %D3
-#define d4 %D4
-#define d5 %D5
-#define a5 %A5
-#define sp %SP
-#define pc %PC
+#define ALIGN 4
 #else
 #define SYMBOL_NAME(X) _##X
 #define SYMBOL_NAME_LABEL(X) _##X##:
+#define ALIGN 2
 #endif
-
-#define ERRNO SYMBOL_NAME(errno)
 
 #define	ENTRY(name)							      \
   .globl SYMBOL_NAME(name);						      \
-  .globl ERRNO;								      \
-  .align 4;								      \
+  .align ALIGN;								      \
   SYMBOL_NAME_LABEL(name)
 
 #define _HASH  #
+
+#ifdef PTHREAD_KERNEL
+
+#define PSEUDO(name, syscall_name, args)                                      \
+  .text;								      \
+  ENTRY (name)                                                                \
+    PUSH_##args 							      \
+    movel _HASH SYS_##syscall_name,%d0;					      \
+    MOVE_##args 							      \
+    trap  _HASH 0;							      \
+    POP_##args
+
+#else /* PTHREAD_KERNEL */
+
+#define ERRNO_LOCATION SYMBOL_NAME(__errno_location)
+
 #if defined(__PIC__) || defined (__pic__)
 #define PSEUDO(name, syscall_name, args)                                      \
   .text;								      \
   ENTRY (name)                                                                \
     PUSH_##args 							      \
-    lea pc@(_GLOBAL_OFFSET_TABLE_:GOTPC),a5;				      \
-    moveq _HASH SYS_##syscall_name, d0;					      \
+    movel _HASH SYS_##syscall_name,%d0;					      \
     MOVE_##args 							      \
     trap  _HASH 0;							      \
-    tstl  d0; 								      \
-    bpl   1f;								      \
-    negl  d0;								      \
-    movel d0,a5@(ERRNO:GOT)@();						      \
-    moveq _HASH -1,d0;							      \
+    tstl  %d0; 								      \
+    jpl   1f;								      \
+    negl  %d0;								      \
+    movel %d0,%sp@-;							      \
+    bsrl  ERRNO_LOCATION@PLTPC;						      \
+    movel %sp@+,%a0@;							      \
+    moveq _HASH -1,%d0;							      \
    1:POP_##args
 
-#else
+#else /* PIC */
 
 #define PSEUDO(name, syscall_name, args)                                      \
   .text;								      \
   ENTRY (name)                                                                \
     PUSH_##args 							      \
-    moveq _HASH SYS_##syscall_name, d0;					      \
+    movel _HASH SYS_##syscall_name,%d0;					      \
     MOVE_##args 							      \
     trap  _HASH 0;							      \
-    tstl  d0; 								      \
-    bpl   1f;								      \
-    negl  d0;								      \
-    movel d0,ERRNO;							      \
-    moveq _HASH -1,d0;							      \
+    tstl  %d0; 								      \
+    jpl   1f;								      \
+    negl  %d0;								      \
+    movel %d0,%sp@-;							      \
+    jbsr  ERRNO_LOCATION;						      \
+    movel %sp@+,%a0@;							      \
+    moveq _HASH -1,%d0;							      \
    1:POP_##args
 
-#endif
+#endif /* PIC */
+
+#endif /* PTHREAD_KERNEL */
 
 /* Linux takes system call arguments in registers:
 	1: d1
@@ -86,7 +97,8 @@ Cambridge, MA 02139, USA.  */
 	5: d5
  */
 
-#if defined (__PIC__) || defined (__pic__)
+/* We don't need the GOT any more.  */
+#if 0 && (defined (__PIC__) || defined (__pic__))
 
 #define PUSH_0	movel a5,sp@-;
 #define PUSH_1	PUSH_0	/* no need to restore d1  */
@@ -114,25 +126,25 @@ Cambridge, MA 02139, USA.  */
 
 #define PUSH_0	/* No arguments to push.  */
 #define PUSH_1	/* no need to restore d1  */
-#define PUSH_2	movel d2,sp@-;
-#define PUSH_3	movml d2-d3,sp@-;
-#define PUSH_4	movml d2-d4,sp@-;
-#define PUSH_5	movml d2-d5,sp@-;
+#define PUSH_2	movel %d2,%sp@-;
+#define PUSH_3	movml %d2-%d3,%sp@-;
+#define PUSH_4	movml %d2-%d4,%sp@-;
+#define PUSH_5	movml %d2-%d5,%sp@-;
 
 #define MOVE_0	/* No arguments to move.  */
 
-#define MOVE_1	movl sp@(4),d1;
-#define MOVE_2	movml sp@(8),d1-d2;
-#define MOVE_3	movml sp@(12),d1-d3;
-#define MOVE_4	movml sp@(16),d1-d4;
-#define MOVE_5	movml sp@(20),d1-d5;
+#define MOVE_1	movl %sp@(4),%d1;
+#define MOVE_2	movml %sp@(8),%d1-%d2;
+#define MOVE_3	movml %sp@(12),%d1-%d3;
+#define MOVE_4	movml %sp@(16),%d1-%d4;
+#define MOVE_5	movml %sp@(20),%d1-%d5;
 
 #define POP_0	/* No arguments to pop.  */
 #define POP_1	/* didn't save d1        */
-#define POP_2	movel sp@+,d2;
-#define POP_3	movml sp@+,d2-d3;
-#define POP_4	movml sp@+,d2-d4;
-#define POP_5	movml sp@+,d2-d5;
+#define POP_2	movel %sp@+,%d2;
+#define POP_3	movml %sp@+,%d2-%d3;
+#define POP_4	movml %sp@+,%d2-%d4;
+#define POP_5	movml %sp@+,%d2-%d5;
 
 #endif
 

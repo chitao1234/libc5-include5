@@ -38,7 +38,9 @@ PROFILE=false
 CHECKER=false
 STATIC_SHARED=false
 
+ifeq ($(ELF),)
 JUMP_CFLAGS=-B$(JUMPAS)
+endif
 
 ifeq ($(WHICH),)
 WHICH=SHARED
@@ -190,7 +192,12 @@ MKDIR=mkdir -p
 
 ifeq ($(LD),ld)
 ifeq ($(ELF),true)
-LD=$(CROSS_BINDIR)/ld -m elf_$(TARGET_ARCH)
+ifeq ($(TARGET_ARCH),i386)
+LD=$(CROSS_BINDIR)/ld -m elf_i386
+endif
+ifeq ($(TARGET_ARCH),m68k)
+LD=$(CROSS_BINDIR)/ld -m m68kelf
+endif
 else
 LD=$(CROSS_BINDIR)/ld -m $(TARGET_ARCH)linux
 endif
@@ -396,4 +403,8 @@ endif
 
 ifeq ($(TARGET_MACHINE),pentium-linux)
 CANONICAL_TARGET_MACHINE=ix86-linux
+endif
+
+ifeq ($(TARGET_MACHINE),m68k-linux)
+CANONICAL_TARGET_MACHINE=m68k-linux
 endif

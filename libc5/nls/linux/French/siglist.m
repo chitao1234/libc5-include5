@@ -69,8 +69,8 @@ $ #21 Original Message:(Stopped (tty input))
 $ #22 Original Message:(Stopped (tty output))
 # Stoppé (sortie sur le terminal)
 
-$ #23 Original Message:(Possible I/O)
-# E/S possible
+$ #23 Original Message:(Urgent condition)
+# Condition urgent
 
 $ #24 Original Message:(CPU time limit exceeded)
 # La limite du temps processeur a été dépassée
@@ -87,8 +87,8 @@ $ #27 Original Message:(Profile signal)
 $ #28 Original Message:(Window size changed)
 # La taille de la fenêtre a changé
 
-$ #29 Original Message:(File lock lost)
-# Le fichier a perdu des vérous
+$ #29 Original Message:(Possible I/O)
+# E/S possible
 
 $ #30 Original Message:(Unused signal)
 # Signal non utilisé

@@ -80,15 +80,7 @@ typedef unsigned long /* deduced */ _G_uint32_t;
 #define _G_HAVE_UNISTD 1
 #define _G_HAVE_DIRENT 1
 #define _G_HAVE_CURSES 1
-#ifdef __i386__
 #define _G_MATH_H_INLINES 0
-#else  /* __i386__ */
-#ifdef __mc68000__
-#define _G_MATH_H_INLINES 1
-#else  /* __mc68000__ */
-#error architecture not supported by the Linux stdio/libio library
-#endif /* __mc68000__ */
-#endif /* __i386__ */
 #if defined(__GNUC__) && (__GNUC__ > 2 || \
 	(__GNUC__ == 2 && __GNUC_MINOR__ >= 6))
 #define _G_HAVE_BOOL 1

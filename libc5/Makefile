@@ -14,7 +14,7 @@ DEPEND_DIRS= assert bsd cvt ctype des dirent \
 	grp inet io libio locale login malloc math misc \
 	mntent netgroup posix pwd regex rpc setjmp signal stdlib \
 	string sysdeps time ufc gcc libbsd \
-	malloc-930716 $(YPDIR) $(NLSDIR) elf/d-link
+	malloc-930716 $(YPDIR) $(NLSDIR)
 
 CLEAN_DIRS= assert bsd cvt ctype des dirent \
 	grp inet io libio locale login malloc math misc \

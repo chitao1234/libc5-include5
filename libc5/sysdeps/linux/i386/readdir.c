@@ -108,14 +108,13 @@ __libc_readdir(DIR * dir)
       result = -result;
       if (result > 0)
       {
-	errno = result;
-
 	/* Are we right? */
 	if (result == ENOSYS)
 	{
 	  dir->dd_getdents = no_getdents;
 	  return old_readdir (dir);
 	}
+	errno = result;
       }
 
       return NULL;

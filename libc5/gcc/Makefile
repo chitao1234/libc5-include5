@@ -124,6 +124,22 @@ tm.h: config/i386/linux.h
 
 endif
 
+ifeq ($(CANONICAL_TARGET_MACHINE),m68k-linux)
+
+config.h: config/m68k/xm-linux.h
+	ln -s $? $@
+
+hconfig.h: config/m68k/xm-linux.h
+	ln -s $? $@
+
+tconfig.h: config/m68k/xm-linux.h
+	ln -s $? $@
+
+tm.h: config/m68k/linux.h
+	ln -s $? $@
+
+endif
+
 libgcc1.a: libgcc1.c
 	-$(RM) -fr tmplibgcc1.a tmpcopy
 # Actually build it in tmplibgcc1.a, then rename at end,

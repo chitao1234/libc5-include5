@@ -7,7 +7,7 @@ TOPDIR=../../../..
 include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules
 
-DIRS:= i386
+DIRS:= $(TARGET_ARCH)
 
 lib depend realclean clean:
 	@for i in $(DIRS); \

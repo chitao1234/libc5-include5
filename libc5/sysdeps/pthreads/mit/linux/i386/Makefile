@@ -4,6 +4,7 @@
 
 TOPDIR=../../../../..
 
+override STATIC=false
 override DEBUG=false
 override PROFILE=false
 JUMP_LIB=libpthread

@@ -69,8 +69,8 @@ $ #21 Original Message:(Stopped (tty input))
 $ #22 Original Message:(Stopped (tty output))
 # Stopped (tty output)
 
-$ #23 Original Message:(Possible I/O)
-# Possible I/O
+$ #23 Original Message:(Urgent condition)
+# Urgent condition
 
 $ #24 Original Message:(CPU time limit exceeded)
 # CPU time limit exceeded
@@ -87,8 +87,8 @@ $ #27 Original Message:(Profile signal)
 $ #28 Original Message:(Window size changed)
 # Window size changed
 
-$ #29 Original Message:(File lock lost)
-# File lock lost
+$ #29 Original Message:(Possible I/O)
+# Possible I/O
 
 $ #30 Original Message:(Power Failure)
 # Power Failure

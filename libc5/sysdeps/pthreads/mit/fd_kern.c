@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: fd_kern.c,v 1.5 1995/09/10 19:30:53 hjl Exp $";
+static const char rcsid[] = "$Id: fd_kern.c,v 1.6 1995/09/13 02:10:28 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -1068,6 +1068,7 @@ int fd_kern_exec(const int child)
 			 ret = 1;
 		}
 	}
+	return ret;
 }
 
 /* ==========================================================================

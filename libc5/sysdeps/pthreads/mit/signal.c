@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: signal.c,v 1.2 1995/09/10 19:30:55 hjl Exp $";
+static const char rcsid[] = "$Id: signal.c,v 1.3 1995/09/13 02:10:30 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -441,6 +441,7 @@ pthread_sched_other_resume(struct pthread * pthread)
 			break;
 		}
 	}
+	return 0; /* ????? */
 }
 
 /* ==========================================================================
