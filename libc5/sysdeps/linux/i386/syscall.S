@@ -115,19 +115,17 @@
     pushl %ebp;								      \
     movl %esp,%ebp;							      \
     PUSH_##args								      \
-    call L(L4);								      \
-   LL(L4)								      \
-    popl %ebx;								      \
-    addl $_GLOBAL_OFFSET_TABLE_+[.-L(L4)],%ebx;				      \
-    pushl %ebx;								      \
     MOVE_##args								      \
     int $0x80;								      \
-    popl %ebx;								      \
     movl %eax,%edx;							      \
     test %edx,%edx;							      \
     jge	L(Lexit);							      \
     negl %edx;								      \
     pushl %edx;								      \
+    call L(L4);								      \
+   LL(L4)								      \
+    popl %ebx;								      \
+    addl $_GLOBAL_OFFSET_TABLE_+[.-L(L4)],%ebx;				      \
     call ERRNO_LOCATION@PLT;						      \
     popl %edx;								      \
     movl %edx,(%eax);							      \
