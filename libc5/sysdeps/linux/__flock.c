@@ -37,6 +37,7 @@ DEFUN(__flock, (fd, operation), int fd AND int operation)
   {
     return cmd;
   }
+  errno = 0;
 #endif
 
   switch (operation & ~LOCK_NB) {

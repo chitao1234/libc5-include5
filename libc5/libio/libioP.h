@@ -349,9 +349,15 @@ extern char* _IO_gen_tempname __P ((const char * dir, const char *pfx,
 #define _IO_FJUMP &_IO_file_jumps,
 #endif
 /* check following! */
+#ifdef __SVR4_I386_ABI_L1__
+#define FILEBUF_LITERAL(CHAIN, FLAGS, FD) \
+       { 0, 0, 0, _IO_MAGIC+_IO_LINKED+_IO_IS_FILEBUF+FLAGS, \
+         0, 0, 0, 0, 0, 0, 0, 0, 0, CHAIN, _IO_FJUMP FD}
+#else
 #define FILEBUF_LITERAL(CHAIN, FLAGS, FD) \
        { _IO_MAGIC+_IO_LINKED+_IO_IS_FILEBUF+FLAGS, \
          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, CHAIN, _IO_FJUMP FD}
+#endif
 
 /* VTABLE_LABEL defines NAME as of the CLASS class.
    CNLENGTH is strlen(#CLASS).  */

@@ -1,3 +1,54 @@
+Wed Jul 26 22:20:40 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.2.4 is released.
+
+Mon Jul 24 12:06:29 1995  Swen Thuemmler (swen@uni-paderborn.de)
+
+	* sysdeps/linux/i386/__sbrk.c: call __init_brk ().
+
+Mon Jul 24 21:58:09 1995  H.J. Lu (hjl@nynexst.com)
+
+	* sysdeps/linux/__flock.c: clear errno after flock ().
+
+	* elf/Makefile (BUILD_ELFLIBS): set to libc libm libpthread.
+	  (ELFLIBS): set to libc libm.
+
+	* elf/libc/jump.params: set version to 5.2.4.
+
+	* Makefile (DEPEND_DIRS, CLEAN_DIRS, DIRS): remove db, gdbm,
+	  termcap, curses-bsd4.4, panel and ncurses.
+
+	* <_G_config.h>: change verion to 5.2.4.
+
+	* <demangle.h>:
+	* <panel.h>:
+	* <curses.h>:
+	* <termcap.h>:
+	* <unctrl.h>:
+	* <db.h>:
+	* <mpool.h>:
+	* <dbm.h>:
+	* <gdbm.h:
+	* <ndbm.h>: removed.
+
+	* db:
+	* termcap:
+	* termcap-1.2.2:
+	* panel:
+	* curses-bsd4.4:
+	* ncurses:
+	* gdbm: removed.
+
+	* <confname.h>: remove the unnecessary ','.
+
+	* libio/libio.h:
+	* libio/libioP.h:
+	* libio/stdfiles.c:
+	* libio/stdio/stdio.c:
+	* libio/stdio/stdio.h:
+	* <stdio.h>:
+	* <libio.h>: add SVR4 Intel x86 ABI Level 1 support.
+
 Thu Jul  6 22:11:31 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.3 is released.

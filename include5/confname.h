@@ -37,9 +37,10 @@ enum
     _PC_CHOWN_RESTRICTED,
 #endif
     _PC_NO_TRUNC,
-    _PC_VDISABLE,
+    _PC_VDISABLE
 #ifdef __SVR4_I386_ABI_L1__
-    _PC_CHOWN_RESTRICTED,
+    ,
+    _PC_CHOWN_RESTRICTED
 #endif
   };
 

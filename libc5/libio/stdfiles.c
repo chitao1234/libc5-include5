@@ -31,6 +31,21 @@ the executable file might be covered by the GNU General Public License. */
 
 #include "libioP.h"
 
+#ifdef __SVR4_I386_ABI_L1__
+
+#define DEF_STDFILE(NAME, FD, CHAIN, FLAGS) \
+    {FILEBUF_LITERAL(CHAIN, FLAGS, FD), &_IO_file_jumps}
+
+struct _IO_FILE_plus __iob [] = {
+DEF_STDFILE(_IO_stdin_, 0, 0, _IO_NO_WRITES),
+DEF_STDFILE(_IO_stdout_, 1, &__iob[0].file, _IO_NO_READS),
+DEF_STDFILE(_IO_stderr_, 2, &__iob[1].file,
+            _IO_NO_READS+_IO_UNBUFFERED)
+};
+
+_IO_FILE *_IO_list_all = &__iob [2].file;
+
+#else
 
 #define DEF_STDFILE(NAME, FD, CHAIN, FLAGS) \
   struct _IO_FILE_plus NAME \
@@ -42,3 +57,5 @@ DEF_STDFILE(_IO_stderr_, 2, &_IO_stdout_.file,
             _IO_NO_READS+_IO_UNBUFFERED);
 
 _IO_FILE *_IO_list_all = &_IO_stderr_.file;
+
+#endif

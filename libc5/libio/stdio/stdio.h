@@ -88,12 +88,26 @@ typedef _IO_fpos_t fpos_t;
 #define P_tmpdir      "/tmp"
 #define L_tmpnam      20
 
-/* For use by debuggers. These are linked in if printf or fprintf are used. */
-extern FILE *stdin, *stdout, *stderr; /* TODO */
+/* For use by debuggers. These are linked in if printf
+ * or fprintf are used. */
+extern FILE *stdin, *stdout, *stderr;
+
+#ifdef __SVR4_I386_ABI_L1__
+
+/* This is for SVR4 Intel x86 ABI only. Don't use it directly. */
+extern FILE __iob [];
+
+#define stdin  (&__iob [0])
+#define stdout (&__iob [1])
+#define stderr (&__iob [2])
+
+#else
 
 #define stdin _IO_stdin
 #define stdout _IO_stdout
 #define stderr _IO_stderr
+
+#endif
 
 __BEGIN_DECLS
 
@@ -195,10 +209,12 @@ extern int pclose __P((FILE*));
 extern int __underflow __P((struct _IO_FILE*));
 extern int __overflow __P((struct _IO_FILE*, int));
 
+#ifndef __SVR4_I386_ABI_L1__
 #define getc(fp) _IO_getc(fp)
 #define putc(c, fp) _IO_putc(c, fp)
 #define putchar(c) putc(c, stdout)
 #define getchar() getc(stdin)
+#endif
 
 __END_DECLS
 

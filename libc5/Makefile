@@ -10,38 +10,37 @@ ifeq ($(NYS),true)
 NYS_DIR_SUFFIX=-nys
 endif
 
-DEPEND_DIRS= assert bsd cvt ctype curses-bsd4.4 db des dirent \
-	gdbm  grp inet io libio locale login malloc math misc \
+DEPEND_DIRS= assert bsd cvt ctype des dirent \
+	grp inet io libio locale login malloc math misc \
 	mntent netgroup posix pwd regex rpc setjmp signal stdlib \
-	string sysdeps termcap time ufc gcc libbsd panel ncurses \
+	string sysdeps time ufc gcc libbsd \
 	malloc-930716 $(YPDIR) $(NLSDIR) elf/d-link
 
-CLEAN_DIRS= assert bsd cvt ctype curses-bsd4.4 db des dirent \
+CLEAN_DIRS= assert bsd cvt ctype des dirent \
 	gdbm grp inet io libio locale login malloc math misc \
 	mntent netgroup posix pwd regex rpc setjmp signal stdlib \
-	string sysdeps termcap time ufc gcc libbsd panel ncurses \
+	string sysdeps termcap time ufc gcc libbsd \
 	malloc-930716 $(YPDIR) $(NLSDIR) sbin
 
 ifeq ($(CHECKER),true)
 DIRS= assert bsd cvt ctype des dirent grp inet io \
 	libio locale login math misc mntent netgroup posix pwd regex \
 	rpc setjmp signal stdlib string sysdeps termcap time ufc \
-	gcc libbsd $(YPDIR) $(NLSDIR) gdbm curses-bsd4.4 panel ncurses
+	gcc libbsd $(YPDIR) $(NLSDIR)
 else
 ifeq ($(ELF),true)
 DIRS= assert bsd cvt ctype des dirent grp inet io libbsd libio \
-	locale login panel ncurses \
+	locale login \
 	math misc mntent netgroup posix pwd regex rpc setjmp signal \
 	stdlib string sysdeps time ufc malloc malloc-930716 \
-	$(YPDIR) $(NLSDIR) gdbm curses-bsd4.4 termcap db gcc elf
+	$(YPDIR) $(NLSDIR) gcc elf
 else
 ifeq ($(MATH),true)
 DIRS= math sysdeps
 else
-DIRS= assert bsd cvt ctype curses-bsd4.4 db des dirent gdbm grp \
-	inet io panel ncurses \
+DIRS= assert bsd cvt ctype des dirent grp inet io \
 	libio locale login malloc math misc mntent netgroup posix \
-	pwd regex rpc setjmp signal stdlib string sysdeps termcap \
+	pwd regex rpc setjmp signal stdlib string sysdeps \
 	time ufc gcc libbsd malloc-930716 $(YPDIR) $(NLSDIR)
 endif
 endif

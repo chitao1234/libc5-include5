@@ -168,14 +168,22 @@ struct _IO_marker {
 #endif
 };
 
-struct _IO_FILE {
-  int _flags;		/* High-order word is _IO_MAGIC; rest is flags. */
 #define _IO_file_flags _flags
 
+struct _IO_FILE {
+#ifdef __SVR4_I386_ABI_L1__
   /* The following pointers correspond to the C++ streambuf protocol. */
   char* _IO_read_ptr;	/* Current read pointer */
   char* _IO_read_end;	/* End of get area. */
   char* _IO_read_base;	/* Start of putback+get area. */
+  int _flags;		/* High-order word is _IO_MAGIC; rest is flags. */
+#else
+  int _flags;		/* High-order word is _IO_MAGIC; rest is flags. */
+  /* The following pointers correspond to the C++ streambuf protocol. */
+  char* _IO_read_ptr;	/* Current read pointer */
+  char* _IO_read_end;	/* End of get area. */
+  char* _IO_read_base;	/* Start of putback+get area. */
+#endif
   char* _IO_write_base;	/* Start of put area. */
   char* _IO_write_ptr;	/* Current put pointer. */
   char* _IO_write_end;	/* End of put area. */

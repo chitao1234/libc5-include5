@@ -13,10 +13,8 @@ NYS_DIR_SUFFIX=-nys
 endif
 
 # Use the same version numbering as the jumptable a.out libraries.
-BUILD_ELFLIBS=libc libm libtermcap libcurses libgdbm libdb \
-	libpanel libncurses libpthread
-ELFLIBS=libc libm libtermcap libcurses libgdbm libdb \
-	libpanel libncurses
+BUILD_ELFLIBS=libc libm libpthread
+ELFLIBS=libc libm 
 
 CRTBEGIN=$(ELF_SHARED_DIR)/crtbeginS.o
 CRTEND=$(ELF_SHARED_DIR)/crtendS.o

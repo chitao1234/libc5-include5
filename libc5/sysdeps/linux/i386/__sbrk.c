@@ -4,9 +4,13 @@
 
 extern void * ___brk_addr;
 
+extern int __init_brk (void);
+
 void *
 __sbrk(ptrdiff_t increment)
 {
+    if (__init_brk () == 0)
+    {
 	void * tmp = ___brk_addr+increment;
 #if defined(__PIC__) || defined (__pic__)
 	__asm__ volatile ("pushl %%ebx\n\t"
@@ -24,6 +28,8 @@ __sbrk(ptrdiff_t increment)
 		return tmp-increment;
 	errno = ENOMEM;
 	return ((void *) -1);
+    }
+    return ((void *) -1);
 }
 
 

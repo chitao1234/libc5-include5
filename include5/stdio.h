@@ -88,12 +88,26 @@ typedef _IO_fpos_t fpos_t;
 #define P_tmpdir      "/tmp"
 #define L_tmpnam      20
 
-/* For use by debuggers. These are linked in if printf or fprintf are used. */
-extern FILE *stdin, *stdout, *stderr; /* TODO */
+/* For use by debuggers. These are linked in if printf
+ * or fprintf are used. */
+extern FILE *stdin, *stdout, *stderr;
+
+#ifdef __SVR4_I386_ABI_L1__
+
+/* This is for SVR4 Intel x86 ABI only. Don't use it directly. */
+extern FILE __iob [];
+
+#define stdin  (&__iob [0])
+#define stdout (&__iob [1])
+#define stderr (&__iob [2])
+
+#else
 
 #define stdin _IO_stdin
 #define stdout _IO_stdout
 #define stderr _IO_stderr
+
+#endif
 
 __BEGIN_DECLS
 
@@ -198,10 +212,12 @@ extern int __overflow __P((struct _IO_FILE*, int));
 
 #if 0 && (defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT))
 
+#ifndef __SVR4_I386_ABI_L1__
 #define getc_unlocked(fp)	_IO_getc_unlocked(fp)
 #define getchar_unlocked()	getc_unlocked(stdin)
 #define putc_unlocked(x, fp)	_IO_putc_unlocked (x,fp);
 #define putchar_unlocked(x)	putc_unlocked(x, stdout)
+#endif
 
 extern void flockfile __P((FILE *));
 extern void funlockfile __P((FILE *));
@@ -209,10 +225,12 @@ extern int ftrylockfile __P((FILE *));
 
 #else
 
+#ifndef __SVR4_I386_ABI_L1__
 #define getc(fp) _IO_getc(fp)
 #define putc(c, fp) _IO_putc(c, fp)
 #define putchar(c) putc(c, stdout)
 #define getchar() getc(stdin)
+#endif
 
 #endif
 
