@@ -393,8 +393,6 @@ REENTRENT_CFLAGS= $(REENTRENT_OPT_CFLAGS) $(BASE_CFLAGS)
 CPP	=$(CC) -E $(INC_CFLAGS) # $(XCFLAGS)
 RM	=/bin/rm
 
-TARGET__MACHINE	= $(subst -unknown-,-,$(TARGET_MACHINE))
-
 ifeq ($(TARGET__MACHINE),i386-linux)
 CANONICAL_TARGET_MACHINE=ix86-linux
 endif
@@ -404,6 +402,10 @@ CANONICAL_TARGET_MACHINE=ix86-linux
 endif
 
 ifeq ($(TARGET__MACHINE),i586-linux)
+CANONICAL_TARGET_MACHINE=ix86-linux
+endif
+
+ifeq ($(TARGET__MACHINE),i686-linux)
 CANONICAL_TARGET_MACHINE=ix86-linux
 endif
 

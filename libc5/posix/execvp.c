@@ -112,6 +112,7 @@ execvp ( const char *file, char *const argv[] )
 	    {
 	    case ENOENT:
 	    case EACCES:
+	    case ESTALE:
 	      /* Those errors indicate the file is missing or not executable
 		 by us, in which case we want to just try the next path
 		 directory.  */

@@ -143,13 +143,13 @@ extern sigset_t _sigintr;
 
 #endif  /* Use BSD.  */
 
-#ifdef __USE_BSD_SIGNAL
+#if defined(__USE_BSD_SIGNAL) || defined(__FAVOR_BSD)
 
 extern __sighandler_t
 		__bsd_signal __P ((int __sig, __sighandler_t));
 #define signal	__bsd_signal
 
-#endif	/* __USE_BSD_SIGNAL */
+#endif	/* __USE_BSD_SIGNAL || __FAVOR_BSD */
 
 __END_DECLS
 

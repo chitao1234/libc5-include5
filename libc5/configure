@@ -354,6 +354,7 @@ get_target_info ()
 	echo Oops: Unknown target machine "$TARGET_MACHINE".
 	;;
       esac
+      TARGET__MACHINE=${TARGET_ARCH}-${TARGET_OS}
     fi
   fi
 }
@@ -442,8 +443,10 @@ rm -f config.in
   echo TARGET_ROOTDIR="${TARGET_ROOTDIR}"
   echo ifeq \(\$\(ELF\), true\)
   echo TARGET_MACHINE="${TARGET_MACHINE}"
+  echo TARGET__MACHINE="${TARGET__MACHINE}"
   echo else
   echo TARGET_MACHINE="${TARGET_MACHINE}aout"
+  echo TARGET__MACHINE="${TARGET__MACHINE}aout"
   echo endif
   echo TARGET_OS="${TARGET_OS}"
   echo TARGET_ARCH="${TARGET_ARCH}"

@@ -27,7 +27,7 @@ struct ip
 	__u16	ip_off;
 	__u8	ip_ttl;
 	__u8	ip_p;
-	__u16	ip_csum;
+	__u16	ip_sum;
 	struct	in_addr ip_src,ip_dst;
 };
 

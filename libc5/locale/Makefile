@@ -16,7 +16,7 @@ BASE_CFLAGS := -I. -DLOCALE_PATH='"$(localedir)"' \
 	    -Iprograms $(BASE_CFLAGS)
 
 SRCS	= setlocale.c loadlocale.c localeconv.c nl_langinfo.c \
-	  $(categories:%=lc-%.c) $(categories:%=C-%.c) \
+	  $(categories:%=lc-%.c) $(categories:%=C-%.c) cur_max.c \
 	  explodename.c l10nflist.c findlocale.c C_name.c localealias.c
 categories	= ctype messages monetary numeric time collate
 
