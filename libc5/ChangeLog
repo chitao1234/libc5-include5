@@ -54,6 +54,7 @@ Tue Apr 18 21:48:28 1995  H.J. Lu (hjl@nynexst.com)
 	  (libgcc): symlink config.h  hconfig.h tconfig.h tm.h to
 	  the right target configuration.
 	  unpack libgcc.a in $(LIBGCCDIR).
+	  (clean): remove config.h  hconfig.h tconfig.h tm.h.
 
 	* elf/Makefile (libc.so): add $(LF_SHARED_DIR)/libgcc/*.o.
 

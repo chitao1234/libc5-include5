@@ -25,23 +25,16 @@ Cambridge, MA 02139, USA.  */
   REG (si);\
   REG (di)
 
-#ifndef linux
 #define REG(xx) register long int xx asm (#xx)
 REGS;
 #undef	REG
-#endif
 
 /* Save the current program position in ENV and return 0.  */
 int
 DEFUN(__setjmp, (env), jmp_buf env)
 {
   /* Save the general registers.  */
-#ifdef linux
-#define REG(xx) asm volatile ("movl %%e" #xx ",%0" : \
-		"=m" ((long int) (env[0].__##xx)) : )
-#else
 #define	REG(xx)	env[0].__##xx = xx
-#endif
   REGS;
 
   /* Save the return PC.  */
