@@ -45,7 +45,7 @@ union ieee754_double
       } ieee;
     struct
       {
-#if	_BYTE_ORDER == __BIG_ENDIAN
+#if	__BYTE_ORDER == __BIG_ENDIAN
 	unsigned int negative:1;
 	unsigned int exponent:11;
 	unsigned int quiet_nan:1;
