@@ -13,24 +13,24 @@ endif
 DEPEND_DIRS= assert bsd cvt ctype curses-bsd4.4 db des dirent \
 	gdbm  grp inet io libio locale login malloc math misc \
 	mntent netgroup posix pwd regex rpc setjmp signal stdlib \
-	string sysdeps termcap time ufc gcc libbsd \
+	string sysdeps termcap time ufc gcc libbsd panel ncurses \
 	malloc-930716 $(YPDIR) $(NLSDIR) elf/d-link
 
 CLEAN_DIRS= assert bsd cvt ctype curses-bsd4.4 db des dirent \
 	gdbm grp inet io libio locale login malloc math misc \
 	mntent netgroup posix pwd regex rpc setjmp signal stdlib \
-	string sysdeps termcap time ufc gcc libbsd \
+	string sysdeps termcap time ufc gcc libbsd panel ncurses \
 	malloc-930716 $(YPDIR) $(NLSDIR) sbin
 
 ifeq ($(CHECKER),true)
 DIRS= assert bsd cvt ctype des dirent grp inet io \
 	libio locale login math misc mntent netgroup posix pwd regex \
 	rpc setjmp signal stdlib string sysdeps termcap time ufc \
-	gcc libbsd $(YPDIR) $(NLSDIR) gdbm curses-bsd4.4
+	gcc libbsd $(YPDIR) $(NLSDIR) gdbm curses-bsd4.4 panel ncurses
 else
 ifeq ($(ELF),true)
 DIRS= assert bsd cvt ctype des dirent grp inet io libbsd libio \
-	locale login \
+	locale login panel ncurses \
 	math misc mntent netgroup posix pwd regex rpc setjmp signal \
 	stdlib string sysdeps time ufc malloc malloc-930716 \
 	$(YPDIR) $(NLSDIR) gdbm curses-bsd4.4 termcap db gcc elf
@@ -39,7 +39,7 @@ ifeq ($(MATH),true)
 DIRS= math sysdeps
 else
 DIRS= assert bsd cvt ctype curses-bsd4.4 db des dirent gdbm grp \
-	inet io \
+	inet io panel ncurses \
 	libio locale login malloc math misc mntent netgroup posix \
 	pwd regex rpc setjmp signal stdlib string sysdeps termcap \
 	time ufc gcc libbsd malloc-930716 $(YPDIR) $(NLSDIR)
@@ -96,7 +96,10 @@ install.elf.real:
 	$(AR) $(AR_FLAGS) $(TARGET_ELF_LIBEXTRA_DIR)/libmcheck.a \
 		$(ELF_DEBUG_DIR)/libc/mcheck-init.o
 	$(REALRANLIB) $(TARGET_ELF_LIBEXTRA_DIR)/libmcheck.a
-	(cd $(TARGET_ELF_LIB_DIR); rm -f libdbm.a; \
+	(cd $(TARGET_ELF_LIB_DIR); \
+	 rm -f libdbm.a libcurses.a libtermcap.a; \
+	 ln -s libncurses.a libcurses.a; \
+	 ln -s libncurses.a libtermcap.a; \
 	 ln -s libgdbm.a libdbm.a)
 
 install.checker:

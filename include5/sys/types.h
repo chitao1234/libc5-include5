@@ -2,6 +2,7 @@
 #define _SYS_TYPES_H
 
 #include <linux/types.h>
+#include <sys/bitypes.h>
 
 #ifndef howmany
 #define howmany(x, y)	(((x)+((y)-1))/(y))

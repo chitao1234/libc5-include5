@@ -13,8 +13,10 @@ NYS_DIR_SUFFIX=-nys
 endif
 
 # Use the same version numbering as the jumptable a.out libraries.
-BUILD_ELFLIBS=libc libm libtermcap libcurses libgdbm libdb libpthread
-ELFLIBS=libc libm libtermcap libcurses libgdbm libdb
+BUILD_ELFLIBS=libc libm libtermcap libcurses libgdbm libdb \
+	libpanel libncurses libpthread
+ELFLIBS=libc libm libtermcap libcurses libgdbm libdb \
+	libpanel libncurses
 
 CRTBEGIN=$(ELF_SHARED_DIR)/crtbeginS.o
 CRTEND=$(ELF_SHARED_DIR)/crtendS.o
@@ -86,7 +88,7 @@ install:
 	  mlib=$$lib.$$MAJOR_VERSION; \
 	  flib=$$lib.$$SHLIB_VERSION; \
 	  case $$l in \
-	  libdl|libc|libm|libcurses|libtermcap) \
+	  libdl|libc|libm|libcurses|libncurses|libtermcap) \
 		so_dir=$(TARGET_ELF_SO_DIR);; \
 	  *) so_dir=$(TARGET_ELF_SO_EXTRA_DIR);; \
 	  esac; \
@@ -121,6 +123,10 @@ install:
 	  cp $(ELF_SHARED_DIR)/$$flib $$so_dir; \
 	  (cd $$so_dir; ln -sf $$flib $$mlib; \
 	   case $$l in \
+	   libncurses) \
+	     ln -sf $$flib libcurses.so.$$SHLIB_VERSION; \
+	     ln -sf $$flib libtermcap.so.$$SHLIB_VERSION; \
+	     ;; \
 	   libgdbm) \
 	     ln -sf $$flib libdbm.so.$$SHLIB_VERSION; \
 	     ;; \
@@ -149,7 +155,7 @@ install:
 	  mlib=$$lib.$$MAJOR_VERSION; \
 	  flib=$$lib.$$SHLIB_VERSION; \
 	  case $$l in \
-	  libdl|libc|libm|libcurses|libtermcap) \
+	  libdl|libc|libm|libcurses|libncurses|libtermcap) \
 		so_dir=$(TARGET_ELF_SO_DIR);; \
 	  *) so_dir=$(TARGET_ELF_SO_EXTRA_DIR);; \
 	  esac; \
@@ -163,6 +169,12 @@ install:
 	  (cd $$so_dir; $(RM) -f $$lib; \
 	   ln -s $$flib $$mlib; \
 	   case $$l in \
+	   libncurses) \
+	     $(RM) -f libcurses.so.$$SHLIB_VERSION \
+		libtermcap.so.$$SHLIB_VERSION; \
+	     ln -s $$flib libcurses.so.$$SHLIB_VERSION; \
+	     ln -s $$flib libtermcap.so.$$SHLIB_VERSION; \
+	     ;; \
 	   libgdbm) \
 	     $(RM) -f libdbm.so.$$SHLIB_VERSION; \
 	     ln -s $$flib libdbm.so.$$SHLIB_VERSION; \

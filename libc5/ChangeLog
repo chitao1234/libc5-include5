@@ -1,5 +1,149 @@
 Sun Jul  2 18:50:07 1995  H.J. Lu (hjl@nynexst.com)
 
+	* version 5.2.2 is released.
+
+	* curses-bsd4.4/Makefile:
+	* termcap/Makefile: don't compile the static library.
+
+	* Makefile (install): link libncurses.a to libcurses.a.
+	  link libncurses.a to libtermcap.a.
+
+	* elf/Makefile (BUILD_ELFLIBS, ELFLIBS): add libpanel and
+	  libncurses.
+	  (install): link libncurses.so to libcurses.so and link
+	  libncurses.so to libtermcap.so.
+
+	* Makefile (DEPEND_DIRS, CLEAN_DIRS, DIRS): add panel and
+	  ncurses.
+
+	* <termcap.h>: modified.
+
+	* <curses.h>: from ncurses 1.9.2d. modified for Linux.
+
+	* <panel.h>:
+	* <unctrl.h>:
+	* <term.h>: new, from ncurses 1.9.2d. modified for Linux.
+
+	* ncurses/Makefile: new.
+
+	* ncurses/alloc_entry.c:
+	* ncurses/captoinfo.c:
+	* ncurses/comp_captab.c:
+	* ncurses/comp_error.c:
+	* ncurses/comp_hash.c:
+	* ncurses/comp_parse.c:
+	* ncurses/comp_scan.c:
+	* ncurses/names.c:
+	* ncurses/read_entry.c:
+	* ncurses/hardscroll.c:
+	* ncurses/lib_acs.c:
+	* ncurses/lib_addch.c:
+	* ncurses/lib_addstr.c:
+	* ncurses/lib_beep.c:
+	* ncurses/lib_bkgd.c:
+	* ncurses/lib_box.c:
+	* ncurses/lib_clear.c:
+	* ncurses/lib_clrbot.c:
+	* ncurses/lib_clreol.c:
+	* ncurses/lib_color.c:
+	* ncurses/lib_delch.c:
+	* ncurses/lib_delwin.c:
+	* ncurses/lib_doupdate.c:
+	* ncurses/lib_endwin.c:
+	* ncurses/lib_erase.c:
+	* ncurses/lib_getch.c:
+	* ncurses/lib_getstr.c:
+	* ncurses/lib_initscr.c:
+	* ncurses/lib_insch.c:
+	* ncurses/lib_insdel.c:
+	* ncurses/lib_insstr.c:
+	* ncurses/lib_instr.c:
+	* ncurses/lib_kernel.c:
+	* ncurses/lib_keyname.c:
+	* ncurses/lib_longname.c:
+	* ncurses/lib_move.c:
+	* ncurses/lib_mvcur.c:
+	* ncurses/lib_mvwin.c:
+	* ncurses/lib_newterm.c:
+	* ncurses/lib_newwin.c:
+	* ncurses/lib_options.c:
+	* ncurses/lib_overlay.c:
+	* ncurses/lib_pad.c:
+	* ncurses/lib_printw.c:
+	* ncurses/lib_raw.c:
+	* ncurses/lib_refresh.c:
+	* ncurses/lib_scanw.c:
+	* ncurses/lib_scroll.c:
+	* ncurses/lib_screen.c:
+	* ncurses/lib_scrreg.c:
+	* ncurses/lib_set_term.c:
+	* ncurses/lib_setup.c:
+	* ncurses/lib_slk.c:
+	* ncurses/lib_termcap.c:
+	* ncurses/lib_ti.c:
+	* ncurses/lib_touch.c:
+	* ncurses/lib_tparm.c:
+	* ncurses/lib_tputs.c:
+	* ncurses/lib_trace.c:
+	* ncurses/lib_tstp.c:
+	* ncurses/lib_twait.c:
+	* ncurses/lib_unctrl.c:
+	* ncurses/lib_vidattr.c:
+	* ncurses/lib_window.c:
+	* ncurses/parse_entry.c:
+	* ncurses/read_termcap.c:
+	* ncurses/config.h:
+	* ncurses/version.h:
+	* ncurses/hashsize.h:
+	* ncurses/object.h:
+	* ncurses/term.h:
+	* ncurses/term_entry.h:
+	* ncurses/tic.h:
+	* ncurses/unctrl.h:
+	* ncurses/curses.h: new. from ncurses 1.9.2d. modified for
+	  Linux.
+
+	* panel/Makefile: new.
+
+	* panel/panel.h:
+	* panel/panel.c: new, from ncurses 1.9.2d.
+
+	* libncurses/jump.params: new. set Version=5.0.0.
+
+	* libpanel/jump.params: new. set Version=5.0.0.
+
+	* termcap/termcap.h: new.
+
+	* termcap/Makefile: modified.
+
+Tue Jul  4 14:00:58 1995  H.J. Lu (hjl@nynexst.com)
+
+	* elf/libc/jump.params: set version to 5.2.2.
+
+	* libcurses/jump.params: set Version=1.0.3.
+
+	* libdb/jump.params: set Version=2.0.3.
+
+	* libgdbm/jump.params: set Version=2.0.3.
+
+	* libm/jump.params: set Version=5.0.3.
+
+	* libtermcap/jump.params: set Version=2.0.3.
+
+	* <_G_config.h>: change verion to 5.2.2.
+
+	* <sys/types.h>: include <sys/bitypes.h>.
+
+	* <sys/bitypes.h>: typedef int64_t and u_int64_t for gcc >= 2.
+	  check __USE_BSD.
+
+Mon Jul  3 05:53:24 1995  adam@yggdrasil.com (Adam J. Richter)
+
+	* <sys/utsname.h>:
+	* <sys/stat.h>: add SVR4 ABI support.
+
+Sun Jul  2 18:50:07 1995  H.J. Lu (hjl@nynexst.com)
+
 	* version 5.2.1 is released.
 
 	* <_G_config.h>: change verion to 5.2.1.

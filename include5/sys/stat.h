@@ -8,19 +8,52 @@
 #include <linux/stat.h>
 #undef __NOT_KERNEL
 
+#ifdef __SVR4_ABI_L1__
+#include <sys/time.h>		/* For timestruc_t */
+#endif /* __SVR4_ABI_L1__ */
+
 __BEGIN_DECLS
+
+#define	FSTYPSZ		16
 
 struct stat {
 	dev_t		st_dev;
-	unsigned short	__pad1;
+
+#ifdef __SVR4_ABI_L1__
+	long st_pad1[3];
+#else
+	unsigned short __pad1;
+#endif
+
 	ino_t		st_ino;
 	umode_t		st_mode;
 	nlink_t		st_nlink;
 	uid_t		st_uid;
 	gid_t		st_gid;
 	dev_t		st_rdev;
-	unsigned short	__pad2;
+
+#ifdef __SVR4_ABI_L1__
+	long st_pad2[2];
+#else
+	unsigned short __pad2;
+#endif
+
 	off_t		st_size;
+
+#ifdef __SVR4_ABI_L1__
+	timestruc_t	st_atim;
+	timestruc_t	st_mtim;
+	timestruc_t	st_ctim;
+    	long		st_blksize;
+    	long		st_blocks;
+        char            st_fstype[FSTYPSZ];
+        long		st_pad4[8];
+
+#define st_atime	st_atim.tv_sec
+#define st_mtime	st_mtim.tv_sec
+#define st_ctime	st_ctim.tv_sec
+
+#else /*! __SVR4_ABI_L1__*/
 	unsigned long	st_blksize;
 	unsigned long	st_blocks;
 	time_t		st_atime;
@@ -31,7 +64,9 @@ struct stat {
 	unsigned long	__unused3;
 	unsigned long	__unused4;
 	unsigned long	__unused5;
+#endif /*! __SVR4_ABI_L1__*/
 };
+
 
 #define LINUX_MKNOD_VERSION 1     /* SVr4 */
 #define LINUX_STAT_VERSION 1      /* SVr4 */

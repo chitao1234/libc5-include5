@@ -4,6 +4,22 @@
 #include <features.h>
 #include <sys/param.h>
 
+#ifdef __SVR4_ABI_L1__
+
+#define SYS_NMLN 257
+
+struct utsname {
+	char sysname[SYS_NMLN];
+	char nodename[SYS_NMLN];
+	char release[SYS_NMLN];
+	char version[SYS_NMLN];
+	char machine[SYS_NMLN-65];
+	char domainname[65];	/* Kludge to allow linux domain name to work
+				   with SVR4 ABI. */
+};
+
+#else /* !__SVR4_ABI_L1__ */
+
 struct utsname {
 	char sysname[65];
 	char nodename[65];
@@ -12,6 +28,8 @@ struct utsname {
 	char machine[65];
 	char domainname[65];
 };
+
+#endif /* !__SVR4_ABI_L1__ */
 
 
 __BEGIN_DECLS

@@ -1,5 +1,5 @@
 /*
- * $Id: bitypes.h,v 1.1 1995/02/18 05:34:08 hjl Exp $
+ * $Id: bitypes.h,v 1.2 1995/07/04 23:07:01 hjl Exp $
  */
 
 /*
@@ -57,6 +57,8 @@
  * --Copyright--
  */
 
+#ifdef __USE_BSD
+
 #ifndef __BIT_TYPES_DEFINED__
 # if (defined(BSD) && (BSD >= 199306)) || \
      (defined(_BSDI_VERSION) && (_BSDI_VERSION >= 199312)) 
@@ -78,9 +80,11 @@
 	typedef int                       int32_t;
 	typedef unsigned int            u_int32_t;
 
-# if 0	/* don't fight with these unless you need them */
+# if __GNUC__ >= 2
 	typedef long long                 int64_t;
 	typedef unsigned long long      u_int64_t;
 # endif
 
 #endif	/* __BIT_TYPES_DEFINED__ */
+
+#endif  /* __USE_BSD */
