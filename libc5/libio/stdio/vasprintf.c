@@ -24,6 +24,7 @@ the executable file might be covered by the GNU General Public License. */
 
 #include <malloc.h>
 #include "libioP.h"
+#include "stdio.h"
 #include "strfile.h"
 
 int

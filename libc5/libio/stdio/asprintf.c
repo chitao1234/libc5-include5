@@ -23,6 +23,7 @@ This exception does not however invalidate any other reasons why
 the executable file might be covered by the GNU General Public License. */
 
 #include "libioP.h"
+#include "stdio.h"
 
 #ifdef __STDC__
 #include <stdarg.h>

@@ -161,7 +161,8 @@ Mon Feb  6 14:53:11 1995  Ulrich Drepper  (drepper@gnu.ai.mit.edu)
 
 	* <math.h>: make some fuctions inline for MC 68000.
 
-	* <stdio.h>: add asprintf () and vasprintf ().
+	* <stdio.h>:
+	* libio/stdio/stdio.h: add asprintf () and vasprintf ().
 
 	* <stdlib.h>: add 64 bit fuctions.
 
