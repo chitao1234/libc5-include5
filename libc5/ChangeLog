@@ -1,3 +1,12 @@
+Thu Nov  2 21:04:09 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.2.11 is released.
+
+Wed Nov  1 18:55:19 1995  Andreas Schwab  <schwab@issan.informatik.uni-dortmund.de>
+
+	* libio/iovfprintf.c (vfprintf) [case 'c']: Always decrement
+	width by one, not only when right adjusting.
+
 Wed Nov  1 00:56:03 1995  H.J. Lu (hjl@nynexst.com)
 
 	* sysdeps/linux/i386/math/acoshl.c:
