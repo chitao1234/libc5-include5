@@ -1,3 +1,40 @@
+Fri Jun  2 02:04:01 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 4.7.3 is released.
+
+	* <iostdio.h>:
+	* <iolibio.h>: removed.
+
+	* Makefile (lib, depend):
+	* Maketargets (lib realclean clean depend): stop at the
+	  first error.
+
+Wed May 31 23:26:17 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <setjmp.h> (__const): removed.
+
+	* setjmp/_longjmp.c (CONST):
+	* setjmp/longjmp.c (CONST):
+	* setjmp/siglongjmp.c (CONST):
+	* sysdeps/i386/setjmp/__longjmp.c (CONST): removed.
+
+	* compat/i386/__old_sigjmp.c: remove old gcc hack.
+
+	* jump/libc.lite/jump.params:
+	* jump/libc/jump.params: bump up to version 4.7.3.
+ 
+	* <_G_config.h>: update version to 4.7.3.
+
+Fri May  5 14:07:17 1995  Steve Losen (losen@delphi.com)
+
+	* inet/rexec.c (rexec):
+
+		1) rexec() calls gethostbyname()
+		2) rexec() calls ruserpass()
+		3) ruserpass() calls gethostbyname() which destroys
+		   the struct hostent returned in step 1.
+		4) rexec() uses the destroyed struct hostent.
+
 Sat Apr 29 09:59:33 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 4.7.2 is released.

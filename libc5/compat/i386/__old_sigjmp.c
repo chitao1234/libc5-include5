@@ -21,6 +21,15 @@ Cambridge, MA 02139, USA.  */
 #include <setjmp.h>
 #include <signal.h>
 
+#define REGS \
+  REG (bx);\
+  REG (si);\
+  REG (di)
+
+#define REG(xx) register long int xx asm (#xx)
+REGS;
+#undef  REG
+
 /* Store the calling environment in ENV, also saving the
    signal mask if SAVEMASK is nonzero.  Return 0.  */
 int
@@ -32,14 +41,8 @@ DEFUN(__old_sigsetjmp, (env, savemask), sigjmp_buf env AND int savemask)
   else
     env[0].__mask_was_saved = 0;
 
-#define REGS \
-  REG (bx);\
-  REG (si);\
-  REG (di)
-
   /* Save the general registers.  */
-#define REG(xx) asm volatile ("movl %%e" #xx ",%0" : \
-	"=m" ((long int) ((env[0].__jmpbuf)[0].__##xx)) : )
+#define REG(xx) (env[0].__jmpbuf)[0].__##xx = xx
   REGS;
 
   /* Save the return PC.  */

@@ -56,13 +56,13 @@ all: lib
 lib:
 	for i in $(DIRS); do \
 		echo making $@ in $$i; \
-		(cd $$i; $(MAKE) $@); \
+		($(MAKE) -C $$i $@) || exit 1; \
 	done
 
 depend:
 	for i in $(DEPEND_DIRS); do \
 		echo making $@ in $$i; \
-		(cd $$i; $(MAKE) $@); \
+		($(MAKE) -C $$i $@) || exit 1; \
 	done
 
 clean realclean:
@@ -70,7 +70,7 @@ clean realclean:
 	$(RM) -rf $(OBJS_DIRS)
 	for i in $(CLEAN_DIRS); do \
 	   echo making $@ in $$i; \
-	   (cd $$i; $(MAKE) $@); \
+	   ($(MAKE) -C $$i $@) || exit 1; \
 	done
 
 install: install.shared install.static install.debug install.profile

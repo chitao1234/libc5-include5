@@ -25,4 +25,4 @@ Cambridge, MA 02139, USA.  */
 #undef	_longjmp
 
 function_alias_void(_longjmp, siglongjmp, (env, val),
-		    DEFUN(_longjmp, (env, val), CONST jmp_buf env AND int val))
+		    DEFUN(_longjmp, (env, val), jmp_buf env AND int val))
