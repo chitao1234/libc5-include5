@@ -43,7 +43,7 @@ SRC1S= __bsd_sig.c __flock.c __fpathconf.c __getdtsz.c \
 	opendir.c rewinddir.c seekdir.c telldir.c morecore.c \
 	__getdirentries.c ttyname.c ttyname_r.c getcwd.c \
 	ftw.c glob.c sendmsg.c recvmsg.c readv.c writev.c scandir.c \
-	sysctl.c
+	sysctl.c kernel_version.c
 SRC2S=	__access.S __chdir.S __chmod.S __chown.S __close.S __dup.S \
 	__dup2.S __execve.S __fchmod.S __fchdir.S __fchown.S __fcntl.S \
 	__fork.S __fstatfs.S __getegid.S __geteuid.S \

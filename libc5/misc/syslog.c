@@ -78,6 +78,7 @@ static char sccsid[] = "@(#)syslog.c	8.4 (Berkeley) 3/18/94";
 #include <paths.h>
 #include <stdio.h>
 #include <ctype.h>
+#include <signal.h>
 
 
 #if defined(_REENTRENT) || defined(_THREAD_SAFE)
@@ -148,6 +149,12 @@ closelog_intern(int to_default)
 	UNLOCK();
 }
 
+static void
+sigpipe_handler (int sig)
+{
+  closelog_intern (0);
+}
+
 /*
  * syslog, vsyslog --
  *     print message on log file; output is intended for syslogd(8).
@@ -173,6 +180,13 @@ vsyslog( int pri, const char *fmt, va_list ap )
 	int sz, rc;
 	char tbuf[2048], fmt_cpy[1024], *stdp;
 
+	struct sigaction action, oldaction;
+	int sigpipe;
+	memset (&action, 0, sizeof (action));
+	action.sa_handler = sigpipe_handler;
+	sigemptyset (&action.sa_mask);
+	sigpipe = sigaction (SIGPIPE, &action, &oldaction);
+
 	saved_errno = errno;
 
 	LOCK();
@@ -180,8 +194,7 @@ vsyslog( int pri, const char *fmt, va_list ap )
 	/* See if we should just throw out this message. */
 	if (!(LogMask & LOG_MASK(LOG_PRI(pri))) || (pri &~ (LOG_PRIMASK|LOG_FACMASK)))
 	{
-		UNLOCK();
-		return;
+		goto getout;
 	}
 	if (LogFile < 0 || !connected)
 		openlog(LogTag, LogStat | LOG_NDELAY, 0);
@@ -292,13 +305,11 @@ vsyslog( int pri, const char *fmt, va_list ap )
 	} while (p<=last_chr);
 	if (p>last_chr) 
 	{
-		UNLOCK();
-		return;
+		goto getout;
 	}
 #else
 	if (write(LogFile, tbuf, cnt) >= 0) {
-                UNLOCK();
-		return;
+		goto getout;
 	}
 #endif
 	/*
@@ -316,7 +327,11 @@ vsyslog( int pri, const char *fmt, va_list ap )
 		(void)close(fd);
 	}
 
+getout:
 	UNLOCK();
+	if (sigpipe == 0)
+		sigaction (SIGPIPE, &oldaction,
+			(struct sigaction *) NULL);
 }
 
 static struct sockaddr SyslogAddr;	/* AF_UNIX address of local logger */

@@ -38,6 +38,7 @@ extern int errno;
 #endif
 
 #include <sys/stat.h>			/* for S_IFLNK */
+#include <sys/param.h>
 
 #ifndef PATH_MAX
 #ifdef _POSIX_VERSION
@@ -81,7 +82,15 @@ char resolved_path [];
 		/* Ohoo... */
 #define HAVE_GETCWD
 #ifdef HAVE_GETCWD
+# if PATH_MAX > 1024
+		int size = (__get_linux_kernel_version () <
+			(GET_LINUX_KERNEL_VERSION (2) |
+			GET_LINUX_KERNEL_PATCHLEVEL (1))) ?
+			1023 : PATH_MAX - 1;
+		getcwd(new_path, size);
+# else
 		getcwd(new_path, PATH_MAX - 1);
+# endif
 #else
 		getwd(new_path);
 #endif

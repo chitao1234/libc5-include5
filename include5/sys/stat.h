@@ -3,7 +3,6 @@
 
 #include <features.h>
 #include <sys/types.h>
-#include <linux/version.h>
 #undef __NOT_KERNEL
 #define __NOT_KERNEL
 #include <linux/stat.h>
@@ -14,9 +13,6 @@
 #endif /* __SVR4_I386_ABI_L1__ */
 
 __BEGIN_DECLS
-
-/* If Linux version < 2.1.0. */
-#if LINUX_VERSION_CODE < 131328
 
 struct stat {
 	dev_t		st_dev;
@@ -72,7 +68,6 @@ struct stat {
 #endif /*! __SVR4_I386_ABI_L1__*/
 };
 
-#endif /* LINUX_VERSION_CODE */
 
 #define LINUX_MKNOD_VERSION 1     /* SVr4 */
 #define LINUX_STAT_VERSION 1      /* SVr4 */
