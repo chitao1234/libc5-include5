@@ -129,10 +129,13 @@ install:
 	     ;; \
 	   libdb) \
 	     ln -sf $$flib libdb.so.2.0.4; \
+	     ln -sf libdb.so.2.0.4 libdb.so.2; \
 	     ;; \
 	   libgdbm) \
 	     ln -sf $$flib libdbm.so.2.0.4; \
 	     ln -sf $$flib libgdbm.so.2.0.4; \
+	     ln -sf libdbm.so.2.0.4 libdbm.so.2; \
+	     ln -sf libgdbm.so.2.0.4 libgdbm.so.2; \
 	     ;; \
 	   esac;); \
 	done
@@ -180,13 +183,17 @@ install:
 	     ln -s $$flib libtermcap.so.5.0.0; \
 	     ;; \
 	   libdb) \
-	     $(RM) -f libdb.so.2.0.4; \
+	     $(RM) -f libdb.so.2.0.4 libdb.so.2; \
 	     ln -s $$flib libdb.so.2.0.4; \
+	     ln -s libdb.so.2.0.4 libdb.so.2; \
 	     ;; \
 	   libgdbm) \
-	     $(RM) -f libdbm.so.2.0.4 libgdbm.so.2.0.4; \
+	     $(RM) -f libdbm.so.2.0.4 libgdbm.so.2.0.4 \
+		libdbm.so.2 libgdbm.so.2; \
 	     ln -s $$flib libdbm.so.2.0.4; \
 	     ln -s $$flib libgdbm.so.2.0.4; \
+	     ln -s libdbm.so.2.0.4 libdbm.so.2; \
+	     ln -s libgdbm.so.2.0.4 libgdbm.so.2; \
 	     ;; \
 	   esac;); \
 	done
