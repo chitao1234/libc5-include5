@@ -119,8 +119,11 @@ install:
 	     mv $$flib backup/$$flib.$$$$); \
 	  else true; fi; \
 	  cp $(ELF_SHARED_DIR)/$$flib $$so_dir; \
-	  (cd $$so_dir; ln -sf $$flib $$mlib; \
+	  (cd $(TARGET_ELF_SO_EXTRA_DIR); \
 	   case $$l in \
+	   libc|libm) \
+	     ln -sf $$so_dir/$$flib $$l.so; \
+	     ;; \
 	   libncurses) \
 	     ln -sf $$flib libcurses.so.5.0.0; \
 	     ln -sf $$flib libtermcap.so.5.0.0; \
@@ -171,9 +174,12 @@ install:
 	    (cd $$so_dir; ln -sf $$fdlinker $$mdlinker); \
 	  fi; \
 	  cp $(ELF_SHARED_DIR)/$$flib $$so_dir; \
-	  (cd $$so_dir; $(RM) -f $$lib; \
-	   ln -s $$flib $$mlib; \
+	  (cd $(TARGET_ELF_SO_EXTRA_DIR); \
 	   case $$l in \
+	   libc|libm) \
+	     $(RM) -f $$l.so; \
+	     ln -s $$so_dir/$$flib $$l.so; \
+	     ;; \
 	   libncurses) \
 	     $(RM) -f libcurses.so.5.0.0 \
 		libtermcap.so.5.0.0; \

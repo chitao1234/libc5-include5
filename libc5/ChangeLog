@@ -1,3 +1,21 @@
+Tue Dec 12 23:15:07 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.2.17 is released.
+
+	* <_G_config.h>: change verion to 5.2.17.
+
+	* elf/libc/jump.params: set version to 5.2.17.
+
+	* sysdeps/i386/hton.c: define __htonl and  __htons. make
+	  aliases for __ntohl and __ntohs. make weak aliases for
+	  ntohl, ntohs, htonl and htons.
+
+	* libio/iovfscanf.c: detect an EOF condition for conversion
+	  error.
+
+	* elf/Makefile (install): create symlinks for libc.so and
+	  libm.so in the directory as libc.a and libm.a.
+
 Fri Dec  1 21:25:30 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.16 is released.

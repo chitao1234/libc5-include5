@@ -223,6 +223,10 @@ __vfscanf (s, format, arg)
 	    }
 	  else if (c == fc)
 	    (void) inchar ();
+	  /* We need to check EOF here but only if we have nothing to
+	     convert. "%n" can have zero input. H.J. */
+	  else if (c == EOF && read_in == 1)
+	    input_error ();
 	  else
 	    conv_error ();
 	  continue;
