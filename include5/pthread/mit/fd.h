@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: fd.h,v 1.1 1995/06/11 00:25:57 hjl Exp $
+ * $Id: fd.h,v 1.2 1995/07/01 19:58:46 hjl Exp $
  *
  * Description : Basic fd header.
  *
@@ -42,6 +42,11 @@
 
 #ifndef _PTHREAD_MIT_FD_H
 #define _PTHREAD_MIT_FD_H
+
+#include <pthread/mit/sys/types.h>
+#include <pthread/mit/machdep.h>
+#include <pthread/mit/mutex.h>
+#include <sys/cdefs.h>
 
 /*
  * New pthread types.

@@ -23,7 +23,7 @@ __BEGIN_DECLS
  
 extern void * dlopen __P((__const char * __filename, int __flag));
 extern __const char * dlerror __P((void));
-extern void * dlsym __P((void *, char *));
+extern void * dlsym __P((void *, __const char *));
 extern int dlclose __P((void *));
 
 __END_DECLS

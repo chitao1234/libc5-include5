@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: cond.h,v 1.1 1995/06/11 00:25:56 hjl Exp $
+ * $Id: cond.h,v 1.2 1995/07/01 19:58:46 hjl Exp $
  *
  * Description : mutex header.
  *
@@ -40,6 +40,8 @@
 #ifndef _PTHREAD_MIT_COND_H
 #define _PTHREAD_MIT_COND_H
 
+#include <pthread/mit/queue.h>
+#include <pthread/mit/mutex.h>
 #include <pthread/mit/sys/timers.h>
 
 /*

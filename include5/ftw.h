@@ -27,7 +27,7 @@ Cambridge, MA 02139, USA.  */
 #include <features.h>
 
 #ifdef __linux__
-#include <linux/stat.h>
+#include <sys/stat.h>
 #else
 #include <statbuf.h>
 #endif
@@ -37,6 +37,28 @@ Cambridge, MA 02139, USA.  */
 #define FTW_D	1		/* Directory.  */
 #define FTW_DNR	2		/* Unreadable directory.  */
 #define FTW_NS	3		/* Unstatable file.  */
+
+#ifdef __SVR4_ABI_L1__
+#define FTW_SL		 4
+#define FTW_DP		 6
+#define FTW_SLN		 7
+
+#define FTW_PHYS	(1<<0)
+#define FTW_MOUNT	(1<<1)
+#define	FTW_CHDIR	(1<<2)
+#define FTW_DEPTH	(1<<3)
+
+struct FTW {
+    int quit;
+    int base;
+    int level;
+};
+
+#define	FTW_SKD		(1<<0)
+#define FTW_FOLLOW	(1<<1)
+#define FTW_PRUNE	(1<<2)
+
+#endif /* __SVR4_ABI_L1__ */
 
 __BEGIN_DECLS
 

@@ -34,10 +34,18 @@ up-to-date.  Many thanks.
     
 ******************************************************************/
 
-#define	NL_SETD	0
 #include <features.h>
 
+#ifdef __SVR4_ABI_L1__
+#define	NL_SETD	1
+typedef	void*	nl_catd;
+/* XXX The SVR4 ABI defines nl_item as type int, declared in <nl_types.h>,
+   but the Linux C library declares it as an enum in <langinfo.h>. */
+#else
+#define	NL_SETD	0
 typedef	long	nl_catd;
+#endif
+
 
 /* These should be publicly available */
 

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: prio_queue.h,v 1.1 1995/06/11 00:25:59 hjl Exp $
+ * $Id: prio_queue.h,v 1.2 1995/07/01 19:58:48 hjl Exp $
  *
  * Description : Priority functions.
  *
@@ -39,6 +39,8 @@
 
 #ifndef _PTHREAD_MIT_PRIO_QUEUE_H
 #define _PTHREAD_MIT_PRIO_QUEUE_H
+
+#include <sys/cdefs.h>
 
 /*
  * Static queue initialization values.

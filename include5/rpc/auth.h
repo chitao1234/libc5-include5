@@ -42,6 +42,7 @@
 #define _RPC_AUTH_H
 
 #include <features.h>
+#include <rpc/types.h>
 
 #define MAX_AUTH_BYTES	400
 #define MAXNETNAMELEN	255	/* maximum length of network user's name */
@@ -112,6 +113,16 @@ typedef struct {
 	caddr_t ah_private;
 } AUTH;
 
+#ifdef __SVR4_ABI_L1__
+struct authsys_parms {
+    unsigned long	aup_time;
+    char		*aup_machname;
+    uid_t		aup_uid;
+    gid_t		aup_gid;
+    unsigned int	aup_len;
+    gid_t		*aup_gids;
+};
+#endif /* __SVR4_ABI_L1__ */
 
 /*
  * Authentication ops.

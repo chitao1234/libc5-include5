@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: specific.h,v 1.1 1995/06/11 00:26:00 hjl Exp $
+ * $Id: specific.h,v 1.2 1995/07/01 19:58:50 hjl Exp $
  *
  * Description : Thread specific data management header.
  *
@@ -42,6 +42,8 @@
 
 #define	PTHREAD_DATAKEYS_MAX		256
 #define _POSIX_THREAD_DESTRUTOR_ITERATIONS	4
+
+#include <pthread/mit/mutex.h>
 
 /*
  * New thread specific key type.

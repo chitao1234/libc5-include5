@@ -28,6 +28,13 @@ Cambridge, MA 02139, USA.  */
 
 /* IEEE positive infinity (-HUGE_VAL is negative infinity).  */
 
+#ifdef __SVR4_ABI_L1__
+
+extern const double __huge_val;
+#define HUGE_VAL	__huge_val
+
+#else /*__SVR4_ABI_L1__ */
+
 #if __BYTE_ORDER == __BIG_ENDIAN
 #define	__HUGE_VAL_bytes	{ 0x7f, 0xf0, 0, 0, 0, 0, 0, 0 }
 #endif
@@ -44,6 +51,7 @@ static __huge_val_t __huge_val = { __HUGE_VAL_bytes };
 #define	HUGE_VAL	(__huge_val.__d)
 #endif	/* GCC.  */
 
+#endif /*__SVR4_ABI_L1__ */
 
 /* GNU extensions: (float) HUGE_VALf and (long double) HUGE_VALl.  */
 
@@ -82,6 +90,5 @@ static __huge_vall_t __huge_vall = { __HUGE_VALl_bytes };
 #endif	/* GCC.  */
 
 #endif	/* __USE_GNU.  */
-
 
 #endif	   /* huge_val.h */

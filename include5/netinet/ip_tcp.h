@@ -22,6 +22,7 @@
 
 #include <endian.h>
 #include <linux/socket.h>
+#include <sys/types.h>
 
 typedef	u_long	tcp_seq;
 /*

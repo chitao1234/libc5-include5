@@ -41,6 +41,9 @@ typedef struct
     __jmp_buf __jmpbuf;		/* Calling environment.  */
     int __mask_was_saved;	/* Saved the signal mask?  */
     sigset_t __saved_mask;	/* Saved signal mask.  */
+#ifdef __SVR4_ABI_L1__
+    unsigned long pad1[116];
+#endif /* __SVR4_ABI_L1__ */
   } sigjmp_buf[1];
 
 /* Store the calling environment in ENV, also saving the
@@ -123,6 +126,10 @@ extern void __NORETURN _longjmp __P ((jmp_buf __env,
 
 #endif /* Favor BSD.  */
 
+#ifdef __SVR4_ABI_L1__
+#define _SIGJBLEN	(sizeof(sigjmp_buf)/sizeof(int))
+#define _JBLEN		(sizeof(jmp_buf)/sizeof(int))
+#endif
 
 __END_DECLS
 

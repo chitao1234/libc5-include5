@@ -40,6 +40,27 @@ typedef enum
 {
   /* LC_TIME category: date and time formatting.  */
 
+#ifdef __SVR4_ABI_L1__
+  /* Long-named days of the week. */
+  DAY_1 = 1,			/* 1 Sunday */
+  DAY_2,			/* 2 Monday */
+  DAY_3,			/* 3 Tuesday */
+  DAY_4,			/* 4 Wednesday */
+  DAY_5,			/* 5 Thursday */
+  DAY_6,			/* 6 Friday */
+  DAY_7,			/* 7 Saturday */
+
+  /* Abbreviated days of the week. */
+  ABDAY_1,			/* 8 Sun */
+  ABDAY_2,			/* 9 Mon */
+  ABDAY_3,			/* 10 Tue */
+  ABDAY_4,			/* 11 Wed */
+  ABDAY_5,			/* 12 Thu */
+  ABDAY_6,			/* 13 Fri */
+  ABDAY_7,			/* 14 Sat */
+
+#else /*!__SVR4_ABI_L1__*/
+
   /* Abbreviated days of the week. */
   ABDAY_1 = _NL_ITEM (LC_TIME, 0), /* Sun */
   ABDAY_2,
@@ -58,6 +79,52 @@ typedef enum
   DAY_6,			/* Friday */
   DAY_7,			/* Saturday */
 
+#endif /*!__SVR4_ABI_L1__*/
+
+
+#ifdef __SVR4_ABI_L1__
+  /* Abbreviated month names.  */
+  MON_1,			/* 15 = Jan */
+  MON_2,			/* 16 = Feb */
+  MON_3,			/* 17 = Mar */
+  MON_4,			/* 18 = Apr */
+  MON_5,			/* 19 = May */
+  MON_6,			/* 20 = Jun */
+  MON_7,			/* 21 = Jul */
+  MON_8,			/* 22 = Aug */
+  MON_9,			/* 23 = Sep */
+  MON_10,			/* 24 = Oct */
+  MON_11,			/* 25 = Nov */
+  MON_12,			/* 26 = Dec */
+
+  /* Long month names.  */
+  ABMON_1,			/* 27 = January */
+  ABMON_2,			/* 28 = February */
+  ABMON_3,			/* 29 = March */
+  ABMON_4,			/* 30 = April */
+  ABMON_5,			/* 31 = May */
+  ABMON_6,			/* 32 = June */
+  ABMON_7,			/* 33 = July */
+  ABMON_8,			/* 34 = August */
+  ABMON_9,			/* 35 = September */
+  ABMON_10,			/* 36 = October */
+  ABMON_11,			/* 37 = November */
+  ABMON_12,			/* 38 = December */
+
+  RADIXCHAR,			/* 39 */
+  THOUSEP,			/* 40 */
+  YESSTR,			/* 41 = Output string for ``yes''.  */
+  NOEXPR,			/* 42 = Regex matching ``no'' input.  */
+  CRNCYSTR,			/* 43 */
+
+  D_T_FMT,			/* 44 = Date and time format for strftime.  */
+  D_FMT,			/* 45 = Date format for strftime.  */
+  T_FMT,			/* 46 = Time format for strftime.  */
+
+  AM_STR,			/* 47= Ante meridian string.  */
+  PM_STR,			/* 48 = Post meridian string.  */
+
+#else /*!__SVR4_ABI_L1__*/
   /* Abbreviated month names.  */
   ABMON_1,			/* Jan */
   ABMON_2,
@@ -85,13 +152,15 @@ typedef enum
   MON_10,
   MON_11,
   MON_12,
-
+      
   AM_STR,			/* Ante meridian string.  */
   PM_STR,			/* Post meridian string.  */
 
   D_T_FMT,			/* Date and time format for strftime.  */
   D_FMT,			/* Date format for strftime.  */
   T_FMT,			/* Time format for strftime.  */
+#endif /*!__SVR4_ABI_L1__*/
+
   T_FMT_AMPM,			/* 12-hour time format for strftime.  */
 
   ERA,				/* Alternate era.  */
@@ -139,8 +208,10 @@ typedef enum
   _NL_NUM_LC_NUMERIC,
 
   YESEXPR = _NL_ITEM (LC_MESSAGES, 0), /* Regex matching ``yes'' input.  */
+#ifndef __SVR4_ABI_L1__
   NOEXPR,			/* Regex matching ``no'' input.  */
   YESSTR,			/* Output string for ``yes''.  */
+#endif /* !__SVR4_ABI_L1__ */
   NOSTR,			/* Output string for ``no''.  */
   _NL_NUM_LC_MESSAGES,
 
@@ -152,6 +223,8 @@ typedef enum
 
 } nl_item;
 
+/* XXX The SVR4 ABI defines nl_item as type int, declared in <nl_types.h>,
+   but the Linux C library declares it as an enum in <langinfo.h>. */
 
 /* Return the current locale's value for ITEM.
    If ITEM is invalid, an empty string is returned.

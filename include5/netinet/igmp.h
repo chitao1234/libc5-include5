@@ -7,6 +7,8 @@
 
 #ifndef _NETINET_IGMP_H
 #define _NETINET_IGMP_H
+
+#include <netinet/in.h>
 #include <linux/igmp.h>
 
 struct igmp {
@@ -21,4 +23,4 @@ struct igmp {
 #define IGMP_DVMRP                     0x13    /* for experimental multicast */+                                               /*  routing protocol */
 #define IGMP_MAX_HOST_REPORT_DELAY     10      /* max delay for response to */
                                                /*  query (in seconds) */
-#endif 
+#endif

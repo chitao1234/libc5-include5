@@ -36,6 +36,9 @@
 #ifndef _PROTOCOLS_ROUTED_H_
 #define	_PROTOCOLS_ROUTED_H_
 
+#include <sys/types.h>
+#include <netinet/in.h>
+
 /*
  * Routing Information Protocol
  *

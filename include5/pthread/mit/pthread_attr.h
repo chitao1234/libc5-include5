@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: pthread_attr.h,v 1.1 1995/06/11 00:25:59 hjl Exp $
+ * $Id: pthread_attr.h,v 1.2 1995/07/01 19:58:49 hjl Exp $
  *
  * Description : Basic pthread attributes header.
  *
@@ -39,6 +39,9 @@
 
 #ifndef _PTHREAD_MIT_PTHREAD_ATTR_H
 #define _PTHREAD_MIT_PTHREAD_ATTR_H
+
+#include <sys/cdefs.h>
+#include <pthread/mit/machdep.h>
 
 #define _POSIX_THREAD_ATTR_STACKSIZE
 

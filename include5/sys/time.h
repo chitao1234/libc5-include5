@@ -17,6 +17,13 @@
 #define	DST_TUR		9	/* Turkey */
 #define	DST_AUSTALT	10	/* Australian style with shift in 1986 */
 
+#ifdef __SVR4_ABI_L1__
+typedef struct timestruc {
+    time_t tv_sec;
+    long   tv_nsec;
+} timestruc_t;
+#endif /* __SVR4_ABI_L1__ */
+
 /*
  * Operations on timevals.
  *

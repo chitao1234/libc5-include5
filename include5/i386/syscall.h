@@ -1,6 +1,10 @@
 #ifndef _I386_SYSCALL_H
 #define _I386_SYSCALL_H
 
+/* SVR4 ABI has to use the functions in libc. */
+
+#ifndef __SVR4_ABI_L1__
+
 #ifdef PTHREADS_SYSCALL
 
 #define _syscall0(type,name) \
@@ -276,5 +280,7 @@ return -1; \
 #endif	/* PIC */
 
 #endif /* PTHREADS_SYSCALL */
+
+#endif /* __SVR4_ABI_L1__ */
 
 #endif /* _I386_SYSCALL_H */

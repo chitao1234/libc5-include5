@@ -40,6 +40,10 @@
  * Time Synchronization Protocol
  */
 
+#include <sys/types.h>
+#include <sys/param.h>
+#include <sys/time.h>
+
 #define	TSPVERSION	1
 #define ANYADDR 	NULL
 

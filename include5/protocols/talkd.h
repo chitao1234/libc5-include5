@@ -54,6 +54,9 @@
  * stream connection through which the conversation takes place.
  */
 
+#include <sys/types.h>
+#include <netinet/in.h>
+
 /*
  * Client->server request message format.
  */

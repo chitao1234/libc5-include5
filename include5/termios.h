@@ -29,6 +29,35 @@ Cambridge, MA 02139, USA.  */
 
 __BEGIN_DECLS
 
+#ifdef __SVR4_ABI_L1__
+#define CTRL(ch)	((ch)&0x1F)
+#define	IBSHIFT		16
+
+#define CNUL	0
+#define CDEL	0177
+#define CESC	'\\'
+#define CINTR	0177
+#define CQUIT	034
+#define CERASE	'#'
+#define CKILL	'@'
+#define CEOT	04
+#define CEOL	0
+#define CEOL2	0
+#define CEOF	4
+#define CSTART	021
+#define CSTOP	023
+#define CSWTCH	032
+#define NSWTCH	0
+#define CSUSP	CTRL('Z')
+#define CDSUSP	CTRL('Y')
+#define CRPRNT	CTRL('R')
+#define CFLUSH	CTRL('O')
+#define CWERASE	CTRL('W')
+#define CLNEXT	CTRL('V')
+
+#endif /* __SVR4_ABI_L1__ */
+
+
 /* Return the input baud rate stored in *TERMIOS_P.  */
 extern speed_t cfgetispeed __P ((struct termios *__termios_p));
 

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: fd_pipe.h,v 1.1 1995/06/11 00:25:57 hjl Exp $
+ * $Id: fd_pipe.h,v 1.2 1995/07/01 19:58:47 hjl Exp $
  *
  * Description : The new fast ITC pipe header.
  *
@@ -39,6 +39,8 @@
 
 #ifndef _PTHREAD_MIT_FD_PIPE_H
 #define _PTHREAD_MIT_FD_PIPE_H
+
+#include <pthread/mit/mutex.h>
 
 struct __pipe {
 	semaphore			lock;

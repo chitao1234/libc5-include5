@@ -38,6 +38,8 @@
 #define _RPC_CLNT_H
 
 #include <features.h>
+#include <rpc/auth.h>
+#include <rpc/xdr.h>
 
 __BEGIN_DECLS
 
@@ -76,14 +78,21 @@ enum clnt_stat {
 	/*
 	 * _ create errors
 	 */
-	RPC_PMAPFAILURE=14,		/* the pmapper failed in its call */
+	RPC_RPCBFAILURE=14,		/* portmapper failed in its call */
 	RPC_PROGNOTREGISTERED=15,	/* remote program is not registered */
 	/*
 	 * unspecified error
 	 */
-	RPC_FAILED=16
+	RPC_FAILED=16,
+#ifdef __SVR4_ABI_L1__
+	RPC_INTR=18,
+	RPC_TLIERROR=20,
+	RPC_NOBROADCAST=21,
+	RPC_UDERROR=23,
+#endif /* __SVR4_ABI_L1__ */
 };
 
+#define RPC_PMAPFAILURE		RPC_RPCBFAILURE
 
 /*
  * Error info.
@@ -136,6 +145,10 @@ typedef struct __client {
 			int, __ptr_t));
 	} *cl_ops;
 	caddr_t			cl_private;	/* private stuff */
+#ifdef __SVR4_ABI_L1__
+    	char	*cl_netid;	/* not yet used */
+    	char	*cl_tp;		/* not yet used */
+#endif /* __SVR4_ABI_L1__ */
 } CLIENT;
 
 
@@ -205,6 +218,16 @@ typedef struct __client {
 #define CLSET_TIMEOUT       1   /* set timeout (timeval) */
 #define CLGET_TIMEOUT       2   /* get timeout (timeval) */
 #define CLGET_SERVER_ADDR   3   /* get server's address (sockaddr) */
+
+#ifdef __SVR4__ABI_L1__
+#define CLSET_RETRY_TIMEOUT 4
+#define CLGET_RETRY_TIMEOUT 5
+#define CLGET_FD	    6
+#define CLGET_SVC_ADDR	    7
+#define CLGET_FD_CLOSE	    8
+#define CLGET_FD_NCLOSE	    9
+#endif
+
 /*
  * udp only control operations
  */

@@ -55,6 +55,13 @@ Cambridge, MA 02139, USA.  */
 
 __BEGIN_DECLS
 
+#ifdef __SVR4_ABI_L1__
+
+extern void __assert(const char *, const char *, int)
+     __attribute__ ((__noreturn__));
+
+#else
+
 /* This prints an "Assertion failed" message and aborts.  */
 extern void __assert_fail __P ((__const char *__assertion,
 				__const char *__file,
@@ -69,7 +76,18 @@ extern void __assert_perror_fail __P ((int __errnum,
 				       __const char *__function))
      __attribute__ ((__noreturn__));
 
+#endif
+
 __END_DECLS
+
+#ifdef __SVR4_ABI_L1__
+
+#define	assert(expr)							      \
+  ((void) ((expr) ||							      \
+	   (__assert (__STRING(expr),				      \
+			   __FILE__, __LINE__), 0)))
+
+#else /* __SVR4_ABI_L1__ */
 
 #define	assert(expr)							      \
   ((void) ((expr) ||							      \
@@ -93,6 +111,7 @@ __END_DECLS
 #define __ASSERT_FUNCTION	__PRETTY_FUNCTION__
 #endif
 
+#endif /* __SVR4_ABI_L1__ */
 
 #endif /* NDEBUG.  */
 

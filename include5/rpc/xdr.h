@@ -40,6 +40,7 @@
 
 #include <features.h>
 #include <stdio.h>
+#include <rpc/types.h>
 
 __BEGIN_DECLS
 

@@ -33,6 +33,8 @@
 #define _RPC_AUTH_UNIX_H
 
 #include <features.h>
+#include <rpc/auth.h>
+#include <rpc/xdr.h>
 
 /*
  * auth_unix.h, Protocol for UNIX style authentication parameters for RPC

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: kthread.h,v 1.1 1995/06/11 00:25:58 hjl Exp $
+ * $Id: kthread.h,v 1.2 1995/07/01 19:58:47 hjl Exp $
  *
  * Description : Basic pthread header.
  *
@@ -42,6 +42,8 @@
  
 #ifndef _PTHREAD_MIT_KTHREAD_H
 #define _PTHREAD_MIT_KTHREAD_H
+
+#include <pthread/mit/pthread.h>
 
 enum kthread_state {
 	KS_RUNNING,

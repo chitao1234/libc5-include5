@@ -39,6 +39,8 @@
 #ifndef _AUTH_DES_
 #define _AUTH_DES_
 
+#include <rpc/auth.h>
+
 /*
  * There are two kinds of "names": fullnames and nicknames
  */

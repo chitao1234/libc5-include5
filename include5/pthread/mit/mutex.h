@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: mutex.h,v 1.2 1995/06/18 19:20:47 hjl Exp $
+ * $Id: mutex.h,v 1.3 1995/07/01 19:58:47 hjl Exp $
  *
  * Description : mutex header.
  *
@@ -39,6 +39,8 @@
  
 #ifndef _PTHREAD_MIT_MUTEX_H
 #define _PTHREAD_MIT_MUTEX_H
+
+#include <pthread/mit/queue.h>
 
 /*
  * New mutex structures

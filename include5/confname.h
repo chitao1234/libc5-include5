@@ -23,32 +23,56 @@ Cambridge, MA 02139, USA.  */
 /* Values for the NAME argument to `pathconf' and `fpathconf'.  */
 enum
   {
-    _PC_LINK_MAX,
+    _PC_LINK_MAX
+#ifdef __SVR4_ABI_L1__
+	= 1
+#endif
+    ,
     _PC_MAX_CANON,
     _PC_MAX_INPUT,
     _PC_NAME_MAX,
     _PC_PATH_MAX,
     _PC_PIPE_BUF,
+#ifndef __SVR4_ABI_L1__
     _PC_CHOWN_RESTRICTED,
+#endif
     _PC_NO_TRUNC,
-    _PC_VDISABLE
+    _PC_VDISABLE,
+#ifdef __SVR4_ABI_L1__
+    _PC_CHOWN_RESTRICTED,
+#endif
   };
 
 /* Values for the argument to `sysconf'.  */
 enum
   {
-    _SC_ARG_MAX,
+    _SC_ARG_MAX
+#ifdef __SVR4_ABI_L1__
+    = 1
+#endif /*__SVR4_ABI_L1__*/
+    ,
     _SC_CHILD_MAX,
     _SC_CLK_TCK,
     _SC_NGROUPS_MAX,
     _SC_OPEN_MAX,
+
+#ifndef __SVR4_ABI_L1__
     _SC_STREAM_MAX,
     _SC_TZNAME_MAX,
+#endif /*!__SVR4_ABI_L1__*/
     _SC_JOB_CONTROL,
     _SC_SAVED_IDS,
     _SC_VERSION,
+#ifdef __SVR4_ABI_L1__
+    _SC_PASS_MAX,
+    _SC_LOGNAME_MAX,
+#endif /*__SVR4_ABI_L1__*/
     _SC_PAGESIZE,
-
+#ifdef __SVR4_ABI_L1__
+    _SC_XOPEN_VERSION,
+    _SC_STREAM_MAX,
+    _SC_TZNAME_MAX,
+#endif /*__SVR4_ABI_L1__*/
     /* Values for the argument to `sysconf'
        corresponding to _POSIX2_* symbols.  */
     _SC_BC_BASE_MAX,

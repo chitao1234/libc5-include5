@@ -37,6 +37,7 @@
 #define _PTHREAD_MIT_UNISTD_H
 
 #include <sys/cdefs.h>
+#include <sys/types.h>
 
 __BEGIN_DECLS
 void	_exit __P((int));

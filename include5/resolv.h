@@ -55,7 +55,7 @@
 
 /*
  *	@(#)resolv.h	8.1 (Berkeley) 6/2/93
- *	$Id: resolv.h,v 1.4 1995/06/01 05:13:30 hjl Exp $
+ *	$Id: resolv.h,v 1.5 1995/07/01 19:58:35 hjl Exp $
  */
 
 #ifndef _RESOLV_H_
@@ -69,6 +69,9 @@
 #endif
 #include <sys/cdefs.h>
 #include <stdio.h>
+
+#include <arpa/nameser.h>	/* For MAXDNAME */
+#include <netinet/in.h>		/* For struct sockaddr_in */
 
 /*
  * revision information.  this is the release date in YYYYMMDD format.
