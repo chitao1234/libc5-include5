@@ -2,8 +2,8 @@
 #define _SYS_SOCKET_H
 
 #include <features.h>
-#include <linux/socket.h>
 #include <sys/types.h>
+#include <linux/socket.h>
 
 #ifdef _MIT_POSIX_THREADS
 #include <pthread/mit/posix.h>

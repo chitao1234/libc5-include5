@@ -1,3 +1,20 @@
+Mon Nov 18 22:45:46 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.13 is released.
+
+	* <_G_config.h>: change version to 5.4.13.
+
+	* elf/libc/jump.params: set version to 5.4.13.
+
+	* release.libc: update.
+
+	* <sys/socket.h>: swap the order of <sys/types.h>
+	  and <linux/socket.h>.
+
+Thu Nov 14 19:44:44 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <sys/tty.h>: new, include <sys/ioctl.h>.
+
 Thu Nov 14 09:23:58 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.12 is released.
