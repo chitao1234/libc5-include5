@@ -663,7 +663,7 @@ set_class_defaults (void)
 			      "default value"), "<tab>");
       ELEM (ctype_b, code) |= BIT (TOK_SPACE);
 
-      code = find_char ("vertical-tab", 11);
+      code = find_char ("vertical-tab", 12);
       if (code == -1)
 	error (5, 0, gettext ("character `%s' not defined while needed as "
 			      "default value"), "<vertical-tab>");

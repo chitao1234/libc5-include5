@@ -1,3 +1,49 @@
+Thu Mar 21 21:51:57 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.3.7 is released.
+
+	* <_G_config.h>: change verion to 5.3.7.
+
+	* elf/libc/jump.params: set version to 5.3.7.
+
+	* libio/libioP.c (ALLOC_BUF): changed to mmap () for Linux.
+	  (FREE_BUF): changed to two args, buffer pointer and its
+	  size, use munmap () for Linux.
+
+	* libio/genops.c (_IO_setb):
+	  (_IO_default_finish): use new FREE_BUF for linux.
+
+	* libio/stdio/vasprintf.c: use malloc for Linux instead of
+	  ALLOC_BUF.
+
+Thu Mar 21 17:09:07 1996  WE Metzenthen <billm@euler.maths.monash.edu.au>
+
+	* libio/printf_fp.c: fix a right shift is being made which
+	  looses bits.
+
+Thu Mar 21 07:48:58 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/linux/m68k/crt/crt0.S:
+	* sysdeps/linux/i386/crt/crt0.S: undo the change by H.J. Lu
+	  on Sun Jan 28 07:39:36 1996.
+
+Thu Mar 14 19:49:35 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/linux/i386/Makefile:
+	* sysdeps/linux/m68k/Makefile: don't make libieee.a.
+
+	* locale/Makefile: minor changes.
+
+	* libio/ChangeLog.new: update.
+
+Thu Mar 14 12:32:13 1996  Per Bothner  <bothner@kalessin.cygnus.com>
+
+	* libio/iosetvbuf.c: fix _IO_file_flags.
+
+Sun Mar 10 08:59:50 1996  Boris Tobotras <tobotras@jet.msk.su>
+
+	* locale/ctype.c: fix a typo.
+
 Tue Mar 12 21:05:26 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.6 is released.
@@ -22,8 +68,8 @@ Tue Mar 12 19:26:06 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 Tue Mar 12 12:03:17 1996  Per Bothner  <bothner@kalessin.cygnus.com>
 
-	* fileops.c (_IO_do_write):  Even if to_do==0, must re-set
-	  buffer pointers. Bug and solution from Luke Blanshard
+	* libio/fileops.c (_IO_do_write):  Even if to_do==0, must
+	  re-set buffer pointers. Bug and solution from Luke Blanshard
 	  <luke@cs.wisc.edu>.
 
 Tue Mar 12 07:16:06 1996  H.J. Lu (hjl@gnu.ai.mit.edu)

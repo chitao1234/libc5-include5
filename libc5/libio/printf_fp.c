@@ -621,7 +621,15 @@ __printf_fp (fp, info, args)
 	  tmpsize = fracsize;
 	  assert (cy == 0 || tmp[tmpsize - 1] < 20);
 
-	  (void) __mpn_rshift (frac, tmp, tmpsize, MIN (4, exponent));
+	  cy = __mpn_rshift (frac, tmp, tmpsize, MIN (4, exponent));
+	  if ( cy )
+	    {
+	      int i;
+	      for ( i = tmpsize; i > 0; i-- )
+		frac[i] = frac[i-1];
+	      frac[0] = cy;
+	      tmpsize++;
+	    }
 	  fracsize = tmpsize;
 	  exp10 |= 1;
 	  assert (frac[fracsize - 1] < 10);

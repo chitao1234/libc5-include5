@@ -151,7 +151,7 @@ done:
 #ifdef __ELF__
 	.align	4
 	.size	_start,.-_start
-#if 0
+#if 1
 	.data
 	.globl	__environ
 	.type	__environ,@object

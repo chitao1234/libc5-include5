@@ -278,7 +278,11 @@ DEFUN(_IO_setb, (f, b, eb, a),
       _IO_FILE *f AND char *b AND char *eb AND int a)
 {
   if (f->_IO_buf_base && !(f->_flags & _IO_USER_BUF))
+#ifdef __linux__
+    FREE_BUF(f->_IO_buf_base, _IO_blen(f));
+#else
     FREE_BUF(f->_IO_buf_base);
+#endif
   f->_IO_buf_base = b;
   f->_IO_buf_end = eb;
   if (a)
@@ -485,7 +489,11 @@ DEFUN(_IO_default_finish, (fp),
   struct _IO_marker *mark;
   if (fp->_IO_buf_base && !(fp->_flags & _IO_USER_BUF))
     {
+#ifdef __linux__
+      FREE_BUF(fp->_IO_buf_base, _IO_blen(fp));
+#else
       FREE_BUF(fp->_IO_buf_base);
+#endif
       fp->_IO_buf_base = fp->_IO_buf_end = NULL;
     }
 

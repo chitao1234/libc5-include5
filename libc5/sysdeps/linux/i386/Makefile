@@ -45,9 +45,9 @@ include $(TOPDIR)/Maketargets
 
 ifeq ($(STATIC),true)
 
-LIBIEEE=$(STATIC_DIR)/libieee.a
+#LIBIEEE=$(STATIC_DIR)/libieee.a
 
-lib:: $(LIBIEEE)
+#lib:: $(LIBIEEE)
 
 $(STATIC_DIR)/$(SUBDIR)/ieee.o: ieee.c
 	$(CC) $(CFLAGS) -c $< -o $@

@@ -390,10 +390,13 @@ extern void (*_IO_cleanup_registration_needed) __P ((void));
 #endif
 #endif
 
-#define FREE_BUF(_B) free(_B)
 #ifdef __linux__
-#define ALLOC_BUF(_S) (char*)__libc_valloc(_S)
+#include <sys/mman.h>
+#define FREE_BUF(_B, _S) munmap ((_B), (_S))
+#define ALLOC_BUF(_S) (char*) mmap(0, (_S), PROT_READ|PROT_WRITE, \
+			 MAP_PRIVATE|MAP_ANONYMOUS, -1, 0)
 #else
+#define FREE_BUF(_B) free(_B)
 #define ALLOC_BUF(_S) (char*)malloc(_S)
 #endif
 

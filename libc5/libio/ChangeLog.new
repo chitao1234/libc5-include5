@@ -1,6 +1,10 @@
+Thu Mar 14 12:32:13 1996  Per Bothner  <bothner@kalessin.cygnus.com>
+      
+	* iosetvbuf.c: fix _IO_file_flags.
+
 Tue Mar 12 20:40:21 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
-	* fileops.c: restore the old version as of  Wed Dec 20 23:21:47
+	* fileops.c: restore the old version as of Wed Dec 20 23:21:47
 	  1995.
 
 Tue Mar 12 12:03:17 1996  Per Bothner  <bothner@kalessin.cygnus.com>

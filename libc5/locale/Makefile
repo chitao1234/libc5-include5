@@ -27,6 +27,12 @@ PROGLIBS=error.c hash.c xmalloc.c
 GPERF=gperf
 GPERFFLAGS=-acCgopt -k1,2,5,$$
 
+ASMS= $(SRCS:.c=.s)
+OBJS= $(SRCS:.c=.o)
+ALIASES=
+
+include $(TOPDIR)/Maketargets
+
 keyword.h: keyword.gperf
 	$(GPERF) $(GPERFFLAGS) $< > $@.new
 	mv -f $@.new $@
@@ -45,9 +51,3 @@ collate.o ctype.o locfile-lex.o locfile-parse.o monetary.o: token.h
 locale.o locfile-parse.o: categories.def
 $(LDEFSRCS) $(LOCSRCS) $(PROGLIBS): localedef.h config.h
 ctype.o ctypedump.o locale.o locfile-parse.o:
-
-ASMS= $(SRCS:.c=.s)
-OBJS= $(SRCS:.c=.o)
-ALIASES=
-
-include $(TOPDIR)/Maketargets
