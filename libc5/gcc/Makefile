@@ -103,6 +103,20 @@ lib all:
 endif
 endif
 
+libgcc:: config.h  hconfig.h tconfig.h tm.h
+
+config.h: config/i386/xm-linux.h
+	ln -s $? $@
+
+hconfig.h: config/i386/xm-linux.h
+	ln -s $? $@
+
+tconfig.h: config/i386/xm-linux.h
+	ln -s $? $@
+
+tm.h: config/i386/linux.h
+	ln -s $? $@
+
 libgcc1.a: libgcc1.c
 	-$(RM) -fr tmplibgcc1.a tmpcopy
 # Actually build it in tmplibgcc1.a, then rename at end,
@@ -209,7 +223,7 @@ libgcc2.a: libgcc2.c
 #	else true; fi
 
 # Combine the various libraries into a single library, libgcc.a.
-libgcc: $(LIBGCC1) $(LIBGCC2) $(LIBGCCALIASES)
+libgcc:: $(LIBGCC1) $(LIBGCC2) $(LIBGCCALIASES)
 	-$(RM) -rf tmplibgcc.a $(LIBGCC) tmpcopy
 	mkdir tmpcopy
 	-if [ x$(LIBGCC1) != x ];			\

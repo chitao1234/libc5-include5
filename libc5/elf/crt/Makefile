@@ -26,7 +26,9 @@ CRT_CFLAGS=-DGENERATE_SHARED_ELF_CXX_CODE=1
 
 ifeq ($(ELF),true)
 
-crt: $(ELF_SHARED_DIR)/crtbegin.o $(ELF_SHARED_DIR)/crtend.o \
+crt:: tm.h
+
+crt:: $(ELF_SHARED_DIR)/crtbegin.o $(ELF_SHARED_DIR)/crtend.o \
 	$(ELF_SHARED_DIR)/crtbeginS.o $(ELF_SHARED_DIR)/crtendS.o
 
 asm: crtbegin.s crtend.s crtbeginS.s crtendS.s
@@ -96,6 +98,9 @@ endif
 
 realclean clean:
 	$(RM) -f core *.s *.o *.a tmp_make foo
+
+tm.h: config/i386/linuxelf.h
+	ln -s $? $@
 
 depend:
 	@echo No dependency in `pwd`.
