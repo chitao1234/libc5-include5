@@ -115,6 +115,7 @@ extern void _nl_load_locale (struct loaded_l10nfile *file, int category);
 /* Free the locale data read in by a `_nl_load_locale' call.  */
 extern void _nl_free_locale (const struct locale_data *);
 
+extern void _nl_free_locale_file_list (int);
 
 /* Global variables for LC_COLLATE category data.  */
 extern const u_int32_t *__collate_table;

@@ -43,6 +43,18 @@ copy (const char *string)
    which are somehow addressed.  */
 static struct loaded_l10nfile *locale_file_list[LC_ALL];
 
+/* It is used when we call _nl_free_locale () which may
+ * free the memory pointed by locale_file_list.
+ */
+void
+_nl_free_locale_file_list (int category)
+{
+  // Check to see if it is out of bound. */
+  if (category >= 0 && category < LC_ALL)
+  {
+    locale_file_list [category]->data = 0; 
+  }
+}
 
 const struct locale_data *
 _nl_find_locale (const char *locale_path, size_t locale_path_len,

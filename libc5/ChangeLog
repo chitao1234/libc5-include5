@@ -1,4 +1,4 @@
-Thu Sep 19 12:08:36 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+Fri Sep 20 14:10:05 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.6 is released.
 
@@ -7,6 +7,16 @@ Thu Sep 19 12:08:36 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 	* elf/libc/jump.params: set version to 5.4.6.
 
 	* release.libc: update.
+
+	* locale/localeinfo.h (_nl_free_locale_file_list):
+	* locale/findlocale.c (_nl_free_locale_file_list): new.
+
+	* locale/setlocale.c: call _nl_free_locale_file_list ()
+	  after _nl_free_locale ().
+
+Fri Sep 20 04:31:10 1996  Colm Buckley <cbuckley@cs.tcd.ie>
+
+	* <mntent.h>: add MNTTYPE_VFAT.
 
 Thu Sep 19 11:08:07 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 

@@ -330,7 +330,10 @@ setlocale (int category, const char *locale)
 
 		while (++category < LC_ALL)
 		  if (_nl_current[category] != NULL)
+		  {
 		    _nl_free_locale (newdata[category]);
+		    _nl_free_locale_file_list (category);
+		  }
 		  else
 		    if (_nl_current[category] == NULL
 			&& newnames[category] != _nl_C_name)
@@ -368,8 +371,8 @@ setlocale (int category, const char *locale)
     }
   else
     {
-      const struct locale_data *newdata;
-      char *newname;
+      const struct locale_data *newdata = NULL;
+      char *newname = NULL;
 
       if (_nl_current[category] != NULL)
 	{
