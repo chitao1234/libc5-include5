@@ -211,6 +211,7 @@ files=_G_config.h \
 	sys/mtio.h \
 	sys/param.h \
 	sys/poll.h \
+	sys/prctl.h \
 	sys/procfs.h \
 	sys/ptrace.h \
 	sys/queue.h \

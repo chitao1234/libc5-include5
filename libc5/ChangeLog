@@ -8,6 +8,8 @@ Fri Nov 21 18:54:15 1997  H.J. Lu  (hjl@gnu.ai.mit.edu)
 
 	* release.libc: update.
 
+	* include/Makefile (files): add sys/prctl.h.
+
 Fri Nov 21 08:33:38 1997  H.J. Lu  (hjl@gnu.ai.mit.edu)
 
 	* inet/rcmd.c (__check_rhosts_file): New, set to 1.
