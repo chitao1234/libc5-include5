@@ -91,12 +91,20 @@ install.elf.real:
 		$(MKDIR) $(TARGET_ELF_LIBEXTRA_DIR); \
 	else true; fi
 	for l in $(ELF_STATIC_DIR)/lib*.a; do \
-	   name=`basename $$l | sed s/$(NYS_DIR_SUFFIX)//` ; \
+	   if [ x$(NYS_DIR_SUFFIX)x = "xx" ]; then \
+	     name=`basename $$l`; \
+	   else \
+	     name=`basename $$l | sed s/$(NYS_DIR_SUFFIX)//` ; \
+	   fi; \
 	   cp $$l $(TARGET_ELF_LIB_DIR)/$$name ; \
 	   $(REALRANLIB) $(TARGET_ELF_LIB_DIR)/$$name ; \
 	done
 	for l in $(ELF_DEBUG_DIR)/lib*.a $(ELF_PROFILE_DIR)/lib*.a; do \
-	   name=`basename $$l | sed s/$(NYS_DIR_SUFFIX)//` ; \
+	   if [ x$(NYS_DIR_SUFFIX)x = "xx" ]; then \
+	     name=`basename $$l`; \
+	   else \
+	     name=`basename $$l | sed s/$(NYS_DIR_SUFFIX)//` ; \
+	   fi; \
 	   cp $$l $(TARGET_ELF_LIBEXTRA_DIR)/$$name ; \
 	   $(REALRANLIB) $(TARGET_ELF_LIBEXTRA_DIR)/$$name ; \
 	done

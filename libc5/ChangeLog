@@ -9,6 +9,8 @@ Wed Jul 17 01:05:13 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 	* sysdeps/pthreads/mit/fd_kern.c: modified for
 	  BSD 4.4.
 
+	* Makefile: minor fixes.
+
 Tue Jun 25 23:29:25 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* sysdeps/linux/writev.c: return bytes written if it > 0.
