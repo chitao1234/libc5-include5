@@ -3489,7 +3489,7 @@ rx_search  (rxb, startpos, range, stop, total_size,
 #endif
 		  
 		  /* No more search-stack -- this test is done. */
-		  if (search_state.test_ret)
+		  if (search_state.test_ret != rx_test_internal_error)
 		    goto return_from_test_match;
 		  else
 		    goto error_in_testing_match;
@@ -3518,7 +3518,7 @@ rx_search  (rxb, startpos, range, stop, total_size,
 		      sizeof (struct rx_counter_frame));
 		}
 	      
-	      if (search_state.test_ret == rx_test_error)
+	      if (search_state.test_ret == rx_test_internal_error)
 		{
 		  POP (search_state.backtrack_stack,
 		       search_state.backtrack_frame_bytes);
@@ -3559,6 +3559,8 @@ rx_search  (rxb, startpos, range, stop, total_size,
 		    search_state.rparen[x] = stk[x];
 		}
 	      
+	      if ((search_state.test_ret != rx_test_line_finished) &&
+		  (search_state.test_ret != rx_test_internal_error))
 	      {
 		int x;
 	      try_burst_2:
@@ -3647,7 +3649,7 @@ rx_search  (rxb, startpos, range, stop, total_size,
 	if (regs && !rxb->no_sub)
 	  {
 	    int q;
-	    int bound = (regs->num_regs > search_state.num_regs
+	    int bound = (regs->num_regs < search_state.num_regs
 			 ? regs->num_regs
 			 : search_state.num_regs);
 	    regoff_t * s = regs->start;
