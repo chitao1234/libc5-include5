@@ -1,7 +1,7 @@
 #include <syscall.h>
 #include <unistd.h>
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 #define setpgid	__setpgid
 #else
 static inline

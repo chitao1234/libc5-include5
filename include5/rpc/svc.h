@@ -89,11 +89,11 @@ typedef struct {
 	caddr_t		xp_p1;		 /* private */
 	caddr_t		xp_p2;		 /* private */
 } SVCXPRT;
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 #define xp_fd	xp_sock
 /* Note: This definition of SVCXPRT does not match the SVR4 ABI
    for fields after xp_addrlen. */
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 /*
  *  Approved way of getting address of caller
@@ -298,7 +298,7 @@ extern SVCXPRT *svctcp_create __P ((int __sock, u_int __sendsize,
 		u_int __recvsize));
 
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 struct rpcb {
     u_long	r_prog;
     u_long	r_vers;
@@ -314,7 +314,7 @@ struct rpcblist {
     struct rpcblist	*rpcb_net;
 };
 
-#endif __SVR4_ABI_L1__
+#endif __SVR4_I386_ABI_L1__
 
 __END_DECLS
 

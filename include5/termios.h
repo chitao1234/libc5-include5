@@ -29,7 +29,7 @@ Cambridge, MA 02139, USA.  */
 
 __BEGIN_DECLS
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 #define CTRL(ch)	((ch)&0x1F)
 #define	IBSHIFT		16
 
@@ -55,7 +55,7 @@ __BEGIN_DECLS
 #define CWERASE	CTRL('W')
 #define CLNEXT	CTRL('V')
 
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 
 /* Return the input baud rate stored in *TERMIOS_P.  */

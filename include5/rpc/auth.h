@@ -113,7 +113,7 @@ typedef struct {
 	caddr_t ah_private;
 } AUTH;
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 struct authsys_parms {
     unsigned long	aup_time;
     char		*aup_machname;
@@ -122,7 +122,7 @@ struct authsys_parms {
     unsigned int	aup_len;
     gid_t		*aup_gids;
 };
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 /*
  * Authentication ops.

@@ -1,7 +1,7 @@
 #include <unistd.h>
 #include <syscall.h>
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 #define lseek	__lseek
 #else
 static inline

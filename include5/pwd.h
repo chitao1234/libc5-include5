@@ -37,10 +37,10 @@ struct passwd
   char *pw_passwd;		/* Password.  */
   __uid_t pw_uid;		/* User ID.  */
   __gid_t pw_gid;		/* Group ID.  */
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
   char *pw_age;			/* currently unused */
   char *pw_comment;		/* currently unused */
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
   char *pw_gecos;		/* Real name.  */
   char *pw_dir;			/* Home directory.  */
   char *pw_shell;		/* Shell program.  */

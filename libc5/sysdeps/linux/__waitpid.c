@@ -2,7 +2,7 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 #define wait4 __wait4
 #else
 static inline

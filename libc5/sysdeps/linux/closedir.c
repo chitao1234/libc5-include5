@@ -5,7 +5,7 @@
 #include <syscall.h>
 #include "dirstream.h"
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 #define close	__close
 static inline
 _syscall1(int,close,int,fd)

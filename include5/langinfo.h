@@ -40,7 +40,7 @@ typedef enum
 {
   /* LC_TIME category: date and time formatting.  */
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
   /* Long-named days of the week. */
   DAY_1 = 1,			/* 1 Sunday */
   DAY_2,			/* 2 Monday */
@@ -59,7 +59,7 @@ typedef enum
   ABDAY_6,			/* 13 Fri */
   ABDAY_7,			/* 14 Sat */
 
-#else /*!__SVR4_ABI_L1__*/
+#else /*!__SVR4_I386_ABI_L1__*/
 
   /* Abbreviated days of the week. */
   ABDAY_1 = _NL_ITEM (LC_TIME, 0), /* Sun */
@@ -79,10 +79,10 @@ typedef enum
   DAY_6,			/* Friday */
   DAY_7,			/* Saturday */
 
-#endif /*!__SVR4_ABI_L1__*/
+#endif /*!__SVR4_I386_ABI_L1__*/
 
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
   /* Abbreviated month names.  */
   MON_1,			/* 15 = Jan */
   MON_2,			/* 16 = Feb */
@@ -124,7 +124,7 @@ typedef enum
   AM_STR,			/* 47= Ante meridian string.  */
   PM_STR,			/* 48 = Post meridian string.  */
 
-#else /*!__SVR4_ABI_L1__*/
+#else /*!__SVR4_I386_ABI_L1__*/
   /* Abbreviated month names.  */
   ABMON_1,			/* Jan */
   ABMON_2,
@@ -159,7 +159,7 @@ typedef enum
   D_T_FMT,			/* Date and time format for strftime.  */
   D_FMT,			/* Date format for strftime.  */
   T_FMT,			/* Time format for strftime.  */
-#endif /*!__SVR4_ABI_L1__*/
+#endif /*!__SVR4_I386_ABI_L1__*/
 
   T_FMT_AMPM,			/* 12-hour time format for strftime.  */
 
@@ -208,10 +208,10 @@ typedef enum
   _NL_NUM_LC_NUMERIC,
 
   YESEXPR = _NL_ITEM (LC_MESSAGES, 0), /* Regex matching ``yes'' input.  */
-#ifndef __SVR4_ABI_L1__
+#ifndef __SVR4_I386_ABI_L1__
   NOEXPR,			/* Regex matching ``no'' input.  */
   YESSTR,			/* Output string for ``yes''.  */
-#endif /* !__SVR4_ABI_L1__ */
+#endif /* !__SVR4_I386_ABI_L1__ */
   NOSTR,			/* Output string for ``no''.  */
   _NL_NUM_LC_MESSAGES,
 

@@ -57,7 +57,7 @@ Cambridge, MA 02139, USA.  */
 
 #ifdef PTHREAD_KERNEL
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 
 #define	PSEUDO(name, syscall_name, args)				      \
   .text;								      \
@@ -65,7 +65,7 @@ Cambridge, MA 02139, USA.  */
     movl $(SYS_##syscall_name), %eax;					      \
     lcall $0x7,$0
 
-#else /* __SVR4_ABI_L1__ */
+#else /* __SVR4_I386_ABI_L1__ */
 
 #define	PSEUDO(name, syscall_name, args)				      \
   .text;								      \
@@ -80,7 +80,7 @@ Cambridge, MA 02139, USA.  */
     movl %ebp,%esp;							      \
     popl %ebp;
  
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 #else /* PTHREAD_KERNEL */
 
@@ -88,7 +88,7 @@ Cambridge, MA 02139, USA.  */
 
 #if defined(__PIC__) || defined (__pic__)
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 
 #define	PSEUDO(name, syscall_name, args)				      \
   .text;								      \
@@ -110,7 +110,7 @@ Cambridge, MA 02139, USA.  */
     movl $-1,%eax;							      \
    LL(Lexit)
 
-#else /* __SVR4_ABI_L1__ */
+#else /* __SVR4_I386_ABI_L1__ */
 
 #define	PSEUDO(name, syscall_name, args)				      \
   .text;								      \
@@ -139,11 +139,11 @@ Cambridge, MA 02139, USA.  */
     movl %ebp,%esp;							      \
     popl %ebp;
 
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 #else /* PIC */
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 
 #define	PSEUDO(name, syscall_name, args)				      \
   .text;								      \
@@ -161,7 +161,7 @@ Cambridge, MA 02139, USA.  */
     movl $-1,%eax;							      \
    LL(Lexit)
 
-#else /* __SVR4_ABI_L1__ */
+#else /* __SVR4_I386_ABI_L1__ */
 
 #define	PSEUDO(name, syscall_name, args)				      \
   .text;								      \
@@ -186,7 +186,7 @@ Cambridge, MA 02139, USA.  */
     movl %ebp,%esp;							      \
     popl %ebp;
  
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 #endif /* PIC */
 

@@ -55,7 +55,7 @@ Cambridge, MA 02139, USA.  */
 
 __BEGIN_DECLS
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 
 extern void __assert(const char *, const char *, int)
      __attribute__ ((__noreturn__));
@@ -80,14 +80,14 @@ extern void __assert_perror_fail __P ((int __errnum,
 
 __END_DECLS
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 
 #define	assert(expr)							      \
   ((void) ((expr) ||							      \
 	   (__assert (__STRING(expr),				      \
 			   __FILE__, __LINE__), 0)))
 
-#else /* __SVR4_ABI_L1__ */
+#else /* __SVR4_I386_ABI_L1__ */
 
 #define	assert(expr)							      \
   ((void) ((expr) ||							      \
@@ -111,7 +111,7 @@ __END_DECLS
 #define __ASSERT_FUNCTION	__PRETTY_FUNCTION__
 #endif
 
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 #endif /* NDEBUG.  */
 

@@ -36,7 +36,7 @@ up-to-date.  Many thanks.
 
 #include <features.h>
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 #define	NL_SETD	1
 typedef	void*	nl_catd;
 /* XXX The SVR4 ABI defines nl_item as type int, declared in <nl_types.h>,

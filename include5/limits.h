@@ -120,7 +120,7 @@ Cambridge, MA 02139, USA.  */
 #define RAND_MAX	INT_MAX
 #endif
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 
 #define NL_ARGMAX	9
 #define NL_LANGMAX	14
@@ -135,6 +135,6 @@ Cambridge, MA 02139, USA.  */
 
 #define FCHR_MAX	1048576
 
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 #endif	/* limits.h  */

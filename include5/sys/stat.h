@@ -8,9 +8,9 @@
 #include <linux/stat.h>
 #undef __NOT_KERNEL
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 #include <sys/time.h>		/* For timestruc_t */
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 __BEGIN_DECLS
 
@@ -19,7 +19,7 @@ __BEGIN_DECLS
 struct stat {
 	dev_t		st_dev;
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 	long st_pad1[3];
 #else
 	unsigned short __pad1;
@@ -32,7 +32,7 @@ struct stat {
 	gid_t		st_gid;
 	dev_t		st_rdev;
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 	long st_pad2[2];
 #else
 	unsigned short __pad2;
@@ -40,7 +40,7 @@ struct stat {
 
 	off_t		st_size;
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 	timestruc_t	st_atim;
 	timestruc_t	st_mtim;
 	timestruc_t	st_ctim;
@@ -53,7 +53,7 @@ struct stat {
 #define st_mtime	st_mtim.tv_sec
 #define st_ctime	st_ctim.tv_sec
 
-#else /*! __SVR4_ABI_L1__*/
+#else /*! __SVR4_I386_ABI_L1__*/
 	unsigned long	st_blksize;
 	unsigned long	st_blocks;
 	time_t		st_atime;
@@ -64,7 +64,7 @@ struct stat {
 	unsigned long	__unused3;
 	unsigned long	__unused4;
 	unsigned long	__unused5;
-#endif /*! __SVR4_ABI_L1__*/
+#endif /*! __SVR4_I386_ABI_L1__*/
 };
 
 

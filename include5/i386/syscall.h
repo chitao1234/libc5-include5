@@ -3,7 +3,7 @@
 
 /* SVR4 ABI has to use the functions in libc. */
 
-#ifndef __SVR4_ABI_L1__
+#ifndef __SVR4_I386_ABI_L1__
 
 #ifdef PTHREADS_SYSCALL
 
@@ -281,6 +281,6 @@ return -1; \
 
 #endif /* PTHREADS_SYSCALL */
 
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 #endif /* _I386_SYSCALL_H */

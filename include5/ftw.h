@@ -38,7 +38,7 @@ Cambridge, MA 02139, USA.  */
 #define FTW_DNR	2		/* Unreadable directory.  */
 #define FTW_NS	3		/* Unstatable file.  */
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 #define FTW_SL		 4
 #define FTW_DP		 6
 #define FTW_SLN		 7
@@ -58,7 +58,7 @@ struct FTW {
 #define FTW_FOLLOW	(1<<1)
 #define FTW_PRUNE	(1<<2)
 
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 __BEGIN_DECLS
 

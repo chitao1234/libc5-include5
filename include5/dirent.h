@@ -44,7 +44,7 @@ __BEGIN_DECLS
 #endif
 
 #if defined(DIRENT_ILLEGAL_ACCESS) || \
-	(defined(__SVR4_ABI_L1__) && !defined(INTERNAL_LINUX_C_LIB))
+	(defined(__SVR4_I386_ABI_L1__) && !defined(INTERNAL_LINUX_C_LIB))
 
 /* Use it at your own risk. */
 typedef struct DIR

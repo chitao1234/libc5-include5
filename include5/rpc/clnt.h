@@ -84,12 +84,12 @@ enum clnt_stat {
 	 * unspecified error
 	 */
 	RPC_FAILED=16,
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 	RPC_INTR=18,
 	RPC_TLIERROR=20,
 	RPC_NOBROADCAST=21,
 	RPC_UDERROR=23,
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 };
 
 #define RPC_PMAPFAILURE		RPC_RPCBFAILURE
@@ -145,10 +145,10 @@ typedef struct __client {
 			int, __ptr_t));
 	} *cl_ops;
 	caddr_t			cl_private;	/* private stuff */
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
     	char	*cl_netid;	/* not yet used */
     	char	*cl_tp;		/* not yet used */
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 } CLIENT;
 
 

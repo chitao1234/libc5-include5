@@ -32,7 +32,7 @@ lib::
 	for l in $(BUILD_ELFLIBS); do \
 	  JUMP_PARAMS=$$l/jump.params; \
 	  SHLIB_VERSION=`awk -F= ' { if ($$1 == "Version")  print $$2 }' $$JUMP_PARAMS`; \
-	  MAJOR_VERSION=`echo $$SHLIB_VERSION | sed 's/\.[0-9]*\.[0-9]*//'`; \
+	  MAJOR_VERSION=`echo $$SHLIB_VERSION | sed 's/\..*//'`; \
 	  if [ "1" = "1" ]; then \
 	    $(CC) $(ELF_LDFLAGS) -B$(ELF_SHARED_DIR)/ \
 		-o $(ELF_SHARED_DIR)/$$l.so.$$SHLIB_VERSION \
@@ -83,7 +83,7 @@ install:
 	for l in $(ELFLIBS); do \
 	  JUMP_PARAMS=$$l/jump.params; \
 	  SHLIB_VERSION=`awk -F= ' { if ($$1 == "Version")  print $$2 }' $$JUMP_PARAMS`; \
-	  MAJOR_VERSION=`echo $$SHLIB_VERSION | sed 's/\.[0-9]*\.[0-9]*//'`; \
+	  MAJOR_VERSION=`echo $$SHLIB_VERSION | sed 's/\..*//'`; \
 	  lib=$$l.so; \
 	  mlib=$$lib.$$MAJOR_VERSION; \
 	  flib=$$lib.$$SHLIB_VERSION; \
@@ -124,11 +124,15 @@ install:
 	  (cd $$so_dir; ln -sf $$flib $$mlib; \
 	   case $$l in \
 	   libncurses) \
-	     ln -sf $$flib libcurses.so.$$SHLIB_VERSION; \
-	     ln -sf $$flib libtermcap.so.$$SHLIB_VERSION; \
+	     ln -sf $$flib libcurses.so.5.0.0; \
+	     ln -sf $$flib libtermcap.so.5.0.0; \
+	     ;; \
+	   libdb) \
+	     ln -sf $$flib libdb.so.2.0.4; \
 	     ;; \
 	   libgdbm) \
-	     ln -sf $$flib libdbm.so.$$SHLIB_VERSION; \
+	     ln -sf $$flib libdbm.so.2,0.4; \
+	     ln -sf $$flib libgdbm.so.2.0.4; \
 	     ;; \
 	   esac;); \
 	done
@@ -150,7 +154,7 @@ install:
 	for l in $(ELFLIBS); do \
 	  JUMP_PARAMS=$$l/jump.params; \
 	  SHLIB_VERSION=`awk -F= ' { if ($$1 == "Version")  print $$2 }' $$JUMP_PARAMS`; \
-	  MAJOR_VERSION=`echo $$SHLIB_VERSION | sed 's/\.[0-9]*\.[0-9]*//'`; \
+	  MAJOR_VERSION=`echo $$SHLIB_VERSION | sed 's/\..*//'`; \
 	  lib=$$l.so; \
 	  mlib=$$lib.$$MAJOR_VERSION; \
 	  flib=$$lib.$$SHLIB_VERSION; \
@@ -170,14 +174,19 @@ install:
 	   ln -s $$flib $$mlib; \
 	   case $$l in \
 	   libncurses) \
-	     $(RM) -f libcurses.so.$$SHLIB_VERSION \
-		libtermcap.so.$$SHLIB_VERSION; \
-	     ln -s $$flib libcurses.so.$$SHLIB_VERSION; \
-	     ln -s $$flib libtermcap.so.$$SHLIB_VERSION; \
+	     $(RM) -f libcurses.so.5.0.0 \
+		libtermcap.so.5.0.0; \
+	     ln -s $$flib libcurses.so.5.0.0; \
+	     ln -s $$flib libtermcap.so.5.0.0; \
+	     ;; \
+	   libdb) \
+	     $(RM) -f libdb.so.2.0.4; \
+	     ln -s $$flib libdb.so.2.0.4; \
 	     ;; \
 	   libgdbm) \
-	     $(RM) -f libdbm.so.$$SHLIB_VERSION; \
-	     ln -s $$flib libdbm.so.$$SHLIB_VERSION; \
+	     $(RM) -f libdbm.so.2.0.4 libgdbm.so.2.0.4; \
+	     ln -s $$flib libdbm.so.2.0.4; \
+	     ln -s $$flib libgdbm.so.2.0.4; \
 	     ;; \
 	   esac;); \
 	done

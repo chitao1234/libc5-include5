@@ -11,7 +11,7 @@ typedef struct
     __ptr_t __bp;
     __ptr_t __sp;
     __ptr_t __pc;
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
     unsigned long pad1[4];
 #endif
   } __jmp_buf[1];

@@ -51,7 +51,7 @@
 
 #ifdef PTHREAD_KERNEL
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 
 /* I don't know if it will work or not. IBCS doesn't say anything
  * about syscall. H.J. */
@@ -61,7 +61,7 @@
     movl $(SYS_syscall),%eax						      \
     lcall $0x7,$0
 
-#else /* __SVR4_ABI_L1__ */
+#else /* __SVR4_I386_ABI_L1__ */
 
 #define	PSEUDO(name, args)						      \
   .text;								      \
@@ -75,7 +75,7 @@
     movl %ebp,%esp;							      \
     popl %ebp;
  
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 #else /* PTHREAD_KERNEL */
 
@@ -83,7 +83,7 @@
 
 #if defined(__PIC__) || defined (__pic__)
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 
 /* I don't know if it will work or not. IBCS doesn't say anything
  * about syscall. H.J. */
@@ -107,7 +107,7 @@
     movl $-1,%eax;							      \
    LL(Lexit)
 
-#else /* __SVR4_ABI_L1__ */
+#else /* __SVR4_I386_ABI_L1__ */
 
 #define	PSEUDO(name, args)						      \
   .text;								      \
@@ -135,11 +135,11 @@
     movl %ebp,%esp;							      \
     popl %ebp;
 
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 #else /* PIC */
 
-#ifdef __SVR4_ABI_L1__
+#ifdef __SVR4_I386_ABI_L1__
 
 /* I don't know if it will work or not. IBCS doesn't say anything
  * about syscall. H.J. */
@@ -159,7 +159,7 @@
     movl $-1,%eax;							      \
    LL(Lexit)
 
-#else /* __SVR4_ABI_L1__ */
+#else /* __SVR4_I386_ABI_L1__ */
 
 #define	PSEUDO(name, args)						      \
   .text;								      \
@@ -183,7 +183,7 @@
     movl %ebp,%esp;							      \
     popl %ebp;
  
-#endif /* __SVR4_ABI_L1__ */
+#endif /* __SVR4_I386_ABI_L1__ */
 
 #endif /* PIC */
 

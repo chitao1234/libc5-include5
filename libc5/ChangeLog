@@ -1,3 +1,84 @@
+Thu Jul  6 22:11:31 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.2.3 is released.
+
+	* elf/Makefile (install):
+
+		link libncurses.so.x.y.z to libcurses.so.5.0.0
+		link libncurses.so.x.y.z to libtermcap.so.5.0.0
+		link libdb.so.x.y.z to libdb.so.2.0.4
+		link libgdbm.so.x.y.z to libdbm.so.2.0.4
+		link libgdbm.so.x.y.z to libgdbm.so.2.0.4
+
+	* <_G_config.h>: change verion to 5.2.3.
+
+	* elf/libc/jump.params: set version to 5.2.3.
+
+	* elf/libdb/jump.params: set Version to 1.85.2.
+
+	* elf/libgdbm/jump.params: set Version to 1.7.3.
+
+	* elf/libncurses/jump.params: set Version 1.9.2d.
+
+	* elf/libpanel/jump.params: set Version 1.9.2d.
+
+	* <dirent.h>:
+	* <confname.h>:
+	* <assert.h>:
+	* <ftw.h>:
+	* <huge_val.h>:
+	* <langinfo.h>:
+	* <limits.h>:
+	* <locale.h>:
+	* <nl_types.h>:
+	* <pwd.h>:
+	* <setjmp.h>:
+	* <termios.h>:
+	* <i386/jmp_buf.h>:
+	* <i386/syscall.h>:
+	* <rpc/clnt.h>:
+	* <rpc/svc.h>:
+	* <rpc/auth.h>:
+	* <sys/stat.h>:
+	* <sys/time.h>:
+	* <sys/utsname.h>:
+	* sysdeps/linux/i386/crt/gcrt0.S:
+	* sysdeps/linux/i386/crt/crt0.S:
+	* sysdeps/linux/i386/sysdep.h:
+	* sysdeps/linux/i386/syscall.S:
+	* sysdeps/linux/__adjtime.c:
+	* sysdeps/linux/__ntpgttm.c:
+	* sysdeps/linux/__wait.c:
+	* sysdeps/linux/__wait3.c:
+	* sysdeps/linux/__waitpid.c:
+	* sysdeps/linux/_fxstat.c:
+	* sysdeps/linux/_lxstat.c:
+	* sysdeps/linux/_xmknod.c:
+	* sysdeps/linux/_xstat.c:
+	* sysdeps/linux/_xustat.c:
+	* sysdeps/linux/accept.c:
+	* sysdeps/linux/bind.c:
+	* sysdeps/linux/closedir.c:
+	* sysdeps/linux/connect.c:
+	* sysdeps/linux/getpeernam.c:
+	* sysdeps/linux/getsocknam.c:
+	* sysdeps/linux/getsockopt.c:
+	* sysdeps/linux/listen.c:
+	* sysdeps/linux/opendir.c:
+	* sysdeps/linux/recv.c:
+	* sysdeps/linux/recvfrom.c:
+	* sysdeps/linux/seekdir.c:
+	* sysdeps/linux/send.c:
+	* sysdeps/linux/sendto.c:
+	* sysdeps/linux/setpgrp.c:
+	* sysdeps/linux/setsockopt.c:
+	* sysdeps/linux/shutdown.c:
+	* sysdeps/linux/socket.c:
+	* sysdeps/linux/socketpair.c:
+	* sysdeps/linux/tell.c:
+	* sysdeps/linux/telldir.c: change __SVR4_ABI_L1__ to
+	  __SVR4_I386_ABI_L1__.
+
 Tue Jul  4 19:29:58 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.2 is released.
@@ -108,9 +189,9 @@ Tue Jul  4 19:29:58 1995  H.J. Lu (hjl@nynexst.com)
 	* panel/panel.h:
 	* panel/panel.c: new, from ncurses 1.9.2d.
 
-	* libncurses/jump.params: new. set Version=5.0.0.
+	* elf/libncurses/jump.params: new. set Version=5.0.0.
 
-	* libpanel/jump.params: new. set Version=5.0.0.
+	* elf/libpanel/jump.params: new. set Version=5.0.0.
 
 	* termcap/termcap.h: new.
 
@@ -120,15 +201,15 @@ Tue Jul  4 14:00:58 1995  H.J. Lu (hjl@nynexst.com)
 
 	* elf/libc/jump.params: set version to 5.2.2.
 
-	* libcurses/jump.params: set Version=1.0.3.
+	* elf/libcurses/jump.params: set Version=1.0.3.
 
-	* libdb/jump.params: set Version=2.0.3.
+	* elf/libdb/jump.params: set Version=2.0.3.
 
-	* libgdbm/jump.params: set Version=2.0.3.
+	* elf/libgdbm/jump.params: set Version=2.0.3.
 
-	* libm/jump.params: set Version=5.0.3.
+	* elf/libm/jump.params: set Version=5.0.3.
 
-	* libtermcap/jump.params: set Version=2.0.3.
+	* elf/libtermcap/jump.params: set Version=2.0.3.
 
 	* <_G_config.h>: change verion to 5.2.2.
 
@@ -150,15 +231,15 @@ Sun Jul  2 18:50:07 1995  H.J. Lu (hjl@nynexst.com)
 
 	* elf/libc/jump.params: set version to 5.2.1.
 
-	* libcurses/jump.params: set Version=1.0.2.
+	* elf/libcurses/jump.params: set Version=1.0.2.
 
-	* libdb/jump.params: set Version=2.0.2.
+	* elf/libdb/jump.params: set Version=2.0.2.
 
-	* libgdbm/jump.params: set Version=2.0.2.
+	* elf/libgdbm/jump.params: set Version=2.0.2.
 
-	* libm/jump.params: set Version=5.0.2.
+	* elf/libm/jump.params: set Version=5.0.2.
 
-	* libtermcap/jump.params: set Version=2.0.2.
+	* elf/libtermcap/jump.params: set Version=2.0.2.
 
 	* sysdeps/linux/seekdir.c:
 	* sysdeps/linux/telldir.c: fix typos.
@@ -304,15 +385,15 @@ Wed Jun 28 23:08:54 1995  H.J. Lu (hjl@nynexst.com)
 
 Mon Jun 26 21:30:39 1995  H.J. Lu (hjl@nynexst.com)
 
-	* libcurses/jump.params: set Version=1.0.1.
+	* elf/libcurses/jump.params: set Version=1.0.1.
 
-	* libdb/jump.params: set Version=2.0.1.
+	* elf/libdb/jump.params: set Version=2.0.1.
 
-	* libgdbm/jump.params: set Version=2.0.1.
+	* elf/libgdbm/jump.params: set Version=2.0.1.
 
-	* libm/jump.params: set Version=5.0.1.
+	* elf/libm/jump.params: set Version=5.0.1.
 
-	* libtermcap/jump.params: set Version=2.0.1.
+	* elf/libtermcap/jump.params: set Version=2.0.1.
 
 Mon Jun 26 04:28:44 1995  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
 

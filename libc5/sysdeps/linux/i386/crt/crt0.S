@@ -121,7 +121,7 @@ _start:
 	pushl %eax  /* Environment pointer */
 	push %ebx   /* Argument pointer */
 	pushl %ecx /* And the argument count */
-#ifndef __SVR4_ABI_L1__
+#ifndef __SVR4_I386_ABI_L1__
 /*
  * Make sure we are not using iBCS2 personality. (i.e. force linux).
  */
@@ -175,7 +175,7 @@ _start:
 	ALIGN_TEXT
 done:
 	movl $1,%eax
-#ifdef	__SVR4_ABI_L1__
+#ifdef	__SVR4_I386_ABI_L1__
 	lcall,$0x7,$0
 #else
 	int $0x80
