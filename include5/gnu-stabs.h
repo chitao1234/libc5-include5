@@ -27,7 +27,7 @@ Cambridge, MA 02139, USA.  */
 #endif
 #endif
 
-#ifdef	HAVE_GNU_LD
+#if defined(HAVE_GNU_LD) && !defined(__ELF__)
 
 /* Alias a function:
    	function_alias(creat, _creat, int, (file, mode),
@@ -42,45 +42,23 @@ Cambridge, MA 02139, USA.  */
 
 /* Make references to ALIAS refer to SYMBOL.  */
 #ifdef	__STDC__
-#ifdef __ELF__
-#define	symbol_alias(symbol, alias)	\
-  asm(".stabs \"" #alias "\",11,0,0,0\n"\
-      ".stabs \"" #symbol "\",1,0,0,0")
-#else
 #define	symbol_alias(symbol, alias)	\
   asm(".stabs \"" "_" #alias "\",11,0,0,0\n"\
       ".stabs \"" "_" #symbol "\",1,0,0,0")
-#endif
 #else
 /* Your assembler better grok this right!  */
-#ifdef __ELF__
-#define	symbol_alias(symbol, alias)	\
-  asm(".stabs \"alias\",11,0,0,0\n.stabs \"symbol\",1,0,0,0")
-#else
 #define	symbol_alias(symbol, alias)	\
   asm(".stabs \"_/**/alias\",11,0,0,0\n.stabs \"_/**/symbol\",1,0,0,0")
-#endif
 #endif
 
 /* Issue a warning message from the linker whenever SYMBOL is referenced.  */
 #ifdef	__STDC__
-#ifdef __ELF__
-#define	warn_references(symbol, msg)	\
-  asm(".stabs \"" msg "\",30,0,0,0\n"	\
-      ".stabs \"" #symbol "\",1,0,0,0")
-#else
 #define	warn_references(symbol, msg)	\
   asm(".stabs \"" msg "\",30,0,0,0\n"	\
       ".stabs \"_" #symbol "\",1,0,0,0")
-#endif
-#else
-#ifdef __ELF__
-#define	warn_references(symbol, msg)	\
-  asm(".stabs msg,30,0,0,0\n.stabs \"/**/symbol\",1,0,0,0")
 #else
 #define	warn_references(symbol, msg)	\
   asm(".stabs msg,30,0,0,0\n.stabs \"_/**/symbol\",1,0,0,0")
-#endif
 #endif
 
 #ifdef	__STDC__
@@ -94,29 +72,15 @@ Cambridge, MA 02139, USA.  */
 #endif
 
 #ifdef	__STDC__
-#ifdef __ELF__
-#define	text_set_element(set, symbol)	\
-  asm(".stabs \"" #set "\",23,0,0," #symbol)
-#define	data_set_element(set, symbol)	\
-  asm(".stabs \"" #set "\",25,0,0," #symbol)
-#else
 #define	text_set_element(set, symbol)	\
   asm(".stabs \"_" #set "\",23,0,0,_" #symbol)
 #define	data_set_element(set, symbol)	\
   asm(".stabs \"_" #set "\",25,0,0,_" #symbol)
-#endif
-#else
-#ifdef __ELF__
-#define	text_set_element(set, symbol)	\
-  asm(".stabs \"/**/set\",23,0,0,/**/symbol")
-#define	data_set_element(set, symbol)	\
-  asm(".stabs \"/**/set\",25,0,0,/**/symbol")
 #else
 #define	text_set_element(set, symbol)	\
   asm(".stabs \"_/**/set\",23,0,0,_/**/symbol")
 #define	data_set_element(set, symbol)	\
   asm(".stabs \"_/**/set\",25,0,0,_/**/symbol")
-#endif
 #endif
 
 #else	/* No GNU stabs.  */
@@ -135,6 +99,40 @@ Cambridge, MA 02139, USA.  */
   __asm__(".globl " #name2 "; " #name2 "=" #name1)
 #define weak_alias(name1, name2) \
   __asm__(".weak " #name2 "; " #name2 "=" #name1)
+
+/* Make SYMBOL, which is in the text segment, an element of SET.  */
+#if 1
+#define text_set_element(set, symbol)	_elf_set_element(set, symbol)
+#else
+#define text_set_element(set, symbol)
+#endif
+
+/* Make SYMBOL, which is in the data segment, an element of SET.  */
+#define data_set_element(set, symbol)	_elf_set_element(set, symbol)
+/* Make SYMBOL, which is in the bss segment, an element of SET.  */
+#define bss_set_element(set, symbol)	_elf_set_element(set, symbol)
+
+/* These are all done the same way in ELF.
+   There is a new section created for each set.  */
+#define _elf_set_element(set, symbol) \
+  static const void *const __elf_set_##set##_element_##symbol##__ \
+    __attribute__ ((section (#set))) = &(symbol)
+
+/* Define SET as a symbol set.  This may be required (it is in a.out) to
+   be able to use the set's contents.  */
+#define symbol_set_define(set)	symbol_set_declare(set)
+
+/* Declare SET for use in this module, if defined in another module.  */
+#define symbol_set_declare(set) \
+  extern void *const __start_##set, *const __stop_##set;
+
+/* Return a pointer (void *const *) to the first element of SET.  */
+#define symbol_set_first_element(set)	(&__start_##set)
+
+/* Return true iff PTR (a void *const *) has been incremented
+   past the last element in SET.  */
+#define symbol_set_end_p(set, ptr)	((ptr) >= &__stop_##set)
+
 #endif
 
 #endif	/* gnu-stabs.h  */

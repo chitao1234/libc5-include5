@@ -33,6 +33,11 @@ Cambridge, MA 02139, USA.  */
 #define	__need_NULL
 #include <stddef.h>
 
+/* Don't ask me why. H.J. */
+#ifndef NULL
+#define NULL ((void *)0)
+#endif
+
 #define	__need_Emath
 #include <errno.h>
 
@@ -81,8 +86,14 @@ extern long int atol __P ((__const char *__nptr));
 extern long long int atoq __P((__const char *__nptr));
 #endif
 
-/* Convert a string to a floating-point number.  */
+/* Convert a string to a single precision floating-point number.  */
+extern float __strtof __P ((__const char *__nptr, char **__endptr));
+/* Convert a string to a double precision floating-point number.  */
 extern double strtod __P ((__const char *__nptr, char **__endptr));
+#if __GNUC__ >= 2 && defined(__USE_GNU)
+/* Convert a string to an extended precision floating-point number.  */
+extern long double __strtold __P ((__const char *__nptr, char **__endptr));
+#endif
 /* Convert a string to a long integer.  */
 extern long int strtol __P ((__const char *__nptr, char **__endptr,
 			     int __base));
@@ -98,7 +109,7 @@ extern unsigned long long int strtouq __P((__const char *__nptr,
 					char **__endptr, int __base));
 #endif
 
-#if defined (__OPTIMIZE__) && __GNUC__ >= 2
+#if defined (__OPTIMIZE__) && __GNUC__ >= 2 && !defined(__STRICT_ANSI__)
 extern __inline double atof (__const char *__nptr)
 { return strtod(__nptr, (char **) NULL); }
 extern __inline int atoi (__const char *__nptr)
@@ -143,7 +154,7 @@ extern __ptr_t initstate __P ((unsigned int __seed, __ptr_t __statebuf,
 			       size_t __statelen));
 extern __ptr_t setstate __P ((__ptr_t __statebuf));
 
-#if defined (__OPTIMIZE__) && __GNUC__ >= 2
+#if defined (__OPTIMIZE__) && __GNUC__ >= 2 && !defined(__STRICT_ANSI__)
 extern __inline long int random (void)
 { return __random(); }
 extern __inline void srandom (unsigned int __seed)
@@ -277,7 +288,7 @@ extern int mbtowc __P ((wchar_t * __pwc, __const char *__s, size_t __n));
    by WCHAR in S, returning its length.  */
 extern int wctomb __P ((char *__s, wchar_t __wchar));
 
-#if defined (__OPTIMIZE__) && __GNUC__ >= 2
+#if defined (__OPTIMIZE__) && __GNUC__ >= 2 && !defined(__STRICT_ANSI__)
 extern __inline int mblen (__const char *__s, size_t __n)
 { return mbtowc ((wchar_t *) NULL, __s, __n); }
 #endif /* Optimizing GCC >=2.  */
@@ -299,7 +310,8 @@ extern size_t wcstombs __P ((char *__s, __const wchar_t * __pwcs, size_t __n));
 #define __MALLOC_0_RETURNS_NULL
 #endif
 
-#ifndef __MALLOC_0_RETURNS_NULL
+/* We have changed malloc () to take malloc (0). */
+#if 0 && !defined(__MALLOC_0_RETURNS_NULL)
 static __inline void* __gnu_calloc (size_t __nmemb, size_t __n)
 {
   return calloc (__nmemb ? __nmemb : 1, __n ? __n : 1);
