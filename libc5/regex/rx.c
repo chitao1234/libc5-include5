@@ -1,4 +1,4 @@
-/*	Copyright (C) 1992, 1993, 1994, 1995 Free Software Foundation, Inc.
+/*	Copyright (C) 1992, 1993 Free Software Foundation, Inc.
 
 This file is part of the librx library.
 
@@ -24,14 +24,8 @@ write to the Free Software Foundation, 675 Mass Ave, Cambridge, MA
 #if !defined (__GNUC__) && defined (_AIX)
  #pragma alloca
 #endif
-
-/* To make linux happy? */
-#ifndef	_GNU_SOURCE
-#define	_GNU_SOURCE
-#endif
-
 
-char rx_version_string[] = "GNU Rx version 0.07.1";
+char rx_version_string[] = "GNU Rx version 0.06";
 
 			/* ``Too hard!''
 			 *	    -- anon.
@@ -57,6 +51,10 @@ char rx_version_string[] = "GNU Rx version 0.07.1";
 typedef char boolean;
 #define false 0
 #define true 1
+
+#ifndef RX_DECL
+#define RX_DECL static
+#endif
 
 #ifndef __GCC__
 #undef __inline__
@@ -99,7 +97,6 @@ char *alloca ();
 #define REGEX_ALLOCATE alloca
 #endif /* not REGEX_MALLOC */
 
-
 #ifdef RX_WANT_RX_DEFS
 #define RX_DECL extern
 #define RX_DEF_QUAL 
@@ -119,7 +116,7 @@ char *alloca ();
 extern char *re_syntax_table;
 #else /* not SYNTAX_TABLE */
 
-RX_DECL char re_syntax_table[CHAR_SET_SIZE];
+/* RX_DECL char re_syntax_table[CHAR_SET_SIZE]; */
 
 #ifdef __STDC__
 static void
@@ -669,13 +666,8 @@ print_cset (rx, cset, fp)
   int x;
   fputc ('[', fp);
   for (x = 0; x < rx->local_cset_size; ++x)
-    if (RX_bitset_member (cset, x))
-      {
-	if (isprint(x))
-	  fputc (x, fp);
-	else
-	  fprintf (fp, "\\0%o ", x);
-      }
+    if (isprint(x) && RX_bitset_member (cset, x))
+      fputc (x, fp);
   fputc (']', fp);
 }
 
@@ -3855,7 +3847,7 @@ rx_handle_cache_miss (rx, super, chr, data)
 	if (!df)		/* We just computed the fail transition. */
 	  {
 	    static struct rx_inx
-	      shared_fail_frame = { 0, 0, (void *)rx_backtrack, 0 };
+	      shared_fail_frame = { (void *)rx_backtrack, 0, 0 };
 	    answer = &shared_fail_frame;
 	  }
 	else
@@ -4383,13 +4375,7 @@ is_anchored (rexp, se)
       {
 	int l = is_anchored (rexp->params.pair.left, se);
 	int r = l ? is_anchored (rexp->params.pair.right, se) : 0;
-
-	if (l == r)
-	  return l;
-	else if ((l == 0) || (r == 0))
-	  return 0;
-	else
-	  return 2;
+	return MAX (l, r);
       }
     case r_opt:
     case r_star:
@@ -5755,7 +5741,7 @@ rx_compile (pattern, size, syntax, rxb)
             unfetch_interval:
               /* If an invalid interval, match the characters as literals.  */
                p = beg_interval;
-               beg_interval = 0;
+               beg_interval = NULL;
 
                /* normal_char and normal_backslash need `c'.  */
                PATFETCH (c);	
@@ -5771,14 +5757,14 @@ rx_compile (pattern, size, syntax, rxb)
             /* There is no way to specify the before_dot and after_dot
                operators.  rms says this is ok.  --karl  */
             case '=':
-	      side = (rx_side_effect)rx_se_at_dot;
+	      side = at_dot;
 	      goto add_side_effect;
               break;
 
             case 's':
 	    case 'S':
 	      {
-		rx_Bitset cs = rx_cset (&rxb->rx);
+		rx_Bitset cs = cset (&rxb->rx);
 		struct rexp_node * set = rx_mk_r_cset (&rxb->rx, cs);
 		if (!(cs && set))
 		  return REG_ESPACE;
@@ -5788,11 +5774,11 @@ rx_compile (pattern, size, syntax, rxb)
 		PATFETCH (c);
 		{
 		  int x;
-		  enum syntaxcode code = syntax_spec_code [c];
+		  char code = syntax_spec_code (c);
 		  for (x = 0; x < 256; ++x)
 		    {
 		      
-		      if (SYNTAX (x) == code)
+		      if (SYNTAX (x) & code)
 			{
 			  rx_Bitset it =
 			    inverse_translation (rxb, validate_inv_tr,
@@ -5802,7 +5788,6 @@ rx_compile (pattern, size, syntax, rxb)
 			}
 		    }
 		}
-		append = set;
 		goto append_node;
 	      }
               break;
@@ -5823,7 +5808,7 @@ rx_compile (pattern, size, syntax, rxb)
 		{
 		  int x;
 		  for (x = rxb->rx.local_cset_size - 1; x > 0; --x)
-		    if (SYNTAX(x) & Sword)
+		    if (re_syntax_table[x] & Sword)
 		      RX_bitset_toggle (cs, x);
 		}
 		append = n;
@@ -6282,12 +6267,12 @@ re_search_2_get_burst (pos, vclosure, stop)
       int inset;
 
       inset = pos->pos - pos->string;
-      if ((inset < -1) || (inset > closure->size1))
+      if ((inset < 0) || (inset > closure->size1))
 	return rx_get_burst_no_more;
       else
 	{
-	  pos->pos = (__const__ unsigned char *) closure->string1 + inset;
-	  pos->string = (__const__ unsigned char *) closure->string1;
+	  pos->pos = closure->string1 + inset;
+	  pos->string = closure->string1;
 	  pos->size = closure->size1;
 	  pos->end = ((__const__ unsigned char *)
 		      MIN(closure->string1 + closure->size1,
@@ -6303,8 +6288,8 @@ re_search_2_get_burst (pos, vclosure, stop)
       int inset;
 
       inset = pos->pos - pos->string;
-      pos->pos = (__const__ unsigned char *) closure->string2 + inset;
-      pos->string = (__const__ unsigned char *) closure->string2;
+      pos->pos = closure->string2 + inset;
+      pos->string = closure->string2;
       pos->size = closure->size2;
       pos->end = ((__const__ unsigned char *)
 		  MIN(closure->string2 + closure->size2,
@@ -6318,11 +6303,11 @@ re_search_2_get_burst (pos, vclosure, stop)
     {
       int inset;
 
-      inset = pos->pos - pos->string + pos->offset;
+      inset = pos->pos - pos->string;
       if (inset < closure->size1)
 	{
-	  pos->pos = (__const__ unsigned char *) closure->string1 + inset;
-	  pos->string = (__const__ unsigned char *) closure->string1;
+	  pos->pos = closure->string1 + inset;
+	  pos->string = closure->string1;
 	  pos->size = closure->size1;
 	  pos->end = ((__const__ unsigned char *)
 		      MIN(closure->string1 + closure->size1,
@@ -6332,9 +6317,8 @@ re_search_2_get_burst (pos, vclosure, stop)
 	}
       else
 	{
-	  pos->pos = ((__const__ unsigned char *)
-		      closure->string2 + inset - closure->size1);
-	  pos->string = (__const__ unsigned char *) closure->string2;
+	  pos->pos = closure->string2 + inset - closure->size1;
+	  pos->string = closure->string2;
 	  pos->size = closure->size2;
 	  pos->end = ((__const__ unsigned char *)
 		      MIN(closure->string2 + closure->size2,
@@ -6402,27 +6386,10 @@ re_search_2_fetch_char (pos, offset, app_closure, stop)
   struct re_search_2_closure * closure;
   closure = (struct re_search_2_closure *)app_closure;
   if (offset == 0)
-    {
-      if (pos->pos >= pos->string)
-	return *pos->pos;
-      else
-	{
-	  if (   (pos->string == closure->string2)
-	      && (closure->string1)
-	      && (closure->size1))
-	    return closure->string1[closure->size1 - 1];
-	  else
-	    return 0;		/* sure, why not. */
-	}
-    }
+    return *pos->pos;
   if (pos->pos == pos->end)
     return *closure->string2;
-  else
-#if 0
-    return pos->pos[1];
-#else
-    return pos->pos[offset];	/* FIXME */
-#endif
+  return pos->pos[offset];
 }
      
 
@@ -6905,9 +6872,9 @@ re_comp (s)
   rx_comp_buf.rx.epsnodec = 0;
   rx_comp_buf.rx.instruction_table = 0;
   rx_comp_buf.rx.nfa_states = 0;
+  rx_comp_buf.rx.local_cset_size = 256;
   rx_comp_buf.rx.start = 0;
   rx_comp_buf.rx.se_list_cmp = posix_se_list_order;
-  rx_comp_buf.rx.local_cset_size = 256;
   rx_comp_buf.rx.start_set = 0;
 
   ret = rx_compile (s, strlen (s), re_syntax_options, &rx_comp_buf);
@@ -6992,6 +6959,7 @@ regcomp (preg, pattern, cflags)
   /* regex_compile will allocate the space for the compiled pattern.  */
   preg->buffer = 0;
   preg->allocated = 0;
+
   preg->fastmap = malloc (256);
   if (!preg->fastmap)
     return REG_ESPACE;
@@ -7030,7 +6998,6 @@ regcomp (preg, pattern, cflags)
   preg->re_nsub = 0;
   preg->start = 0;
   preg->se_params = 0;
-  preg->syntax_parens = 0;
   preg->rx.nodec = 0;
   preg->rx.epsnodec = 0;
   preg->rx.instruction_table = 0;
