@@ -24,6 +24,8 @@ the executable file might be covered by the GNU General Public License. */
 
 #include "libioP.h"
 
+int _IO_ignore( register _IO_FILE *, _IO_size_t );
+
 int
 DEFUN(_IO_ignore, (fp, n),
       register _IO_FILE *fp AND _IO_size_t n)

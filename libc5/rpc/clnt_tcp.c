@@ -42,9 +42,9 @@ static char sccsid[] = "@(#)clnt_tcp.c 1.37 87/10/05 Copyr 1984 Sun Micro";
  * sent.  The batching occurs if the results' xdr routine is NULL (0) AND
  * the rpc timeout value is zero (see clnt.h, rpc).
  *
- * Clients should NOT casually batch calls that in fact return results; that is,
- * the server side should be aware that a call is batched and not produce any
- * return message.  Batched calls that produce many result messages can
+ * Clients should NOT casually batch calls that in fact return results; that
+ * is, the server side should be aware that a call is batched and not produce
+ * any return message.  Batched calls that produce many result messages can
  * deadlock (netlock) the client and the server....
  *
  * Now go hang yourself.
@@ -69,15 +69,44 @@ static char sccsid[] = "@(#)clnt_tcp.c 1.37 87/10/05 Copyr 1984 Sun Micro";
 #include "nl_types.h"
 #endif
 
-static int	readtcp();
-static int	writetcp();
+struct ct_data {
+   int                 ct_sock;
+   bool_t              ct_closeit;
+   struct timeval      ct_wait;
+   bool_t              ct_waitset;             /* wait set by clnt_control? */
+	struct sockaddr_in  ct_addr; 
+   struct rpc_err      ct_error;
+   char                ct_mcall[MCALL_MSG_SIZE];  /* marshalled callmsg */
+   u_int               ct_mpos;                   /* pos after marshal */
+   XDR                 ct_xdrs;
+};
 
-static enum clnt_stat	clnttcp_call();
-static void		clnttcp_abort();
-static void		clnttcp_geterr();
-static bool_t		clnttcp_freeres();
-static bool_t           clnttcp_control();
-static void		clnttcp_destroy();
+#ifdef __STDC__
+CLIENT                  *clnttcp_create   ( struct sockaddr_in *,
+                                            u_long, u_long, register int *,
+                                            u_int, u_int );
+static enum clnt_stat    clnttcp_call     ( register CLIENT *, u_long,
+                                            xdrproc_t, void *, xdrproc_t,
+                                            void *, struct timeval );
+static void              clnttcp_geterr   ( CLIENT *, struct rpc_err * );
+static bool_t            clnttcp_freeres  ( CLIENT *, xdrproc_t, char * );
+static void              clnttcp_abort    ( void );
+static bool_t            clnttcp_control  ( CLIENT *, int, void * );
+static void              clnttcp_destroy  ( CLIENT * );
+static int               readtcp          ( register struct ct_data *,
+                                            void *, register int );
+static int               writetcp         ( struct ct_data *, void *, int );
+#else
+CLIENT                  *clnttcp_create();
+static enum clnt_stat    clnttcp_call();
+static void              clnttcp_geterr();
+static bool_t            clnttcp_freeres();
+static void              clnttcp_abort();
+static bool_t            clnttcp_control();
+static void              clnttcp_destroy();
+static int               readtcp();
+static int               writetcp();
+#endif
 
 static struct clnt_ops tcp_ops = {
 	clnttcp_call,
@@ -86,18 +115,6 @@ static struct clnt_ops tcp_ops = {
 	clnttcp_freeres,
 	clnttcp_destroy,
 	clnttcp_control
-};
-
-struct ct_data {
-	int		ct_sock;
-	bool_t		ct_closeit;
-	struct timeval	ct_wait;
-	bool_t          ct_waitset;       /* wait set by clnt_control? */
-	struct sockaddr_in ct_addr; 
-	struct rpc_err	ct_error;
-	char		ct_mcall[MCALL_MSG_SIZE];	/* marshalled callmsg */
-	u_int		ct_mpos;			/* pos after marshal */
-	XDR		ct_xdrs;
 };
 
 /*
@@ -111,17 +128,24 @@ struct ct_data {
  * consulted for the right port number.
  * NB: *sockp is copied into a private area.
  * NB: It is the clients responsibility to close *sockp.
- * NB: The rpch->cl_auth is set null authentication.  Caller may wish to set this
- * something more useful.
+ * NB: The rpch->cl_auth is set null authentication.  Caller may wish
+ *     to set this something more useful.
  */
+
+#ifdef __STDC__
 CLIENT *
-clnttcp_create(raddr, prog, vers, sockp, sendsz, recvsz)
+clnttcp_create( struct sockaddr_in *raddr, u_long prog, u_long vers,
+					register int *sockp, u_int sendsz, u_int recvsz )
+#else
+CLIENT *
+clnttcp_create( radde, prog, vers, sockp, sendsz, recsz )
 	struct sockaddr_in *raddr;
 	u_long prog;
-	u_long vers;
-	register int *sockp;
-	u_int sendsz;
-	u_int recvsz;
+   u_long vers;
+   register int *sockp;
+   u_int sendsz;
+   u_int recvsz;
+#endif
 {
 	CLIENT *h;
 	register struct ct_data *ct = NULL;
@@ -229,7 +253,7 @@ clnttcp_create(raddr, prog, vers, sockp, sendsz, recvsz)
 	 * and authnone for authentication.
 	 */
 	xdrrec_create(&(ct->ct_xdrs), sendsz, recvsz,
-	    (caddr_t)ct, readtcp, writetcp);
+	    (void *)ct, (void *)readtcp, (void *)writetcp);
 	h->cl_ops = &tcp_ops;
 	h->cl_private = (caddr_t) ct;
 	h->cl_auth = authnone_create();
@@ -244,15 +268,22 @@ fooy:
 	return ((CLIENT *)NULL);
 }
 
+#ifdef __STDC__
 static enum clnt_stat
-clnttcp_call(h, proc, xdr_args, args_ptr, xdr_results, results_ptr, timeout)
-	register CLIENT *h;
-	u_long proc;
-	xdrproc_t xdr_args;
-	caddr_t args_ptr;
-	xdrproc_t xdr_results;
-	caddr_t results_ptr;
-	struct timeval timeout;
+clnttcp_call( register CLIENT *h, u_long proc, xdrproc_t xdr_args,
+				 void *args_ptr, xdrproc_t xdr_results, void *results_ptr,
+				 struct timeval timeout )
+#else
+static enum clnt_stat
+clnttcp_call( h, proc, xdr_args, args_ptr, xdr_results, results_ptr, timeout )
+   register CLIENT *h;
+   u_long proc;
+   xdrproc_t xdr_args;
+   caddr_t args_ptr;
+   xdrproc_t xdr_results;
+   caddr_t results_ptr;
+   struct timeval timeout;
+#endif
 {
 	register struct ct_data *ct = (struct ct_data *) h->cl_private;
 	register XDR *xdrs = &(ct->ct_xdrs);
@@ -302,7 +333,9 @@ call_again:
 	while (TRUE) {
 		reply_msg.acpted_rply.ar_verf = _null_auth;
 		reply_msg.acpted_rply.ar_results.where = NULL;
-		reply_msg.acpted_rply.ar_results.proc = xdr_void;
+
+		reply_msg.acpted_rply.ar_results.proc = (xdrproc_t)xdr_void;
+
 		if (! xdrrec_skiprecord(xdrs))
 			return (ct->ct_error.re_status);
 		/* now decode and validate the response header */
@@ -341,10 +374,15 @@ call_again:
 	return (ct->ct_error.re_status);
 }
 
+#ifdef __STDC__
 static void
-clnttcp_geterr(h, errp)
-	CLIENT *h;
-	struct rpc_err *errp;
+clnttcp_geterr( CLIENT *h, struct rpc_err *errp )
+#else
+static void
+clnttcp_geterr( h, errp )
+   CLIENT *h;
+   struct rpc_err *errp;
+#endif
 {
 	register struct ct_data *ct =
 	    (struct ct_data *) h->cl_private;
@@ -352,11 +390,16 @@ clnttcp_geterr(h, errp)
 	*errp = ct->ct_error;
 }
 
+#ifdef __STDC__
 static bool_t
-clnttcp_freeres(cl, xdr_res, res_ptr)
-	CLIENT *cl;
-	xdrproc_t xdr_res;
-	caddr_t res_ptr;
+clnttcp_freeres( CLIENT *cl, xdrproc_t xdr_res, char *res_ptr )
+#else
+static bool_t
+clnttcp_freeres( cl, xdr_res, res_ptr )
+   CLIENT *cl;
+   xdrproc_t xdr_res;
+   caddr_t res_ptr;
+#endif
 {
 	register struct ct_data *ct = (struct ct_data *)cl->cl_private;
 	register XDR *xdrs = &(ct->ct_xdrs);
@@ -365,16 +408,26 @@ clnttcp_freeres(cl, xdr_res, res_ptr)
 	return ((*xdr_res)(xdrs, res_ptr));
 }
 
+#ifdef __STDC__
+static void
+clnttcp_abort( void )
+#else
 static void
 clnttcp_abort()
+#endif
 {
 }
 
+#ifdef __STDC__
 static bool_t
-clnttcp_control(cl, request, info)
-	CLIENT *cl;
-	int request;
-	char *info;
+clnttcp_control( CLIENT *cl, int request, void *info )
+#else
+static bool_t
+clnttcp_control( cl, request, info )
+   CLIENT *cl;
+   int request;
+   char *info;
+#endif
 {
 	register struct ct_data *ct = (struct ct_data *)cl->cl_private;
 
@@ -395,10 +448,14 @@ clnttcp_control(cl, request, info)
 	return (TRUE);
 }
 
-
+#ifdef __STDC__
 static void
-clnttcp_destroy(h)
-	CLIENT *h;
+clnttcp_destroy( CLIENT *h )
+#else
+static void
+clnttcp_destroy( h )
+   CLIENT *h;
+#endif
 {
 	register struct ct_data *ct =
 	    (struct ct_data *) h->cl_private;
@@ -416,11 +473,16 @@ clnttcp_destroy(h)
  * Behaves like the system calls, read & write, but keeps some error state
  * around for the rpc level.
  */
+#ifdef __STDC__
 static int
-readtcp(ct, buf, len)
-	register struct ct_data *ct;
-	caddr_t buf;
-	register int len;
+readtcp( register struct ct_data *ct, void *buf, register int len )
+#else
+static int
+readtcp( ct, buf, len )
+   register struct ct_data *ct;
+   caddr_t buf;
+   register int len;
+#endif
 {
 #ifdef FD_SETSIZE
 	fd_set mask;
@@ -481,11 +543,16 @@ readtcp(ct, buf, len)
 	return (len);
 }
 
+#ifdef __STDC__
 static int
-writetcp(ct, buf, len)
-	struct ct_data *ct;
-	caddr_t buf;
-	int len;
+writetcp( struct ct_data *ct, void *buf, int len )
+#else
+static int
+writetcp( ct, buf, len )
+   struct ct_data *ct;
+   caddr_t buf;
+   int len;
+#endif
 {
 	register int i, cnt;
 

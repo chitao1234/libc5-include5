@@ -1,3 +1,289 @@
+Fri Oct  4 15:41:43 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.8 is released.
+
+	* <_G_config.h>: change version to 5.4.8.
+
+	* elf/libc/jump.params: set version to 5.4.8.
+
+	* release.libc: update.
+
+Thu Oct  3 16:59:19 1996  alan@spri.levels.unisa.edu.au (Alan Modra)
+
+	* sysdeps/linux/i386/syscall.S: check 0 > return > -4096 for
+	  error.
+
+Thu Oct  3 11:16:32 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* inet/gethstnmad.c (_endhtent): check
+	  _res.options & RES_STAYOPEN.
+
+	* inet/sethostent.c (endhostent): call _endhtent ().
+
+Sun Sep 29 03:07:58 1996  Thorsten Kukuk <kukuk@weber.uni-paderborn.de>
+
+	* nys/nis/src/nis_if.c:
+	* nys/yp/src/yp_if.c: bug fixes.
+
+Wed Sep 25 16:59:08 1996  Vernon C. Hoxie (vern@zebra.alphacdc.com)
+
+	* des/des_crypt.c:
+	* des/des_impl.c:
+	* des/des_soft.c:
+	* dl-malloc/malloc.c:
+	* grp/getgrnam.c:
+	* grp/grpread.c:
+	* grp/gshadow.c:
+	* inet/__h_errno_loc.c:
+	* inet/__res_loc.c:
+	* inet/gethstnmad.c:
+	* inet/getnetbyad.c:
+	* inet/getnetbynm.c:
+	* inet/getnetent.c:
+	* inet/getproto.c:
+	* inet/getprtname.c:
+	* inet/getsrvbynm.c:
+	* inet/getsrvbypt.c:
+	* inet/herror.c:
+	* inet/inetprivate.h:
+	* inet/nsap_addr.c:
+	* inet/res_comp.c:
+	* inet/res_debug.c:
+	* inet/res_query.c:
+	* inet/res_send.c:
+	* inet/rexec.c:
+	* inet/ruserpass.c:
+	* libbsd/cfsetspeed.c:
+	* libbsd/daemon.c:
+	* libbsd/login.c:
+	* libbsd/login_tty.c:
+	* libbsd/logout.c:
+	* libbsd/logwtmp.c:
+	* libbsd/pty.c:
+	* libbsd/revoke.c:
+	* libbsd/setpassent.c:
+	* libbsd/sgtty.c:
+	* libbsd/snprintf.c:
+	* libio/genops.c:
+	* libio/iofscanf.c:
+	* libio/ioignore.c:
+	* libio/iovfprintf.c:
+	* libio/iovfscanf.c:
+	* libio/libioP.h:
+	* libio/printf_fp.c:
+	* libio/stdio/clearerr.c:
+	* libio/stdio/fgetc.c:
+	* libio/stdio/fputc.c:
+	* libio/stdio/freopen.c:
+	* libio/stdio/fseek.c:
+	* libio/stdio/getc.c:
+	* libio/stdio/getchar.c:
+	* libio/stdio/getw.c:
+	* libio/stdio/putc.c:
+	* libio/stdio/putchar.c:
+	* libio/stdio/putw.c:
+	* libio/stdio/rewind.c:
+	* libio/stdio/setfileno.c:
+	* libio/strops.c:
+	* locale/findlocale.c:
+	* locale/lc-collate.c:
+	* locale/lc-ctype.c:
+	* locale/loadlocale.c:
+	* locale/localealias.c:
+	* locale/setlocale.c:
+	* login/utmp2.c:
+	* misc/__getline.c:
+	* misc/basename.c:
+	* misc/drand48.c:
+	* misc/err.c:
+	* misc/getloadavg.c:
+	* misc/getusersh.c:
+	* misc/init-misc.c:
+	* misc/insremque.c:
+	* misc/obstack.c:
+	* misc/syslog.c:
+	* nls/msgcat.c:
+	* nys/nsw/src/yp/yp_services.c:
+	* nys/yp/src/yp_if.c:
+	* posix/ctermid.c:
+	* posix/cuserid.c:
+	* posix/execvp.c:
+	* posix/getenvsec.c:
+	* posix/getopt.c:
+	* posix/sleep.c:
+	* pwd/getpwent.c:
+	* pwd/getpwnam.c:
+	* pwd/getpwuid.c:
+	* pwd/lckpwdf.c:
+	* pwd/shadow.c:
+	* regex/rx.c:
+	* rpc/auth_des.c:
+	* rpc/auth_none.c:
+	* rpc/auth_prot.c:
+	* rpc/auth_unix.c:
+	* rpc/authdes_prot.c:
+	* rpc/clnt_generic.c:
+	* rpc/clnt_perror.c:
+	* rpc/clnt_raw.c:
+	* rpc/clnt_simple.c:
+	* rpc/clnt_tcp.c:
+	* rpc/clnt_udp.c:
+	* rpc/get_myaddr.c:
+	* rpc/getrpcent.c:
+	* rpc/getrpcport.c:
+	* rpc/key_call.c:
+	* rpc/key_prot.c:
+	* rpc/netname.c:
+	* rpc/openchild.c:
+	* rpc/pmap_clnt.c:
+	* rpc/pmap_getmaps.c:
+	* rpc/pmap_getport.c:
+	* rpc/pmap_prot.c:
+	* rpc/pmap_prot2.c:
+	* rpc/pmap_rmt.c:
+	* rpc/publickey.c:
+	* rpc/rpc_callmsg.c:
+	* rpc/rpc_comdata.c:
+	* rpc/rpc_dtblsz.c:
+	* rpc/rpc_prot.c:
+	* rpc/rtime.c:
+	* rpc/svc.c:
+	* rpc/svc_au_ux.c:
+	* rpc/svc_auth.c:
+	* rpc/svc_raw.c:
+	* rpc/svc_run.c:
+	* rpc/svc_simple.c:
+	* rpc/svc_tcp.c:
+	* rpc/svc_udp.c:
+	* rpc/svcauth_des.c:
+	* rpc/xcrypt.c:
+	* rpc/xdr.c:
+	* rpc/xdr_array.c:
+	* rpc/xdr_float.c:
+	* rpc/xdr_mem.c:
+	* rpc/xdr_rec.c:
+	* rpc/xdr_ref.c:
+	* rpc/xdr_stdio.c:
+	* setjmp/_setjmp.c:
+	* stdlib/_quicksort.c:
+	* stdlib/grouping.h:
+	* stdlib/strtod.c:
+	* stdlib/strtol.c:
+	* stdlib/wcstombs.c:
+	* string/__memccpy.c:
+	* string/argz-append.c:
+	* string/argz-count.c:
+	* string/argz-ctsep.c:
+	* string/argz-stringify.c:
+	* string/strcoll.c:
+	* string/strncscmp.c:
+	* string/strsep.c:
+	* string/strxfrm.c:
+	* string/swab.c:
+	* sysdeps/generic/gmp-impl.h:
+	* sysdeps/generic/mul.c:
+	* sysdeps/generic/mul_n.c:
+	* sysdeps/ieee754/dbl2mpn.c:
+	* sysdeps/ieee754/mpn2flt.c:
+	* sysdeps/ieee854/ldbl2mpn.c:
+	* sysdeps/ieee854/mpn2ldbl.c:
+	* sysdeps/linux/__errno_loc.c:
+	* sysdeps/linux/__flock.c:
+	* sysdeps/linux/_strerror.c:
+	* sysdeps/linux/_xustat.c:
+	* sysdeps/linux/accept.c:
+	* sysdeps/linux/bind.c:
+	* sysdeps/linux/connect.c:
+	* sysdeps/linux/ftw.c:
+	* sysdeps/linux/getpeernam.c:
+	* sysdeps/linux/getsocknam.c:
+	* sysdeps/linux/getsockopt.c:
+	* sysdeps/linux/glob.c:
+	* sysdeps/linux/i386/__brk.c:
+	* sysdeps/linux/i386/__getfpucw.c:
+	* sysdeps/linux/i386/__init_brk.c:
+	* sysdeps/linux/i386/__sigact.c:
+	* sysdeps/linux/i386/gmon/gmon.c:
+	* sysdeps/linux/i386/math/__infnan.c:
+	* sysdeps/linux/i386/math/__infnanl.c:
+	* sysdeps/linux/i386/math/__polevll.c:
+	* sysdeps/linux/i386/math/fpclassifyf.c:
+	* sysdeps/linux/i386/math/frexpl.c:
+	* sysdeps/linux/i386/math/ldexpl.c:
+	* sysdeps/linux/i386/math/modfl.c:
+	* sysdeps/linux/i386/readdir_r.c:
+	* sysdeps/linux/i386/sigsuspend.c:
+	* sysdeps/linux/listen.c:
+	* sysdeps/linux/m68k/__brk.c:
+	* sysdeps/linux/m68k/__init_brk.c:
+	* sysdeps/linux/m68k/__sbrk.c:
+	* sysdeps/linux/m68k/gmon/gmon.c:
+	* sysdeps/linux/mmap.c:
+	* sysdeps/linux/morecore.c:
+	* sysdeps/linux/pthread_stubs.c:
+	* sysdeps/linux/readv.c:
+	* sysdeps/linux/recv.c:
+	* sysdeps/linux/recvfrom.c:
+	* sysdeps/linux/scandir.c:
+	* sysdeps/linux/send.c:
+	* sysdeps/linux/sendmsg.c:
+	* sysdeps/linux/sendto.c:
+	* sysdeps/linux/set-init.c:
+	* sysdeps/linux/setpgrp.c:
+	* sysdeps/linux/setsockopt.c:
+	* sysdeps/linux/shutdown.c:
+	* sysdeps/linux/socket.c:
+	* sysdeps/linux/socketpair.c:
+	* sysdeps/linux/sysctl.c:
+	* sysdeps/linux/tell.c:
+	* sysdeps/linux/ttyname_r.c:
+	* sysdeps/linux/writev.c:
+	* sysdeps/pthreads/mit/cond.c:
+	* sysdeps/pthreads/mit/condattr.c:
+	* sysdeps/pthreads/mit/dump_state.c:
+	* sysdeps/pthreads/mit/fd.c:
+	* sysdeps/pthreads/mit/fd_kern.c:
+	* sysdeps/pthreads/mit/fd_pipe.c:
+	* sysdeps/pthreads/mit/info.c:
+	* sysdeps/pthreads/mit/linux/i386/machdep.c:
+	* sysdeps/pthreads/mit/linux/m68k/machdep.c:
+	* sysdeps/pthreads/mit/mutex.c:
+	* sysdeps/pthreads/mit/mutexattr.c:
+	* sysdeps/pthreads/mit/prio_queue.c:
+	* sysdeps/pthreads/mit/process.c:
+	* sysdeps/pthreads/mit/pthread.c:
+	* sysdeps/pthreads/mit/pthread_detach.c:
+	* sysdeps/pthreads/mit/pthread_join.c:
+	* sysdeps/pthreads/mit/pthread_kill.c:
+	* sysdeps/pthreads/mit/schedparam.c:
+	* sysdeps/pthreads/mit/select.c:
+	* sysdeps/pthreads/mit/sig.c:
+	* sysdeps/pthreads/mit/signal.c:
+	* sysdeps/pthreads/mit/sleep.c:
+	* sysdeps/pthreads/mit/wait.c:
+	* time/bsdtime.c:
+	* time/strftime.c:
+	* ufc/crypt.c:
+	* ufc/crypt_util.c:
+	* yp/yp.h:
+	* yp/yp_update.c:
+	* yp/yp_xdr.c:
+	* yp/yplib.c:
+	* yp/ypupdate_xdr.c:
+	* <ansidecl.h>:
+	* <getopt.h>:
+	* <obstack.h>:
+	* <pthread/mit/pthread.h>:
+	* <rpc/auth.h>:
+	* <rpc/key_prot.h>:
+	* <rpc/rpc_msg.h>:
+	* <rpc/svc.h>:
+	* <rpc/svc_auth.h>:
+	* <rpc/xdr.h>:
+	* <rpcsvc/ypclnt.h>:
+	* <rx.h>:
+	* <sys/stat.h>: reduce compiler warnings.
+
 Tue Sep 24 11:22:39 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.7 is released.

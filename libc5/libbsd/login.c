@@ -46,9 +46,10 @@ static char *rcsid = "login.c,v 1.1 1995/07/01 22:20:10 hjl Exp";
 #include <utmp.h>
 #include <stdio.h>
 
+void login( struct utmp * );
+
 void
-login(ut)
-	struct utmp *ut;
+login( struct utmp *ut )
 {
 #ifdef linux
   utmpname(_PATH_UTMP);

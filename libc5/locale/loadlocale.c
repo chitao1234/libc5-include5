@@ -55,6 +55,7 @@ static const enum value_type *_nl_value_types[] =
 #undef DEFINE_CATEGORY
 };
 
+inline unsigned int SWAP __P ((const unsigned int *));
 
 void
 _nl_load_locale (struct loaded_l10nfile *file, int category)
@@ -71,6 +72,9 @@ _nl_load_locale (struct loaded_l10nfile *file, int category)
   int save_err;
   int swap = 0;
   size_t cnt;
+  /* This is supposed to be the way to prototype a nested function. vch */
+  auto inline unsigned int SWAP (const unsigned int *inw);
+
   inline unsigned int SWAP (const unsigned int *inw)
     {
       const unsigned char *inc = (const unsigned char *) inw;

@@ -1,6 +1,8 @@
+#if 0
 #ifndef lint
 static char sccsid[] = "@(#)xcrypt.c	2.2 88/08/10 4.0 RPCSRC";
 #endif
+#endif /* #if 0 */
 /*
  * Sun RPC is a product of Sun Microsystems, Inc. and is provided for
  * unrestricted use provided that this legend is included on all tape
@@ -37,23 +39,42 @@ static char sccsid[] = "@(#)xcrypt.c	2.2 88/08/10 4.0 RPCSRC";
 
 #include <stdio.h>
 #include <des_crypt.h>
-
-extern char *malloc();
+#include <string.h>
+#include <unistd.h>
+#include <malloc.h>
 
 extern char hex[];	/* forward */
-static char hexval();
 
-static int hex2bin();
-static int bin2hex();
+#ifdef __STDC__
+int xencrypt( char *, char * );
+int xdecrypt( char *, char * );
+void passwd2des( char *, char * );
+static void hex2bin( int, char *, char * );
+static void bin2hex( int, unsigned char *, char * );
+static char hexval( char );
+#else
+int xencrypt();
+int xdecrypt();
+void passwd2des();
+static void hex2bin();
+static void bin2hex();
+static char hexval();
+#endif 	/* __STDC__ */
 
 /*
  * Encrypt a secret key given passwd
  * The secret key is passed and returned in hex notation.
  * Its length must be a multiple of 16 hex digits (64 bits).
  */
+#ifdef __STDC__
+int
+xencrypt( char *secret, char *passwd )
+#else
+int
 xencrypt(secret, passwd)
 	char *secret;
 	char *passwd;
+#endif
 {
 	char key[8];
 	char ivec[8];
@@ -83,9 +104,15 @@ xencrypt(secret, passwd)
  * The secret key is passed and returned in hex notation.
  * Once again, the length is a multiple of 16 hex digits
  */
+#ifdef __STDC__
+int
+xdecrypt( char *secret, char *passwd )
+#else
+int
 xdecrypt(secret, passwd)
 	char *secret;
 	char *passwd;
+#endif
 {
 	char key[8];
 	char ivec[8];
@@ -110,13 +137,18 @@ xdecrypt(secret, passwd)
 	return (1);
 }
 
-
 /*
  * Turn password into DES key
  */
+#ifdef __STDC__
+void
+passwd2des( char *pw, char *key )
+#else
+void
 passwd2des(pw, key)
 	char *pw;
 	char *key;
+#endif
 {
 	int i;
 
@@ -127,16 +159,19 @@ passwd2des(pw, key)
 	des_setparity(key);
 }
 
-
-
 /*
  * Hex to binary conversion
  */
-static
+#ifdef __STDC__
+static void
+hex2bin( int len, char *hexnum, char *binnum )
+#else
+static void
 hex2bin(len, hexnum, binnum)
 	int len;
 	char *hexnum;
 	char *binnum;
+#endif
 {
 	int i;
 
@@ -148,11 +183,16 @@ hex2bin(len, hexnum, binnum)
 /*
  * Binary to hex conversion
  */
-static
+#ifdef __STDC__
+static void
+bin2hex( int len, unsigned char *binnum, char *hexnum )
+#else
+static void
 bin2hex(len, binnum, hexnum)
 	int len;
 	unsigned char *binnum;
 	char *hexnum;
+#endif
 {
 	int i;
 	unsigned val;
@@ -170,9 +210,14 @@ static char hex[16] = {
 	'8', '9', 'a', 'b', 'c', 'd', 'e', 'f',
 };
 
+#ifdef __STDC__
+static char
+hexval( char c )
+#else
 static char
 hexval(c)
 	char c;
+#endif
 {
 	if (c >= '0' && c <= '9') {
 		return (c - '0');

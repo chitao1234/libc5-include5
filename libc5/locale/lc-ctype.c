@@ -30,6 +30,8 @@ _NL_CURRENT_DEFINE (LC_CTYPE);
    from -128 to 255 inclusive.  Stored in the locale data file are
    a copy of each for each byte order.  */
 
+void _nl_postload_ctype( void );
+
 void
 _nl_postload_ctype (void)
 {

@@ -83,6 +83,8 @@ static char sccsid[] = "@(#)syslog.c	8.4 (Berkeley) 3/18/94";
 #if defined(_REENTRENT) || defined(_THREAD_SAFE)
 # include <pthread.h>
 
+extern int __writev( int, const struct iovec *, size_t);
+
 /* We need to initialize the mutex.  For this we use a method provided
    by pthread function 'pthread_once'.  For this we need a once block.  */
 static pthread_once__t _once_block = pthread_once_init;
@@ -120,6 +122,13 @@ static int	LogMask = 0xff;		/* mask of priorities to be logged */
 /* #define TRUNCATED "[truncated by syslog.c] "
 */
 #define TRUNCATED "[truncated] " /* AIV */
+
+static void closelog_intern( int );
+void syslog( int, const char *, ...);
+void vsyslog( int, const char *, va_list );
+void openlog( const char *, int, int );
+void closelog( void );
+int setlogmask( int );
 static void prepend(char *buf, int bufsize, char *tag);
 
 static void 
@@ -154,10 +163,7 @@ syslog(int pri, const char *fmt, ...)
 }
 
 void
-vsyslog(pri, fmt, ap)
-	int pri;
-	const char *fmt;
-	va_list ap;
+vsyslog( int pri, const char *fmt, va_list ap )
 {
 	register int cnt;
 	register char *p;
@@ -165,7 +171,7 @@ vsyslog(pri, fmt, ap)
 	time_t now;
 	int fd, saved_errno;
 	int sz, rc;
-	char tbuf[2048], fmt_cpy[1024],*stdp;
+	char tbuf[2048], fmt_cpy[1024], *stdp;
 
 	saved_errno = errno;
 
@@ -187,6 +193,7 @@ vsyslog(pri, fmt, ap)
 	/* Build the message. */
 	(void)time(&now);
 	(void)snprintf(tbuf, sizeof(tbuf), "<%d>%.15s ", pri, ctime(&now) + 4);
+	stdp = "";
 	for (p = tbuf; *p; ++p);
 	if (LogStat & LOG_PERROR)
 		stdp = p;
@@ -207,7 +214,6 @@ vsyslog(pri, fmt, ap)
 	/* Substitute error message for %m. */
 	{
 		register char ch, *t1;
-		char *strerror();
 
 		/* We have to make sure we don't overrun fmt_cpy. */
 		for (t1 = fmt_cpy; ((ch=*fmt)!='\0') && (t1<(fmt_cpy+(sizeof(fmt_cpy)-1))); ++fmt) {
@@ -318,9 +324,7 @@ static struct sockaddr SyslogAddr;	/* AF_UNIX address of local logger */
  * OPENLOG -- open system log
  */
 void
-openlog(ident, logstat, logfac)
-	const char *ident;
-	int logstat, logfac;
+openlog( const char *ident, int logstat, int logfac )
 {
         LOCK();
 
@@ -359,7 +363,7 @@ openlog(ident, logstat, logfac)
  * CLOSELOG -- close the system log
  */
 void
-closelog()
+closelog( void )
 {
 	closelog_intern(1);
 }
@@ -368,8 +372,7 @@ closelog()
  * SETLOGMASK -- set the log mask level
  */
 int
-setlogmask(pmask)
-	int pmask;
+setlogmask( int pmask )
 {
 	int omask;
 
@@ -381,7 +384,8 @@ setlogmask(pmask)
 	return (omask);
 }
 
-static void prepend(char *buf, int bufsize, char *tag) {
+static void prepend(char *buf, int bufsize, char *tag)
+{
 
 	/* Prepends "tag" to the beginning of the data in "buf" 
 	   right after the priority (if present) and the timestamp

@@ -91,79 +91,79 @@ enum reject_stat {
  * accepted.
  */
 struct accepted_reply {
-	struct opaque_auth	ar_verf;
-	enum accept_stat	ar_stat;
-	union {
-		struct {
-			u_long	low;
-			u_long	high;
-		} AR_versions;
-		struct {
-			caddr_t	where;
-			xdrproc_t proc;
-		} AR_results;
-		/* and many other null cases */
-	} ru;
-#define	ar_results	ru.AR_results
-#define	ar_vers		ru.AR_versions
+   struct opaque_auth  ar_verf;
+   enum accept_stat    ar_stat;
+   union {
+      struct {
+         u_long   low;
+         u_long   high;
+      } AR_versions;
+      struct {
+         caddr_t    where;
+         xdrproc_t  proc;
+      } AR_results;
+      /* and many other null cases */
+   } ru;
+#define  ar_results  ru.AR_results
+#define  ar_vers     ru.AR_versions
 };
 
 /*
  * Reply to an rpc request that was rejected by the server.
  */
 struct rejected_reply {
-	enum reject_stat rj_stat;
-	union {
-		struct {
-			u_long low;
-			u_long high;
-		} RJ_versions;
-		enum auth_stat RJ_why;  /* why authentication did not work */
+   enum reject_stat rj_stat;
+   union {
+      struct {
+         u_long  low;
+         u_long  high;
+      } RJ_versions;
+      enum auth_stat RJ_why;  /* why authentication did not work */
 	} ru;
-#define	rj_vers	ru.RJ_versions
-#define	rj_why	ru.RJ_why
+#define  rj_vers  ru.RJ_versions
+#define  rj_why   ru.RJ_why
 };
 
 /*
  * Body of a reply to an rpc request.
  */
 struct reply_body {
-	enum reply_stat rp_stat;
-	union {
-		struct accepted_reply RP_ar;
-		struct rejected_reply RP_dr;
-	} ru;
-#define	rp_acpt	ru.RP_ar
-#define	rp_rjct	ru.RP_dr
+   enum reply_stat rp_stat;
+   union {
+      struct accepted_reply RP_ar;
+      struct rejected_reply RP_dr;
+   } ru;
+#define  rp_acpt  ru.RP_ar
+#define  rp_rjct  ru.RP_dr
 };
 
 /*
  * Body of an rpc request call.
  */
 struct call_body {
-	u_long cb_rpcvers;	/* must be equal to two */
-	u_long cb_prog;
-	u_long cb_vers;
-	u_long cb_proc;
-	struct opaque_auth cb_cred;
-	struct opaque_auth cb_verf; /* protocol specific - provided by client */
+   u_long cb_rpcvers;   /* must be equal to two */
+   u_long cb_prog;
+   u_long cb_vers;
+   u_long cb_proc;
+   struct opaque_auth cb_cred;
+   struct opaque_auth cb_verf; /* protocol specific - provided by client */
 };
 
 /*
  * The rpc message
  */
 struct rpc_msg {
-	u_long			rm_xid;
-	enum msg_type		rm_direction;
-	union {
-		struct call_body RM_cmb;
-		struct reply_body RM_rmb;
-	} ru;
-#define	rm_call		ru.RM_cmb
-#define	rm_reply	ru.RM_rmb
+   u_long            rm_xid;
+   enum msg_type     rm_direction;
+   union {
+      struct call_body  RM_cmb;
+      struct reply_body RM_rmb;
+   } ru;
+#define  rm_call      ru.RM_cmb
+#define  rm_reply     ru.RM_rmb
 };
-#define	acpted_rply	ru.RM_rmb.ru.RP_ar
-#define	rjcted_rply	ru.RM_rmb.ru.RP_dr
+#define  acpted_rply  ru.RM_rmb.ru.RP_ar
+#define  rjcted_rply  ru.RM_rmb.ru.RP_dr
 
 
 /*

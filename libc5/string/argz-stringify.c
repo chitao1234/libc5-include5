@@ -35,4 +35,5 @@ __argz_stringify(char *argz, size_t len, int sep)
 	*argz++ = sep;
     }
 }
-weak_alias (__argz_stringify, argz_stringify);
+void argz_stringify(char *, size_t, int ) __attribute__
+   (( weak, alias ("__argz_stringify")));

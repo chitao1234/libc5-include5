@@ -41,13 +41,25 @@
  *
  */
 
+#ifdef __STDC__
+long double __polevll( long double, long double *, int );
+long double __p1evll( long double, long double *, int );
+#else
+long double __polevll();
+long double __p1evll();
+#endif
+
 /* Polynomial evaluator:
  *  P[0] x^n  +  P[1] x^(n-1)  +  ...  +  P[n]
  */
+#ifdef __STDC__
+long double __polevll( long double x, long double *P, int n)
+#else
 long double __polevll( x, P, n )
 long double x;
 long double *P;
 int n;
+#endif
 {
 register long double y;
 
@@ -65,10 +77,14 @@ return(y);
 /* Polynomial evaluator:
  *  x^n  +  P[0] x^(n-1)  +  P[1] x^(n-2)  +  ...  +  P[n]
  */
+#ifdef __STDC__
+long double __p1evll( long double x, long double *P, int n)
+#else
 long double __p1evll( x, P, n )
 long double x;
 long double *P;
 int n;
+#endif
 {
 register long double y;
 

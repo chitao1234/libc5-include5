@@ -24,6 +24,7 @@ static char sccsid[] = "@(#)gethostnamadr.c	6.39 (Berkeley) 1/4/90";
 #include <errno.h>
 #include <netdb.h>
 #include <sys/stat.h>
+#include <sys/ioctl.h>
 #include <fcntl.h>
 
 #if defined(USE_OPTIONS_H)
@@ -46,34 +47,34 @@ static char sccsid[] = "@(#)gethostnamadr.c	6.39 (Berkeley) 1/4/90";
  */
 #define STRICT
 
-#define SERVICE_NONE	0
-#define SERVICE_BIND	1
-#define SERVICE_HOSTS	2
-#define SERVICE_NIS	3
-#define SERVICE_MAX	3
+#define SERVICE_NONE  0
+#define SERVICE_BIND  1
+#define SERVICE_HOSTS 2
+#define SERVICE_NIS   3
+#define SERVICE_MAX   3
 
-#define CMD_ORDER	"order"
-#define CMD_TRIMDOMAIN	"trim"
-#define CMD_HMA		"multi"
-#define CMD_SPOOF	"nospoof"
-#define CMD_SPOOFALERT	"alert"
-#define CMD_REORDER	"reorder"
-#define CMD_ON		"on"
-#define CMD_OFF		"off"
-#define CMD_WARN	"warn"
-#define CMD_NOWARN	"warn off"
+#define CMD_ORDER       "order"
+#define CMD_TRIMDOMAIN  "trim"
+#define CMD_HMA         "multi"
+#define CMD_SPOOF       "nospoof"
+#define CMD_SPOOFALERT  "alert"
+#define CMD_REORDER     "reorder"
+#define CMD_ON          "on"
+#define CMD_OFF         "off"
+#define CMD_WARN        "warn"
+#define CMD_NOWARN      "warn off"
 
-#define ORD_BIND	"bind"
-#define ORD_HOSTS	"hosts"
-#define ORD_NIS		"nis"
+#define ORD_BIND        "bind"
+#define ORD_HOSTS       "hosts"
+#define ORD_NIS         "nis"
 
-#define ENV_HOSTCONF	"RESOLV_HOST_CONF"
-#define ENV_SERVORDER	"RESOLV_SERV_ORDER"
-#define ENV_SPOOF	"RESOLV_SPOOF_CHECK"
-#define ENV_TRIM_OVERR	"RESOLV_OVERRIDE_TRIM_DOMAINS"
-#define ENV_TRIM_ADD	"RESOLV_ADD_TRIM_DOMAINS"
-#define ENV_HMA		"RESOLV_MULTI"
-#define ENV_REORDER	"RESOLV_REORDER"
+#define ENV_HOSTCONF    "RESOLV_HOST_CONF"
+#define ENV_SERVORDER   "RESOLV_SERV_ORDER"
+#define ENV_SPOOF       "RESOLV_SPOOF_CHECK"
+#define ENV_TRIM_OVERR  "RESOLV_OVERRIDE_TRIM_DOMAINS"
+#define ENV_TRIM_ADD    "RESOLV_ADD_TRIM_DOMAINS"
+#define ENV_HMA         "RESOLV_MULTI"
+#define ENV_REORDER     "RESOLV_REORDER"
 
 #define TOKEN_SEPARATORS " ,;:"
 
@@ -128,10 +129,31 @@ typedef union {
 #if NLS
 #include "nl_types.h"
 #endif
+  
+extern char *__libc_secure_getenv(const char *);
+extern int yp_match   (char *, char *, char *, int, char **, int *);
+extern int yp_first   (char *, char *, char **, int *, char **, int *);
+extern int yp_next    (char *, char *, char *, int, char **,
+                       int *, char **, int *);
+extern int yp_get_default_domain   (char **);
+
+struct hostent *_gethtbyaddr(const char *, int, int );
+struct hostent *_gethtbyname( char * );
+struct hostent *_gethtent( void );
+void _endhtent( void );
+void _sethtent( int );
+struct hostent *gethostbyaddr(const char *, int, int );
+struct hostent *gethostbyname(const char *);
+struct hostent *gethostent( void );
+static struct hostent *getanswer( const querybuf *, int,
+											const char *, int, int );
+static void init_services( void );
+static void reorder_addrs( struct hostent * );
+static struct hostent *trim_domains( struct hostent * );
+static void dotrimdomain( char * );
 
 static void
-dotrimdomain(c)
-char *c;
+dotrimdomain( char *c )
 {
 	/* assume c points to the start of a host name; trim off any
 	   domain name matching any of the trimdomains */
@@ -146,8 +168,7 @@ char *c;
 }
 
 static struct hostent *
-trim_domains(h)
-struct hostent *h;
+trim_domains( struct hostent *h )
 {
 	if(numtrimdomains){
 		int i;
@@ -212,8 +233,8 @@ version of reality */
 have about 250 of them... */
 #define MAXINTERFACES (64)
 
-static void reorder_addrs(h)
-struct hostent *h;
+static void
+reorder_addrs( struct hostent *h )
 {
 	static struct {
 		char iname[16];
@@ -301,7 +322,7 @@ struct hostent *h;
 }
 
 static void
-init_services()
+init_services( void )
 {
 	char *cp, *dp, buf[BUFSIZ];
 	register int cc = 0;
@@ -358,65 +379,65 @@ init_services()
 
 			for (cp=buf; cp && *cp && isspace(*cp); cp++);
 			if  (cp && *cp) {
-			memmove(buf, cp, strlen(cp) + 1);
-			if (checkbuf(buf, CMD_ORDER)) {
-				cp = strpbrk(buf, " \t");
-				if (!cp 
+				memmove(buf, cp, strlen(cp) + 1);
+				if (checkbuf(buf, CMD_ORDER)) {
+					cp = strpbrk(buf, " \t");
+					if (!cp 
 #ifdef STRICT
-				    || !*(cp+1)
+						 || !*(cp+1)
 #endif
-				    )
-                                {
-                                    errs++; bad_config_format(CMD_ORDER, lineno);
-                                } else
-                                {
-                                    do {
-					while (*cp == ' ' || *cp == '\t')
-						cp++;
-					dp = strpbrk(cp, TOKEN_SEPARATORS);
-					if (dp) *dp = '\0';
-					if (checkbuf(cp, ORD_BIND)) {
-						service_order[cc++] = SERVICE_BIND;
-						if (!(_res.options & RES_INIT))
-							res_init();
-					} else if (checkbuf(cp, ORD_HOSTS))
-						service_order[cc++] = SERVICE_HOSTS;
-					else if (checkbuf(cp, ORD_NIS))
-						service_order[cc++] = SERVICE_NIS;
-					else
-                                        {
-                                            errs++; bad_config_format(CMD_ORDER, lineno);
+						 ) {
+						errs++; bad_config_format(CMD_ORDER, lineno);
+					} else {
+						do {
+							while (*cp == ' ' || *cp == '\t')
+									cp++;
+							dp = strpbrk(cp, TOKEN_SEPARATORS);
+							if (dp) *dp = '\0';
+							if (checkbuf(cp, ORD_BIND)) {
+								service_order[cc++] = SERVICE_BIND;
+								if (!(_res.options & RES_INIT))
+										res_init();
+							} else if (checkbuf(cp, ORD_HOSTS))
+									service_order[cc++] = SERVICE_HOSTS;
+							else if (checkbuf(cp, ORD_NIS))
+									service_order[cc++] = SERVICE_NIS;
+							else {
+								errs++; bad_config_format(CMD_ORDER, lineno);
 #if NLS
-			fprintf(stderr, catgets(_libc_cat, NetMiscSet,
-						NetMiscResolvInvalid,
+								fprintf(stderr, catgets(_libc_cat, NetMiscSet,
+																NetMiscResolvInvalid,
 						"resolv+: %s:%d: invalid keyword\n"), hostconf, lineno);
-			fprintf(stderr, catgets(_libc_cat, NetMiscSet,
-						NetMiscResolvValid,
+								fprintf(stderr, catgets(_libc_cat, NetMiscSet,
+																NetMiscResolvValid,
 						"resolv+: valid keywords are: %s, %s and %s\n"),
+										  ORD_BIND, ORD_HOSTS, ORD_NIS);
 #else
-                                            fprintf(stderr, "resolv+: %s:%d is an invalid keyword\n", hostconf, lineno);
-                                            fprintf(stderr, "resolv+: valid keywords are: %s, %s and %s\n",
+								fprintf(stderr,
+						"resolv+: %s:%d is an invalid keyword\n", hostconf, lineno);
+								fprintf(stderr,
+										  "resolv+: valid keywords are: %s, %s and %s\n",
+										  ORD_BIND, ORD_HOSTS, ORD_NIS);
 #endif
-                                                   ORD_BIND, ORD_HOSTS, ORD_NIS);
 
-                                        }
+							}
 
-					if (dp) cp = ++dp;
-                                    } while (dp != NULL);
-                                    if (cc == 0)
-                                    {
-                                        errs++; bad_config_format(CMD_ORDER, lineno);
+							if (dp) cp = ++dp;
+						} while (dp != NULL);
+						if (cc == 0) {
+							errs++; bad_config_format(CMD_ORDER, lineno);
 #if NLS
-                                        fprintf(stderr,catgets(_libc_cat, NetMiscSet,
-							       NetMiscUnrecognized,
-							       "resolv+: search order not specified or unrecognized keyword, host resolution will fail.\n"));
+							fprintf(stderr,catgets(_libc_cat, NetMiscSet,
+														  NetMiscUnrecognized,
+"resolv+: search order not specified or unrecognized keyword, host resolution will fail.\n"));
 #else
-                                        fprintf(stderr,"resolv+: search order not specified or unrecognized keyword, host resolution will fail.\n");
+							fprintf(stderr,
+"resolv+: search order not specified or unrecognized keyword, host resolution will fail.\n");
 #endif
-                                    }
-                                }
+						}
+					}
 
-			} else if (checkbuf(buf, CMD_HMA)) {
+				} else if (checkbuf(buf, CMD_HMA)) {
 #ifdef STRICT
 
 #if NLS
@@ -435,7 +456,7 @@ init_services()
 						"resolv+: %s:%d: invalid keyword\n"), hostconf, lineno); \
 				     } \
 				} else { errs++; bad_config_format(key, lineno); } \
-			     }
+			}
 #else
 
 #define check_legal(key,val) { \
@@ -448,95 +469,90 @@ init_services()
 					 checkbuf(cp,CMD_OFF)) val = 0; \
 				else  { \
 					errs++; bad_config_format(key, lineno); \
-                                        fprintf(stderr, "resolv+: %s:%d is an invalid keyword\n", hostconf, lineno); \
-				      } \
-				} else { errs++; bad_config_format(key, lineno); } \
-			     }
+               fprintf(stderr, "resolv+: %s:%d is an invalid keyword\n", hostconf, lineno); \
+				} \
+			} else { errs++; bad_config_format(key, lineno); } \
+		}
 #endif /* NLS */
-			    check_legal(CMD_HMA,hosts_multiple_addrs);
+					check_legal(CMD_HMA,hosts_multiple_addrs);
 
 #else /* !STRICT */
-                            if ( cp = strpbrk(buf, " \t") )
-                            {
-				while (*cp == ' ' || *cp == '\t') cp++;
-				if (checkbuf(cp, CMD_ON))
-					hosts_multiple_addrs = 1;
-                            } else {
-                                errs++; bad_config_format(CMD_HMA, lineno);
-			    }
+					if ( cp = strpbrk(buf, " \t") ) {
+						while (*cp == ' ' || *cp == '\t') cp++;
+						if (checkbuf(cp, CMD_ON))
+								hosts_multiple_addrs = 1;
+					} else {
+						errs++; bad_config_format(CMD_HMA, lineno);
+					}
 #endif /* STRICT */
 
-			} else if (checkbuf(buf, CMD_SPOOF)) {
+				} else if (checkbuf(buf, CMD_SPOOF)) {
 #ifdef STRICT
-			    check_legal(CMD_SPOOF,spoof);
+					check_legal(CMD_SPOOF,spoof);
 #else
-                            if ( cp = strpbrk(buf, " \t") )
-                            {
-				while (*cp == ' ' || *cp == '\t') cp++;
-				if (checkbuf(cp, CMD_ON))
-					spoof = 1;
-                            } else {
-                                errs++; bad_config_format(CMD_SPOOF, lineno);
-			    }
-#endif
-
-
-			} else if (checkbuf(buf, CMD_SPOOFALERT)) {
-#ifdef STRICT
-			    check_legal(CMD_SPOOFALERT,spoofalert);
-#else
-                            if ( cp = strpbrk(buf, " \t") )
-                            {
-				while (*cp == ' ' || *cp == '\t') cp++;
-				if (checkbuf(cp, CMD_ON))
-					spoofalert = 1;
-                            } else {
-                                errs++; bad_config_format(CMD_SPOOFALERT, lineno);
-			    }
-#endif
-
-			} else if (checkbuf(buf, CMD_REORDER)) {
-#ifdef STRICT
-			    check_legal(CMD_REORDER,reorder);
-#else
-				if (cp = strpbrk(buf, " \t")) {
-				while (*cp == ' ' || *cp == '\t') cp++;
-				if (checkbuf(cp, CMD_ON))
-					reorder = 1;
-				} else {
-					errs++; bad_config_format(CMD_REORDER, lineno);
-				}
-#endif
-
-			} else if (checkbuf(buf, CMD_TRIMDOMAIN)) {
-				if(numtrimdomains<MAXTRIMDOMAINS){
-                                    if ( cp = strpbrk(buf, " \t") )
-                                    {
-					while (*cp == ' ' || *cp == '\t') cp++;
-                                        if (*cp)
-					{
-					    /* sec fix */
-					    if (strlen(cp)+tdp-trimdomainbuf < sizeof(trimdomainbuf)-2)
-					    {
-					        (void) strcpy(tdp,cp);
-                                                trimdomain[numtrimdomains++]=tdp;
-                                                tdp += strlen(cp)+1;
-					    }
-                                        } else {
-                                            errs++; bad_config_format(CMD_TRIMDOMAIN, lineno);
+					if ( cp = strpbrk(buf, " \t") ) {
+						while (*cp == ' ' || *cp == '\t') cp++;
+						if (checkbuf(cp, CMD_ON))
+								spoof = 1;
+					} else {
+						errs++; bad_config_format(CMD_SPOOF, lineno);
 					}
-                                    } else {
-                                        errs++; bad_config_format(CMD_TRIMDOMAIN, lineno);
-				    }
+#endif
+
+
+				} else if (checkbuf(buf, CMD_SPOOFALERT)) {
+#ifdef STRICT
+					check_legal(CMD_SPOOFALERT,spoofalert);
+#else
+					if ( cp = strpbrk(buf, " \t") ) {
+						while (*cp == ' ' || *cp == '\t') cp++;
+						if (checkbuf(cp, CMD_ON))
+								spoofalert = 1;
+					} else {
+						errs++; bad_config_format(CMD_SPOOFALERT, lineno);
+					}
+#endif
+
+				} else if (checkbuf(buf, CMD_REORDER)) {
+#ifdef STRICT
+					check_legal(CMD_REORDER,reorder);
+#else
+					if (cp = strpbrk(buf, " \t")) {
+						while (*cp == ' ' || *cp == '\t') cp++;
+						if (checkbuf(cp, CMD_ON))
+								reorder = 1;
+					} else {
+						errs++; bad_config_format(CMD_REORDER, lineno);
+					}
+#endif
+
+				} else if (checkbuf(buf, CMD_TRIMDOMAIN)) {
+					if(numtrimdomains<MAXTRIMDOMAINS){
+						if (( cp = strpbrk(buf, " \t" ))) {
+							while (*cp == ' ' || *cp == '\t') cp++;
+							if (*cp) {
+								/* sec fix */
+								if (strlen(cp)+tdp-trimdomainbuf
+									 < sizeof(trimdomainbuf)-2) {
+									(void) strcpy(tdp,cp);
+									trimdomain[numtrimdomains++]=tdp;
+									tdp += strlen(cp)+1;
+								}
+							} else {
+								errs++; bad_config_format(CMD_TRIMDOMAIN, lineno);
+							}
+						} else {
+							errs++; bad_config_format(CMD_TRIMDOMAIN, lineno);
+						}
+					}
 				}
-			}
 #ifdef STRICT
 				else {
-					if (cp = strpbrk(buf, " \t")) *cp='\0';
+					if ((cp = strpbrk(buf, " \t"))) *cp='\0';
 					errs++;
 #if NLS
-			fprintf(stderr, catgets(_libc_cat, NetMiscSet,
-						NetMiscResolvInvalid,
+					fprintf(stderr, catgets(_libc_cat, NetMiscSet,
+													NetMiscResolvInvalid,
 						"resolv+: %s:%d: invalid keyword\n"), hostconf, lineno);
 #else
 					fprintf(stderr, "resolv+: %s:%d: invalid keyword\n", buf);
@@ -549,7 +565,7 @@ init_services()
 		fclose(fd);
 	}
 	/* override service_order if environment variable */
-	if(NULL!=(cp=__libc_secure_getenv(ENV_SERVORDER))){
+	if(NULL!=(cp=__libc_secure_getenv(ENV_SERVORDER))) {
 		cc=0;
 		if(NULL!=(cp=strtok(cp, TOKEN_SEPARATORS))){
 			do{
@@ -561,12 +577,12 @@ init_services()
 					service_order[cc++] = SERVICE_HOSTS;
 				else if (checkbuf(cp, ORD_NIS))
 					service_order[cc++] = SERVICE_NIS;
-			} while(cp=strtok(NULL, TOKEN_SEPARATORS));
+			} while((cp=strtok(NULL, TOKEN_SEPARATORS)));
 		service_order[cc] = SERVICE_NONE;
 		}
 	}
 	/* override spoof if environment variable */
-	if(NULL!=(cp=__libc_secure_getenv(ENV_SPOOF))){
+	if(NULL!=(cp=__libc_secure_getenv(ENV_SPOOF))) {
 		if(checkbuf(cp, CMD_WARN)){
 			spoof=1;
 			spoofalert=1;
@@ -596,7 +612,7 @@ init_services()
 			reorder = 0;
 
 	/* add trimdomains from environment variable */
-	if(NULL!=(cp=__libc_secure_getenv(ENV_TRIM_ADD))){
+	if(NULL!=(cp=__libc_secure_getenv(ENV_TRIM_ADD))) {
 		if(NULL!=(cp=strtok(cp, TOKEN_SEPARATORS))){
 			do{
 				if(numtrimdomains<MAXTRIMDOMAINS){
@@ -607,12 +623,12 @@ init_services()
 						tdp += strlen(cp)+1;
 					}
 				}
-			} while(cp=strtok(NULL, TOKEN_SEPARATORS));
+			} while((cp=strtok(NULL, TOKEN_SEPARATORS)));
 		}
 	}
 
 	/* override trimdomains from environment variable */
-	if(NULL!=(cp=__libc_secure_getenv(ENV_TRIM_OVERR))){
+	if(NULL!=(cp=__libc_secure_getenv(ENV_TRIM_OVERR))) {
 		numtrimdomains=0;
 		tdp=trimdomainbuf;
 		if(NULL!=(cp=strtok(cp, TOKEN_SEPARATORS))){
@@ -625,7 +641,7 @@ init_services()
 						tdp += strlen(cp)+1;
 					}
 				}
-			} while(cp=strtok(NULL, TOKEN_SEPARATORS));
+			} while((cp=strtok(NULL, TOKEN_SEPARATORS)));
 		}
 	}
 
@@ -633,11 +649,8 @@ init_services()
 }
 
 static struct hostent *
-getanswer(answer, anslen, qname, qclass, qtype)
-	const querybuf *answer;
-	int anslen;
-	const char *qname;
-	int qclass, qtype;
+getanswer( const querybuf *answer, int anslen, const char *qname,
+			 int qclass, int qtype )
 {
 	register const HEADER *hp;
 	register const u_char *cp;
@@ -908,11 +921,10 @@ getanswer(answer, anslen, qname, qclass, qtype)
 }
 
 struct hostent *
-gethostent ()
+gethostent( void )
 {
   int cc;
   struct hostent *hp;
-  extern struct hostent *_gethtent ();
 
   if (!service_done)
     init_services();
@@ -964,7 +976,6 @@ gethostbyname(const char *name)
 	register int cc;
 	int n;
 	struct hostent *hp;
-	extern struct hostent *_gethtbyname();
 
 	/*
 	 * disallow names consisting only of digits/dots, unless
@@ -1083,7 +1094,6 @@ gethostbyaddr(const char *addr, int len, int type)
 	register int cc;
 	register struct hostent *hp;
 	char qbuf[MAXDNAME];
-	extern struct hostent *_gethtbyaddr();
 
 	if (type != AF_INET) {
 		h_errno = NETDB_INTERNAL;
@@ -1240,8 +1250,7 @@ gethostbyaddr(const char *addr, int len, int type)
 }
 
 void
-_sethtent(f)
-	int f;
+_sethtent( int f )
 {
 	if (hostf == NULL)
 		hostf = fopen(HOSTDB, "r" );
@@ -1251,16 +1260,16 @@ _sethtent(f)
 }
 
 void
-_endhtent()
+_endhtent( void )
 {
-	if (hostf && !stayopen) {
+	if (hostf && !stayopen && !(_res.options & RES_STAYOPEN)) {
 		(void) fclose(hostf);
 		hostf = NULL;
 	}
 }
 
 struct hostent *
-_gethtent()
+_gethtent( void )
 {
 	char *p;
 	register char *cp, **q;
@@ -1333,7 +1342,8 @@ again:
  *                     - John DiMarco <jdd@cdf.toronto.edu>
  */
 struct hostent *
-_gethtbyname(const char *name)
+_gethtbyname(char *name)
+/* _gethtbyname(const char *name) vch */
 {
 	register struct hostent *p;
 	register char **cp;
@@ -1367,7 +1377,7 @@ _gethtbyname(const char *name)
 	(void)gethostname(localname, sizeof(localname));
 
 	_sethtent(0);
-	while (p = _gethtent()) {
+	while ((p = _gethtent())) {
 		if (strcasecmp(p->h_name, name) == 0)
 			found++;
 		else
@@ -1482,10 +1492,9 @@ _gethtbyname(const char *name)
 
 #ifdef NIS
 static struct hostent *
-_getnishost(name, map)
-	char *name, *map;
+_getnishost( char *name, char *map )
 {
-	register char *cp, *dp, **q;
+	register char *cp, **q;
 	char *result;
 	int resultlen;
 	static int first = 1;
@@ -1521,7 +1530,7 @@ _getnishost(name, map)
 	  }
 	}
 
-	if (cp = index(result, '\n'))
+	if ((cp = index(result, '\n')))
 		*cp = '\0';
 
 	cp = strpbrk(result, " \t");
@@ -1562,7 +1571,7 @@ _gethtbyaddr(const char *addr, int len, int type)
 	register struct hostent *p;
 
 	_sethtent(0);
-	while (p = _gethtent())
+	while (( p = _gethtent()))
 		if (p->h_addrtype == type && !bcmp(p->h_addr, addr, len))
 			break;
 	_endhtent();
@@ -1571,9 +1580,7 @@ _gethtbyaddr(const char *addr, int len, int type)
 
 #ifdef RESOLVSORT
 static void
-addrsort(ap, num)
-	char **ap;
-	int num;
+addrsort( char **ap, int num )
 {
 	int i, j;
 	char **p;

@@ -2,8 +2,7 @@
 #include "libioP.h"
 
 void
-rewind(fp)
-     _IO_FILE* fp;
+rewind( _IO_FILE *fp )
 {
   CHECK_FILE(fp, );
 #ifdef _LIBPTHREAD
@@ -17,6 +16,10 @@ rewind(fp)
 
 #ifndef _LIBPTHREAD
 #ifdef __ELF__
+#ifdef __GNUC__
+void rewind( _IO_FILE * ) __attribute__ ((weak));
+#else
 #pragma weak rewind
-#endif
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+#endif   /* _LIBPTHREAD */

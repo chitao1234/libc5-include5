@@ -4,9 +4,7 @@
 #undef putc
 
 int
-putc(c, stream)
-     int c;
-     FILE *stream;
+putc( int c, FILE *stream )
 {
 #ifdef _LIBPTHREAD
   int ret;
@@ -21,6 +19,10 @@ putc(c, stream)
 
 #ifndef _LIBPTHREAD
 #ifdef __ELF__
+#ifdef __GNUC__
+int putc( int, FILE * ) __attribute__ ((weak));
+#else
 #pragma weak putc
-#endif
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+#endif   /* _LIBPTHREAD */

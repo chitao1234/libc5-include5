@@ -2,10 +2,7 @@
 #include "stdio.h"
 
 FILE*
-freopen(filename, mode, fp)
-     const char* filename;
-     const char* mode;
-     FILE* fp;
+freopen( const char* filename, const char* mode, FILE* fp )
 {
   FILE *ret;
   CHECK_FILE(fp, NULL);
@@ -32,6 +29,12 @@ freopen(filename, mode, fp)
 
 #ifndef _LIBPTHREAD
 #ifdef __ELF__
+#ifdef __GNUC__
+FILE *freopen( const char* filename, const char* mode, FILE* fp )
+	__attribute__ ((weak));
+
+#else
 #pragma weak freopen
-#endif
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+#endif   /* _LIBPTHREAD */

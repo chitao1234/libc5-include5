@@ -27,6 +27,9 @@ Cambridge, MA 02139, USA.  */
    multi-precision integer representing the significand scaled up by its
    number of bits (52 for double) and an integral power of two (MPN frexp). */
 
+mp_size_t __mpn_extract_double (mp_ptr, mp_size_t, int *, int *,
+		      double);
+
 mp_size_t
 __mpn_extract_double (mp_ptr res_ptr, mp_size_t size,
 		      int *expt, int *is_neg,

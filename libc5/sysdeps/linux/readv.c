@@ -30,6 +30,9 @@ Cambridge, MA 02139, USA.  */
    The buffers are filled in the order specified.
    Operates just like `read' (see <unistd.h>) except that data are
    put in VECTOR instead of a contiguous buffer.  */
+
+int __readv( int, const struct iovec *, size_t);
+
 int
 DEFUN(__readv, (fd, vector, count),
       int fd AND CONST struct iovec *vector AND size_t count)
@@ -50,6 +53,7 @@ DEFUN(__readv, (fd, vector, count),
     }
   }
   return bytes;
+  nonsyscall:
 #else /* this probably means syscall doesn't exist, but just in case... */
   bytes_read = __syscall_readv (fd, vector, count);
   if (bytes_read >= 0 || (bytes_read < 0 && errno != ENOSYS))
@@ -58,7 +62,6 @@ DEFUN(__readv, (fd, vector, count),
   }
 #endif
   
-  nonsyscall:
   errno = 0;
 
   /* Find the total number of bytes to be read.  */

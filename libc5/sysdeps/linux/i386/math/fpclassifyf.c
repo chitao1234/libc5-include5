@@ -26,7 +26,18 @@ Library General Public License for more details. */
 #define FP_SUBNORMAL 4
 #define FP_ZERO      5
 
-int fpclassifyf( unsigned int x) {
+#ifdef __STDC__
+int fpclassifyf  ( unsigned int );
+int fpclassifyd  ( unsigned int, unsigned int );
+int fpclassifyl  ( unsigned int, unsigned int, unsigned int );
+#else
+int fpclassifyf  ();
+int fpclassifyd  ();
+int fpclassifyl  ();
+#endif
+
+int fpclassifyf( unsigned int x)
+{
   unsigned int y;
 
   x <<= 1;
@@ -47,7 +58,8 @@ int fpclassifyf( unsigned int x) {
     return FP_ZERO;
 }
 
-int fpclassifyd( unsigned int x2, unsigned int x1) {
+int fpclassifyd( unsigned int x2, unsigned int x1)
+{
   unsigned int y;
 
   y  = x1 & 0x7ff00000;
@@ -68,7 +80,8 @@ int fpclassifyd( unsigned int x2, unsigned int x1) {
 }
 
 int fpclassifyl( unsigned int x3, unsigned int x2,
-		  unsigned int x1) {
+		  unsigned int x1)
+{
   unsigned int y;
 
   y  = x1 & 0x00007fff;

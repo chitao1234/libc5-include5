@@ -51,12 +51,13 @@ static char partab[128] = {
 	0x79, 0x79, 0x7a, 0x7a, 0x7c, 0x7c, 0x7f, 0x7f,
 };
 
+void des_setparity( char * );
+
 /*
  * Add odd parity to low bit of 8 byte key
  */
 void
-des_setparity(p)
-	char *p;
+des_setparity(	char *p )
 {
 	int i;
 

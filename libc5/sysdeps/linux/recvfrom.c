@@ -26,5 +26,10 @@ recvfrom (int sockfd, void *buffer, size_t len, unsigned flags,
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int recvfrom (int, void *, size_t, unsigned, struct sockaddr *, int *)
+   __attribute__ ((weak));
+#else
 #pragma weak recvfrom
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

@@ -21,10 +21,11 @@
  *    Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-
+#if 0		/* To suppress gcc warnings */
 #ifndef        lint
 static char    copyright[] = "@(#)Copyright 1989 - 1994, John F. Haugh II";
 static char    sccsid[] = "@(#)shadow.c        1.1     12:23:06        13 Feb 1994 (GNU Shadow Library Suite)";
+#endif
 #endif
 
 #include <sys/types.h>

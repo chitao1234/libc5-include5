@@ -42,13 +42,16 @@
 	v = F(); REST(v); }
 #define HI_BIT	(1L << (2 * N - 1))
 
+static void next( void );
+
 static unsigned x[3] = { X0, X1, X2 }, a[3] = { A0, A1, A2 }, c = C;
 static unsigned short lastx[3];
-static void next();
 
 #if HAVEFP
+double drand48( void );
+
 double
-drand48()
+drand48( void )
 {
 #if pdp11
 	static double two16m; /* old pdp11 cc can't compile an expression */
@@ -65,12 +68,13 @@ NEST(double, erand48, drand48);
 
 #else
 
+long irand48( register unsigned short );
+
 long
-irand48(m)
+irand48( register unsigned short m )
 /* Treat x[i] as a 48-bit fraction, and multiply it by the 16-bit
  * multiplier m.  Return integer part as result.
  */
-register unsigned short m;
 {
 	unsigned r[4], p[2], carry0 = 0;
 
@@ -84,10 +88,8 @@ register unsigned short m;
 }
 
 long
-krand48(xsubi, m)
+krand48( register unsigned short *xsubi, unsigned short m )
 /* same as irand48, except user provides storage in xsubi[] */
-register unsigned short *xsubi;
-unsigned short m;
 {
 	register int i;
 	register long iv;
@@ -103,14 +105,14 @@ unsigned short m;
 #endif
 
 long int
-lrand48()
+lrand48( void )
 {
 	next();
 	return (((long)x[2] << (N - 1)) + (x[1] >> 1));
 }
 
 long int
-mrand48()
+mrand48( void )
 {
 	register long l;
 
@@ -121,7 +123,7 @@ mrand48()
 }
 
 static void
-next()
+next( void )
 {
 	unsigned p[2], q[2], r[2], carry0, carry1;
 

@@ -92,10 +92,23 @@ static struct sgl_limits {
 };
 #endif /* vax */
 
+#ifdef __STDC__
+bool_t xdr_float( register XDR *, register float * );
+bool_t xdr_double( register XDR *, double * );
+#else
+bool_t xdr_float();
+bool_t xdr_double();
+#endif	/* __STDC__ */
+
+#ifdef __STDC__
+bool_t
+xdr_float( register XDR *xdrs, register float *fp )
+#else
 bool_t
 xdr_float(xdrs, fp)
 	register XDR *xdrs;
 	register float *fp;
+#endif
 {
 #ifndef IEEEFP
 	struct ieee_single is;
@@ -197,10 +210,15 @@ static struct dbl_limits {
 #endif /* vax */
 
 
+#ifdef __STDC__
+bool_t
+xdr_double( register XDR *xdrs, double *dp )
+#else
 bool_t
 xdr_double(xdrs, dp)
 	register XDR *xdrs;
 	double *dp;
+#endif
 {
 	register long *lp;
 #ifndef IEEEFP

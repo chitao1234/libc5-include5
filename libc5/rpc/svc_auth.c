@@ -54,19 +54,44 @@ static char sccsid[] = "@(#)svc_auth.c 1.19 87/08/11 Copyr 1984 Sun Micro";
  *
  */
 
-enum auth_stat _svcauth_null();		/* no authentication */
-enum auth_stat _svcauth_unix();		/* unix style (uid, gids) */
-enum auth_stat _svcauth_short();	/* short hand unix style */
-enum auth_stat _svcauth_des();		/* des style */
+      /* unix style (uid, gids) */
+extern enum auth_stat _svcauth_unix( register struct svc_req *,
+                                     register struct rpc_msg * );
+      /* short hand unix style */
+extern enum auth_stat _svcauth_short( struct svc_req *, struct rpc_msg * );
+      /* des style */
+extern enum auth_stat _svcauth_des( register struct svc_req *,
+                                    register struct rpc_msg * );
+
+#ifdef __STDC__
+enum auth_stat _authenticate( register struct svc_req *, struct rpc_msg * );
+enum auth_stat _svcauth_null( void );
+#else
+enum auth_stat _authenticate();
+enum auth_stat _svcauth_null();
+#endif	/* __STDC__ */
+
+
+#if 0
+This is a possible optional declaration to avoid compiler warnings. vch
+static struct {
+   union {
+		enum auth_stat (*authenticator)(register struct svc_req *,
+                                   struct rpc_msg *);
+      enum auth_stat _svcauth_null( void );
+	}
+#endif
 
 static struct {
-	enum auth_stat (*authenticator)();
+		enum auth_stat (*authenticator)(register struct svc_req *,
+                                   struct rpc_msg *);
 } svcauthsw[] = {
-	_svcauth_null,			/* AUTH_NULL */
-	_svcauth_unix,			/* AUTH_UNIX */
-	_svcauth_short,			/* AUTH_SHORT */
-	_svcauth_des			/* AUTH_DES */
+	{_svcauth_null},			/* AUTH_NULL */
+	{_svcauth_unix},			/* AUTH_UNIX */
+	{_svcauth_short},			/* AUTH_SHORT */
+	{_svcauth_des}				/* AUTH_DES */
 };
+
 #define	AUTH_MAX	3		/* HIGHEST AUTH NUMBER */
 
 
@@ -88,10 +113,16 @@ static struct {
  * There is an assumption that any flavour less than AUTH_NULL is
  * invalid.
  */
+
+#ifdef __STDC__
+enum auth_stat
+_authenticate( register struct svc_req *rqst, struct rpc_msg *msg )
+#else
 enum auth_stat
 _authenticate(rqst, msg)
 	register struct svc_req *rqst;
 	struct rpc_msg *msg;
+#endif
 {
 	register int cred_flavor;
 
@@ -106,11 +137,15 @@ _authenticate(rqst, msg)
 	return (AUTH_REJECTEDCRED);
 }
 
+#ifdef __STDC__
+enum auth_stat
+_svcauth_null( void )
+#else
 enum auth_stat
 _svcauth_null(/*rqst, msg*/)
 	/*struct svc_req *rqst;
 	struct rpc_msg *msg;*/
+#endif
 {
-
 	return (AUTH_OK);
 }

@@ -74,7 +74,6 @@ Cambridge, MA 02139, USA.  */
 
 static unsigned int week __P((const struct tm *const, int, int));
 
-
 #define	add(n, f)							      \
   do									      \
     {									      \
@@ -104,10 +103,8 @@ static unsigned int week __P((const struct tm *const, int, int));
 inline
 #endif
 static unsigned int
-week (tp, starting_day, max_preceding)
-      const struct tm *const tp;
-      int starting_day;
-      int max_preceding;
+DEFUN(week, (tp, starting_day),
+      CONST struct tm *CONST tp AND int starting_day AND int max_preceding )
 {
   int wday, dl, base;
 

@@ -41,6 +41,8 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #define KARATSUBA_THRESHOLD 32
 #endif
 
+extern long double __mpn_construct_long_double (mp_srcptr, int, int);
+
 mp_limb
 #if __STDC__
 __mpn_mul (mp_ptr prodp,

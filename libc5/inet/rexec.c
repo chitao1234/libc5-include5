@@ -41,14 +41,17 @@ static char sccsid[] = "@(#)rexec.c	8.1 (Berkeley) 6/4/93";
 #include "nl_types.h"
 #endif
 
-int	rexecoptions;
+extern void ruserpass( const char *, char **, char ** );
 
+#ifndef __GNUC__
+#pragma weak sockaddr_in = sockaddr
+#endif
+
+int	rexecoptions;
+  
 int
-rexec(ahost, rport, name, pass, cmd, fd2p)
-	char **ahost;
-	int rport;
-	const char *name, *pass, *cmd;
-	int *fd2p;
+rexec( char **ahost, int rport, const char *name, const char *pass,
+		const char *cmd, int *fd2p )
 {
 	int s, timo = 1, s3;
 	struct sockaddr_in sin, sin2, from;
@@ -75,7 +78,7 @@ rexec(ahost, rport, name, pass, cmd, fd2p)
 	sin.sin_port = rport;
 	memcpy ((caddr_t)&sin.sin_addr, hp->h_addr, hp->h_length);
 	strncpy((*ahost = savename), hp->h_name, sizeof(savename) -1);
-	ruserpass(*ahost, &name, &pass);
+	ruserpass(*ahost, (char **)&name, (char **)&pass);
 retry:
 	s = socket(AF_INET, SOCK_STREAM, 0);
 	if (s < 0) {
@@ -98,6 +101,7 @@ retry:
 		perror(*ahost);
 		return (-1);
 	}
+	port = 0; /* For GCC */
 	if (fd2p == 0) {
 		(void) write(s, "", 1);
 		port = 0;
@@ -113,7 +117,7 @@ retry:
 		sin2len = sizeof (sin2);
 		sin2.sin_addr.s_addr = INADDR_ANY;
 		sin2.sin_family = sin.sin_family;
-		bind(s2, &sin2, sin2len);
+		bind(s2, (struct sockaddr *)&sin2, sin2len);
 		listen(s2, 1);
 		if (getsockname(s2, (struct sockaddr *)&sin2, &sin2len) < 0 ||
 		  sin2len != sizeof (sin2)) {

@@ -8,6 +8,8 @@ static inline
 _syscall3(off_t,lseek,int,fildes,off_t,offset,int,origin)
 #endif
 
+off_t tell(int);
+
 off_t
 tell (int fildes)
 {

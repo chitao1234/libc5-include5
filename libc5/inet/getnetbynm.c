@@ -24,13 +24,13 @@ static char sccsid[] = "@(#)getnetbyname.c	5.5 (Berkeley) 6/27/88";
 extern int _net_stayopen;
 
 struct netent *
-getnetbyname(const char *name)
+getnetbyname( const char *name)
 {
 	register struct netent *p;
 	register char **cp;
 
 	setnetent(_net_stayopen);
-	while (p = getnetent()) {
+	while ((p = getnetent())) {
 		if (strcmp(p->n_name, name) == 0)
 			break;
 		for (cp = p->n_aliases; *cp != 0; cp++)

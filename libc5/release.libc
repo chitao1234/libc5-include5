@@ -2,34 +2,43 @@ Hi, Gals and Guys,
 
 The shared libraries are now compiled with -g1 which can provide
 minimum information when core dump happens. You can strip
-libc.so.5.4.7 if you want.
+libc.so.5.4.8 if you want.
 
-Due to the new, improved locale, the Linux C library 5.4.7 is binary
+Due to the new, improved locale, the Linux C library 5.4.8 is binary
 compatible with libc 5.3.12 but not vice versa. The binaries
-compiled/linked with libc.so.5.4.7 may not run with libc.so.5.3.12.
+compiled/linked with libc.so.5.4.8 may not run with libc.so.5.3.12.
 You may need to regenerate locale files for the new locale in libc
-5.4.7 if you use locales other tha C/POSIX which are the defaults.
+5.4.8 if you use locales other tha C/POSIX which are the defaults.
 
 There are many security bug fixes. Please consult ChangeLog for
 details. Please let me know if there are more security bugs remains.
 
-This is the public release of the Linux C library 5.4.7. Please read
+This is the beta release of the Linux C library 5.4.8. Please read
 the ChangeLog for details regarding changes/bug fixes.
 
 DISTRIBUTION SITES:
 
 The primary FTP sites for the compiler/C library are:
 
-*	ftp://tsx-11.mit.edu/pub/linux/packages/GCC
-*	ftp://sunsite.unc.edu/pub/Linux/GCC
+*     ftp://tsx-11.mit.edu/pub/linux/packages/GCC/private/tofu
+*     ftp://sunsite.unc.edu/pub/Linux/GCC/private/tofu
+
+The secondary FTP sites are:
+
+*     ftp://linux.nrao.edu/pub/linux/packages/GCC_private/tofu
+*     ftp://i44ftp.info.uni-karlsruhe.de/pub/linux/libc/private/dontuse
+*     ftp://ftp.ctd.comsat.com/pub/linux/private/GCC
+
+Due to the slow link, secondary ftp sites may not be updated as quickly
+as the primaries.
 
 DISTRIBUTION FILES:
 
-1.	libc-5.4.7.bin.tar.gz
+1.	libc-5.4.8.bin.tar.gz
 
 REQUIRED. This package contains the header files for libc, shared and
 static ELF libraries libc and libm, and the static ELF library libbsd.a. 
-The header files in libc-5.4.7.bin.tar.gz are not complete. You need to
+The header files in libc-5.4.8.bin.tar.gz are not complete. You need to
 install the kernel source tree for the system-dependent header files.
 
 The header files are in lib-x.y.z.bin.tar.gz and libc-x.y.z.tar.gz. You
@@ -40,11 +49,11 @@ can do
 to extract the header files without the binaries files. A separate
 tar file for the header files may cause unnecessary confusion.
 
-2.	libc-5.4.7.tar.gz
+2.	libc-5.4.8.tar.gz
  
 Source tree for libc and header files.
 
-3.	libc-5.4.6-5.4.7.diff.gz
+3.	libc-5.4.7-5.4.8.diff.gz
 
 Context diffs against the source tree from the previous libc release.
 Please make sure the empty libc/regex/rx.h is deleted.
@@ -115,7 +124,7 @@ rm -f /usr/include/iolibio.h /usr/include/iostdio.h
 rm -f /usr/include/wcstr.h /usr/include/mbstr.h
 rm -f /usr/include/ld_so_config.h /usr/include/localeinfo.h
 rm -rf /usr/include/netinet /usr/include/net /usr/include/pthread
-gzip -dc libc-5.4.7.bin.tar.gz | tar xvf -
+gzip -dc libc-5.4.8.bin.tar.gz | tar xvf -
 
 SOURCE INSTALLATION:
 
@@ -192,7 +201,7 @@ ELF documentation:
 
 H.J.
 hjl@gnu.ai.mit.edu
-09/30/96
+10/04/96
 ----
 RCS file: /home/cvs/gnu/make/dir.c,v
 retrieving revision 1.1.1.1

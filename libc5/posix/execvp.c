@@ -29,11 +29,14 @@ Cambridge, MA 02139, USA.  */
 
 /* Execute FILE, searching in the `PATH' environment variable if it contains
    no slashes, with arguments ARGV and environment from `environ'.  */
+
+int execvp ( const char *, char *const argv[] );
+
 int
-execvp (file, argv)
-     const char *file;
-     char *const argv[];
+execvp ( const char *file, char *const argv[] )
 {
+  auto void execute (const char *file, char *const argv[]);
+
   void execute (const char *file, char *const argv[])
     {
       __execve (file, argv, __environ);

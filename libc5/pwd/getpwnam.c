@@ -26,16 +26,20 @@ Cambridge, MA 02139, USA.  */
 #include <rpc/rpc.h>
 #include <rpcsvc/yp_prot.h>
 #include <rpcsvc/ypclnt.h>
-extern void setnetgrent(const char *);
-extern void endnetgrent(void);
-extern int getnetgrent(char **, char **, char **);
-extern int innetgr(const char *, const char *, const char *, const char *);
-extern int __yp_check(char **);
-extern struct passwd * __nis_parsepwddata(char *, void *);
-extern struct passwd * __nis_getpwnam(const char *, void *);
-extern struct passwd * __nis_alloc_pwd_args(void);
-extern void __nis_clear_pwd_args(struct passwd *);
-extern void __nis_copy_pwd_args(struct passwd *, struct passwd *, int);
+extern void   setnetgrent           (const char *);
+extern void   endnetgrent           (void);
+extern int    getnetgrent           (char **, char **, char **);
+extern int    innetgr               (const char *, const char *,
+                                     const char *, const char *);
+extern int    __yp_check            (char **);
+extern struct passwd
+             *__nis_parsepwddata    (char *, void *);
+extern struct passwd
+             *__nis_getpwnam        (char *, void *);
+extern struct passwd
+             *__nis_alloc_pwd_args  (void);
+extern void   __nis_clear_pwd_args  (struct passwd *);
+extern void   __nis_copy_pwd_args   (struct passwd *, struct passwd *, int);
 static char *nisdomain = NULL;
 #endif
 
@@ -168,8 +172,10 @@ DEFUN(getpwnam, (name), register CONST char *name)
       if (0 == strcmp(p->pw_name, name))
         break;
     }
+#ifdef YP		/* Added by vch */
   if (netgroups)
     free(netgroups);
+#endif
   (void) fclose(stream);
   return(p);
 }
@@ -224,8 +230,16 @@ __nis_lookup_password_adjunct(char *nisdomain,  char *name,const char *result,vo
 }
 #endif
 
+/*
+ *  This was:
+ *
+ *  struct passwd *
+ *  __nis_getpwnam(const char *name, void *info)
+ *
+ *  but gcc removes the const.
+ */
 struct passwd *
-__nis_getpwnam(const char *name, void *info)
+__nis_getpwnam(char *name, void *info)
 {
   char *outkey;
   int status, outkeylen ;
@@ -242,7 +256,8 @@ __nis_getpwnam(const char *name, void *info)
         return NULL;
 
 #ifdef USE_PASSWD_ADJUNCT
-     if(0 == (pwptr=__nis_lookup_password_adjunct(nisdomain,name,outkey,info)))
+     if(0 == (pwptr=__nis_lookup_password_adjunct(nisdomain,
+																  name,outkey,info)))
 #endif      
       pwptr = __nis_parsepwddata(outkey, info) ;
       free (outkey);

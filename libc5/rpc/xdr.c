@@ -68,14 +68,60 @@ char *malloc();
  */
 static char xdr_zero[BYTES_PER_XDR_UNIT] = { 0, 0, 0, 0 };
 
+#ifdef __STDC__
+void   xdr_free        ( xdrproc_t, char * );
+bool_t xdr_void        ( void );
+bool_t xdr_int         ( XDR *, int * );
+bool_t xdr_u_int       ( XDR *, u_int * );
+bool_t xdr_long        ( register XDR *, long * );
+bool_t xdr_u_long      ( register XDR *, u_long * );
+bool_t xdr_short       ( register XDR *, short * );
+bool_t xdr_u_short     ( register XDR *, u_short * );
+bool_t xdr_char        ( XDR *, char * );
+bool_t xdr_u_char      ( XDR *, u_char * );
+bool_t xdr_bool        ( register XDR *, bool_t * );
+bool_t xdr_enum        ( XDR *, enum_t * );
+bool_t xdr_opaque      ( register XDR *, caddr_t, register u_int );
+bool_t xdr_bytes       ( register XDR *, char **, register u_int *, u_int );
+bool_t xdr_netobj      ( XDR *, struct netobj * );
+bool_t xdr_union       ( register XDR *, enum_t *, char *,
+                         struct xdr_discrim *, xdrproc_t );
+bool_t xdr_string      ( register XDR *, char **, u_int );
+bool_t xdr_wrapstring  ( XDR *, char ** );
+#else
+void xdr_free();
+bool_t xdr_void();
+bool_t xdr_int();
+bool_t xdr_u_int();
+bool_t xdr_long();
+bool_t xdr_u_long();
+bool_t xdr_short();
+bool_t xdr_u_short();
+bool_t xdr_char();
+bool_t xdr_u_char();
+bool_t xdr_bool();
+bool_t xdr_enum();
+bool_t xdr_opaque();
+bool_t xdr_bytes();
+bool_t xdr_netobj();
+bool_t xdr_union();
+bool_t xdr_string();
+bool_t xdr_wrapstring();
+#endif	/* __STDC__ */
+
 /*
  * Free a data structure using XDR
  * Not a filter, but a convenient utility nonetheless
  */
+#ifdef __STDC__
+void
+xdr_free( xdrproc_t proc, char *objp )
+#else
 void
 xdr_free(proc, objp)
 	xdrproc_t proc;
 	char *objp;
+#endif
 {
 	XDR x;
 	
@@ -86,10 +132,15 @@ xdr_free(proc, objp)
 /*
  * XDR nothing
  */
+#ifdef __STDC__
+bool_t
+xdr_void( void )
+#else
 bool_t
 xdr_void(/* xdrs, addr */)
 	/* XDR *xdrs; */
 	/* caddr_t addr; */
+#endif
 {
 
 	return (TRUE);
@@ -98,10 +149,15 @@ xdr_void(/* xdrs, addr */)
 /*
  * XDR integers
  */
+#ifdef __STDC__
+bool_t
+xdr_int( XDR *xdrs, int *ip )
+#else
 bool_t
 xdr_int(xdrs, ip)
 	XDR *xdrs;
 	int *ip;
+#endif
 {
 
 #ifdef lint
@@ -119,10 +175,15 @@ xdr_int(xdrs, ip)
 /*
  * XDR unsigned integers
  */
+#ifdef __STDC__
+bool_t
+xdr_u_int( XDR *xdrs, u_int *up )
+#else
 bool_t
 xdr_u_int(xdrs, up)
 	XDR *xdrs;
 	u_int *up;
+#endif
 {
 
 #ifdef lint
@@ -141,10 +202,15 @@ xdr_u_int(xdrs, up)
  * XDR long integers
  * same as xdr_u_long - open coded to save a proc call!
  */
+#ifdef __STDC__
+bool_t
+xdr_long( register XDR *xdrs, long *lp )
+#else
 bool_t
 xdr_long(xdrs, lp)
 	register XDR *xdrs;
 	long *lp;
+#endif
 {
 
 	if (xdrs->x_op == XDR_ENCODE)
@@ -163,10 +229,15 @@ xdr_long(xdrs, lp)
  * XDR unsigned long integers
  * same as xdr_long - open coded to save a proc call!
  */
+#ifdef __STDC__
+bool_t
+xdr_u_long( register XDR *xdrs, u_long *ulp )
+#else
 bool_t
 xdr_u_long(xdrs, ulp)
 	register XDR *xdrs;
 	u_long *ulp;
+#endif
 {
 
 	if (xdrs->x_op == XDR_DECODE)
@@ -181,10 +252,15 @@ xdr_u_long(xdrs, ulp)
 /*
  * XDR short integers
  */
+#ifdef __STDC__
+bool_t
+xdr_short( register XDR *xdrs, short *sp )
+#else
 bool_t
 xdr_short(xdrs, sp)
 	register XDR *xdrs;
 	short *sp;
+#endif
 {
 	long l;
 
@@ -210,10 +286,15 @@ xdr_short(xdrs, sp)
 /*
  * XDR unsigned short integers
  */
+#ifdef __STDC__
+bool_t
+xdr_u_short( register XDR *xdrs, u_short *usp )
+#else
 bool_t
 xdr_u_short(xdrs, usp)
 	register XDR *xdrs;
 	u_short *usp;
+#endif
 {
 	u_long l;
 
@@ -240,10 +321,15 @@ xdr_u_short(xdrs, usp)
 /*
  * XDR a char
  */
+#ifdef __STDC__
+bool_t
+xdr_char( XDR *xdrs, char *cp )
+#else
 bool_t
 xdr_char(xdrs, cp)
 	XDR *xdrs;
 	char *cp;
+#endif
 {
 	int i;
 
@@ -258,10 +344,15 @@ xdr_char(xdrs, cp)
 /*
  * XDR an unsigned char
  */
+#ifdef __STDC__
+bool_t
+xdr_u_char( XDR *xdrs, u_char *ucp )
+#else
 bool_t
 xdr_u_char(xdrs, ucp)
 	XDR *xdrs;
 	u_char *ucp;
+#endif
 {
 	u_int u;
 
@@ -276,10 +367,15 @@ xdr_u_char(xdrs, ucp)
 /*
  * XDR booleans
  */
+#ifdef __STDC__
+bool_t
+xdr_bool( register XDR *xdrs, bool_t *bp )
+#else
 bool_t
 xdr_bool(xdrs, bp)
 	register XDR *xdrs;
 	bool_t *bp;
+#endif
 {
 	long lb;
 
@@ -305,10 +401,15 @@ xdr_bool(xdrs, bp)
 /*
  * XDR enumerations
  */
+#ifdef __STDC__
+bool_t
+xdr_enum( XDR *xdrs, enum_t *ep )
+#else
 bool_t
 xdr_enum(xdrs, ep)
 	XDR *xdrs;
 	enum_t *ep;
+#endif
 {
 #ifndef lint
 	enum sizecheck { SIZEVAL };	/* used to find the size of an enum */
@@ -334,14 +435,19 @@ xdr_enum(xdrs, ep)
  * Allows the specification of a fixed size sequence of opaque bytes.
  * cp points to the opaque object and cnt gives the byte length.
  */
+#ifdef __STDC__
+bool_t
+xdr_opaque( register XDR *xdrs, caddr_t cp, register u_int cnt )
+#else
 bool_t
 xdr_opaque(xdrs, cp, cnt)
 	register XDR *xdrs;
 	caddr_t cp;
 	register u_int cnt;
+#endif
 {
 	register u_int rndup;
-	static crud[BYTES_PER_XDR_UNIT];
+	static caddr_t crud[BYTES_PER_XDR_UNIT];
 
 	/*
 	 * if no data we are done
@@ -362,7 +468,7 @@ xdr_opaque(xdrs, cp, cnt)
 		}
 		if (rndup == 0)
 			return (TRUE);
-		return (XDR_GETBYTES(xdrs, crud, rndup));
+		return (XDR_GETBYTES(xdrs, (caddr_t)crud, rndup));
 	}
 
 	if (xdrs->x_op == XDR_ENCODE) {
@@ -386,12 +492,18 @@ xdr_opaque(xdrs, cp, cnt)
  * *cpp is a pointer to the bytes, *sizep is the count.
  * If *cpp is NULL maxsize bytes are allocated
  */
+#ifdef __STDC__
+bool_t
+xdr_bytes( register XDR *xdrs, char **cpp, register u_int *sizep,
+	u_int maxsize )
+#else
 bool_t
 xdr_bytes(xdrs, cpp, sizep, maxsize)
 	register XDR *xdrs;
 	char **cpp;
 	register u_int *sizep;
 	u_int maxsize;
+#endif
 {
 	register char *sp = *cpp;  /* sp is the actual string pointer */
 	register u_int nodesize;
@@ -451,10 +563,15 @@ xdr_bytes(xdrs, cpp, sizep, maxsize)
 /*
  * Implemented here due to commonality of the object.
  */
+#ifdef __STDC__
+bool_t
+xdr_netobj( XDR *xdrs, struct netobj *np )
+#else
 bool_t
 xdr_netobj(xdrs, np)
 	XDR *xdrs;
 	struct netobj *np;
+#endif
 {
 
 	return (xdr_bytes(xdrs, &np->n_bytes, &np->n_len, MAX_NETOBJ_SZ));
@@ -471,6 +588,11 @@ xdr_netobj(xdrs, np)
  * routine may be called.
  * If there is no specific or default routine an error is returned.
  */
+#ifdef __STDC__
+bool_t
+xdr_union( register XDR *xdrs, enum_t *dscmp, char *unp,
+	struct xdr_discrim *choices, xdrproc_t dfault )
+#else
 bool_t
 xdr_union(xdrs, dscmp, unp, choices, dfault)
 	register XDR *xdrs;
@@ -478,6 +600,7 @@ xdr_union(xdrs, dscmp, unp, choices, dfault)
 	char *unp;		/* the union itself */
 	struct xdr_discrim *choices;	/* [value, xdr proc] for each arm */
 	xdrproc_t dfault;	/* default xdr routine */
+#endif
 {
 	register enum_t dscm;
 
@@ -520,11 +643,16 @@ xdr_union(xdrs, dscmp, unp, choices, dfault)
  * storage is allocated.  The last parameter is the max allowed length
  * of the string as specified by a protocol.
  */
+#ifdef __STDC__
+bool_t
+xdr_string( register XDR *xdrs, char **cpp, u_int maxsize )
+#else
 bool_t
 xdr_string(xdrs, cpp, maxsize)
 	register XDR *xdrs;
 	char **cpp;
 	u_int maxsize;
+#endif
 {
 	register char *sp = *cpp;  /* sp is the actual string pointer */
 	u_int size;
@@ -545,6 +673,7 @@ xdr_string(xdrs, cpp, maxsize)
 	case XDR_ENCODE:
 		size = strlen(sp);
 		break;
+	default: break;
 	}
 	if (! xdr_u_int(xdrs, &size)) {
 		return (FALSE);
@@ -585,6 +714,7 @@ xdr_string(xdrs, cpp, maxsize)
 		mem_free(sp, nodesize);
 		*cpp = NULL;
 		return (TRUE);
+	default: break;
 	}
 	return (FALSE);
 }
@@ -593,10 +723,15 @@ xdr_string(xdrs, cpp, maxsize)
  * Wrapper for xdr_string that can be called directly from 
  * routines like clnt_call
  */
+#ifdef __STDC__
+bool_t
+xdr_wrapstring( XDR *xdrs, char **cpp )
+#else
 bool_t
 xdr_wrapstring(xdrs, cpp)
 	XDR *xdrs;
 	char **cpp;
+#endif
 {
 	if (xdr_string(xdrs, cpp, LASTUNSIGNED)) {
 		return (TRUE);

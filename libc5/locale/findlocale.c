@@ -26,6 +26,14 @@ Boston, MA 02111-1307, USA.  */
 
 /* Constant data defined in setlocale.c.  */
 extern const struct locale_data *const _nl_C[];
+extern const char *_nl_expand_alias( const char * );
+
+/* Prototypes */
+
+static inline char *copy (const char *);
+void _nl_free_locale_file_list (int);
+const struct locale_data *_nl_find_locale (const char *, size_t,
+														 int, char **);
 
 
 static inline char *

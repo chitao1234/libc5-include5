@@ -57,6 +57,7 @@ DEFUN (ftw_dir, (dirs, level, descriptors, dir, len, func),
       int flag, retval, newlev;
 
       ++got;
+      newlev = 0;
 
       if (entry->d_name[0] == '.'
 	  && (entry->d_name [1] == '\0' ||

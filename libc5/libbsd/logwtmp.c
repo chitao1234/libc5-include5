@@ -40,18 +40,18 @@ static char *rcsid = "logwtmp.c,v 1.3 1995/09/28 04:01:25 hjl Exp";
 #include <sys/file.h>
 #include <sys/time.h>
 #include <sys/stat.h>
-
+#include <string.h>
 #include <unistd.h>
 #include <utmp.h>
 
-void logwtmp(line, name, host)
-	char *line, *name, *host;
+void logwtmp( char *, char *, char * );
+
+void
+logwtmp( char *line, char *name, char *host )
 {
 	struct utmp ut;
 	struct stat buf;
 	int fd;
-	time_t time();
-	char *strncpy();
 
 	if ((fd = open(_PATH_WTMP, O_WRONLY|O_APPEND, 0)) < 0)
 		return;

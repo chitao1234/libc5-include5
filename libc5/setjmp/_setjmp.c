@@ -24,6 +24,8 @@ Cambridge, MA 02139, USA.  */
 
 #undef	_setjmp
 
+int DEFUN(_setjmp, (env), jmp_buf env);
+
 int
 DEFUN(_setjmp, (env), jmp_buf env)
 {

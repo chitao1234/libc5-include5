@@ -1,5 +1,7 @@
+#if 0
 #ifndef lint
 static char sccsid[] = 	"@(#)publickey.c	2.3 88/08/15 4.0 RPCSRC";
+#endif
 #endif
 /*
  * Sun RPC is a product of Sun Microsystems, Inc. and is provided for
@@ -43,20 +45,36 @@ static char sccsid[] = 	"@(#)publickey.c	2.3 88/08/15 4.0 RPCSRC";
 #include <rpc/rpc.h>
 #include <rpc/key_prot.h>
 
-
-extern char *index();
-extern char *strcpy();
-
 static char PKMAP[] = "publickey.byname";
+
+extern int yp_match( char *, char *, char *, int, char **, int * );
+extern int __yp_check (char **);
+extern int yp_get_default_domain (char **);
+extern int xdecrypt( char *, char * );
+
+#ifdef __STDC__
+int getpublickey( char *, char * );
+int getsecretkey( char *, char *, char * );
+#else
+int getpublickey();
+int getsecretkey();
+#endif	/* __STDC__ */
 
 /*
  * Get somebody's encrypted secret key from the database, using
  * the given passwd to decrypt it.
  */
+
+#ifdef __STDC__
+int
+getsecretkey( char *netname, char *secretkey, char *passwd )
+#else
+int
 getsecretkey(netname, secretkey, passwd)
 	char *netname;
 	char *secretkey;
 	char *passwd;
+#endif
 {
 	char *domain;
 	int len;
@@ -100,9 +118,15 @@ getsecretkey(netname, secretkey, passwd)
 /*
  * Get somebody's public key
  */
+#ifdef __STDC__
+int
+getpublickey( char *netname, char *publickey )
+#else
+int
 getpublickey(netname, publickey)
 	char *netname;
 	char *publickey;
+#endif
 {
 	char *domain;
 	int len;

@@ -45,6 +45,7 @@
  *
  * Totally, totally bogus routine to dump the state of pthreads.
  */
+void pthread_dump_state  (void);
 
 void
 pthread_dump_state(void)

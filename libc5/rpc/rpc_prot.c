@@ -46,20 +46,47 @@ static char sccsid[] = "@(#)rpc_prot.c 1.36 87/08/11 Copyr 1984 Sun Micro";
 
 #include <sys/param.h>
 
+#include <rpc/auth.h>
 #include <rpc/rpc.h>
 
 /* * * * * * * * * * * * * * XDR Authentication * * * * * * * * * * * */
 
 extern struct opaque_auth _null_auth;
 
+#ifdef __STDC__
+bool_t xdr_opaque_auth( register XDR *, register struct opaque_auth * );
+bool_t xdr_accepted_reply( register XDR *, register struct accepted_reply * );
+bool_t xdr_rejected_reply( register XDR *, register struct rejected_reply * );
+bool_t xdr_replymsg( register XDR *, register struct rpc_msg * );
+bool_t xdr_callhdr( register XDR *, register struct rpc_msg * );
+static void accepted( register enum accept_stat, register struct rpc_err * );
+static void rejected( register enum reject_stat, register struct rpc_err * );
+void _seterr_reply( register struct rpc_msg *, register struct rpc_err * );
+#else
+bool_t xdr_opaque_auth();
+bool_t xdr_accepted_reply();
+bool_t xdr_rejected_reply();
+bool_t xdr_replymsg();
+bool_t xdr_callhdr();
+static void accepted();
+static void rejected();
+void _seterr_reply();
+#endif
+
 /*
  * XDR an opaque authentication struct
  * (see auth.h)
  */
+
+#ifdef __STDC__
 bool_t
-xdr_opaque_auth(xdrs, ap)
-	register XDR *xdrs;
-	register struct opaque_auth *ap;
+xdr_opaque_auth( register XDR *xdrs, register struct opaque_auth *ap )
+#else
+bool_t
+xdr_opaque_auth( xdrs, ap )
+   register XDR *xdrs;
+   register struct opaque_auth *ap;
+#endif
 {
 
 	if (xdr_enum(xdrs, &(ap->oa_flavor)))
@@ -71,10 +98,16 @@ xdr_opaque_auth(xdrs, ap)
 /*
  * XDR a DES block
  */
+
+#ifdef __STDC__
 bool_t
-xdr_des_block(xdrs, blkp)
-	register XDR *xdrs;
-	register des_block *blkp;
+xdr_des_block( register XDR *xdrs, register des_block *blkp )
+#else
+bool_t
+xdr_des_block( xdrs, blkp )
+   register XDR *xdrs;
+   register des_block *blkp;
+#endif
 {
 	return (xdr_opaque(xdrs, (caddr_t)blkp, sizeof(des_block)));
 }
@@ -84,10 +117,16 @@ xdr_des_block(xdrs, blkp)
 /*
  * XDR the MSG_ACCEPTED part of a reply message union
  */
+
+#ifdef __STDC__
 bool_t 
-xdr_accepted_reply(xdrs, ar)
-	register XDR *xdrs;   
-	register struct accepted_reply *ar;
+xdr_accepted_reply( register XDR *xdrs, register struct accepted_reply *ar )
+#else
+bool_t 
+xdr_accepted_reply( xdrs, ar )
+   register XDR *xdrs;
+   register struct accepted_reply *ar;
+#endif
 {
 
 	/* personalized union, rather than calling xdr_union */
@@ -104,6 +143,7 @@ xdr_accepted_reply(xdrs, ar)
 		if (! xdr_u_long(xdrs, &(ar->ar_vers.low)))
 			return (FALSE);
 		return (xdr_u_long(xdrs, &(ar->ar_vers.high)));
+	default: break;
 	}
 	return (TRUE);  /* TRUE => open ended set of problems */
 }
@@ -111,10 +151,16 @@ xdr_accepted_reply(xdrs, ar)
 /*
  * XDR the MSG_DENIED part of a reply message union
  */
-bool_t 
-xdr_rejected_reply(xdrs, rr)
-	register XDR *xdrs;
-	register struct rejected_reply *rr;
+
+#ifdef __STDC__
+bool_t
+xdr_rejected_reply( register XDR *xdrs, register struct rejected_reply *rr )
+#else
+bool_t
+xdr_rejected_reply( xdrs, rr )
+   register XDR *xdrs;
+   register struct rejected_reply *rr;
+#endif
 {
 
 	/* personalized union, rather than calling xdr_union */
@@ -129,22 +175,29 @@ xdr_rejected_reply(xdrs, rr)
 
 	case AUTH_ERROR:
 		return (xdr_enum(xdrs, (enum_t *)&(rr->rj_why)));
+	default: break;
 	}
 	return (FALSE);
 }
 
 static struct xdr_discrim reply_dscrm[3] = {
-	{ (int)MSG_ACCEPTED, xdr_accepted_reply },
-	{ (int)MSG_DENIED, xdr_rejected_reply },
+	{ (int)MSG_ACCEPTED, (xdrproc_t)xdr_accepted_reply },
+	{ (int)MSG_DENIED, (xdrproc_t)xdr_rejected_reply },
 	{ __dontcare__, NULL_xdrproc_t } };
 
 /*
  * XDR a reply message
  */
+
+#ifdef __STDC__
 bool_t
-xdr_replymsg(xdrs, rmsg)
-	register XDR *xdrs;
-	register struct rpc_msg *rmsg;
+xdr_replymsg( register XDR *xdrs, register struct rpc_msg *rmsg )
+#else
+bool_t
+xdr_replymsg( xdrs, rmsg )
+   register XDR *xdrs;
+   register struct rpc_msg *rmsg;
+#endif
 {
 	if (
 	    xdr_u_long(xdrs, &(rmsg->rm_xid)) && 
@@ -161,10 +214,16 @@ xdr_replymsg(xdrs, rmsg)
  * The fields include: rm_xid, rm_direction, rpcvers, prog, and vers.
  * The rm_xid is not really static, but the user can easily munge on the fly.
  */
+
+#ifdef __STDC__
 bool_t
-xdr_callhdr(xdrs, cmsg)
-	register XDR *xdrs;
-	register struct rpc_msg *cmsg;
+xdr_callhdr( register XDR *xdrs, register struct rpc_msg *cmsg )
+#else
+bool_t
+xdr_callhdr( xdrs, cmsg )
+   register XDR *xdrs;
+   register struct rpc_msg *cmsg;
+#endif
 {
 
 	cmsg->rm_direction = CALL;
@@ -181,10 +240,15 @@ xdr_callhdr(xdrs, cmsg)
 
 /* ************************** Client utility routine ************* */
 
+#ifdef __STDC__
 static void
-accepted(acpt_stat, error)
-	register enum accept_stat acpt_stat;
-	register struct rpc_err *error;
+accepted( register enum accept_stat acpt_stat, register struct rpc_err *error )
+#else
+static void
+accepted( acpt_stat, error )
+   register enum accept_stat acpt_stat;
+   register struct rpc_err *error;
+#endif
 {
 
 	switch (acpt_stat) {
@@ -219,10 +283,15 @@ accepted(acpt_stat, error)
 	error->re_lb.s2 = (long)acpt_stat;
 }
 
+#ifdef __STDC__
 static void 
-rejected(rjct_stat, error)
-	register enum reject_stat rjct_stat;
-	register struct rpc_err *error;
+rejected( register enum reject_stat rjct_stat, register struct rpc_err *error )
+#else
+static void 
+rejected( rjct_stat, error )
+   register enum reject_stat rjct_stat;
+   register struct rpc_err *error;
+#endif
 {
 
 	switch (rjct_stat) {
@@ -245,10 +314,15 @@ rejected(rjct_stat, error)
 /*
  * given a reply message, fills in the error
  */
+#ifdef __STDC__
 void
-_seterr_reply(msg, error)
-	register struct rpc_msg *msg;
-	register struct rpc_err *error;
+_seterr_reply( register struct rpc_msg *msg, register struct rpc_err *error )
+#else
+void
+_seterr_reply( msg, error )
+   register struct rpc_msg *msg;
+   register struct rpc_err *error;
+#endif
 {
 
 	/* optimized for normal, SUCCESSful case */
@@ -286,5 +360,6 @@ _seterr_reply(msg, error)
 		error->re_vers.low = msg->acpted_rply.ar_vers.low;
 		error->re_vers.high = msg->acpted_rply.ar_vers.high;
 		break;
+	default: break;
 	}
 }

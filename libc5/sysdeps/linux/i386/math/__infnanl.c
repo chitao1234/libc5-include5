@@ -21,6 +21,7 @@ Cambridge, MA 02139, USA.  */
 #if defined(__i386__)
 #include <fpu_control.h>
 #include <signal.h>
+extern int __getfpucw(void);
 #endif /*  defined(__i386__) */
 
 /* Deal with an infinite or NaN result.
@@ -29,6 +30,8 @@ Cambridge, MA 02139, USA.  */
    otherwise result is NaN.
    This will set `errno' to either ERANGE or EDOM,
    and may return an infinity or NaN, or may do something else.  */
+
+long double __infnanl( int );
 
 long double
 DEFUN(__infnanl, (error), int error)

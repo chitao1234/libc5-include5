@@ -277,7 +277,7 @@ __nis_getpwent(int first, void *info)
             {
               struct ypall_callback ypcb;
               nis_cache.current = 0;
-              ypcb.foreach = __nis_store_map;
+              ypcb.foreach = (void *)__nis_store_map;
               ypcb.data = NULL;
               status = yp_all(nisdomain, "passwd.byname", &ypcb);
               if (0 != status)

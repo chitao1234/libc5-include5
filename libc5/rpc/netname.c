@@ -44,25 +44,43 @@ static char sccsid[] = 	"@(#)netname.c	2.2 88/08/10 4.0 RPCSRC; from 1.9 88/02/0
 #include <sys/param.h>
 #include <rpc/rpc.h>
 #include <ctype.h>
-
-
-extern int sprintf();
-extern char *strncpy();
-
-static int atois();
+#include <rpcsvc/ypclnt.h>
 
 static char OPSYS[] = "unix";
 static char NETID[] = "netid.byname";	
 
+#ifdef __STDC__
+int netname2user( char *, int *, int *, int *, int * );
+int netname2host( char *, char *, int );
+int getnetname( char * );
+int user2netname( char *, int, char * );
+int host2netname( char *, char *, char * );
+static int atois( char ** );
+#else
+int netname2user();
+int netname2host();
+int getnetname();
+int user2netname();
+int host2netname();
+static int atois();
+#endif		/* __STDC__ */
+
 /*
  * Convert network-name into unix credential
  */
+#ifdef __STDC__
+int
+netname2user( char netname[MAXNETNAMELEN+1], int *uidp, int *gidp,
+              int *gidlenp, int *gidlist )
+#else
+int
 netname2user(netname, uidp, gidp, gidlenp, gidlist)
 	char netname[MAXNETNAMELEN+1];
 	int *uidp;
 	int *gidp;
 	int *gidlenp;
 	int *gidlist;
+#endif
 {
 	int stat;
 	char *val;
@@ -110,10 +128,16 @@ netname2user(netname, uidp, gidp, gidlenp, gidlist)
 /*
  * Convert network-name to hostname
  */
+#ifdef __STDC__
+int
+netname2host( char netname[MAXNETNAMELEN+1], char *hostname, int hostlen )
+#else
+int
 netname2host(netname, hostname, hostlen)
 	char netname[MAXNETNAMELEN+1];
 	char *hostname;
 	int hostlen;
+#endif
 {
 	int stat;
 	char *val;
@@ -146,8 +170,14 @@ netname2host(netname, hostname, hostlen)
 /*
  * Figure out my fully qualified network name
  */
+#ifdef __STDC__
+int
+getnetname( char name[MAXNETNAMELEN+1] )
+#else
+int
 getnetname(name)
 	char name[MAXNETNAMELEN+1];
+#endif
 {
 	int uid;
 
@@ -163,10 +193,16 @@ getnetname(name)
 /*
  * Convert unix cred to network-name
  */
+#ifdef __STDC__
+int
+user2netname( char netname[MAXNETNAMELEN + 1], int uid, char *domain )
+#else
+int
 user2netname(netname, uid, domain)
 	char netname[MAXNETNAMELEN + 1];
 	int uid;
 	char *domain;
+#endif
 {
 	char *dfltdom;
 
@@ -189,10 +225,16 @@ user2netname(netname, uid, domain)
 /*
  * Convert host to network-name
  */
+#ifdef __STDC__
+int
+host2netname( char netname[MAXNETNAMELEN + 1], char *host, char *domain )
+#else
+int
 host2netname(netname, host, domain)
 	char netname[MAXNETNAMELEN + 1];
 	char *host;
 	char *domain;
+#endif
 {
 	char *dfltdom;
 	char hostname[MAXHOSTNAMELEN+1]; 
@@ -215,9 +257,14 @@ host2netname(netname, host, domain)
 }
 
 
-static
+#ifdef __STDC__
+static int
+atois( char **str )
+#else
+static int
 atois(str)
 	char **str;
+#endif
 {
 	char *p;
 	int n;

@@ -40,13 +40,12 @@ static char sccsid[] = "@(#)getproto.c	8.1 (Berkeley) 6/4/93";
 extern int _proto_stayopen;
 
 struct protoent *
-getprotobynumber(proto)
-	register int proto;
+getprotobynumber( register int proto )
 {
 	register struct protoent *p;
 
 	setprotoent(_proto_stayopen);
-	while (p = getprotoent())
+	while ((p = getprotoent()))
 		if (p->p_proto == proto)
 			break;
 	if (!_proto_stayopen)

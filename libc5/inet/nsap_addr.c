@@ -1,8 +1,12 @@
 #if defined(LIBC_SCCS) && !defined(lint)
-static char rcsid[] = "$Id: nsap_addr.c,v 1.1 1995/02/18 05:33:19 hjl Exp $";
+static char rcsid[] = "$Id: nsap_addr.c,v 1.2 1996/10/04 22:52:52 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include "inetprivate.h"
+
+char *inet_nsap_ntoa( int, register const u_char *, register char * );
+u_int inet_nsap_addr( const char *, u_char *, int );
+static char xtob( register int );
 
 #if !defined(isxdigit)	/* XXX - could be a function */
 static int
@@ -11,23 +15,19 @@ isxdigit(c)
 {
 	return ((c >= '0') && (c <= '9')) || ((c >= 'A') && (c <= 'F'));
 }
-#endif
+#endif	/* !isxdigit */
 
 static char
-xtob(c)
-	register int c;
+xtob( register int c )
 {
 	return (c - (((c >= '0') && (c <= '9')) ? '0' : '7'));
 }
 
 u_int
-inet_nsap_addr(ascii, binary, maxlen)
-	const char *ascii;
-	u_char *binary;
-	int maxlen;
+inet_nsap_addr( const char *ascii, u_char *binary, int maxlen )
 {
 	register u_char c, nib;
-	u_char *start = binary;
+/* 	u_char *start = binary; */
 	u_int len = 0;
 
 	while ((c = *ascii++) != '\0' && len < maxlen) {
@@ -39,7 +39,7 @@ inet_nsap_addr(ascii, binary, maxlen)
 			c = toupper(c);
 		if (isxdigit(c)) {
 			nib = xtob(c);
-			if (c = *ascii++) {
+			if (( c = *ascii++ )) {
 				c = toupper(c);
 				if (isxdigit(c)) {
 					*binary++ = (nib << 4) | xtob(c);
@@ -57,10 +57,8 @@ inet_nsap_addr(ascii, binary, maxlen)
 }
 
 char *
-inet_nsap_ntoa(binlen, binary, ascii)
-	int binlen;
-	register const u_char *binary;
-	register char *ascii;
+inet_nsap_ntoa( int binlen, register const u_char *binary,
+					register char *ascii )
 {
 	register int nib;
 	int i;

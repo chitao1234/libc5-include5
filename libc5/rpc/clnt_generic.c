@@ -44,12 +44,18 @@ static char sccsid[] = "@(#)clnt_generic.c 1.4 87/08/11 (C) 1987 SMI";
  * returns client handle. Default options are set, which the user can 
  * change using the rpc equivalent of ioctl()'s.
  */
+#ifdef __STDC__
+CLIENT *
+clnt_create( __const char *hostname, unsigned long prog,
+				unsigned long vers, __const char *proto )
+#else
 CLIENT *
 clnt_create(hostname, prog, vers, proto)
 	__const char *hostname;
 	unsigned long prog;
 	unsigned long vers;
 	__const char *proto;
+#endif
 {
 	struct hostent *h;
 	struct protoent *p;

@@ -36,8 +36,6 @@ static char sccsid[] = 	"@(#)svcauth_des.c	2.2 88/08/15 4.0 RPCSRC; from 1.15 88
 
 #define debug(msg)	 /*printf("svcauth_des: %s\n", msg)*/ 
 
-extern char *strcpy();
-
 #define USEC_PER_SEC ((u_long) 1000000L)
 #define BEFORE(t1, t2) timercmp(t1, t2, <)
 
@@ -52,14 +50,35 @@ struct cache_entry {
 	struct timeval laststamp;	/* detect replays of creds */
 	char *localcred;	/* generic local credential */
 };
+
 static struct cache_entry *authdes_cache/* [AUTHDES_CACHESZ] */;
 static short *authdes_lru/* [AUTHDES_CACHESZ] */;
 
-static void cache_init();	/* initialize the cache */
-static short cache_spot();	/* find an entry in the cache */
-static void cache_ref(/*short sid*/);	/* note that sid was ref'd */
+#ifdef __STDC__
+extern int netname2user( char *, int *, int *, int *, int * );
+extern int key_decryptsession __P(( char *, des_block * ));
 
-static void invalidate();	/* invalidate entry in cache */
+enum auth_stat _svcauth_des( register struct svc_req *,
+									 register struct rpc_msg * );
+static void cache_init( void );
+static short cache_victim( void );
+static void cache_ref( register short );
+static short cache_spot( register des_block *, char *, struct timeval * );
+int authdes_getucred( struct authdes_cred *, short *, short *,
+	short *, register int * );
+static void invalidate( char * );
+#else
+extern int netname2user();
+extern int key_decryptsession();
+
+enum auth_stat _svcauth_des();
+static void cache_init();		/* initialize the cache */
+static short cache_victim();
+static void cache_ref();		/* note that sid was ref'd */
+static short cache_spot();		/* find an entry in the cache */
+int authdes_getucred();
+static void invalidate();		/* invalidate entry in cache */
+#endif	/* __STDC__ */
 
 /*
  * cache statistics 
@@ -73,12 +92,16 @@ struct {
 /*
  * Service side authenticator for AUTH_DES
  */
+#ifdef __STDC__
+enum auth_stat
+_svcauth_des( register struct svc_req *rqst, register struct rpc_msg *msg )
+#else
 enum auth_stat
 _svcauth_des(rqst, msg)
 	register struct svc_req *rqst;
 	register struct rpc_msg *msg;
+#endif
 {
-
 	register long *ixdr;
 	des_block cryptbuf[2];
 	register struct authdes_cred *cred;
@@ -142,6 +165,7 @@ _svcauth_des(rqst, msg)
 	/*
 	 * Get the conversation key
  	 */
+	sid = 0;		/* To keep gcc quiet */
 	if (cred->adc_namekind == ADN_FULLNAME) {
 		sessionkey = &cred->adc_fullname.key;
 		if (key_decryptsession(cred->adc_fullname.name, 
@@ -310,8 +334,13 @@ _svcauth_des(rqst, msg)
 /*
  * Initialize the cache
  */
+#ifdef __STDC__
+static void
+cache_init( void )
+#else
 static void
 cache_init()
+#endif
 {
 	register int i;
 
@@ -333,8 +362,13 @@ cache_init()
 /*
  * Find the lru victim
  */
+#ifdef __STDC__
+static short
+cache_victim( void )
+#else
 static short
 cache_victim()
+#endif
 {
 	return (authdes_lru[AUTHDES_CACHESZ-1]);
 }
@@ -342,9 +376,14 @@ cache_victim()
 /*
  * Note that sid was referenced
  */
+#ifdef __STDC__
+static void
+cache_ref( register short sid )
+#else
 static void
 cache_ref(sid)
 	register short sid;
+#endif
 {
 	register int i;
 	register short curr;
@@ -365,11 +404,16 @@ cache_ref(sid)
  * the items given.  Return -1 if a replay is detected, otherwise
  * return the spot in the cache.
  */
+#ifdef __STDC__
+static short
+cache_spot( register des_block *key, char *name, struct timeval *timestamp )
+#else
 static short
 cache_spot(key, name, timestamp)
 	register des_block *key;
 	char *name;
 	struct timeval *timestamp;
+#endif
 {
 	register struct cache_entry *cp;
 	register int i;
@@ -416,12 +460,19 @@ struct bsdcred {
  * not have to make an rpc call every time to interpret
  * the credential.
  */
+#ifdef __STDC__
+int
+authdes_getucred( struct authdes_cred *adc, short *uid, short *gid,
+	short *grouplen, register int *groups )
+#else
+int
 authdes_getucred(adc, uid, gid, grouplen, groups)
 	struct authdes_cred *adc;
 	short *uid;
 	short *gid;
 	short *grouplen;
 	register int *groups;
+#endif
 {
 	unsigned sid;
 	register int i;
@@ -479,9 +530,14 @@ authdes_getucred(adc, uid, gid, grouplen, groups)
 	return (1);
 }
 
+#ifdef __STDC__
+static void
+invalidate( char *cred )
+#else
 static void
 invalidate(cred)
 	char *cred;
+#endif
 {
 	if (cred == NULL) {
 		return;

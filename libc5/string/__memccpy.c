@@ -20,6 +20,10 @@ Cambridge, MA 02139, USA.  */
 #include <stddef.h>	/* For size_t and NULL.	*/
 
 
+PTR
+DEFUN(__memccpy, (dest, src, c, n),
+      PTR dest AND CONST PTR src AND int c AND size_t n);
+
 /*
  * Copy no more than N bytes of SRC to DEST, stopping when C is found.
  * Return the position in DEST one byte past where C was copied,

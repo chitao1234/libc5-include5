@@ -61,15 +61,15 @@ enum keystatus {
 	KEY_SYSTEMERR = 3,
 };
 typedef enum keystatus keystatus;
-bool_t xdr_keystatus();
+extern bool_t xdr_keystatus   __P (( XDR *, keystatus * ));
 
 
 typedef char keybuf[HEXKEYBYTES];
-bool_t xdr_keybuf();
+extern bool_t xdr_keybuf      __P (( XDR *, keybuf ));
 
 
 typedef char *netnamestr;
-bool_t xdr_netnamestr();
+extern bool_t xdr_netnamestr  __P (( XDR *, netnamestr * ));
 
 
 struct cryptkeyarg {
@@ -77,7 +77,7 @@ struct cryptkeyarg {
 	des_block deskey;
 };
 typedef struct cryptkeyarg cryptkeyarg;
-bool_t xdr_cryptkeyarg();
+extern bool_t xdr_cryptkeyarg __P (( XDR *, cryptkeyarg * ));
 
 
 struct cryptkeyres {
@@ -87,7 +87,7 @@ struct cryptkeyres {
 	} cryptkeyres_u;
 };
 typedef struct cryptkeyres cryptkeyres;
-bool_t xdr_cryptkeyres();
+extern bool_t xdr_cryptkeyres __P (( XDR *, cryptkeyres * ));
 
 #define MAXGIDS 16
 
@@ -100,7 +100,7 @@ struct unixcred {
 	} gids;
 };
 typedef struct unixcred unixcred;
-bool_t xdr_unixcred();
+extern bool_t xdr_unixcred    __P (( XDR *, unixcred * ));
 
 
 struct getcredres {
@@ -110,5 +110,5 @@ struct getcredres {
 	} getcredres_u;
 };
 typedef struct getcredres getcredres;
-bool_t xdr_getcredres();
+extern bool_t xdr_getcredres  __P (( XDR *, getcredres * ));
 

@@ -56,12 +56,29 @@ static char sccsid[] = "@(#)clnt_udp.c 1.39 87/08/11 Copyr 1984 Sun Micro";
 /*
  * UDP bases client side rpc operations
  */
-static enum clnt_stat	clntudp_call();
-static void		clntudp_abort();
-static void		clntudp_geterr();
-static bool_t		clntudp_freeres();
-static bool_t           clntudp_control();
-static void		clntudp_destroy();
+#ifdef __STDC__
+CLIENT                *clntudp_bufcreate  ( struct sockaddr_in *, u_long,
+                                            u_long, struct timeval,
+                                            register int *, u_int, u_int );
+CLIENT                *clntudp_create     ( struct sockaddr_in *, u_long,
+                                            u_long, struct timeval,
+                                            register int * );
+static enum clnt_stat  clntudp_call       ( register CLIENT *, u_long,
+                                            xdrproc_t, void *, xdrproc_t,
+                                            void *, struct timeval );
+static void            clntudp_geterr     ( CLIENT *, struct rpc_err * );
+static bool_t          clntudp_freeres    ( CLIENT *, xdrproc_t, char * );
+static void            clntudp_abort      ( void );
+static bool_t          clntudp_control    ( CLIENT *, int, char * );
+static void            clntudp_destroy    ( CLIENT * );
+#else
+static enum clnt_stat  clntudp_call();
+static void            clntudp_abort();
+static void            clntudp_geterr();
+static bool_t          clntudp_freeres();
+static bool_t          clntudp_control();
+static void            clntudp_destroy();
+#endif	/* __STDC__ */
 
 static struct clnt_ops udp_ops = {
 	clntudp_call,
@@ -107,6 +124,12 @@ struct cu_data {
  * sendsz and recvsz are the maximum allowable packet sizes that can be
  * sent and received.
  */
+#ifdef __STDC__
+CLIENT *
+clntudp_bufcreate( struct sockaddr_in *raddr, u_long program, u_long version,
+						struct timeval wait, register int *sockp, u_int sendsz,
+						u_int recvsz )
+#else
 CLIENT *
 clntudp_bufcreate(raddr, program, version, wait, sockp, sendsz, recvsz)
 	struct sockaddr_in *raddr;
@@ -116,6 +139,7 @@ clntudp_bufcreate(raddr, program, version, wait, sockp, sendsz, recvsz)
 	register int *sockp;
 	u_int sendsz;
 	u_int recvsz;
+#endif
 {
 	CLIENT *cl;
 	register struct cu_data *cu = NULL;
@@ -212,6 +236,11 @@ fooy:
 	return ((CLIENT *)NULL);
 }
 
+#ifdef __STDC__
+CLIENT *
+clntudp_create( struct sockaddr_in *raddr, u_long program, u_long version,
+					struct timeval wait, register int *sockp )
+#else
 CLIENT *
 clntudp_create(raddr, program, version, wait, sockp)
 	struct sockaddr_in *raddr;
@@ -219,12 +248,19 @@ clntudp_create(raddr, program, version, wait, sockp)
 	u_long version;
 	struct timeval wait;
 	register int *sockp;
+#endif
 {
 
 	return(clntudp_bufcreate(raddr, program, version, wait, sockp,
 	    UDPMSGSIZE, UDPMSGSIZE));
 }
 
+#ifdef __STDC__
+static enum clnt_stat 
+clntudp_call( register CLIENT	*cl, u_long	proc, xdrproc_t xargs,
+				 void *argsp, xdrproc_t xresults, void *resultsp,
+				 struct timeval utimeout )
+#else
 static enum clnt_stat 
 clntudp_call(cl, proc, xargs, argsp, xresults, resultsp, utimeout)
 	register CLIENT	*cl;		/* client handle */
@@ -234,6 +270,7 @@ clntudp_call(cl, proc, xargs, argsp, xresults, resultsp, utimeout)
 	xdrproc_t	xresults;	/* xdr routine for results */
 	caddr_t		resultsp;	/* pointer to results */
 	struct timeval	utimeout;	/* seconds to wait before giving up */
+#endif
 {
 	register struct cu_data *cu = (struct cu_data *)cl->cl_private;
 	register XDR *xdrs;
@@ -401,22 +438,31 @@ send_again:
 	return (cu->cu_error.re_status);
 }
 
+#ifdef __STDC__
+static void
+clntudp_geterr( CLIENT *cl, struct rpc_err *errp )
+#else
 static void
 clntudp_geterr(cl, errp)
 	CLIENT *cl;
 	struct rpc_err *errp;
+#endif
 {
 	register struct cu_data *cu = (struct cu_data *)cl->cl_private;
 
 	*errp = cu->cu_error;
 }
 
-
+#ifdef __STDC__
+static bool_t
+clntudp_freeres( CLIENT *cl, xdrproc_t xdr_res, caddr_t res_ptr )
+#else
 static bool_t
 clntudp_freeres(cl, xdr_res, res_ptr)
 	CLIENT *cl;
 	xdrproc_t xdr_res;
 	caddr_t res_ptr;
+#endif
 {
 	register struct cu_data *cu = (struct cu_data *)cl->cl_private;
 	register XDR *xdrs = &(cu->cu_outxdrs);
@@ -425,17 +471,27 @@ clntudp_freeres(cl, xdr_res, res_ptr)
 	return ((*xdr_res)(xdrs, res_ptr));
 }
 
+#ifdef __STDC__
+static void 
+clntudp_abort( void )
+#else
 static void 
 clntudp_abort(/*h*/)
 	/*CLIENT *h;*/
+#endif
 {
 }
 
+#ifdef __STDC__
+static bool_t
+clntudp_control( CLIENT *cl, int request, char *info )
+#else
 static bool_t
 clntudp_control(cl, request, info)
 	CLIENT *cl;
 	int request;
 	char *info;
+#endif
 {
 	register struct cu_data *cu = (struct cu_data *)cl->cl_private;
 
@@ -461,9 +517,14 @@ clntudp_control(cl, request, info)
 	return (TRUE);
 }
 	
+#ifdef __STDC__
+static void
+clntudp_destroy( CLIENT *cl )
+#else
 static void
 clntudp_destroy(cl)
 	CLIENT *cl;
+#endif
 {
 	register struct cu_data *cu = (struct cu_data *)cl->cl_private;
 

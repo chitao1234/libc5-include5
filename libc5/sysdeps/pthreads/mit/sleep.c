@@ -58,6 +58,22 @@ static const char rcsid[] = "sleep.c,v 1.1 1995/06/11 00:21:41 hjl Exp";
 
 struct pthread * pthread_sleep = NULL;
 
+extern void sig_handler_fake          (int);
+extern void pthread_resched_resume    (enum pthread_state);
+
+/*
+ * Prototypes.
+ */
+static int     sleep_compare_time   (struct timespec *, struct timespec *);
+void           machdep_stop_timer   (struct timespec *);
+int            machdep_start_timer  (struct timespec *, struct timespec *);
+void           sleep_schedule       (struct timespec *, struct timespec *);
+int            sleep_wakeup         (void);
+void           __sleep              (struct timespec *);
+void           usleep               (unsigned long);
+int            sleep_cancel         (struct pthread *);
+unsigned int   sleep                (unsigned int);
+
 /* ==========================================================================
  * sleep_compare_time()
  */
@@ -138,7 +154,7 @@ void sleep_schedule(struct timespec *current_time, struct timespec *new_time)
   pthread_run->wakeup_time = *new_time;
 
   /* any threads? */
-  if (pthread_sleep_current = pthread_sleep) {
+  if ((pthread_sleep_current = pthread_sleep)) {
     if (sleep_compare_time(&(pthread_sleep_current->wakeup_time),
                            new_time) <= 0) {
       /* Don't need to restart timer */
@@ -181,7 +197,7 @@ void sleep_schedule(struct timespec *current_time, struct timespec *new_time)
  * by the current kthread, rescheduling won't be a problem.
  */
 int sleep_spurious_wakeup = 0;
-int sleep_wakeup()
+int sleep_wakeup(void)
 {
   struct pthread *pthread_sleep_next;
   struct timespec current_time;
@@ -233,7 +249,6 @@ int sleep_wakeup()
   machdep_start_timer(&current_time, &(pthread_sleep->wakeup_time));
   return(ret);
 }
-
 
 /* ==========================================================================
  * __sleep()
@@ -329,7 +344,7 @@ int sleep_cancel(struct pthread * pthread)
     if (pthread == pthread_sleep) {
       rval = OK;
       machdep_stop_timer(&delta_time);
-      if (pthread_sleep = pthread_sleep->sll) {
+      if ((pthread_sleep = pthread_sleep->sll)) {
         current_time = delta_time;
         current_time.tv_sec  += pthread_sleep->wakeup_time.tv_sec;
         current_time.tv_nsec += pthread_sleep->wakeup_time.tv_nsec;
@@ -352,7 +367,10 @@ int sleep_cancel(struct pthread * pthread)
     }
   }
 
+#if 0
+/* This needs an arg of type 'enum pthread_state'. vch */
   pthread_sched_resume();
+#endif
   pthread->sll = NULL;
   return(rval);
 }

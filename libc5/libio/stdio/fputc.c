@@ -1,10 +1,9 @@
 #include "libioP.h"
 #include "stdio.h"
 
+
 int
-fputc(c, fp)
-     int c;
-     FILE *fp;
+fputc( int c, FILE *fp )
 {
 #ifdef _LIBPTHREAD
   int ret;
@@ -21,6 +20,10 @@ fputc(c, fp)
 
 #ifndef _LIBPTHREAD
 #ifdef __ELF__
+#ifdef __GNUC__
+int fputc( int, FILE * ) __attribute__ ((weak));
+#else
 #pragma weak fputc
-#endif
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+#endif   /* _LIBPTHREAD */

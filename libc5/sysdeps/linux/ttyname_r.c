@@ -29,6 +29,8 @@ Cambridge, MA 02139, USA.  */
 
 /* Return the pathname of the terminal FD is open on, or NULL on errors.
    The returned storage is good only until the next call to this function.  */
+char *ttyname_r (	int, char *, size_t );
+
 char *
 DEFUN(ttyname_r, (fd, name, namelen),
 	int fd AND char *name AND size_t namelen)

@@ -5,6 +5,8 @@
 
 #pragma weak machdep_sys_sigsuspend = __machdep_sys_sigsuspend
 
+int __machdep_sys_sigsuspend (const sigset_t *);
+
 int
 __machdep_sys_sigsuspend (const sigset_t *sigmask)
 {

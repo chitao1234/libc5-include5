@@ -5,7 +5,7 @@
 void *___brk_addr = 0;
 
 int
-__init_brk ()
+__init_brk (void)
 {
   if (___brk_addr == 0)
     {

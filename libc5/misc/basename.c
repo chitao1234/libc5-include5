@@ -21,6 +21,10 @@ Cambridge, MA 02139, USA.  */
 #include <string.h>
 #include <unistd.h>
 
+/* GCC says we have to have a prototype */
+CONST char *
+DEFUN(__basename, (name), CONST char *name);
+
 /* Return NAME with any leading path stripped off.  */
 
 CONST char *

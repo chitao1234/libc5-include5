@@ -61,6 +61,31 @@ static char sccsid[] = "@(#)pmap_rmt.c 1.21 87/08/27 Copyr 1984 Sun Micro";
 extern int errno;
 static struct timeval timeout = { 3, 0 };
 
+#ifdef __STDC__
+
+enum clnt_stat pmap_rmtcall( struct sockaddr_in *addr, u_long prog,
+									 u_long vers, u_long proc, xdrproc_t xdrargs,
+									 caddr_t argsp, xdrproc_t xdrres, caddr_t resp,
+									 struct timeval tout, u_long *port_ptr );
+
+bool_t xdr_rmtcall_args( register XDR *, register struct rmtcallargs * );
+bool_t xdr_rmtcallres( register XDR *, register struct rmtcallres * );
+#ifdef linux
+static struct in_addr bc_addr(struct in_addr );
+#endif	/* __linux__ */
+static int getbroadcastnets( struct in_addr *, int, char * );
+enum clnt_stat clnt_broadcast( u_long, u_long, u_long, xdrproc_t,
+	caddr_t, xdrproc_t, caddr_t, resultproc_t );
+#else
+enum clnt_stat pmap_rmtcall();
+bool_t xdr_rmtcall_args();
+bool_t xdr_rmtcallres();
+#ifdef linux
+static struct in_addr bc_addr();
+#endif	/* __linux__ */
+static int getbroadcastnets();
+enum clnt_stat clnt_broadcast();
+#endif	/* __STDC__ */
 
 /*
  * pmapper remote-call-service interface.
@@ -69,6 +94,13 @@ static struct timeval timeout = { 3, 0 };
  * remotely call that routine with the given parameters.  This allows
  * programs to do a lookup and call in one step.
 */
+
+#ifdef __STDC__
+enum clnt_stat
+pmap_rmtcall( struct sockaddr_in *addr, u_long prog, u_long vers, u_long proc,
+				 xdrproc_t xdrargs, caddr_t argsp, xdrproc_t xdrres, caddr_t resp,
+				 struct timeval tout, u_long *port_ptr )
+#else
 enum clnt_stat
 pmap_rmtcall(addr, prog, vers, proc, xdrargs, argsp, xdrres, resp, tout, port_ptr)
 	struct sockaddr_in *addr;
@@ -77,6 +109,7 @@ pmap_rmtcall(addr, prog, vers, proc, xdrargs, argsp, xdrres, resp, tout, port_pt
 	caddr_t argsp, resp;
 	struct timeval tout;
 	u_long *port_ptr;
+#endif
 {
 	int socket = -1;
 	register CLIENT *client;
@@ -95,8 +128,9 @@ pmap_rmtcall(addr, prog, vers, proc, xdrargs, argsp, xdrres, resp, tout, port_pt
 		r.port_ptr = port_ptr;
 		r.results_ptr = resp;
 		r.xdr_results = xdrres;
-		stat = CLNT_CALL(client, PMAPPROC_CALLIT, xdr_rmtcall_args, &a,
-		    xdr_rmtcallres, &r, tout);
+		stat = CLNT_CALL(client, PMAPPROC_CALLIT,
+                      (xdrproc_t)xdr_rmtcall_args, (caddr_t)&a,
+		                (xdrproc_t)xdr_rmtcallres, (caddr_t)&r, tout);
 		CLNT_DESTROY(client);
 	} else {
 		stat = RPC_FAILED;
@@ -106,15 +140,19 @@ pmap_rmtcall(addr, prog, vers, proc, xdrargs, argsp, xdrres, resp, tout, port_pt
 	return (stat);
 }
 
-
 /*
  * XDR remote call arguments
  * written for XDR_ENCODE direction only
  */
+#ifdef __STDC__
+bool_t
+xdr_rmtcall_args( register XDR *xdrs, register struct rmtcallargs *cap )
+#else
 bool_t
 xdr_rmtcall_args(xdrs, cap)
 	register XDR *xdrs;
 	register struct rmtcallargs *cap;
+#endif
 {
 	u_int lenposition, argposition, position;
 
@@ -142,16 +180,21 @@ xdr_rmtcall_args(xdrs, cap)
  * XDR remote call results
  * written for XDR_DECODE direction only
  */
+#ifdef __STDC__
+bool_t
+xdr_rmtcallres( register XDR *xdrs, register struct rmtcallres *crp )
+#else
 bool_t
 xdr_rmtcallres(xdrs, crp)
 	register XDR *xdrs;
 	register struct rmtcallres *crp;
+#endif
 {
 	caddr_t port_ptr;
 
 	port_ptr = (caddr_t)crp->port_ptr;
 	if (xdr_reference(xdrs, &port_ptr, sizeof (u_long),
-	    xdr_u_long) && xdr_u_long(xdrs, &crp->resultslen)) {
+	    (xdrproc_t)xdr_u_long) && xdr_u_long(xdrs, &crp->resultslen)) {
 		crp->port_ptr = (u_long *)port_ptr;
 		return ((*(crp->xdr_results))(xdrs, crp->results_ptr));
 	}
@@ -166,19 +209,30 @@ xdr_rmtcallres(xdrs, crp)
  */
 
 #ifdef linux
+#ifdef __STDC__
 static struct in_addr
 bc_addr(struct in_addr addr)
+#else
+static struct in_addr
+bc_addr( addr )
+   struct in_addr addr;
+#endif	/* __STDC__ */
 {
 	/* could use /etc/networks but I'm too lazy */
 	return inet_makeaddr(inet_netof(addr), INADDR_BROADCAST);
 }
-#endif
+#endif	/* __linux__ */
 
+#ifdef __STDC__
+static int
+getbroadcastnets( struct in_addr *addrs, int sock, char *buf )
+#else
 static int
 getbroadcastnets(addrs, sock, buf)
 	struct in_addr *addrs;
 	int sock;  /* any valid socket will do */
 	char *buf;  /* why allocxate more when we can use existing... */
+#endif
 {
 #if 0
 	char localhost[256 + 1];
@@ -263,6 +317,12 @@ getbroadcastnets(addrs, sock, buf)
 typedef bool_t (*resultproc_t)();
 #endif
 
+#ifdef __STDC__
+enum clnt_stat 
+clnt_broadcast( u_long prog, u_long vers, u_long proc, xdrproc_t xargs,
+	caddr_t argsp, xdrproc_t xresults, caddr_t resultsp,
+	resultproc_t eachresult )
+#else
 enum clnt_stat 
 clnt_broadcast(prog, vers, proc, xargs, argsp, xresults, resultsp, eachresult)
 	u_long		prog;		/* program number */
@@ -273,6 +333,7 @@ clnt_broadcast(prog, vers, proc, xargs, argsp, xresults, resultsp, eachresult)
 	xdrproc_t	xresults;	/* xdr routine for results */
 	caddr_t		resultsp;	/* pointer to results */
 	resultproc_t	eachresult;	/* call with each result obtained */
+#endif
 {
 	enum clnt_stat stat;
 	AUTH *unix_auth = authunix_create_default();
@@ -397,7 +458,7 @@ clnt_broadcast(prog, vers, proc, xargs, argsp, xresults, resultsp, eachresult)
 	recv_again:
 		msg.acpted_rply.ar_verf = _null_auth;
 		msg.acpted_rply.ar_results.where = (caddr_t)&r;
-                msg.acpted_rply.ar_results.proc = xdr_rmtcallres;
+      msg.acpted_rply.ar_results.proc = (void *)xdr_rmtcallres;
 		readfds = mask;
 #ifdef linux
 		timeout = t;
@@ -473,7 +534,7 @@ clnt_broadcast(prog, vers, proc, xargs, argsp, xresults, resultsp, eachresult)
 #endif
 		}
 		xdrs->x_op = XDR_FREE;
-		msg.acpted_rply.ar_results.proc = xdr_void;
+		msg.acpted_rply.ar_results.proc = (xdrproc_t)xdr_void;
 		(void)xdr_replymsg(xdrs, &msg);
 		(void)(*xresults)(xdrs, resultsp);
 		xdr_destroy(xdrs);

@@ -29,6 +29,9 @@ const char * const __linux_C_lib_version =
 #if !defined(__PIC__) && !defined(__pic__)
 /* We use this to make sure the __libc_subinit section is always
  * there for the static libraries. We may try weak symbol later. */
+
+static void __init_dummy ( void );
+
 static void
 __init_dummy ()
 {
@@ -45,6 +48,8 @@ struct
   } __libc_subinit;
 #endif
 
+void __libc_init( int, char **, char **);
+
 void
 DEFUN(__libc_init, (argc, argv, envp),
       int argc AND char **argv AND char **envp)
@@ -57,7 +62,7 @@ DEFUN(__libc_init, (argc, argv, envp),
 
   for (fp = (__libc_subinit_t *)
 	(symbol_set_first_element (__libc_subinit));
-	!symbol_set_end_p (__libc_subinit, fp); fp++)
+	!(int)symbol_set_end_p (__libc_subinit, fp); fp++)
     (*fp[0]) (argc, argv, envp);
 #else
   size_t i;

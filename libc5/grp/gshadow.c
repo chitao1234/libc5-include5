@@ -20,10 +20,11 @@
  *    License along with this program; if not, write to the Free Software
  *    Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
-
+#if 0		/* To suppres gcc warning message */
 #ifndef        lint
 static char    copyright[] = "@(#)Copyright 1990 - 1994, John F. Haugh II";
 static char    sccsid[] = "@(#)gshadow.c       1.1     12:22:51        13 Feb 1994 (GNU Shadow Library Suite)";
+#endif
 #endif
 
 #include <sys/types.h>
@@ -50,14 +51,33 @@ static int     dbmerror;
 #define        GSHADOW "/etc/gshadow"
 #endif
 
-static FILE    *shadow;
+#ifdef NDBM
 static char    *sgrpfile = GSHADOW ;
+#endif
+
+static FILE    *shadow;
 static char    sgrbuf[BUFSIZ*4];
 static char    *members[MAXMEM+1];
 static char    *admins[MAXMEM+1];
 static struct  sgrp    sgroup;
 
 #define        FIELDS  4
+
+#if defined(__STDC__)
+int putsgent( const struct sgrp *, FILE * );
+struct sgrp *getsgnam( const char * );
+struct sgrp *sgetsgent( const char *string );
+#else
+int putsgent( struct sgrp *, FILE * );
+struct sgrp *getsgnam( char * );
+struct sgrp *sgetsgent( char * );
+#endif
+
+struct sgrp *getsgent ( void );
+struct sgrp *fgetsgent ( FILE * );
+void endsgent( void );
+void setsgent( void );
+static char **list( char *, char ** );
 
 #ifdef USE_NIS
 static int     nis_used;
@@ -70,17 +90,16 @@ static int     nis_keylen;
 static char    *nis_val;
 static int     nis_vallen;
 #define        IS_NISCHAR(c) ((c)=='+')
-#endif
 
-#ifdef USE_NIS
+void __setsgNIS( int flag );
+static int bind_nis( void );
 
 /*
  * __setsgNIS - turn on or off NIS searches
  */
 
 void
-__setsgNIS (flag)
-int    flag;
+__setsgNIS( int flag )
 {
        nis_ignore = ! flag;
 
@@ -93,7 +112,7 @@ int    flag;
  */
 
 static int
-bind_nis ()
+bind_nis( void )
 {
        if (yp_get_default_domain (&nis_domain))
                return -1;
@@ -104,9 +123,7 @@ bind_nis ()
 #endif
 
 static char **
-list (s, l)
-char   *s;
-char   **l;
+list( char *s, char **l )
 {
        int     nmembers = 0;
 
@@ -120,7 +137,7 @@ char   **l;
 }
 
 void
-setsgent ()
+setsgent( void )
 {
 #ifdef NDBM
        int     mode;
@@ -161,7 +178,7 @@ setsgent ()
 }
 
 void
-endsgent ()
+endsgent( void )
 {
        if (shadow)
                (void) fclose (shadow);
@@ -176,12 +193,13 @@ endsgent ()
 #endif
 }
 
-struct sgrp *
-sgetsgent (string)
 #if defined(__STDC__)
-const
+struct sgrp *
+sgetsgent( const char *string )
+#else
+struct sgrp *
+sgetsgent( char *string )
 #endif
-char   *string;
 {
        char    *fields[FIELDS];
        char    *cp;
@@ -227,9 +245,8 @@ char   *string;
        return &sgroup;
 }
 
-struct sgrp
-*fgetsgent (fp)
-FILE   *fp;
+struct sgrp *
+fgetsgent ( FILE *fp )
 {
        char    buf[sizeof sgrbuf];
        char    *cp;
@@ -257,9 +274,8 @@ FILE   *fp;
 /*
  * getsgent - get a single shadow group entry
  */
-
-struct sgrp
-*getsgent ()
+struct sgrp *
+getsgent ( void )
 {
 #ifdef USE_NIS
        int     nis_1_group = 0;
@@ -351,13 +367,13 @@ again:
 /*
  * getsgnam - get a shadow group entry by name
  */
-
-struct sgrp *
-getsgnam (name)
 #if defined(__STDC__)
-const
+struct sgrp *
+getsgnam( const char *name )
+#else
+struct sgrp *
+getsgnam( char *name )
 #endif
-char   *name;
 {
        struct  sgrp    *sgrp;
 #ifdef NDBM
@@ -444,13 +460,13 @@ again:
        return (0);
 }
 
-int
-putsgent (sgrp, fp)
 #if defined(__STDC__)
-const
+int
+putsgent( const struct sgrp *sgrp, FILE *fp )
+#else
+int
+putsgent( struct sgrp *sgrp, FILE *fp )
 #endif
-struct sgrp    *sgrp;
-FILE   *fp;
 {
        char    buf[sizeof sgrbuf];
        char    *cp = buf;

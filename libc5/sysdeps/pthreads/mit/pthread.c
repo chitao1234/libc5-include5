@@ -45,10 +45,24 @@ static const char rcsid[] = "pthread.c,v 1.1 1995/06/11 00:21:38 hjl Exp";
 #include <errno.h>
 #include <string.h>
 
+extern void pthread_cleanupspecific(void);
+extern void pthread_resched_resume (enum pthread_state);
+
+/*
+ * Prototypes.
+ */
+
+int        sched_yield      (void);
+void       pthread_yield    (void);
+pthread_t  pthread_self     (void);
+int        pthread_equal    (pthread_t, pthread_t);
+void       pthread_exit     (void *);
+int        pthread_create   (pthread_t *, const pthread_attr_t *,
+                             void * (*start_routine)(void *), void *);
 /* ==========================================================================
  * sched_yield()
  */
-int sched_yield()
+int sched_yield(void)
 {
 	sig_handler_fake(SIGVTALRM);
 	return(OK);
@@ -57,7 +71,7 @@ int sched_yield()
 /* ==========================================================================
  * pthread_yield()
  */
-void pthread_yield()
+void pthread_yield(void)
 {
 	sig_handler_fake(SIGVTALRM);
 }
@@ -65,13 +79,13 @@ void pthread_yield()
 /* ==========================================================================
  * pthread_self()
  */
-pthread_t pthread_self()
+pthread_t pthread_self(void)
 {
 	return(pthread_run);
 }
 
 /* ==========================================================================
- * pthread_equal()
+ * pthread_equal(void)
  */
 int pthread_equal(pthread_t t1, pthread_t t2)
 {
@@ -81,7 +95,7 @@ int pthread_equal(pthread_t t1, pthread_t t2)
 /* ==========================================================================
  * pthread_exit()
  */
-extern void pthread_cleanupspecific(void);
+
 
 void pthread_exit(void *status)
 {
@@ -111,7 +125,7 @@ void pthread_exit(void *status)
 	 * Are there any threads joined to this one,
 	 * if so wake them and let them detach this thread.
 	 */
-	while (pthread = pthread_queue_deq(&(pthread_run->join_queue))) {
+	while ((pthread = pthread_queue_deq(&(pthread_run->join_queue)))) {
 		pthread_prio_queue_enq(pthread_current_prio_queue, pthread);
 		pthread->state = PS_RUNNING;
 	}
@@ -139,7 +153,7 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
 	void *stack;
 	size_t size;
 
-	if (new_thread = (pthread_t)malloc(sizeof(struct pthread))) {
+	if ((new_thread = (pthread_t)malloc(sizeof(struct pthread)))) {
 
 		if (! attr) { attr = &pthread_attr_default; }
 

@@ -36,7 +36,8 @@ static char sccsid[] = "@(#)svc_auth_unix.c 1.28 88/02/08 Copyr 1984 Sun Micro";
  * Handles UNIX flavor authentication parameters on the service side of rpc.
  * There are two svc auth implementations here: AUTH_UNIX and AUTH_SHORT.
  * _svcauth_unix does full blown unix style uid,gid+gids auth,
- * _svcauth_short uses a shorthand auth to index into a cache of longhand auths.
+ * _svcauth_short uses a shorthand auth to index into a cache of
+ * longhand auths.
  * Note: the shorthand has been gutted for efficiency.
  *
  * Copyright (C) 1984, Sun Microsystems, Inc.
@@ -49,13 +50,28 @@ static char sccsid[] = "@(#)svc_auth_unix.c 1.28 88/02/08 Copyr 1984 Sun Micro";
 #if NLS
 #include "nl_types.h"
 #endif
+
+#ifdef __STDC__
+enum auth_stat _svcauth_unix( register struct svc_req *,
+    register struct rpc_msg * );
+enum auth_stat _svcauth_short( struct svc_req *, struct rpc_msg * );
+#else
+enum auth_stat _svcauth_unix();
+enum auth_stat _svcauth_short();
+#endif
+
 /*
  * Unix longhand authenticator
  */
+#ifdef __STDC__
+enum auth_stat
+_svcauth_unix( register struct svc_req *rqst, register struct rpc_msg *msg )
+#else
 enum auth_stat
 _svcauth_unix(rqst, msg)
 	register struct svc_req *rqst;
 	register struct rpc_msg *msg;
+#endif
 {
 	register enum auth_stat stat;
 	XDR xdrs;
@@ -143,10 +159,15 @@ done:
  * Looks up longhand in a cache.
  */
 /*ARGSUSED*/
+#ifdef __STDC__
+enum auth_stat 
+_svcauth_short( struct svc_req *rqst, struct rpc_msg *msg )
+#else
 enum auth_stat 
 _svcauth_short(rqst, msg)
 	struct svc_req *rqst;
 	struct rpc_msg *msg;
+#endif
 {
 	return (AUTH_REJECTEDCRED);
 }

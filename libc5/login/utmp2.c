@@ -18,6 +18,17 @@ static struct utmp Ut;
    other get..() functions. When set, getutent() will not read the 
    next entry in utmp, but immediatly returns &Ut, and resets the
    flag. */
+
+static int _setutent(void);
+void setutent(void);
+void utmpname(const char *name);
+struct utmp *getutent(void);
+struct utmp *getutid(struct utmp *ut);
+struct utmp *getutline(struct utmp *ut);
+struct utmp *_pututline(struct utmp *ut);
+void pututline(struct utmp *ut);
+void endutent(void);
+
 static int _getutent_flag = 0;
 
 static int _setutent(void)

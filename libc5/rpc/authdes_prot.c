@@ -44,10 +44,24 @@ static char sccsid[] = 	"@(#)authdes_prot.c	2.1 88/07/29 4.0 RPCSRC; from 1.6 88
 
 #define ATTEMPT(xdr_op) if (!(xdr_op)) return (FALSE)
 
+#ifdef __STDC__
+bool_t    xdr_authdes_cred   ( XDR *, struct authdes_cred * );
+bool_t    xdr_authdes_verf   ( register XDR *,
+                               register struct authdes_verf * );
+#else
+bool_t    xdr_authdes_cred();
+bool_t    xdr_authdes_verf();
+#endif
+
+#ifdef __STDC__
+bool_t
+xdr_authdes_cred( XDR *xdrs, struct authdes_cred *cred )
+#else
 bool_t
 xdr_authdes_cred(xdrs, cred)
 	XDR *xdrs;
 	struct authdes_cred *cred;
+#endif
 {
 	/*
 	 * Unrolled xdr
@@ -56,11 +70,14 @@ xdr_authdes_cred(xdrs, cred)
 	switch (cred->adc_namekind) {
 	case ADN_FULLNAME:
 		ATTEMPT(xdr_string(xdrs, &cred->adc_fullname.name, MAXNETNAMELEN));
-		ATTEMPT(xdr_opaque(xdrs, (caddr_t)&cred->adc_fullname.key, sizeof(des_block)));
-		ATTEMPT(xdr_opaque(xdrs, (caddr_t)&cred->adc_fullname.window, sizeof(cred->adc_fullname.window)));
+		ATTEMPT(xdr_opaque(xdrs, (caddr_t)&cred->adc_fullname.key,
+                               sizeof(des_block)));
+		ATTEMPT(xdr_opaque(xdrs, (caddr_t)&cred->adc_fullname.window,
+                               sizeof(cred->adc_fullname.window)));
 		return (TRUE);
 	case ADN_NICKNAME:
-		ATTEMPT(xdr_opaque(xdrs, (caddr_t)&cred->adc_nickname, sizeof(cred->adc_nickname)));
+		ATTEMPT(xdr_opaque(xdrs, (caddr_t)&cred->adc_nickname,
+             sizeof(cred->adc_nickname)));
 		return (TRUE);
 	default:
 		return (FALSE);
@@ -68,15 +85,22 @@ xdr_authdes_cred(xdrs, cred)
 }
 
 
+#ifdef __STDC__
+bool_t
+xdr_authdes_verf( register XDR *xdrs, register struct authdes_verf *verf )
+#else
 bool_t
 xdr_authdes_verf(xdrs, verf)
 	register XDR *xdrs;
 	register struct authdes_verf *verf;	
+#endif
 {
 	/*
  	 * Unrolled xdr
  	 */
-	ATTEMPT(xdr_opaque(xdrs, (caddr_t)&verf->adv_xtimestamp, sizeof(des_block)));
-	ATTEMPT(xdr_opaque(xdrs, (caddr_t)&verf->adv_int_u, sizeof(verf->adv_int_u)));
+	ATTEMPT(xdr_opaque(xdrs, (caddr_t)&verf->adv_xtimestamp,
+          sizeof(des_block)));
+	ATTEMPT(xdr_opaque(xdrs, (caddr_t)&verf->adv_int_u,
+          sizeof(verf->adv_int_u)));
 	return (TRUE);
 }

@@ -10,7 +10,11 @@
 static int __saved_uid=-1;
 static int __trust_environ=0;
 
-static void __init_getenv(int argc, char **argv, char **envp)
+static void __init_getenv(int, char **, char **);
+char *__libc_secure_getenv(const char *);
+
+static void
+__init_getenv(int argc, char **argv, char **envp)
 {
   /*
    * At program startup, euid==saved uid. (Later on, it may not be.)
@@ -26,7 +30,8 @@ static void __init_getenv(int argc, char **argv, char **envp)
     __trust_environ = 1;
 }
 
-char *__libc_secure_getenv(const char *name)
+char *
+__libc_secure_getenv(const char *name)
 {
   if (__trust_environ)
     return getenv(name);

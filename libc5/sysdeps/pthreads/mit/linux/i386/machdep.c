@@ -8,7 +8,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: machdep.c,v 1.3 1996/02/14 07:40:10 hjl Exp $";
+static const char rcsid[] = "$Id: machdep.c,v 1.4 1996/10/04 22:53:38 hjl Exp $";
 #endif
 
 #include <errno.h>
@@ -16,6 +16,10 @@ static const char rcsid[] = "$Id: machdep.c,v 1.3 1996/02/14 07:40:10 hjl Exp $"
 #include <sys/types.h>
 #include <sys/param.h> /* for OPEN_MAX */
 #include <sys/socketcall.h>
+
+extern void context_switch_done(void);
+extern void pthread_sched_resume(void);
+extern int machdep_sys_socketcall(int, int *);
 
 /* ==========================================================================
  * machdep_save_state()
@@ -83,9 +87,6 @@ void *machdep_pthread_cleanup(struct machdep_pthread *machdep_pthread)
   return(machdep_pthread->machdep_stack);
 }
 
-extern void context_switch_done(void);
-extern void pthread_sched_resume(void);
-
 /* ==========================================================================
  * machdep_pthread_start()
  */
@@ -122,7 +123,7 @@ void machdep_pthread_create(struct machdep_pthread *machdep_pthread,
 
   setjmp(machdep_pthread->machdep_state);
   /*
-   * Set up new stact frame so that it looks like it
+   * Set up new stack frame so that it looks like it
    * returned from a longjmp() to the beginning of
    * machdep_pthread_start().
    */
@@ -132,8 +133,6 @@ void machdep_pthread_create(struct machdep_pthread *machdep_pthread,
   machdep_pthread->machdep_state->__sp =
     (char *)machdep_pthread->machdep_stack + stack_size;
 }
-
-extern int machdep_sys_socketcall(int, int *);
 
 /* ==========================================================================
  * Linux Socket calls are a bit different
@@ -370,9 +369,18 @@ int machdep_sys_readv(int a, struct iovec * b, int c)
   return bytes_read;
 }
 
+#if 0
+
+Which of the following declarations shouls be used?? vch
+
 /* ==========================================================================
  * machdep_sys_sendmsg()
  */
+
+From "machdep.h":
+int machdep_sys_sendmsg          __P((int, struct msghdr *, int));
+
+This definition:
 int machdep_sys_sendmsg(int a, char * b, int c)
 {
   int array[3];
@@ -383,6 +391,7 @@ int machdep_sys_sendmsg(int a, char * b, int c)
 
   return(machdep_sys_socketcall(SYS_SENDMSG, array));
 }
+#endif
 
 /* ==========================================================================
  * machdep_sys_writev()
@@ -422,9 +431,16 @@ int machdep_sys_writev(int a, struct iovec * b, int c)
 
   return machdep_sys_write(a, buffer, bytes);
 }
+
+#if 0
+Another conflict of declarations. vch
 /* ==========================================================================
  * machdep_sys_recvmsg()
  */
+From "machdep.h":
+int machdep_sys_recvmsg          __P((int, struct msghdr *, int));
+
+ Local:
 int machdep_sys_recvmsg(int a, char * b, int c)
 {
   int array[3];
@@ -435,6 +451,7 @@ int machdep_sys_recvmsg(int a, char * b, int c)
 
   return(machdep_sys_socketcall(SYS_RECVMSG, array));
 }
+#endif
 
 #if 0
 /* ==========================================================================

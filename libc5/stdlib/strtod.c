@@ -1126,9 +1126,13 @@ __STRTOF
 #else
 STRTOF
 #endif
+#ifdef __STDC__
+   ( const char *nptr, char **endptr)
+#else
 	(nptr, endptr)
      const char *nptr;
      char **endptr;
+#endif
 {
   return INTERNAL (STRTOF) (nptr, endptr, 0);
 }

@@ -53,15 +53,40 @@ extern char *sys_errlist[];
 extern char *sprintf();
 extern char *strcpy();
 #endif
-static char *auth_errmsg();
+
 #if NLS
 #include "nl_types.h"
 #endif
 
+#ifdef __STDC__
+static char *_buf               ( void );
+char        *clnt_sperror       ( CLIENT *, __const char * );
+void         clnt_perror        ( CLIENT *, __const char * );
+char        *clnt_sperrno       ( enum clnt_stat );
+void         clnt_perrno        ( enum clnt_stat );
+char        *clnt_spcreateerror ( __const char * );
+void         clnt_pcreateerror  ( __const char * );
+static char *auth_errmsg        ( enum auth_stat );
+#else
+static char *_buf();
+char        *clnt_sperror();
+void         clnt_perror();
+char        *clnt_sperrno();
+void         clnt_perrno();
+char        *clnt_spcreateerror();
+void         clnt_pcreateerror();
+static char *auth_errmsg();
+#endif
+
+/* Global variable, it could just as well be local to _buf(), vch */
 static char *buf;
 
+#ifdef __STDC__
+static char *_buf( void )
+#else
 static char *
 _buf()
+#endif
 {
 
 	if (buf == 0)
@@ -72,13 +97,17 @@ _buf()
 /*
  * Print reply error info
  */
+#ifdef __STDC__
+char *
+clnt_sperror( CLIENT *rpch, __const char *s )
+#else
 char *
 clnt_sperror(rpch, s)
 	CLIENT *rpch;
 	__const char *s;
+#endif
 {
 	struct rpc_err e;
-	void clnt_perrno();
 	char *err;
 	char *str = _buf();
 	char *strstart = str;
@@ -192,10 +221,15 @@ clnt_sperror(rpch, s)
 	return(strstart) ;
 }
 
+#ifdef __STDC__
+void
+clnt_perror( CLIENT *rpch, __const char *s )
+#else
 void
 clnt_perror(rpch, s)
 	CLIENT *rpch;
 	__const char *s;
+#endif
 {
 	(void) fprintf(stderr,"%s",clnt_sperror(rpch,s));
 }
@@ -245,13 +279,17 @@ static struct rpc_errtab  rpc_errlist[] = {
 		"RPC: Failed (unspecified error)"}
 };
 
-
 /*
  * This interface for use by clntrpc
  */
+#ifdef __STDC__
+char *
+clnt_sperrno( enum clnt_stat stat )
+#else
 char *
 clnt_sperrno(stat)
 	enum clnt_stat stat;
+#endif
 {
 	int i;
 
@@ -275,17 +313,26 @@ clnt_sperrno(stat)
 #endif
 }
 
+#ifdef __STDC__
+void
+clnt_perrno( enum clnt_stat num )
+#else
 void
 clnt_perrno(num)
 	enum clnt_stat num;
+#endif
 {
 	(void) fprintf(stderr,"%s",clnt_sperrno(num));
 }
 
-
+#ifdef __STDC__
+char *
+clnt_spcreateerror( __const char *s )
+#else
 char *
 clnt_spcreateerror(s)
 	__const char *s;
+#endif
 {
 #ifndef __linux__
 	extern int sys_nerr;
@@ -323,14 +370,20 @@ clnt_spcreateerror(s)
 			(void) sprintf(&str[strlen(str)], "Error %d",
 			    rpc_createerr.cf_error.re_errno);
 		break;
+	default: break;
 	}
 	(void) strcat(str, "\n");
 	return (str);
 }
 
+#ifdef __STDC__
+void
+clnt_pcreateerror( __const char *s )
+#else
 void
 clnt_pcreateerror(s)
 	__const char *s;
+#endif
 {
 	(void) fprintf(stderr,"%s",clnt_spcreateerror(s));
 }
@@ -359,9 +412,14 @@ static struct auth_errtab auth_errlist[] = {
 		"Failed (unspecified error)" },
 };
 
+#ifdef __STDC__
+static char *
+auth_errmsg( enum auth_stat stat )
+#else
 static char *
 auth_errmsg(stat)
 	enum auth_stat stat;
+#endif
 {
 	int i;
 

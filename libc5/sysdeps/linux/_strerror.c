@@ -29,7 +29,11 @@ Cambridge, MA 02139, USA.  */
 #include "nl_types.h"
 #endif
 
+char *_strerror_internal(int, char buf[1024]);
+
 /* Return a string describing the errno code in ERRNUM.  */
+char *_strerror_internal( int, char buf[1024]);
+
 char *
 DEFUN(_strerror_internal, (errnum, buf), int errnum AND char buf[1024])
 {

@@ -25,6 +25,8 @@ Cambridge, MA 02139, USA.  */
    long double) and an integral power of two to a `long double' in IEEE854
    extended-precision format.  */ 
 
+long double __mpn_construct_long_double (mp_srcptr, int, int);
+
 long double
 __mpn_construct_long_double (mp_srcptr frac_ptr, int expt, int sign)
 {

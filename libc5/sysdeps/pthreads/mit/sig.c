@@ -43,7 +43,7 @@ static const char rcsid[] = "sig.c,v 1.6 1995/10/15 15:10:46 hjl Exp";
 #include <pthread.h>
 #include <signal.h>
 
-extern void sig_handler_real();
+extern void sig_handler_real(int);
 
 struct pthread * pthread_sigwait;
 static sigset_t pending_signals;
@@ -53,6 +53,27 @@ struct pthread_sigvec {
   sigset_t mask;
   int flags;
 } pthread_sigvec[SIGMAX];
+
+/*
+ *  Prototypes.
+ */
+int  pthread_sig_register      (int);
+void pthread_sig_process       (void);
+int  pthread_sigmask           (int, const sigset_t *, sigset_t *);
+int  sigprocmask               (int, const sigset_t *, sigset_t *);
+int  sigwait                   (const sigset_t *, int *);
+int  raise                     (int);
+int  sigsuspend                (const sigset_t *);
+int  pthread_signal            (int, void (*dispatch)(int));
+int  pthread_sigaction         (int, const struct sigaction *, 
+                                struct sigaction *);
+int  sigemptyset               (sigset_t *);
+int  sigfillset                (sigset_t *);
+int  sigaddset                 (sigset_t *, int);
+int  sigdelset                 (sigset_t *, int);
+int  sigismember               (const sigset_t *, int);
+int  sigaction                 (int, struct sigaction *, struct sigaction *);
+int  sigpending                (sigset_t *);
 
 /* ==========================================================================
  * pthread_sig_register()
@@ -122,7 +143,8 @@ int pthread_sig_register(int sig)
  *
  * Assumes the kernel is locked.
  */
-void pthread_sig_process()
+
+void pthread_sig_process(void)
 {
   sigset_t mask, omask;
   void (*vector)();

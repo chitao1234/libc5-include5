@@ -52,11 +52,21 @@ static char sccsid[] = "@(#)auth_none.c 1.19 87/08/11 Copyr 1984 Sun Micro";
 /*
  * Authenticator operations routines
  */
-static void	authnone_verf();
-static void	authnone_destroy();
-static bool_t	authnone_marshal();
-static bool_t	authnone_validate();
-static bool_t	authnone_refresh();
+#ifdef __STDC__
+AUTH          *authnone_create   ( void );
+static bool_t  authnone_marshal  ( AUTH *, XDR * );
+static void    authnone_verf     ( AUTH * );         /* void */
+static bool_t  authnone_validate ( AUTH *, struct opaque_auth * ); /* void */
+static bool_t  authnone_refresh  ( AUTH * );         /* void */
+static void    authnone_destroy  ( AUTH * );         /* void */
+#else
+AUTH *authnone_create();
+static bool_t  authnone_marshal();
+static void    authnone_verf();
+static bool_t  authnone_validate();
+static bool_t  authnone_refresh();
+static void    authnone_destroy();
+#endif
 
 static struct auth_ops ops = {
 	authnone_verf,
@@ -72,8 +82,13 @@ static struct authnone_private {
 	u_int	mcnt;
 } *authnone_private;
 
+#ifdef __STDC__
+AUTH *
+authnone_create( void )
+#else
 AUTH *
 authnone_create()
+#endif
 {
 	register struct authnone_private *ap = authnone_private;
 	XDR xdr_stream;
@@ -100,10 +115,15 @@ authnone_create()
 }
 
 /*ARGSUSED*/
+#ifdef __STDC__
+static bool_t
+authnone_marshal( AUTH *client, XDR *xdrs )
+#else
 static bool_t
 authnone_marshal(client, xdrs)
 	AUTH *client;
 	XDR *xdrs;
+#endif
 {
 	register struct authnone_private *ap = authnone_private;
 
@@ -113,26 +133,49 @@ authnone_marshal(client, xdrs)
 	    ap->marshalled_client, ap->mcnt));
 }
 
+#ifdef __STDC__
+/* This prototype changed from 'void' to satisfy gcc */
+static void authnone_verf( AUTH *dummy )
+#else
 static void 
 authnone_verf()
+#endif
 {
 }
 
+#ifdef __STDC__
+/* This prototype changed from 'void' to satisfy gcc */
+static bool_t
+authnone_validate( AUTH *dummy, struct opaque_auth *idiot )
+#else
 static bool_t
 authnone_validate()
+#endif
 {
 
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static bool_t
+/* This prototype changed from 'void' to satisfy gcc */
+authnone_refresh( AUTH *dummy )
+#else
 static bool_t
 authnone_refresh()
+#endif
 {
 
 	return (FALSE);
 }
 
+#ifdef __STDC__
+static void
+/* This prototype changed from 'void' to satisfy gcc */
+authnone_destroy( AUTH *dummy )
+#else
 static void
 authnone_destroy()
+#endif
 {
 }

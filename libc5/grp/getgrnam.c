@@ -28,7 +28,7 @@ Cambridge, MA 02139, USA.  */
 #include <rpcsvc/ypclnt.h>
 extern int __yp_check(char **) ;
 extern struct group * __nis_parsegroupdata(char *, void *);
-extern struct group * __nis_getgrnam(const char *, char **, void *);
+struct group *__nis_getgrnam(char *, char **, void *);
 #endif
 
 /* Search for an entry with a matching name.  */
@@ -82,8 +82,9 @@ DEFUN(getgrnam, (name), register CONST char *name)
 }
 
 #ifdef YP
+/* 'char *name' was 'const char *name' but gcc discarded 'const' - vch */
 struct group *
-__nis_getgrnam(const char *name, char **more_members, void *info)
+__nis_getgrnam(char *name, char **more_members, void *info)
 {
   static char *nisdomain = NULL;
   char *outkey, *outtmp, *c;
@@ -113,7 +114,8 @@ __nis_getgrnam(const char *name, char **more_members, void *info)
           *(c+1) = '\0';
           while (more_members[i] != NULL)
             {
-              outtmp = realloc(outtmp, strlen(outtmp) + strlen(more_members[i]) + 3);
+              outtmp = realloc(outtmp, strlen(outtmp)
+										 + strlen(more_members[i]) + 3);
               strcat(outtmp, more_members[i]);
               strcat(outtmp, ",");
               i++;

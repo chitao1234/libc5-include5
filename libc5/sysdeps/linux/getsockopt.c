@@ -22,5 +22,7 @@ getsockopt (int fd, int level, int optname, void *optval, int *optlen)
 }
 
 #ifdef __ELF__
-#pragma weak getsockopt
+/* #pragma weak getsockopt */
+int getsockopt (int, int, int, void *, int *) __attribute__ (( weak ));
+
 #endif

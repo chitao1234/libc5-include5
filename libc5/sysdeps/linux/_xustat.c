@@ -9,6 +9,8 @@ static inline
 _syscall2(int,prev_ustat,dev_t,dev, struct ustat *,ustatbuf)
 #endif
 
+int _xustat (int, dev_t, struct ustat *);
+
 int
 _xustat(int version, dev_t dev, struct ustat * ustatbuf)
 {

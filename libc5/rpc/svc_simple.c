@@ -54,21 +54,35 @@ static char sccsid[] = "@(#)svc_simple.c 1.18 87/08/11 Copyr 1984 Sun Micro";
 #endif
 
 static struct proglst {
-	char *(*p_progname)();
+	char *(*p_progname)(char *);
 	int  p_prognum;
 	int  p_procnum;
 	xdrproc_t p_inproc, p_outproc;
 	struct proglst *p_nxt;
 } *proglst;
-static void universal();
+
 static SVCXPRT *transp;
 
+#ifdef __STDC__
+int          registerrpc  ( u_long, u_long, u_long, char *(*progname)(char *),
+                           xdrproc_t, xdrproc_t );
+static void  universal    ( struct svc_req *, SVCXPRT * );
+#else
+int registerrpc();
+static void universal();
+#endif
+
+#ifdef __STDC__
+int registerrpc( u_long prognum, u_long versnum, u_long procnum,
+	char *(*progname)(char *), xdrproc_t inproc, xdrproc_t outproc )
+#else
 int registerrpc(prognum, versnum, procnum, progname, inproc, outproc)
 	u_long prognum;
 	u_long versnum;
 	u_long procnum;
 	char *(*progname)();
 	xdrproc_t inproc, outproc;
+#endif
 {
 	struct proglst *pl;
 
@@ -136,10 +150,15 @@ int registerrpc(prognum, versnum, procnum, progname, inproc, outproc)
 	return (0);
 }
 
+#ifdef __STDC__
+static void
+universal( struct svc_req *rqstp, SVCXPRT *transp )
+#else
 static void
 universal(rqstp, transp)
 	struct svc_req *rqstp;
 	SVCXPRT *transp;
+#endif
 {
 	int prog, proc;
 	char *outdata;
@@ -153,7 +172,8 @@ universal(rqstp, transp)
 	 * enforce "procnum 0 is echo" convention
 	 */
 	if (rqstp->rq_proc == NULLPROC) {
-		if (svc_sendreply(transp, xdr_void, (char *)NULL) == FALSE) {
+		if (svc_sendreply(transp, (xdrproc_t)xdr_void,
+               (char *)NULL) == FALSE) {
 			(void) fprintf(stderr, "xxx\n");
 			exit(1);
 		}
@@ -170,16 +190,17 @@ universal(rqstp, transp)
 				return;
 			}
 			outdata = (*(pl->p_progname))(xdrbuf);
-			if (outdata == NULL && pl->p_outproc != xdr_void)
+			if ((outdata == NULL) && (pl->p_outproc != (xdrproc_t)xdr_void))
 				/* there was an error */
 				return;
 			if (!svc_sendreply(transp, pl->p_outproc, outdata)) {
-				(void) fprintf(stderr,
 #if NLS
+				(void) fprintf(stderr,
 				    catgets(_libc_cat, RpcMiscSet,
                                       RpcMiscTroubleReplying,
 				      "trouble replying to prog %d\n"),
 #else
+				(void) fprintf(stderr,
 				    "trouble replying to prog %d\n",
 #endif
 				    pl->p_prognum);

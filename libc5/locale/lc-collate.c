@@ -25,6 +25,7 @@ _NL_CURRENT_DEFINE (LC_COLLATE);
 const u_int32_t *__collate_table;
 const u_int32_t *__collate_extra;
 
+void _nl_postload_collate (void);
 
 void
 _nl_postload_collate (void)

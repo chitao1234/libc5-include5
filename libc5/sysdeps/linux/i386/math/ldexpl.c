@@ -41,6 +41,8 @@ Cambridge, MA 02139, USA.  */
 #include "ieee854.h"
 long double __infnanl (int);
 
+long double ldexpl( long double x, int exp);
+
 long double
 DEFUN(ldexpl, (x, exp),
       long double x AND int exp)

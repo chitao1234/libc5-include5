@@ -20,5 +20,9 @@ shutdown (int sockfd, int how)
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int shutdown (int, int)  __attribute__ ((weak));
+#else
 #pragma weak shutdown
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

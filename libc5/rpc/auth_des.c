@@ -35,12 +35,11 @@ static char sccsid[] = 	"@(#)auth_des.c	2.2 88/07/29 4.0 RPCSRC; from 1.9 88/02/
 /*
  * auth_des.c, client-side implementation of DES authentication
  */
-
 #include <des_crypt.h>
 #include <rpc/types.h>
+#include <rpc/xdr.h>
 #include <rpc/auth.h>
 #include <rpc/auth_des.h>
-#include <rpc/xdr.h>
 #include <netinet/in.h>	/* XXX: just to get htonl() and ntohl() */
 #include <sys/socket.h>
 
@@ -54,16 +53,37 @@ static char sccsid[] = 	"@(#)auth_des.c	2.2 88/07/29 4.0 RPCSRC; from 1.9 88/02/
 
 #define debug(msg)		 /*printf("%s\n", msg) */
 
+extern int      getnetname              ( char * );
+extern int      key_gendes              ( des_block * );
+extern bool_t   xdr_authdes_cred        ( XDR *, struct authdes_cred * );
+extern bool_t   xdr_authdes_verf        ( register XDR *,
+                                         register struct authdes_verf * );
+extern int      key_encryptsession  __P (( char *, des_block * ));
+extern int      rtime                   ( struct sockaddr_in *,
+                                         struct timeval *,
+                                         struct timeval * );
+
 /* 
  * DES authenticator operations vector
  */
-static void	authdes_nextverf();
-static bool_t	authdes_marshal();
-static bool_t	authdes_validate();
-static bool_t	authdes_refresh();
-static void	authdes_destroy();
-
-static bool_t   synchronize();
+#ifdef __STDC__
+AUTH            *authdes_create    ( char *, u_int, struct sockaddr *,
+                                    des_block * );
+static void      authdes_nextverf  ( AUTH * );
+static bool_t    authdes_marshal   ( AUTH *, XDR * );
+static bool_t    authdes_validate  ( AUTH *, struct opaque_auth * );
+static bool_t    authdes_refresh   ( AUTH * );
+static void      authdes_destroy   ( AUTH * );
+static bool_t    synchronize       ( struct sockaddr *, struct timeval * );
+#else
+AUTH *authdes_create();
+static void	     authdes_nextverf();
+static bool_t	  authdes_marshal();
+static bool_t	  authdes_validate();
+static bool_t	  authdes_refresh();
+static void	     authdes_destroy();
+static bool_t    synchronize();
+#endif
 
 static struct auth_ops authdes_ops = {
 	authdes_nextverf,
@@ -78,31 +98,36 @@ static struct auth_ops authdes_ops = {
  * This struct is pointed to by the ah_private field of an "AUTH *"
  */
 struct ad_private {
-	char *ad_fullname; 		/* client's full name */
-	u_int ad_fullnamelen;		/* length of name, rounded up */
-	char *ad_servername; 		/* server's full name */
-	u_int ad_servernamelen;		/* length of name, rounded up */
-	u_int ad_window;	  	/* client specified window */
-	bool_t ad_dosync;		/* synchronize? */		
-	struct sockaddr ad_syncaddr;	/* remote host to synch with */
-	struct timeval ad_timediff;	/* server's time - client's time */
-	u_long ad_nickname;		/* server's nickname for client */
-	struct authdes_cred ad_cred;	/* storage for credential */
-	struct authdes_verf ad_verf;	/* storage for verifier */
-	struct timeval ad_timestamp;	/* timestamp sent */
-	des_block ad_xkey;		/* encrypted conversation key */
+	char     *ad_fullname;           /* client's full name */
+	u_int     ad_fullnamelen;        /* length of name, rounded up */
+	char     *ad_servername;         /* server's full name */
+	u_int     ad_servernamelen;      /* length of name, rounded up */
+	u_int     ad_window;             /* client specified window */
+	bool_t    ad_dosync;             /* synchronize? */		
+	struct    sockaddr ad_syncaddr;  /* remote host to synch with */
+	struct    timeval ad_timediff;   /* server's time - client's time */
+	u_long    ad_nickname;           /* server's nickname for client */
+	struct    authdes_cred ad_cred;  /* storage for credential */
+	struct    authdes_verf ad_verf;  /* storage for verifier */
+	struct    timeval ad_timestamp;  /* timestamp sent */
+	des_block ad_xkey;               /* encrypted conversation key */
 };
 	
-
 /*
  * Create the client des authentication object
- */	
+ */
+#ifdef __STDC__
+AUTH *
+authdes_create( char *servername, u_int window,
+                struct sockaddr *syncaddr, des_block *ckey )
+#else
 AUTH *
 authdes_create(servername, window, syncaddr, ckey)
-	char *servername;		/* network name of server */
-	u_int window;			/* time to live */
-	struct sockaddr *syncaddr;	/* optional addr of host to sync with */
-	des_block *ckey;		/* optional conversation key to use*/
+	char *servername;           /* network name of server */
+	u_int window;               /* time to live */
+	struct sockaddr *syncaddr;  /* optional addr of host to sync with */
+	des_block *ckey;            /* optional conversation key to use*/
+#endif
 {
 
 	AUTH *auth;
@@ -178,27 +203,34 @@ failed:
  * Implement the five authentication operations
  */
 
-
 /*
  * 1. Next Verifier
  */	
 /*ARGSUSED*/
+#ifdef __STDC__
+static void
+authdes_nextverf( AUTH *auth )
+#else
 static void
 authdes_nextverf(auth)
 	AUTH *auth;
+#endif
 {
 	/* what the heck am I supposed to do??? */
 }
 		
-
-
 /*
  * 2. Marshal
  */
+#ifdef __STDC__
+static bool_t
+authdes_marshal( AUTH *auth, XDR *xdrs )
+#else
 static bool_t
 authdes_marshal(auth, xdrs)
 	AUTH *auth;
 	XDR *xdrs;
+#endif
 {
 	struct ad_private *ad = AUTH_PRIVATE(auth);
 	struct authdes_cred *cred = &ad->ad_cred;
@@ -261,35 +293,40 @@ authdes_marshal(auth, xdrs)
 		len = (1 + 1)*BYTES_PER_XDR_UNIT;
 	}
 
-	if (ixdr = xdr_inline(xdrs, 2*BYTES_PER_XDR_UNIT)) {
+	if ((ixdr = xdr_inline(xdrs, 2*BYTES_PER_XDR_UNIT))) {
 		IXDR_PUT_LONG(ixdr, AUTH_DES);
 		IXDR_PUT_LONG(ixdr, len);
 	} else {
-		ATTEMPT(xdr_putlong(xdrs, &auth->ah_cred.oa_flavor)); 
-		ATTEMPT(xdr_putlong(xdrs, &len)); 
+/* enum_t ah_cred.oa_flavor */
+		ATTEMPT(xdr_putlong(xdrs, (long *)auth->ah_cred.oa_flavor)); 
+		ATTEMPT(xdr_putlong(xdrs, (long *)len)); 
 	}
 	ATTEMPT(xdr_authdes_cred(xdrs, cred));
 
 	len = (2 + 1)*BYTES_PER_XDR_UNIT; 
-	if (ixdr = xdr_inline(xdrs, 2*BYTES_PER_XDR_UNIT)) {
+	if ((ixdr = xdr_inline(xdrs, 2*BYTES_PER_XDR_UNIT))) {
 		IXDR_PUT_LONG(ixdr, AUTH_DES);
 		IXDR_PUT_LONG(ixdr, len);
 	} else {
-		ATTEMPT(xdr_putlong(xdrs, &auth->ah_verf.oa_flavor)); 
-		ATTEMPT(xdr_putlong(xdrs, &len)); 
+		ATTEMPT(xdr_putlong(xdrs, (long *)auth->ah_verf.oa_flavor)); 
+		ATTEMPT(xdr_putlong(xdrs, (long *)len)); 
 	}
 	ATTEMPT(xdr_authdes_verf(xdrs, verf));
 	return (TRUE);
 }
 
-
 /*
  * 3. Validate
  */
+#ifdef __STDC__
+static bool_t
+authdes_validate( AUTH *auth, struct opaque_auth *rverf )
+#else
 static bool_t
 authdes_validate(auth, rverf)
 	AUTH *auth;
 	struct opaque_auth *rverf;
+#endif
 {
 	struct ad_private *ad = AUTH_PRIVATE(auth);
 	struct authdes_verf verf;
@@ -342,9 +379,14 @@ authdes_validate(auth, rverf)
 /*
  * 4. Refresh
  */
+#ifdef __STDC__
+static bool_t
+authdes_refresh( AUTH *auth )
+#else
 static bool_t
 authdes_refresh(auth)
 	AUTH *auth;
+#endif
 {
 	struct ad_private *ad = AUTH_PRIVATE(auth);
 	struct authdes_cred *cred = &ad->ad_cred;
@@ -372,9 +414,14 @@ authdes_refresh(auth)
 /*
  * 5. Destroy
  */
+#ifdef __STDC__
+static void
+authdes_destroy( AUTH *auth )
+#else
 static void
 authdes_destroy(auth)
 	AUTH *auth;
+#endif
 {
 	struct ad_private *ad = AUTH_PRIVATE(auth);
 
@@ -390,10 +437,15 @@ authdes_destroy(auth)
  * Synchronize with the server at the given address, that is,
  * adjust timep to reflect the delta between our clocks
  */
+#ifdef __STDC__
+static bool_t
+synchronize( struct sockaddr *syncaddr, struct timeval *timep )
+#else
 static bool_t
 synchronize(syncaddr, timep)
 	struct sockaddr *syncaddr;
 	struct timeval *timep;
+#endif
 {
 	struct timeval mytime;
 	struct timeval timeout;

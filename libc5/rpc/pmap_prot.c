@@ -42,11 +42,15 @@ static char sccsid[] = "@(#)pmap_prot.c 1.17 87/08/11 Copyr 1984 Sun Micro";
 #include <rpc/xdr.h>
 #include <rpc/pmap_prot.h>
 
-
+#ifdef __STDC__
+bool_t
+xdr_pmap( XDR *xdrs, struct pmap *regs )
+#else
 bool_t
 xdr_pmap(xdrs, regs)
 	XDR *xdrs;
 	struct pmap *regs;
+#endif
 {
 
 	if (xdr_u_long(xdrs, &regs->pm_prog) && 

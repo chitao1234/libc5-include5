@@ -6,6 +6,8 @@
 #pragma weak pthread_cond_signal = __pthread_success
 #pragma weak ftrylockfile = __pthread_success
 
+int __pthread_success ( void );
+void __pthread_void ( void );
 
 int
 __pthread_success ()
@@ -18,6 +20,8 @@ __pthread_success ()
 #pragma weak pthread_yield = __pthread_void
 #pragma weak pthread_once = __pthread_void
 
+void __pthread_void ( void );
+
 void
 __pthread_void ()
 {
@@ -27,7 +31,11 @@ __pthread_void ()
 /* It should never be changed. */
 const int __pthreaded = 0;
 
+#ifdef __GNUC__
+void __pthread_void ( void ) __attribute__ ((weak));
+#else
 #pragma weak __pthreaded
+#endif
 
 /* libio lock. */
 __libc_lock_define_initialized(, __libc_libio_lock);

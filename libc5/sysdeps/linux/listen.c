@@ -20,5 +20,9 @@ listen(int sockfd, int backlog)
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int listen(int, int) __attribute ((weak));
+#else
 #pragma weak listen
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

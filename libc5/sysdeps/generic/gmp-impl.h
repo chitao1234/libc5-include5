@@ -48,6 +48,10 @@ void free (void *);
 extern void *	(*_mp_allocate_func) (size_t);
 extern void *	(*_mp_reallocate_func) (void *, size_t, size_t);
 extern void	(*_mp_free_func) (void *, size_t);
+extern void ____mpn_mul_n_basecase (mp_ptr, mp_srcptr, mp_srcptr,
+                                    mp_size_t);
+extern void ____mpn_mul_n (mp_ptr, mp_srcptr, mp_srcptr, mp_size_t,
+                           mp_ptr);
 
 void *_mp_default_allocate (size_t);
 void *_mp_default_reallocate (void *, size_t, size_t);

@@ -59,9 +59,14 @@ static char sccsid[] = "@(#)pmap_getmaps.c 1.10 87/08/11 Copyr 1984 Sun Micro";
  * Get a copy of the current port maps.
  * Calls the pmap service remotely to do get the maps.
  */
+#ifdef __STDC__
+struct pmaplist *
+pmap_getmaps( struct sockaddr_in *address )
+#else
 struct pmaplist *
 pmap_getmaps(address)
 	 struct sockaddr_in *address;
+#endif
 {
 	struct pmaplist *head = (struct pmaplist *)NULL;
 	int socket = -1;
@@ -77,8 +82,10 @@ pmap_getmaps(address)
 	client = clnttcp_create(address, PMAPPROG,
 	    PMAPVERS, &socket, 50, 500);
 	if (client != (CLIENT *)NULL) {
-		if (CLNT_CALL(client, PMAPPROC_DUMP, xdr_void, NULL, xdr_pmaplist,
-		    &head, minutetimeout) != RPC_SUCCESS) {
+		if (CLNT_CALL(client, PMAPPROC_DUMP,
+                   (xdrproc_t)xdr_void, NULL,
+                   (xdrproc_t)xdr_pmaplist, (caddr_t)&head,
+                   minutetimeout) != RPC_SUCCESS) {
 #if NLS
 			clnt_perror(client,
                               catgets(_libc_cat, RpcMiscSet, RpcMiscGetmaps,

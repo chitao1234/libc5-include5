@@ -108,10 +108,106 @@ char *alloca ();
 #define RX_DECL static
 #define RX_DEF_QUAL static
 #endif
+
 #include "rx.h"
 #undef RX_DECL
 #define RX_DECL RX_DEF_QUAL
 
+
+/*
+ *  Prototypes.
+ */
+#ifdef __STDC__
+RX_DECL struct rx_hash_item
+             *rx_hash_find              (struct rx_hash *, unsigned long,
+                                         void *, struct rx_hash_rules *);
+RX_DECL struct rx_hash_item
+             *rx_hash_find              (struct rx_hash *, unsigned long,
+                                         void *, struct rx_hash_rules *);
+RX_DECL struct rx_hash_item
+             *rx_hash_store             (struct rx_hash *, unsigned long,
+                                         void *, struct rx_hash_rules *);
+RX_DECL void  rx_hash_free              (struct rx_hash_item *,
+                                         struct rx_hash_rules *);
+RX_DECL void  rx_free_hash_table        (struct rx_hash *, rx_hash_freefn,
+                                         struct rx_hash_rules *);
+RX_DECL rx_Bitset
+              rx_cset                   (struct rx *);
+RX_DECL rx_Bitset
+              rx_copy_cset              (struct rx *, rx_Bitset);
+RX_DECL void  rx_free_cset              (struct rx *, rx_Bitset);
+static struct rx_hash_item
+             *compiler_hash_item_alloc  (struct rx_hash_rules *, void *);
+static struct rx_hash
+             *compiler_hash_alloc       (struct rx_hash_rules *);
+static void   compiler_free_hash        (struct rx_hash *,
+                                         struct rx_hash_rules *);
+static void   compiler_free_hash_item   (struct rx_hash_item *,
+                                         struct rx_hash_rules *);
+RX_DECL struct rexp_node
+             *rexp_node                 (struct rx *, enum rexp_node_type);
+RX_DECL struct rexp_node
+             *rx_mk_r_cset              (struct rx *, rx_Bitset);
+RX_DECL struct rexp_node
+             *rx_mk_r_concat            (struct rx *, struct rexp_node *,
+                                         struct rexp_node *);
+RX_DECL struct rexp_node
+             *rx_mk_r_alternate         (struct rx *, struct rexp_node *,
+                                         struct rexp_node *);
+RX_DECL struct rexp_node
+             *rx_mk_r_alternate         (struct rx *, struct rexp_node *,
+                                         struct rexp_node *);
+RX_DECL struct rexp_node
+             *rx_mk_r_opt               (struct rx *, struct rexp_node *);
+RX_DECL struct rexp_node
+             *rx_mk_r_star              (struct rx *, struct rexp_node *);
+RX_DECL struct rexp_node
+             *rx_mk_r_2phase_star       (struct rx *, struct rexp_node *,
+                                         struct rexp_node *);
+RX_DECL struct rexp_node
+             *rx_mk_r_side_effect       (struct rx *, rx_side_effect);
+RX_DECL struct rexp_node
+             *rx_mk_r_data              (struct rx *, void *);
+RX_DECL void  rx_free_rexp              (struct rx *, struct rexp_node *);
+RX_DECL struct rexp_node
+             *rx_copy_rexp              (struct rx *, struct rexp_node *);
+RX_DECL struct rx_nfa_state
+             *rx_nfa_state              (struct rx *);
+RX_DECL void   rx_free_nfa_state        (struct rx_nfa_state *);
+RX_DECL struct rx_nfa_state
+             *rx_id_to_nfa_state        (struct rx *, int);
+RX_DECL struct rx_nfa_edge
+             *rx_nfa_edge               (struct rx *, enum rx_nfa_etype,
+                                         struct rx_nfa_state *,
+                                         struct rx_nfa_state *);
+RX_DECL void  rx_free_nfa_edge          (struct rx_nfa_edge *);
+static struct rx_possible_future
+             *rx_possible_future        (struct rx *, struct rx_se_list *);
+static void   rx_free_possible_future   (struct rx_possible_future *);
+RX_DECL void  rx_free_nfa               (struct rx *);
+RX_DECL int   rx_build_nfa              (struct rx *, struct rexp_node *,
+                                         struct rx_nfa_state **,
+                                         struct rx_nfa_state **);
+RX_DECL void  rx_name_nfa_states        (struct rx *);
+static int    se_list_cmp               (void *, void *);
+static int    se_list_equal             (void *, void *);
+static struct rx_se_list
+             *hash_cons_se_prog         (struct rx *, struct rx_hash *,
+                                         void *, struct rx_se_list *);
+static struct rx_se_list
+             *hash_se_prog              (struct rx *, struct rx_hash *,
+                                         struct rx_se_list *);
+static int    nfa_set_cmp               (void *, void *);
+static int    nfa_set_equal             (void *, void *);
+static struct rx_nfa_state_set
+             *nfa_set_cons              (struct rx *, struct rx_hash *,
+                                         struct rx_nfa_state *,
+                                         struct rx_nfa_state_set *);
+static struct rx_nfa_state_set
+             *nfa_set_enjoin            (struct rx *, struct rx_hash *,
+                                         struct rx_nfa_state *,
+                                         struct rx_nfa_state_set *);
+#endif
 
 #ifndef emacs
 
@@ -168,15 +264,22 @@ int rx_debug_compile = 0;
 int rx_debug_trace = 0;
 static struct re_pattern_buffer * dbug_rxb = 0;
 
+
+/*
+ * More Prototypes
+ */
 #ifdef __STDC__
 typedef void (*side_effect_printer) (struct rx *, void *, FILE *);
+static void   print_cset                (struct rx *, rx_Bitset, FILE *);
+static void   print_rexp                (struct rx *, struct rexp_node *, int,
+	                                      side_effect_printer, FILE *);
+static void   print_nfa                 (struct rx *, struct rx_nfa_state *,
+                                         side_effect_printer, FILE *);
+static void   re_seprint                (struct rx *, void *, FILE *);
+void          print_compiled_pattern    (struct re_pattern_buffer *);
+void          print_fastmap             (char *);
 #else
 typedef void (*side_effect_printer) ();
-#endif
-
-#ifdef __STDC__
-static void print_cset (struct rx *rx, rx_Bitset cset, FILE * fp);
-#else
 static void print_cset ();
 #endif
 
@@ -369,7 +472,6 @@ re_seprint (rx, effect, fp)
     fprintf (fp, "[complex op # %d]", (int)effect);
 }
 
-
 /* These are so the regex.c regression tests will compile. */
 void
 print_compiled_pattern (rxb)
@@ -388,6 +490,21 @@ print_fastmap (fm)
 
 
 /* This page: Bitsets.  Completely unintersting. */
+
+RX_DECL int   rx_bitset_is_equal        (int, rx_Bitset, rx_Bitset);
+RX_DECL int   rx_bitset_is_subset       (int, rx_Bitset, rx_Bitset);
+RX_DECL int   rx_bitset_empty           (int, rx_Bitset);
+RX_DECL void  rx_bitset_null            (int, rx_Bitset);
+RX_DECL void  rx_bitset_complement      (int, rx_Bitset);
+RX_DECL void  rx_bitset_complement      (int, rx_Bitset);
+RX_DECL void  rx_bitset_assign          (int, rx_Bitset, rx_Bitset);
+RX_DECL void  rx_bitset_union           (int, rx_Bitset, rx_Bitset);
+RX_DECL void  rx_bitset_intersection    (int, rx_Bitset, rx_Bitset);
+RX_DECL void  rx_bitset_difference      (int, rx_Bitset, rx_Bitset);
+RX_DECL void  rx_bitset_revdifference   (int, rx_Bitset, rx_Bitset);
+RX_DECL void  rx_bitset_xor             (int, rx_Bitset, rx_Bitset);
+RX_DECL unsigned long
+              rx_bitset_hash            (int, rx_Bitset);
 
 #ifdef __STDC__
 RX_DECL int
@@ -512,7 +629,6 @@ rx_bitset_assign (size, a, b)
     a[x] = b[x];
 }
 
-
 #ifdef __STDC__
 RX_DECL void
 rx_bitset_union (int size, rx_Bitset a, rx_Bitset b)
@@ -617,7 +733,6 @@ rx_bitset_hash (size, b)
 
   return hash;
 }
-
 
 RX_DECL RX_subset rx_subset_singletons [RX_subset_bits] = 
 {
@@ -734,7 +849,6 @@ rx_hash_find (table, hash, value, rules)
 
   return 0;
 }
-
 
 #ifdef __STDC__
 RX_DECL struct rx_hash_item *
@@ -991,7 +1105,6 @@ compiler_hash_item_alloc (rules, value)
   return it;
 }
 
-
 #ifdef __STDC__
 static void
 compiler_free_hash (struct rx_hash * tab,
@@ -1067,7 +1180,6 @@ rx_mk_r_cset (rx, b)
   return n;
 }
 
-
 #ifdef __STDC__
 RX_DECL struct rexp_node *
 rx_mk_r_concat (struct rx * rx,
@@ -1134,7 +1246,6 @@ rx_mk_r_opt (rx, a)
   return n;
 }
 
-
 #ifdef __STDC__
 RX_DECL struct rexp_node *
 rx_mk_r_star (struct rx * rx,
@@ -1178,7 +1289,6 @@ rx_mk_r_2phase_star (rx, a, b)
   return n;
 }
 
-
 #ifdef __STDC__
 RX_DECL struct rexp_node *
 rx_mk_r_side_effect (struct rx * rx,
@@ -1220,7 +1330,6 @@ rx_mk_r_data  (rx, a)
   return n;
 }
 
-
 #ifdef __STDC__
 RX_DECL void
 rx_free_rexp (struct rx * rx, struct rexp_node * node)
@@ -1258,7 +1367,6 @@ rx_free_rexp (rx, node)
       free ((char *)node);
     }
 }
-
 
 #ifdef __STDC__
 RX_DECL struct rexp_node * 
@@ -1956,7 +2064,6 @@ nfa_set_cons (rx, memo, state, set)
   return (struct rx_nfa_state_set *)node->data;
 }
 
-
 #ifdef __STDC__
 static struct rx_nfa_state_set * 
 nfa_set_enjoin (struct rx * rx,
@@ -1996,6 +2103,91 @@ struct eclose_frame
 {
   struct rx_se_list *prog_backwards;
 };
+static int    eclose_node               (struct rx *, struct rx_nfa_state *,
+                                         struct rx_nfa_state *,
+                                         struct eclose_frame *);
+RX_DECL int   rx_eclose_nfa             (struct rx *);
+RX_DECL void  rx_delete_epsilon_transitions
+                                        (struct rx *);
+static int    nfacmp                    (void *, void *);
+static int    count_hash_nodes          (struct rx_hash *);
+static void   nfa_set_freer             (struct rx_hash_item *);
+RX_DECL int   rx_compactify_nfa         (struct rx *, void **,
+                                         unsigned long *);
+static char  *rx_cache_malloc           (struct rx_cache *, int);
+static void   rx_cache_free             (struct rx_cache *,
+                                         struct rx_freelist **, char *);
+static void   install_transition        (struct rx_superstate *,
+                                         struct rx_inx *, rx_Bitset);
+static int    qlen                      (struct rx_superstate *);
+static void   check_cache               (struct rx_cache *);
+static void   semifree_superstate       (struct rx_cache *);
+static void   refresh_semifree_superstate
+                                        (struct rx_cache *,
+                                         struct rx_superstate *);
+static void   rx_refresh_this_superstate
+                                        (struct rx_cache *,
+                                         struct rx_superstate *);
+static void   release_superset_low      (struct rx_cache *,
+                                         struct rx_superset *);
+RX_DECL void  rx_release_superset       (struct rx *, struct rx_superset *);
+static int    rx_really_free_superstate (struct rx_cache *);
+static char  *rx_cache_get              (struct rx_cache *,
+                                         struct rx_freelist **);
+static char  *rx_cache_malloc_or_get    (struct rx_cache *,
+                                         struct rx_freelist **, int);
+static char  *rx_cache_get_superstate   (struct rx_cache *);
+static int    supersetcmp               (void *, void *);
+static struct rx_hash_item
+             *superset_allocator        (struct rx_hash_rules *, void *);
+static struct rx_hash
+             *super_hash_allocator      (struct rx_hash_rules *);
+static void   super_hash_liberator      (struct rx_hash *,
+                                         struct rx_hash_rules *);
+static void   superset_hash_item_liberator
+                                        (struct rx_hash_item *,
+                                         struct rx_hash_rules *);
+static int    bytes_for_cache_size      (int, int);
+static void   rx_morecore               (struct rx_cache *);
+RX_DECL struct rx_superset
+             *rx_superset_cons          (struct rx *, struct rx_nfa_state *,
+                                         struct rx_superset *);
+RX_DECL struct rx_superset
+             *rx_superstate_eclosure_union
+                                        (struct rx *, struct rx_superset *,
+                                         struct rx_nfa_state_set *); 
+static struct rx_distinct_future
+             *include_futures           (struct rx *,
+                                         struct rx_distinct_future *,
+                                         struct rx_nfa_state *,
+                                         struct rx_superstate *); 
+RX_DECL struct rx_superstate
+             *rx_superstate             (struct rx *, struct rx_superset *);
+static int    solve_destination         (struct rx *,
+                                         struct rx_distinct_future *);
+static int    compute_super_edge        (struct rx *,
+                                         struct rx_distinct_future **,
+                                         rx_Bitset, struct rx_superstate *,
+                                         unsigned char);  
+static struct rx_super_edge
+             *rx_super_edge             (struct rx *, struct rx_superstate *,
+                                         rx_Bitset,
+                                         struct rx_distinct_future *); 
+static void   install_partial_transition
+                                        (struct rx_superstate *,
+                                         struct rx_inx *, RX_subset, int);
+RX_DECL struct rx_inx
+             *rx_handle_cache_miss      (struct rx *, struct rx_superstate *,
+                                         unsigned char, void *); 
+static boolean
+              at_begline_loc_p          (__const__ char *, __const__ char *,
+                                         reg_syntax_t);
+static boolean
+              at_endline_loc_p          (__const__ char *, __const__ char *,
+                                         int);
+static rx_Bitset
+              inverse_translation       (struct re_pattern_buffer *, char *,
+                                         rx_Bitset, unsigned char *, int);
 
 
 #ifdef __STDC__
@@ -2090,7 +2282,6 @@ eclose_node (rx, outnode, node, frame)
   node->mark = 0;
   return 1;
 }
-
 
 #ifdef __STDC__
 RX_DECL int 
@@ -2343,8 +2534,8 @@ rx_compactify_nfa (rx, mem, size)
     for (x = 0, n = rx->nfa_states; n; n = n->next)
       scratch[x++] = n;
 
-    qsort (scratch, total_nodec,
-	   sizeof (struct rx_nfa_state *), (int (*)())nfacmp);
+    qsort (scratch, total_nodec, sizeof (struct rx_nfa_state *),
+           (__compar_fn_t)nfacmp);
 
     for (x = 0; x < total_nodec; ++x)
       {
@@ -2515,7 +2706,6 @@ rx_cache_free (cache, freelist, mem)
   *freelist = it;
 }
 
-
 /* The partially instantiated superstate graph has a transition 
  * table at every node.  There is one entry for every character.
  * This fills in the transition for a set.
@@ -2555,7 +2745,6 @@ install_transition (super, answer, trcset)
 	++trcset;
       }
 }
-
 
 #ifdef __STDC__
 static int
@@ -2674,7 +2863,6 @@ semifree_superstate (cache)
     }
   }
 }
-
 
 #ifdef __STDC__
 static void 
@@ -3398,7 +3586,6 @@ include_futures (rx, df, state, superstate)
 }
 
 
-
 /* This constructs a new superstate from its state set.  The only 
  * complexity here is memory management.
  */
@@ -3723,6 +3910,7 @@ compute_super_edge (rx, dfout, csetout, superstate, chr)
  * edge), then it represents a non-determinism in the superstate NFA.
  */
 
+
 #ifdef __STDC__
 static struct rx_super_edge *
 rx_super_edge (struct rx *rx,
@@ -3781,6 +3969,7 @@ rx_super_edge (rx, super, cset, df)
  * cases applies.
  */
 
+
 #ifdef __STDC__
 static void
 install_partial_transition  (struct rx_superstate *super,
@@ -3808,7 +3997,6 @@ install_partial_transition  (super, answer, set, offset)
       ++start;
     }
 }
-
 
 #ifdef __STDC__
 RX_DECL struct rx_inx *
@@ -3993,13 +4181,54 @@ typedef struct
   pattern_offset_t inner_group_offset;
   regnum_t regnum;
 } compile_stack_elt_t;
-
 typedef struct
 {
   compile_stack_elt_t *stack;
   unsigned size;
   unsigned avail;			/* Offset of next open position.  */
 } compile_stack_type;
+
+static boolean
+              group_in_compile_stack    (compile_stack_type, regnum_t);
+static reg_errcode_t
+              compile_range             (struct re_pattern_buffer *, rx_Bitset,
+                                         __const__ char **, __const__ char *,
+                                         unsigned char *, reg_syntax_t,
+                                         rx_Bitset,  char *);
+static void   find_backrefs             (char *, struct rexp_node *,
+                                         struct re_se_params *);
+static int    compute_fastset           (struct re_pattern_buffer *,
+                                         struct rexp_node *);
+static int    is_anchored               (struct rexp_node *, rx_side_effect);
+static struct rexp_node
+             *remove_unecessary_side_effects
+                                        (struct rx *, char *,
+                                         struct rexp_node *,
+                                         struct re_se_params *);
+static int    pointless_if_repeated     (struct rexp_node *,
+                                         struct re_se_params *);
+static int    registers_on_stack        (struct re_pattern_buffer *,
+                                         struct rexp_node *,
+                                         int, struct re_se_params *);
+static int    has_any_se                (struct rx *, struct rexp_node *);
+static int    has_non_idempotent_epsilon_path
+                                        (struct rx *, struct rexp_node *,
+                                         struct re_se_params *);
+static int    begins_with_complex_se    (struct rx *, struct rexp_node *);
+static void   speed_up_alt              (struct rx *, struct rexp_node *, int);
+RX_DECL reg_errcode_t
+              rx_compile                (__const__ char *, int, reg_syntax_t,
+                                         struct re_pattern_buffer *); 
+RX_DECL void  rx_blow_up_fastmap        (struct re_pattern_buffer *);
+static __inline__ enum rx_get_burst_return
+              re_search_2_get_burst     (struct rx_string_position *,
+                                         void *, int);
+static __inline__ enum rx_back_check_return
+              re_search_2_back_check    (struct rx_string_position *, int,
+                                         int, unsigned char *, void *, int);
+static __inline__ int
+              re_search_2_fetch_char    (struct rx_string_position *,
+                                         int, void *, int);
 
 
 #define INIT_COMPILE_STACK_SIZE 32
@@ -4652,7 +4881,6 @@ static char idempotent_se[] =
 
 
 
-
 #ifdef __STDC__
 static int
 has_any_se (struct rx * rx,
@@ -4876,7 +5104,6 @@ speed_up_alt (rx, rexp, unposix)
    
    The `fastmap' and `newline_anchor' fields are neither
    examined nor set.  */
-
 
 
 #ifdef __STDC__
@@ -6286,12 +6513,65 @@ struct re_search_2_closure
   int size2;
 };
 
+RE_S2_QUAL int
+              RE_SEARCH_2_FN            (struct re_pattern_buffer *,
+                                         __const__ char *,
+                                         int, __const__ char *, int, int,
+                                         int, struct re_registers *, int);
+int           re_rx_search              (struct re_pattern_buffer *, int,
+                                         int, int, int, rx_get_burst_fn,
+                                         rx_back_check_fn, rx_fetch_char_fn,
+                                         void *, struct re_registers *,
+                                         struct rx_search_state *,
+                                         struct rx_search_state *);
+#if !defined(REGEX_MALLOC) && !defined(__GNUC__)
+int           re_search_2               (struct re_pattern_buffer *,
+                                         __const__ char *, int,
+                                         __const__ char *, int,
+                                         int, int, struct re_registers *,
+                                         int);
+#endif
+int           re_search                 (struct re_pattern_buffer *,
+                                         __const__ char *, int, int, int,
+                                         struct re_registers *);
+int           re_match_2                (struct re_pattern_buffer *,
+                                         __const__ char *, int,
+                                         __const__ char *, int,
+                                         int, struct re_registers *, int);
+int           re_match                  (struct re_pattern_buffer *,
+                                         __const__ char *, int, int,
+                                         struct re_registers *);
+reg_syntax_t  re_set_syntax             (reg_syntax_t);
+void          re_set_registers          (struct re_pattern_buffer *,
+                                         struct re_registers *, unsigned,
+                                         regoff_t *, regoff_t *);
+static int    cplx_se_sublist_len       (struct rx_se_list *);
+static int    posix_se_list_order       (struct rx *, struct rx_se_list *,
+                                         struct rx_se_list *);
+__const__ char
+             *re_compile_pattern        (__const__ char *, int,
+                                         struct re_pattern_buffer *);
+int           re_compile_fastmap        (struct re_pattern_buffer *);
+char         *re_comp                   (__const__ char *);
+int           re_exec                   (__const__ char *);
+int           regcomp                   (regex_t *, __const__ char *, int);
+int           regexec                   (__const__ regex_t *,
+                                         __const__ char *, size_t,
+                                         regmatch_t pmatch[], int);
+size_t        regerror                  (int, __const__ regex_t *,
+                                         char *, size_t);
 
+#ifdef __STDC__
+static __inline__ enum rx_get_burst_return
+re_search_2_get_burst ( struct rx_string_position * pos,
+     void * vclosure, int stop )
+#else
 static __inline__ enum rx_get_burst_return
 re_search_2_get_burst (pos, vclosure, stop)
      struct rx_string_position * pos;
      void * vclosure;
      int stop;
+#endif
 {
   struct re_search_2_closure * closure;
   closure = (struct re_search_2_closure *)vclosure;
@@ -6366,6 +6646,12 @@ re_search_2_get_burst (pos, vclosure, stop)
 }
 
 
+#ifdef __STDC__
+static __inline__ enum rx_back_check_return
+re_search_2_back_check ( struct rx_string_position * pos,
+     int lparen, int rparen, unsigned char * translate,
+     void * vclosure, int stop )
+#else
 static __inline__ enum rx_back_check_return
 re_search_2_back_check (pos, lparen, rparen, translate, vclosure, stop)
      struct rx_string_position * pos;
@@ -6374,6 +6660,7 @@ re_search_2_back_check (pos, lparen, rparen, translate, vclosure, stop)
      unsigned char * translate;
      void * vclosure;
      int stop;
+#endif
 {
   struct rx_string_position there;
   struct rx_string_position past;
@@ -6410,12 +6697,18 @@ re_search_2_back_check (pos, lparen, rparen, translate, vclosure, stop)
   return rx_back_check_pass;
 }
 
+#ifdef __STDC__
+static __inline__ int
+re_search_2_fetch_char ( struct rx_string_position * pos, int offset,
+     void * app_closure, int stop )
+#else
 static __inline__ int
 re_search_2_fetch_char (pos, offset, app_closure, stop)
      struct rx_string_position * pos;
      int offset;
      void * app_closure;
      int stop;
+#endif
 {
   struct re_search_2_closure * closure;
   closure = (struct re_search_2_closure *)app_closure;
@@ -6442,7 +6735,6 @@ re_search_2_fetch_char (pos, offset, app_closure, stop)
     return pos->pos[offset];	/* FIXME */
 #endif
 }
-     
 
 #ifdef __STDC__
 RE_S2_QUAL int
@@ -6497,6 +6789,15 @@ RE_SEARCH_2_FN (rxb,
 
 /* Export rx_search to callers outside this file.  */
 
+#ifdef __STDC__
+int
+re_rx_search ( struct re_pattern_buffer * rxb, int startpos, int range,
+     int stop, int total_size, rx_get_burst_fn get_burst,
+     rx_back_check_fn back_check, rx_fetch_char_fn fetch_char,
+     void * app_closure, struct re_registers * regs,
+     struct rx_search_state * resume_state,
+     struct rx_search_state * save_state )
+#else
 int
 re_rx_search (rxb, startpos, range, stop, total_size,
 	      get_burst, back_check, fetch_char,
@@ -6513,6 +6814,7 @@ re_rx_search (rxb, startpos, range, stop, total_size,
      struct re_registers * regs;
      struct rx_search_state * resume_state;
      struct rx_search_state * save_state;
+#endif
 {
   return rx_search (rxb, startpos, range, stop, total_size,
 		    get_burst, back_check, fetch_char, app_closure,
@@ -6861,7 +7163,6 @@ re_compile_pattern (pattern, length, rxb)
   alloca (0);
   return rx_error_msg[(int) ret];
 }
-
 
 
 #ifdef __STDC__

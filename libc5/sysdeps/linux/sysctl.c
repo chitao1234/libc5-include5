@@ -21,5 +21,10 @@ sysctl(int *name, int nlen, void *oldval, size_t *oldlenp,
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int sysctl(int *, int, void *, size_t *, void *, size_t)
+   __attribute__ ((weak));
+#else
 #pragma weak sysctl
+#endif
 #endif

@@ -5,7 +5,7 @@
 #define setpgid	__setpgid
 #else
 static inline
-_syscall2(int,setpgid,pid_t,pid,pid_t,pgid)
+_syscall2(int,setpgid,pid_t,pid,pid_t,pgid);
 #endif
 
 int

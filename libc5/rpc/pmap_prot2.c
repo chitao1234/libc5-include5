@@ -73,18 +73,23 @@ static char sccsid[] = "@(#)pmap_prot2.c 1.3 87/08/11 Copyr 1984 Sun Micro";
  * xdr union, pamplist_t.  
  *
  * This could be implemented via the xdr_union primitive, though this
- * would cause a one recursive call per element in the list.  Rather than do
- * that we can ``unwind'' the recursion
- * into a while loop and do the union arms in-place.
+ * would cause a one recursive call per element in the list.  Rather
+ * than do that we can ``unwind'' the recursion into a while loop and
+ * do the union arms in-place.
  *
- * The head of the list is what the C programmer wishes to past around
+ * The head of the list is what the C programmer wishes to pass around
  * the net, yet is the data that the pointer points to which is interesting;
  * this sounds like a job for xdr_reference!
  */
+#ifdef __STDC__
+bool_t
+xdr_pmaplist( register XDR *xdrs, register struct pmaplist **rp )
+#else
 bool_t
 xdr_pmaplist(xdrs, rp)
 	register XDR *xdrs;
 	register struct pmaplist **rp;
+#endif
 {
 	/*
 	 * more_elements is pre-computed in case the direction is
@@ -109,7 +114,7 @@ xdr_pmaplist(xdrs, rp)
 		if (freeing)
 			next = &((*rp)->pml_next); 
 		if (! xdr_reference(xdrs, (caddr_t *)rp,
-		    (u_int)sizeof(struct pmaplist), xdr_pmap))
+		    (u_int)sizeof(struct pmaplist), (xdrproc_t)xdr_pmap))
 			return (FALSE);
 		rp = (freeing) ? next : &((*rp)->pml_next);
 	}

@@ -192,7 +192,6 @@ char *yperr_string(int code)
     }
 }
 
-
 static int yp_setup(void)
 {
     if (ypsetup_flag)
@@ -242,7 +241,8 @@ static void *do_ypcall(const char *domain,
 }
 
 
-int yp_get_default_domain(char **outdomain)
+int
+yp_get_default_domain(char **outdomain)
 {
     int code;
     char buf[1025];
@@ -280,7 +280,8 @@ int yp_get_default_domain(char **outdomain)
 }
 
 
-void yp_prnick2real(FILE *fp)
+void
+yp_prnick2real(FILE *fp)
 {
     int i;
 
@@ -293,7 +294,8 @@ void yp_prnick2real(FILE *fp)
 }
 
 
-char *yp_nick2real(char *mname)
+char
+*yp_nick2real(char *mname)
 {
     int i;
 
@@ -660,7 +662,7 @@ int yp_maplist(char *indomain,
 
     ypres = (ypresp_maplist *) do_ypcall(indomain,
 					(void * (*)(void *req, CLIENT *clh))
-					&ypproc_master_2, indomain,
+					&ypproc_maplist_2, indomain,
 					&code);
     if (ypres == NULL)
 	return code;

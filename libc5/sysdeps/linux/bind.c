@@ -21,5 +21,9 @@ bind(int sockfd, const struct sockaddr *myaddr, int addrlen)
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int bind ( int, const struct sockaddr *, int ) __attribute__ (( weak ));
+#else
 #pragma weak bind
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

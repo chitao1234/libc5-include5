@@ -19,43 +19,51 @@ the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.  */
 
    ANSI C is assumed if __STDC__ is #defined.
 
-   Macro	ANSI C definition	Traditional C definition
-   -----	---- - ----------	----------- - ----------
-   PTR		`void *'		`char *'
-   LONG_DOUBLE	`long double'		`double'
-   CONST	`const'			`'
-   VOLATILE	`volatile'		`'
-   SIGNED	`signed'		`'
-   PTRCONST	`void *const'		`char *'
+   Macro       ANSI C definition  Traditional C definition
+   ---------   ---- - ----------  ----------- - ----------
+   PTR          `void *'           `char *'
+   LONG_DOUBLE  `long double'      `double'
+   CONST        `const'            `'
+   VOLATILE     `volatile'         `'
+   SIGNED       `signed'           `'
+   PTRCONST     `void *const'      `char *'
 
    DEFUN(name, arglist, args)
-
-	Defines function NAME.
-
-	ARGLIST lists the arguments, separated by commas and enclosed in
-	parentheses.  ARGLIST becomes the argument list in traditional C.
-
-	ARGS list the arguments with their types.  It becomes a prototype in
-	ANSI C, and the type declarations in traditional C.  Arguments should
-	be separated with `AND'.  For functions with a variable number of
-	arguments, the last thing listed should be `DOTS'.
+ 	'name'       defines the function.
+	'arglist'    lists the arguments, separated by commas and enclosed in
+	             parentheses.  'arglist' becomes the argument list in
+                traditional C.
+	'args'       list of arguments with their types.  It becomes a prototype in
+	             ANSI C, and the type declarations in traditional C.  Arguments
+                should be separated with `AND'.  For functions with a variable
+                number of arguments, the last thing listed should be `DOTS'.
 
    DEFUN_VOID(name)
-
-	Defines a function NAME, which takes no arguments.
+	'name'       defines a function which takes no arguments.
 
    EXFUN(name, prototype)
+   'name'       declares an external function.
+   'prototype'  in ANSI C it is `NAMEPROTOTYPE' (so 'prototype' should be
+                enclosed in parentheses).  In traditional C it is `NAME()'.
+	             For a function that takes no arguments, 'prototype' should
+                be `(NOARGS)'.
 
-	Is used in an external function declaration.
-	In ANSI C it is `NAMEPROTOTYPE' (so PROTOTYPE should be enclosed in
-	parentheses).  In traditional C it is `NAME()'.
-	For a function that takes no arguments, PROTOTYPE should be `(NOARGS)'.
+   Examples:
 
-    For example:
 	extern int EXFUN(printf, (CONST char *format DOTS));
-	int DEFUN(fprintf, (stream, format),
-		  FILE *stream AND CONST char *format DOTS) { ... }
-	void DEFUN_VOID(abort) { ... }
+
+	int
+   DEFUN(fprintf, (stream, format),
+		  FILE *stream AND CONST char *format DOTS)
+   {
+       ...
+   }
+
+	void
+   DEFUN_VOID(abort)
+   {
+       ...
+   }
 */
 
 #ifndef	_ANSIDECL_H
@@ -70,37 +78,37 @@ the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.  */
 
 #ifdef	__STDC__
 
-#define	PTR		void *
-#define	PTRCONST	void *CONST
-#define	LONG_DOUBLE	long double
+#define	PTR            void *
+#define	PTRCONST       void *CONST
+#define	LONG_DOUBLE    long double
 
-#define	AND		,
-#define	NOARGS		void
-#define	CONST		const
-#define	VOLATILE	volatile
-#define	SIGNED		signed
-#define	DOTS		, ...
+#define	AND            ,
+#define	NOARGS         void
+#define	CONST          const
+#define	VOLATILE       volatile
+#define	SIGNED         signed
+#define	DOTS           , ...
 
-#define	EXFUN(name, proto)		name proto
-#define	DEFUN(name, arglist, args)	name(args)
-#define	DEFUN_VOID(name)		name(NOARGS)
+#define	EXFUN(name, proto)            name proto
+#define	DEFUN(name, arglist, args)    name(args)
+#define	DEFUN_VOID(name)              name(NOARGS)
 
 #else	/* Not ANSI C.  */
 
-#define	PTR		char *
+#define	PTR            char *
 #define	PTRCONST	PTR
-#define	LONG_DOUBLE	double
+#define	LONG_DOUBLE    double
 
-#define	AND		;
+#define	AND            ;
 #define	NOARGS
 #define	CONST
 #define	VOLATILE
 #define	SIGNED
 #define	DOTS
 
-#define	EXFUN(name, proto)		name()
-#define	DEFUN(name, arglist, args)	name arglist args;
-#define	DEFUN_VOID(name)		name()
+#define	EXFUN(name, proto)            name()
+#define	DEFUN(name, arglist, args)    name arglist args;
+#define	DEFUN_VOID(name)              name()
 
 #endif	/* ANSI C.  */
 

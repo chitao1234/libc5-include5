@@ -37,7 +37,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: wait.c,v 1.2 1995/08/06 06:19:06 hjl Exp $";
+static const char rcsid[] = "$Id: wait.c,v 1.3 1996/10/04 22:53:38 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -58,7 +58,18 @@ static const char rcsid[] = "$Id: wait.c,v 1.2 1995/08/06 06:19:06 hjl Exp $";
 */
 
 struct pthread_queue wait_queue = { NULL, NULL, NULL };
-extern void sig_handler_real();
+
+extern void sig_handler_real        (int);
+extern void pthread_sched_resume    (void);
+extern void pthread_resched_resume  (enum pthread_state);
+
+/*
+ * Prototypes
+ */
+int    wait_wakeup   (void);
+pid_t  waitpid       (pid_t, int *, int);
+pid_t  wait3         (__WAIT_STATUS, int, struct rusage *);
+pid_t  wait          (__WAIT_STATUS);
 
 /* ==========================================================================
  * wait_wakeup()
@@ -67,12 +78,12 @@ extern void sig_handler_real();
  * the current kthread semaphore. Since only threads owned by the 
  * current kthread can be queue here, no additional locks are necessary.
  */
-int wait_wakeup()
+int wait_wakeup( void )
 {
 	struct pthread *pthread;
 	int ret = 0;
 
-	if (pthread = pthread_queue_deq(& wait_queue)) {
+	if ((pthread = pthread_queue_deq(& wait_queue))) {
 		/* Wakeup all threads, and enqueue them on the run queue */
 		do {
 			pthread->state = PS_RUNNING;
@@ -80,7 +91,7 @@ int wait_wakeup()
 				ret = pthread->pthread_priority;
 			}
 			pthread_prio_queue_enq(pthread_current_prio_queue, pthread);
-		} while (pthread = pthread_queue_deq(&wait_queue));
+		} while ((pthread = pthread_queue_deq(&wait_queue)));
 		return(ret);
 	}
 	return(NOTOK);
@@ -123,8 +134,18 @@ pid_t wait3(__WAIT_STATUS status, int options, struct rusage * rusage)
 	semaphore * lock;
 	pid_t ret;
 
+/*
+ * The prototype is:      vch
+ * int machdep_sys_wait3 __P((int *, int, int *));
+ * "/usr/include/sys/wait.h    " line 72 : #define __WAIT_STATUS int *
+ * "/usr/include/linux/wait.h  " line 4  : #define WNOHANG 0x00000001
+ * "/usr/include/pthread/mit/state.def" line 52 :
+ * 	__pthread_defstate (PS_WAIT_WAIT, "wait")
+ */
+
 	pthread_sched_prevent();
-	while ((ret = machdep_sys_wait3(status, options | WNOHANG, rusage)) == OK) {
+	while ((ret = machdep_sys_wait3(status, options | WNOHANG,
+          (int *)rusage)) == OK) {
 
 		/* Enqueue thread on wait queue */
 		pthread_queue_enq(&wait_queue, pthread_run);

@@ -28,13 +28,16 @@ static FILE *netf = NULL;
 static char line[BUFSIZ+1];
 static struct netent net;
 static char *net_aliases[MAXALIASES];
-static char *any(char *, char *);
 
 int _net_stayopen;
 
+struct netent *getnetent( void );
+static char *any( register char *, char * );
+void endnetent( void );
+void setnetent( int f );
+
 void
-setnetent(f)
-	int f;
+setnetent( int f )
 {
 	if (netf == NULL)
 		netf = fopen(NETDB, "r" );
@@ -44,7 +47,7 @@ setnetent(f)
 }
 
 void
-endnetent()
+endnetent( void )
 {
 	if (netf) {
 		fclose(netf);
@@ -54,7 +57,7 @@ endnetent()
 }
 
 struct netent *
-getnetent()
+getnetent( void )
 {
 	char *p;
 	register char *cp, **q;
@@ -102,13 +105,11 @@ again:
 }
 
 static char *
-any(cp, match)
-	register char *cp;
-	char *match;
+any( register char *cp, char *match )
 {
 	register char *mp, c;
 
-	while (c = *cp) {
+	while ((c = *cp)) {
 		for (mp = match; *mp; mp++)
 			if (*mp == c)
 				return (cp);

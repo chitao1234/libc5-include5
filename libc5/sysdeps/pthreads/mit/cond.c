@@ -44,6 +44,28 @@ static const char rcsid[] = "cond.c,v 1.4 1995/12/22 05:50:29 hjl Exp";
 #include <stdlib.h>
 #include <errno.h>
 
+extern void pthread_sched_resume    (void);
+extern void pthread_resched_resume  (enum pthread_state);
+extern pthread_sched_other_resume   (struct pthread * );
+
+/*
+ * These don't seem to be implemented. vch
+ */
+extern int sleep_cancel             (struct pthread * );
+
+/*
+ * Prototypes
+ */
+static inline int   pthread_cond_is_debug    (pthread_cond_t *); 
+int                 pthread_cond_destroy     (pthread_cond_t *);
+int                 pthread_cond_wait        (pthread_cond_t *,
+                                              pthread_mutex_t *);
+int                 pthread_cond_timedwait   (pthread_cond_t *,
+                                             pthread_mutex_t *,
+                                       const struct timespec *);
+int                 pthread_cond_signal      (pthread_cond_t *);
+int                 pthread_cond_broadcast   (pthread_cond_t *);
+
 /* ==========================================================================
  * pthread_cond_is_debug()
  *
@@ -65,6 +87,7 @@ static inline int pthread_cond_is_debug(pthread_cond_t * cond)
 	}
 	return(NOTOK);
 }
+
 /* ==========================================================================
  * pthread_cond_init()
  *

@@ -34,6 +34,7 @@ extern __ptr_t __sbrk __P ((int increment));
 
 extern int __init_brk __P ((void));
 
+
 #ifndef NULL
 #define NULL 0
 #endif
@@ -41,9 +42,9 @@ extern int __init_brk __P ((void));
 /* Allocate INCREMENT more bytes of data space,
    and return the start of data space, or NULL on errors.
    If INCREMENT is negative, shrink data space.  */
+
 __ptr_t
-__default_morecore (increment)
-     ptrdiff_t increment;
+__default_morecore (ptrdiff_t increment)
 {
   __ptr_t result = __sbrk ((int) increment);
   if (result == (__ptr_t) -1)
@@ -53,13 +54,13 @@ __default_morecore (increment)
 
 /* This function almost like __default_morecore (). But it is
  * only called once via __morecore. */
+
 __ptr_t
-__default_morecore_init (increment)
-     ptrdiff_t increment;
+__default_morecore_init (ptrdiff_t increment)
 {
   __ptr_t result;
 
-  if (__init_brk () != 0)
+  if ( __init_brk() != 0)
     return NULL;
 
   if (__morecore == __default_morecore_init)

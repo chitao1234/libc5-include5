@@ -25,22 +25,31 @@
 
 #include "ufc-crypt.h"
 
-extern ufc_long *ufc_dofinalperm();
+extern ufc_long *ufc_dofinalperm(ufc_long, ufc_long, ufc_long, ufc_long);
 
-#ifdef _UFC_32_
+ufc_long *ufc_doit         (ufc_long, ufc_long, ufc_long,
+                            ufc_long, ufc_long);
 
 /*
  * 32 bit version
  */
+
+#ifdef _UFC_32_
 
 extern long32 ufc_keytab[16][2];
 extern long32 ufc_sb0[], ufc_sb1[], ufc_sb2[], ufc_sb3[];
 
 #define SBA(sb, v) (*(long32*)((char*)(sb)+(v)))
 
+#ifdef __STDC__
+ufc_long *ufc_doit(ufc_long l1, ufc_long l2, ufc_long r1,
+                   ufc_long r2,ufc_long itr)
+#else
 ufc_long *ufc_doit(l1, l2, r1, r2, itr)
-  ufc_long l1, l2, r1, r2, itr;
-  { int i;
+ufc_long l1, l2, r1, r2, itr;
+#endif
+{
+    int i;
     long32 s, *k;
 
     while(itr--) {
@@ -63,12 +72,11 @@ ufc_long *ufc_doit(l1, l2, r1, r2, itr)
       s=l1; l1=r1; r1=s; s=l2; l2=r2; r2=s;
     }
     return ufc_dofinalperm(l1, l2, r1, r2);
-  }
+}
 
 #endif
 
 #ifdef _UFC_64_
-
 /*
  * 64 bit version
  */
@@ -82,9 +90,15 @@ extern long64 ufc_sb0[], ufc_sb1[], ufc_sb2[], ufc_sb3[];
 #define SBA(sb, v) (*(long64*)((char*)(sb)+(v)))
 #endif
 
+#ifdef __STDC__
+ufc_long *
+ufc_doit(ufc_long l1, ufc_long l2, ufc_long r1, ufc_long r2, ufc_long itr)
+#else
 ufc_long *ufc_doit(l1, l2, r1, r2, itr)
   ufc_long l1, l2, r1, r2, itr;
-  { int i;
+#endif
+ {
+    int i;
     long64 l, r, s, *k;
 
     l = (((long64)l1) << 32) | ((long64)l2);
@@ -111,6 +125,6 @@ ufc_long *ufc_doit(l1, l2, r1, r2, itr)
     l1 = l >> 32; l2 = l & 0xffffffff;
     r1 = r >> 32; r2 = r & 0xffffffff;
     return ufc_dofinalperm(l1, l2, r1, r2);
-  }
+}
 
 #endif

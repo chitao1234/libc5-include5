@@ -28,6 +28,9 @@ Cambridge, MA 02139, USA.  */
    number of bits (64 for long double) and an integral power of two
    (MPN frexp). */
 
+mp_size_t __mpn_extract_long_double (mp_ptr, mp_size_t, int *,
+                                     int *, long double);
+
 mp_size_t
 __mpn_extract_long_double (mp_ptr res_ptr, mp_size_t size,
 		           int *expt, int *is_neg,

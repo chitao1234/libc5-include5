@@ -47,10 +47,15 @@ static char sccsid[] = "@(#)authunix_prot.c 1.15 87/08/11 Copyr 1984 Sun Micro";
 /*
  * XDR for unix authentication parameters.
  */
+#ifdef __STDC__
+bool_t
+xdr_authunix_parms( register XDR *xdrs, register struct authunix_parms *p )
+#else
 bool_t
 xdr_authunix_parms(xdrs, p)
 	register XDR *xdrs;
 	register struct authunix_parms *p;
+#endif
 {
 
 	if (xdr_u_long(xdrs, &(p->aup_time))
@@ -63,9 +68,9 @@ xdr_authunix_parms(xdrs, p)
 		: xdr_int(xdrs, (int *) &(p->aup_gid)))
 	    && (sizeof (gid_t) == sizeof (short)
 		? xdr_array(xdrs, (caddr_t *)&(p->aup_gids),
-		    &(p->aup_len), NGRPS, sizeof (short), xdr_short)
+		    &(p->aup_len), NGRPS, sizeof (short), (xdrproc_t)xdr_short)
 		: xdr_array(xdrs, (caddr_t *)&(p->aup_gids),
-		    &(p->aup_len), NGRPS, sizeof (int), xdr_int))) {
+		    &(p->aup_len), NGRPS, sizeof (int), (xdrproc_t)xdr_int))) {
 		return (TRUE);
 	}
 	return (FALSE);

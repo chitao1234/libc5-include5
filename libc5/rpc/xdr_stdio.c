@@ -46,14 +46,27 @@ static char sccsid[] = "@(#)xdr_stdio.c 1.16 87/08/11 Copyr 1984 Sun Micro";
 #include <rpc/xdr.h>
 #include <netinet/in.h>
 
-static bool_t	xdrstdio_getlong();
-static bool_t	xdrstdio_putlong();
-static bool_t	xdrstdio_getbytes();
-static bool_t	xdrstdio_putbytes();
-static u_int	xdrstdio_getpos();
-static bool_t	xdrstdio_setpos();
-static long *	xdrstdio_inline();
-static void	xdrstdio_destroy();
+#ifdef __STDC__
+void xdrstdio_create( register XDR *, FILE *, enum xdr_op );
+static void xdrstdio_destroy( register XDR * );
+static bool_t xdrstdio_getlong( XDR *, register long * );
+static bool_t xdrstdio_putlong( XDR *, long * );
+static bool_t xdrstdio_getbytes( XDR *, caddr_t, int );
+static bool_t xdrstdio_putbytes( XDR *, caddr_t, int );
+static u_int xdrstdio_getpos( XDR * );
+static bool_t xdrstdio_setpos( XDR *, u_int );
+static long *xdrstdio_inline( XDR *, int );
+#else
+void xdrstdio_create();
+static void xdrstdio_destroy();
+static bool_t xdrstdio_getlong();
+static bool_t xdrstdio_putlong();
+static bool_t xdrstdio_getbytes();
+static bool_t xdrstdio_putbytes();
+static u_int xdrstdio_getpos();
+static bool_t xdrstdio_setpos();
+static long *xdrstdio_inline();
+#endif	/* __STDC__ */
 
 /*
  * Ops vector for stdio type XDR
@@ -74,11 +87,17 @@ static struct xdr_ops	xdrstdio_ops = {
  * Sets the xdr stream handle xdrs for use on the stream file.
  * Operation flag is set to op.
  */
+
+#ifdef __STDC__
+void
+xdrstdio_create( register XDR *xdrs, FILE *file, enum xdr_op op )
+#else
 void
 xdrstdio_create(xdrs, file, op)
 	register XDR *xdrs;
 	FILE *file;
 	enum xdr_op op;
+#endif
 {
 
 	xdrs->x_op = op;
@@ -92,18 +111,28 @@ xdrstdio_create(xdrs, file, op)
  * Destroy a stdio xdr stream.
  * Cleans up the xdr stream handle xdrs previously set up by xdrstdio_create.
  */
+#ifdef __STDC__
+static void
+xdrstdio_destroy( register XDR *xdrs )
+#else
 static void
 xdrstdio_destroy(xdrs)
 	register XDR *xdrs;
+#endif
 {
 	(void)fflush((FILE *)xdrs->x_private);
 	/* xx should we close the file ?? */
 };
 
+#ifdef __STDC__
+static bool_t
+xdrstdio_getlong( XDR *xdrs, register long *lp )
+#else
 static bool_t
 xdrstdio_getlong(xdrs, lp)
 	XDR *xdrs;
 	register long *lp;
+#endif
 {
 
 	if (fread((caddr_t)lp, sizeof(long), 1, (FILE *)xdrs->x_private) != 1)
@@ -114,10 +143,15 @@ xdrstdio_getlong(xdrs, lp)
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static bool_t
+xdrstdio_putlong( XDR *xdrs, long *lp )
+#else
 static bool_t
 xdrstdio_putlong(xdrs, lp)
 	XDR *xdrs;
 	long *lp;
+#endif
 {
 
 #ifndef mc68000
@@ -129,11 +163,16 @@ xdrstdio_putlong(xdrs, lp)
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static bool_t
+xdrstdio_getbytes( XDR *xdrs, caddr_t addr, int len )
+#else
 static bool_t
 xdrstdio_getbytes(xdrs, addr, len)
 	XDR *xdrs;
 	caddr_t addr;
-	u_int len;
+	int len;
+#endif
 {
 
 	if ((len != 0) && (fread(addr, (int)len, 1, (FILE *)xdrs->x_private) != 1))
@@ -141,11 +180,16 @@ xdrstdio_getbytes(xdrs, addr, len)
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static bool_t
+xdrstdio_putbytes( XDR *xdrs, caddr_t addr, int len )
+#else
 static bool_t
 xdrstdio_putbytes(xdrs, addr, len)
 	XDR *xdrs;
 	caddr_t addr;
-	u_int len;
+	int len;
+#endif
 {
 
 	if ((len != 0) && (fwrite(addr, (int)len, 1, (FILE *)xdrs->x_private) != 1))
@@ -153,28 +197,43 @@ xdrstdio_putbytes(xdrs, addr, len)
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static u_int
+xdrstdio_getpos( XDR *xdrs )
+#else
 static u_int
 xdrstdio_getpos(xdrs)
 	XDR *xdrs;
+#endif
 {
 
 	return ((u_int) ftell((FILE *)xdrs->x_private));
 }
 
+#ifdef __STDC__
+static bool_t
+xdrstdio_setpos( XDR *xdrs, u_int pos )
+#else
 static bool_t
 xdrstdio_setpos(xdrs, pos) 
 	XDR *xdrs;
 	u_int pos;
+#endif
 { 
 
 	return ((fseek((FILE *)xdrs->x_private, (long)pos, 0) < 0) ?
 		FALSE : TRUE);
 }
 
+#ifdef __STDC__
+static long *
+xdrstdio_inline( XDR *xdrs, int len )
+#else
 static long *
 xdrstdio_inline(xdrs, len)
 	XDR *xdrs;
 	u_int len;
+#endif
 {
 
 	/*

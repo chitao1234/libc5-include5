@@ -36,10 +36,17 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: prio_queue.c,v 1.3 1996/01/19 22:04:44 hjl Exp $";
+static const char rcsid[] = "$Id: prio_queue.c,v 1.4 1996/10/04 22:53:36 hjl Exp $";
 #endif
 
 #include <pthread.h>
+
+void              pthread_prio_queue_init    (struct pthread_prio_queue *);
+void              pthread_prio_queue_enq     (struct pthread_prio_queue *,
+                                              struct pthread *pthread);
+struct pthread *  pthread_prio_queue_deq     (struct pthread_prio_queue *);
+int               pthread_prio_queue_remove  (struct pthread_prio_queue *, 
+                                              struct pthread *thread);
 
 /* A thread when it becomes eligeble to run is placed on the run queue.
   This requires locking the kernel lock
@@ -105,7 +112,7 @@ struct pthread * pthread_prio_queue_deq (struct pthread_prio_queue * queue)
   struct pthread * pthread;
   int priority;
 
-  if (pthread = queue->next) {
+  if ((pthread = queue->next)) {
     priority = queue->next->pthread_priority;
     if (queue->level[priority].first == queue->level[priority].last) {
       queue->level[priority].first = NULL;

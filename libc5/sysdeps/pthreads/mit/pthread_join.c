@@ -42,6 +42,9 @@ static const char rcsid[] = "pthread_join.c,v 1.1 1995/06/11 00:21:39 hjl Exp";
 #include <pthread.h>
 #include <errno.h>
 
+extern void pthread_sched_resume (void);
+extern void pthread_resched_resume (enum pthread_state);
+
 /* ==========================================================================
  * pthread_join()
  */

@@ -25,6 +25,8 @@ Cambridge, MA 02139, USA.  */
    float) and an integral power of two to a `float' in IEEE754 single-
    precision format.  */ 
 
+float __mpn_construct_float (mp_srcptr, int, int);
+
 float
 __mpn_construct_float (mp_srcptr frac_ptr, int expt, int sign)
 {

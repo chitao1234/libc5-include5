@@ -54,13 +54,31 @@ static char sccsid[] = "@(#)svc_udp.c 1.24 87/08/11 Copyr 1984 Sun Micro";
 #define rpc_buffer(xprt) ((xprt)->xp_p1)
 #define MAX(a, b)     ((a > b) ? a : b)
 
-static bool_t		svcudp_recv();
-static bool_t		svcudp_reply();
-static enum xprt_stat	svcudp_stat();
-static bool_t		svcudp_getargs();
-static bool_t		svcudp_freeargs();
-static void		svcudp_destroy();
-
+#ifdef __STDC__
+SVCXPRT *svcudp_bufcreate( register int, u_int, u_int );
+SVCXPRT *svcudp_create( int );
+static enum xprt_stat svcudp_stat( SVCXPRT * );
+static bool_t svcudp_recv( register SVCXPRT *, struct rpc_msg * );
+static bool_t svcudp_reply( register SVCXPRT *, struct rpc_msg * );
+static bool_t svcudp_getargs( SVCXPRT *, xdrproc_t, caddr_t );
+static bool_t svcudp_freeargs( SVCXPRT *, xdrproc_t, caddr_t );
+int svcudp_enablecache( SVCXPRT *, u_long );
+static void cache_set( SVCXPRT *, u_long );
+static int cache_get( SVCXPRT *, struct rpc_msg *, char **, u_long * );
+static bool_t svcudp_destroy( SVCXPRT * );
+#else
+SVCXPRT *svcudp_bufcreate();
+SVCXPRT *svcudp_create();
+static enum xprt_stat svcudp_stat();
+static bool_t svcudp_recv();
+static bool_t svcudp_reply();
+static bool_t svcudp_getargs();
+static bool_t svcudp_freeargs();
+int svcudp_enablecache();
+static void cache_set();
+static int cache_get();
+#endif	/* __STDC__ */
+  
 static struct xp_ops svcudp_op = {
 	svcudp_recv,
 	svcudp_stat,
@@ -102,10 +120,16 @@ static int cache_get (SVCXPRT *, struct rpc_msg *, char **, u_long *);
  * see (svc.h, xprt_register).
  * The routines returns NULL if a problem occurred.
  */
+
+#ifdef __STDC__
+SVCXPRT *
+svcudp_bufcreate( register int sock, u_int sendsz, u_int recvsz )
+#else
 SVCXPRT *
 svcudp_bufcreate(sock, sendsz, recvsz)
 	register int sock;
 	u_int sendsz, recvsz;
+#endif
 {
 	bool_t madesock = FALSE;
 	register SVCXPRT *xprt;
@@ -193,26 +217,41 @@ svcudp_bufcreate(sock, sendsz, recvsz)
 	return (xprt);
 }
 
+#ifdef __STDC__
+SVCXPRT *
+svcudp_create( int sock )
+#else
 SVCXPRT *
 svcudp_create(sock)
 	int sock;
+#endif
 {
 
 	return(svcudp_bufcreate(sock, UDPMSGSIZE, UDPMSGSIZE));
 }
 
+#ifdef __STDC__
+static enum xprt_stat
+svcudp_stat( SVCXPRT *xprt )
+#else
 static enum xprt_stat
 svcudp_stat(xprt)
 	SVCXPRT *xprt;
+#endif
 {
 
 	return (XPRT_IDLE); 
 }
 
+#ifdef __STDC__
+static bool_t
+svcudp_recv( register SVCXPRT *xprt, struct rpc_msg *msg )
+#else
 static bool_t
 svcudp_recv(xprt, msg)
 	register SVCXPRT *xprt;
 	struct rpc_msg *msg;
+#endif
 {
 	register struct svcudp_data *su = su_data(xprt);
 	register XDR *xdrs = &(su->su_xdrs);
@@ -243,10 +282,15 @@ svcudp_recv(xprt, msg)
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static bool_t
+svcudp_reply( register SVCXPRT *xprt, struct rpc_msg *msg )
+#else
 static bool_t
 svcudp_reply(xprt, msg)
 	register SVCXPRT *xprt; 
 	struct rpc_msg *msg; 
+#endif
 {
 	register struct svcudp_data *su = su_data(xprt);
 	register XDR *xdrs = &(su->su_xdrs);
@@ -270,11 +314,16 @@ svcudp_reply(xprt, msg)
 	return (stat);
 }
 
+#ifdef __STDC__
+static bool_t
+svcudp_getargs( SVCXPRT *xprt, xdrproc_t xdr_args, caddr_t args_ptr )
+#else
 static bool_t
 svcudp_getargs(xprt, xdr_args, args_ptr)
 	SVCXPRT *xprt;
 	xdrproc_t xdr_args;
 	caddr_t args_ptr;
+#endif
 {
 
 	return ((*xdr_args)(&(su_data(xprt)->su_xdrs), args_ptr));
@@ -292,9 +341,14 @@ svcudp_freeargs(xprt, xdr_args, args_ptr)
 	return ((*xdr_args)(xdrs, args_ptr));
 }
 
-static void
+#ifdef __STDC__
+static bool_t
+svcudp_destroy( SVCXPRT *xprt )
+#else
+static bool_t
 svcudp_destroy(xprt)
-	register SVCXPRT *xprt;
+	SVCXPRT *xprt;
+#endif
 {
 	register struct svcudp_data *su = su_data(xprt);
 
@@ -304,6 +358,7 @@ svcudp_destroy(xprt)
 	mem_free(rpc_buffer(xprt), su->su_iosz);
 	mem_free((caddr_t)su, sizeof(struct svcudp_data));
 	mem_free((caddr_t)xprt, sizeof(SVCXPRT));
+	return(0);
 }
 
 
@@ -378,9 +433,15 @@ struct udp_cache {
  * Enable use of the cache. 
  * Note: there is no disable.
  */
-int svcudp_enablecache(transp, size)
+#ifdef __STDC__
+int
+svcudp_enablecache( SVCXPRT *transp, u_long size )
+#else
+int
+svcudp_enablecache(transp, size)
 	SVCXPRT *transp;
 	u_long size;
+#endif
 {
 	struct svcudp_data *su = su_data(transp);
 	struct udp_cache *uc;
@@ -443,10 +504,15 @@ int svcudp_enablecache(transp, size)
 /*
  * Set an entry in the cache
  */
+#ifdef __STDC__
+static void
+cache_set( SVCXPRT *xprt, u_long replylen )
+#else
 static void
 cache_set(xprt, replylen)
 	SVCXPRT *xprt;
 	u_long replylen;	
+#endif
 {
 	register cache_ptr victim;	
 	register cache_ptr *vicp;
@@ -530,12 +596,18 @@ cache_set(xprt, replylen)
  * Try to get an entry from the cache
  * return 1 if found, 0 if not found
  */
+#ifdef __STDC__
+static int
+cache_get( SVCXPRT *xprt, struct rpc_msg *msg, char **replyp,
+   u_long *replylenp )
+#else
 static int
 cache_get(xprt, msg, replyp, replylenp)
 	SVCXPRT *xprt;
 	struct rpc_msg *msg;
 	char **replyp;
 	u_long *replylenp;
+#endif
 {
 	u_int loc;
 	register cache_ptr ent;

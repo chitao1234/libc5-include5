@@ -40,8 +40,16 @@
 #include <unistd.h>
 
 #ifndef lint
-static const char rcsid[] = "$Id: process.c,v 1.2 1995/08/06 06:19:04 hjl Exp $";
+static const char rcsid[] = "$Id: process.c,v 1.3 1996/10/04 22:53:36 hjl Exp $";
 #endif
+
+extern void    fd_kern_fork         (void);
+extern pid_t   machdep_sys_fork     (void);
+extern void    pthread_sched_resume (void);
+extern void    machdep_stop_timer   (struct timespec *);
+extern int     fd_kern_exec         (const int);
+extern int     machdep_sys_execve   (char *, char * const *, char * const *);
+
 
 /* ==========================================================================
  * fork()
@@ -56,7 +64,7 @@ pid_t fork()
 	pthread_sched_prevent();
 
 	fd_kern_fork();
-	if (ret = machdep_sys_fork()) { /* Parent or error */
+	if ((ret = machdep_sys_fork())) { /* Parent or error */
 		pthread_sched_resume();
 	} else { /* Child */
 		machdep_unset_thread_timer(NULL);

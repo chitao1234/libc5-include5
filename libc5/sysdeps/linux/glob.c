@@ -421,7 +421,7 @@ glob (pattern, flags, errfunc, pglob)
     /* Sort the vector.  */
     qsort ((__ptr_t) &pglob->gl_pathv[oldcount],
 	   pglob->gl_pathc - oldcount,
-	   sizeof (char *), collated_compare);
+	   sizeof (char *), (__compar_fn_t)collated_compare);
 
   return 0;
 }

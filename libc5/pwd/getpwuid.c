@@ -188,8 +188,10 @@ DEFUN(getpwuid, (uid), register uid_t uid)
       if (p && p->pw_uid == uid)
         break;
     }
+#ifdef YP		/* Added by vch */
   if (netgroups)
     free(netgroups);
+#endif
   (void) fclose(stream);
   return(p);
 }

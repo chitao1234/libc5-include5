@@ -62,6 +62,63 @@ static pthread_mutex_t fd_table_mutex = PTHREAD_MUTEX_INITIALIZER;
 static const int dtablecount = 4096/sizeof(struct fd_table_entry);
 int dtablesize;
 
+extern pthread_sched_other_resume (struct pthread * );
+extern void pthread_sched_resume (void);
+extern void fd_kern_init(int);
+extern void fd_kern_reset(int);
+extern void pthread_resched_resume (enum pthread_state);
+
+/*
+ * These don't seem to be implemented. vch
+ */
+extern machdep_sys_close(int);
+extern int machdep_sys_ioctl(int, unsigned long, caddr_t);
+extern int sleep_cancel (struct pthread * );
+
+/*
+ *  Prototypes.
+ */
+int                  fd_init_entry          (int);
+int                  fd_check_entry         (unsigned int); 
+void                 fd_init                (void);
+int                  fd_allocate            (void);
+void                 fd_basic_basic_unlock  (struct fd_table_entry *, int);
+void                 fd_basic_unlock        (int, int);
+void                 fd_unlock              (int, int);
+int                  fd_basic_lock          (unsigned int, int,
+                                             pthread_mutex_t *,
+                                             struct timespec *);
+int                  fd_lock                (unsigned int, int,
+                                             struct timespec *);
+struct fd_table_entry *fd_free              (int);
+ssize_t              read_timedwait         (int, void *, size_t,
+                                             struct timespec *);
+ssize_t              read                   (int, void *, size_t);
+int                  readv_timedwait        (int, const struct iovec *, int,
+                                             struct timespec *);
+int                  readv                  (int, const struct iovec *,
+                                             size_t);
+ssize_t              write_timedwait        (int, const void *, size_t,
+                                             struct timespec *);
+ssize_t              write                  (int, const void *, size_t);
+int                  writev_timedwait       (int, const struct iovec *, int,
+                                             struct timespec *);
+int                  writev                 (int, const struct iovec *,
+                                             size_t);
+off_t                lseek                  (int, off_t, int);
+int                  close                  (int);
+static inline void   fd_basic_dup           (int, int);
+int                  dup2                   (int, int);
+int                  dup                    (int);
+int                  fcntl                  (int, int, ...);
+#ifdef __linux__
+int                 _fxstat                 (int, int, struct stat *);
+#else
+int                  fstat                  (int, struct stat *);
+#endif
+int                  getdtablesize          (void);
+int                  ioctl                  (int, unsigned long, caddr_t);
+
 /* ==========================================================================
  * Allocate dtablecount entries at once and populate the fd_table.
  *
@@ -179,7 +236,7 @@ int fd_allocate(void)
 			}
 			if (fd_table[i]->type == FD_NT) {
 				/* Test to see if the kernel version is in use */
-				if ((machdep_sys_fcntl(i, F_GETFL, NULL)) >= OK) {
+				if ((machdep_sys_fcntl(i, F_GETFL, (int)NULL)) >= OK) {
 					/* If so continue; */
 					pthread_mutex_unlock(mutex);
 					continue;
@@ -567,9 +624,10 @@ off_t lseek(int fd, off_t offset, int whence)
  * there are any other fd values poinging to the same real fd. If so
  * It breaks the wait queue into two sections those that are waiting on fd
  * and those waiting on other fd's. Those that are waiting on fd are connected
- * to the fd_table[fd] queue, and the count is set to zero, (BUT THE LOCK IS NOT
- * RELEASED). close() then calls fd_unlock which give the fd to the next queued
- * element which determins that the fd is closed and then calls fd_unlock etc...
+ * to the fd_table[fd] queue, and the count is set to zero, (BUT THE LOCK IS
+ * NOT RELEASED). close() then calls fd_unlock which give the fd to the next
+ * queued element which determins that the fd is closed and then calls
+ * fd_unlock etc...
  *
  * XXX close() is even uglier now. You may assume that the kernel fd is the
  * same as fd if fd_table[fd] == NULL or if fd_table[fd]->type == FD_NT.
@@ -673,7 +731,7 @@ static inline void fd_basic_dup(int fd, int newfd)
  * Note: newfd must be locked by hand so it can be closed if it is open,
  * 		 or it won't be opened while dup is in progress.
  */
-int dup2(fd, newfd)
+int dup2( int fd, int newfd)
 {
 	struct fd_table_entry * entry;
 	pthread_mutex_t *mutex;

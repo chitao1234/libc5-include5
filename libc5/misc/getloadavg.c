@@ -1,3 +1,4 @@
+#if 0
 From daemon Fri Oct 23 02:19 PDT 1992
 Received: from sun2.nsfnet-relay.ac.uk by dns1.eecs.wsu.edu (16.6/5.910402)
 	id AA22066; Fri, 23 Oct 92 02:19:18 -0700
@@ -38,7 +39,7 @@ Thanx in advance.
 
 P.S. here is getloadavg() from sendmail (but doesn't work on Linux)
 I don't know much about the kernel to make this work. Any ideas ??
-
+#endif	/* #if 0 */
 
 
 /*

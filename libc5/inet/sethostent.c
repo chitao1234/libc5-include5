@@ -33,6 +33,7 @@ endhostent()
 {
 	_res.options &= ~(RES_STAYOPEN | RES_USEVC);
 	_res_close();
+	_endhtent ();
 }
 
 void

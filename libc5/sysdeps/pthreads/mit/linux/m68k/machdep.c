@@ -18,6 +18,11 @@ static const char rcsid[] = "machdep.c,v 1.1 1995/08/09 02:59:24 hjl Exp";
 #include <sys/param.h> /* for OPEN_MAX */
 #include <sys/socketcall.h>
 
+extern void context_switch_done(void);
+extern void pthread_sched_resume(void);
+extern int machdep_sys_socketcall(int, int *);
+
+
 /* ==========================================================================
  * machdep_save_state()
  */
@@ -84,9 +89,6 @@ void *machdep_pthread_cleanup(struct machdep_pthread *machdep_pthread)
     return(machdep_pthread->machdep_stack);
 }
 
-extern void context_switch_done(void);
-extern void pthread_sched_resume(void);
-
 /* ==========================================================================
  * machdep_pthread_start()
  */
@@ -123,7 +125,7 @@ void machdep_pthread_create(struct machdep_pthread *machdep_pthread,
 
     setjmp(machdep_pthread->machdep_state);
     /*
-     * Set up new stact frame so that it looks like it
+     * Set up new stack frame so that it looks like it
      * returned from a longjmp() to the beginning of
      * machdep_pthread_start().
      */
@@ -133,8 +135,6 @@ void machdep_pthread_create(struct machdep_pthread *machdep_pthread,
     machdep_pthread->machdep_state->__sp =
       (void *) ((char *)machdep_pthread->machdep_stack + stack_size);
 }
-
-extern int machdep_sys_socketcall(int, int *);
 
 /* ==========================================================================
  * Linux Socket calls are a bit different
@@ -342,7 +342,7 @@ int machdep_sys_readv(int a, struct iovec * b, int c)
 /* ==========================================================================
  * machdep_sys_sendmsg()
  */
-int machdep_sys_sendmsg(int a, char * b, int c)
+int machdep_sys_sendmsg(int a, const struct msghdr * b, int c)
 {
 	return(-ENOSYS);
 }
@@ -358,7 +358,7 @@ int machdep_sys_writev(int a, struct iovec * b, int c)
 /* ==========================================================================
  * machdep_sys_recvmsg()
  */
-int machdep_sys_recvmsg(int a, char * b, int c)
+int machdep_sys_recvmsg(int a, struct msghdr * b, int c)
 {
 	return(-ENOSYS);
 }

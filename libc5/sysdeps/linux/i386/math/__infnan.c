@@ -24,6 +24,7 @@ Cambridge, MA 02139, USA.  */
 #if defined(__i386__)
 #include <fpu_control.h>
 #include <signal.h>
+extern int __getfpucw( void );
 #endif /*  defined(__i386__) */
 
 /* Deal with an infinite or NaN result.

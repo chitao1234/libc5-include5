@@ -13,6 +13,8 @@ Library General Public License for more details.  */
 
 #include <fpu_control.h>
 
+int __getfpucw(void);
+
 int
 __getfpucw(void)
 {

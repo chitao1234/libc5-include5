@@ -42,6 +42,9 @@ static const char rcsid[] = "pthread_kill.c,v 1.2 1995/12/22 05:50:32 hjl Exp";
 #include <pthread.h>
 #include <signal.h>
 
+extern void pthread_sched_resume (void);
+extern pthread_sched_other_resume (struct pthread * );
+
 /* ==========================================================================
  * pthread_kill()
  */

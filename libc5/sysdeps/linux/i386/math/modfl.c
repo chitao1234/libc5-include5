@@ -1,3 +1,4 @@
+long double modfl(long double, long double *);
 
 #ifndef SOFT_387
 

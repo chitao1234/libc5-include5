@@ -21,5 +21,9 @@ getsockname(int sockfd, struct sockaddr *addr, int *paddrlen)
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int getsocknam( int, struct sockaddr *, int * ) __attribute__ ((weak));
+#else
 #pragma weak getsockname
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

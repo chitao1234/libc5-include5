@@ -50,12 +50,17 @@ static char sccsid[] = "@(#)clnt_simple.c 1.35 87/08/11 Copyr 1984 Sun Micro";
 #endif
 
 static struct callrpc_private {
-	CLIENT	*client;
-	int	socket;
-	int	oldprognum, oldversnum, valid;
-	char	*oldhost;
+   CLIENT   *client;
+   int       socket;
+   int       oldprognum, oldversnum, valid;
+   char     *oldhost;
 } *callrpc_private;
 
+#ifdef __STDC__
+int callrpc( __const char *host, u_long prognum, u_long versnum,
+				u_long procnum, xdrproc_t inproc,__const char *in,
+				xdrproc_t outproc, char *out )
+#else
 int callrpc(host, prognum, versnum, procnum, inproc, in, outproc, out)
 	__const char *host;
 	u_long prognum;
@@ -64,6 +69,7 @@ int callrpc(host, prognum, versnum, procnum, inproc, in, outproc, out)
 	xdrproc_t inproc, outproc;
 	__const char *in;
 	char *out;
+#endif
 {
 	register struct callrpc_private *crp = callrpc_private;
 	struct sockaddr_in server_addr;

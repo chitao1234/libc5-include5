@@ -47,9 +47,10 @@ static char *rcsid = "logout.c,v 1.2 1995/07/01 22:20:11 hjl Exp";
 
 typedef struct utmp UTMP;
 
+int logout( register char * );
+
 int
-logout(line)
-	register char *line;
+logout( register char *line )
 {
 	register int fd;
 	UTMP ut;

@@ -38,7 +38,8 @@ __argz_append (char **argz, size_t *argz_len, const char *buf, size_t buf_len)
   else
     return ENOMEM;
 }
-weak_alias (__argz_append, argz_append);
+error_t argz_append ( char **, size_t *, const char *, size_t )
+    __attribute__ (( weak, alias ("__argz_append")));
 
 /* Add STR to the argz vector in ARGZ & ARGZ_LEN.  This should be moved into
    argz.c in libshouldbelibc.  */
@@ -47,4 +48,5 @@ __argz_add (char **argz, size_t *argz_len, const char *str)
 {
   return __argz_append (argz, argz_len, str, strlen (str) + 1);
 }
-weak_alias (__argz_add, argz_add);
+error_t argz_add ( char **, size_t *, const char * )
+    __attribute__ (( weak, alias ("__argz_add")));

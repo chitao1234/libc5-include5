@@ -92,11 +92,10 @@
   ENTRY (name)								      \
     movl $(SYS_syscall),%eax						      \
     lcall $0x7,$0							      \
-    movl %eax,%edx;							      \
-    test %edx,%edx;							      \
-    jge	L(Lexit);							      \
-    negl %edx;								      \
-    pushl %edx;								      \
+    cmpl $0xfffff000,%eax;						      \
+    jb L(Lexit);							      \
+    negl %eax;								      \
+    pushl %eax;								      \
     call L(L4);								      \
    LL(L4)								      \
     popl %ebx;								      \
@@ -117,11 +116,10 @@
     PUSH_##args								      \
     MOVE_##args								      \
     int $0x80;								      \
-    movl %eax,%edx;							      \
-    test %edx,%edx;							      \
-    jge	L(Lexit);							      \
-    negl %edx;								      \
-    pushl %edx;								      \
+    cmpl $0xfffff000,%eax;						      \
+    jb L(Lexit);							      \
+    negl %eax;								      \
+    pushl %eax;								      \
     call L(L4);								      \
    LL(L4)								      \
     popl %ebx;								      \
@@ -148,11 +146,10 @@
   ENTRY (name)								      \
     movl $(SYS_syscall),%eax						      \
     lcall $0x7,$0							      \
-    movl %eax,%edx;							      \
-    test %edx,%edx;							      \
-    jge	L(Lexit);							      \
-    negl %edx;								      \
-    pushl %edx;								      \
+    cmpl $0xfffff000,%eax;						      \
+    jb L(Lexit);							      \
+    negl %eax;								      \
+    pushl %eax;								      \
     call ERRNO_LOCATION;						      \
     popl %edx;								      \
     movl %edx,(%eax);							      \
@@ -169,11 +166,10 @@
     PUSH_##args								      \
     MOVE_##args								      \
     int $0x80;								      \
-    movl %eax,%edx;							      \
-    test %edx,%edx;							      \
-    jge	L(Lexit);							      \
-    negl %edx;								      \
-    pushl %edx;								      \
+    cmpl $0xfffff000,%eax;						      \
+    jb L(Lexit);							      \
+    negl %eax;								      \
+    pushl %eax;								      \
     call ERRNO_LOCATION;						      \
     popl %edx;								      \
     movl %edx,(%eax);							      \

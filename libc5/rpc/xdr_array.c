@@ -56,6 +56,16 @@ static char sccsid[] = "@(#)xdr_array.c 1.10 87/08/11 Copyr 1984 Sun Micro";
 #include "nl_types.h"
 #endif
 
+#ifdef __STDC__
+bool_t xdr_array( register XDR *, caddr_t *, u_int *, u_int,
+					  u_int, xdrproc_t );
+bool_t xdr_vector( register XDR *, register char *, register u_int,
+						register u_int, register xdrproc_t );
+#else
+bool_t xdr_array();
+bool_t xdr_vector();
+#endif 	/* __STDC__ */
+
 /*
  * XDR an array of arbitrary elements
  * *addrp is a pointer to the array, *sizep is the number of elements.
@@ -63,6 +73,11 @@ static char sccsid[] = "@(#)xdr_array.c 1.10 87/08/11 Copyr 1984 Sun Micro";
  * elsize is the size (in bytes) of each element, and elproc is the
  * xdr procedure to call to handle each element of the array.
  */
+#ifdef __STDC__
+bool_t
+xdr_array( register XDR *xdrs, caddr_t *addrp, u_int *sizep,
+	u_int maxsize, u_int elsize, xdrproc_t elproc )
+#else
 bool_t
 xdr_array(xdrs, addrp, sizep, maxsize, elsize, elproc)
 	register XDR *xdrs;
@@ -71,6 +86,7 @@ xdr_array(xdrs, addrp, sizep, maxsize, elsize, elproc)
 	u_int maxsize;		/* max numberof elements */
 	u_int elsize;		/* size in bytes of each element */
 	xdrproc_t elproc;	/* xdr routine to handle each element */
+#endif
 {
 	register u_int i;
 	register caddr_t target = *addrp;
@@ -103,13 +119,14 @@ xdr_array(xdrs, addrp, sizep, maxsize, elsize, elproc)
 				return (TRUE);
 			*addrp = target = mem_alloc(nodesize);
 			if (target == NULL) {
-				(void) fprintf(stderr, 
 #if NLS
+				(void) fprintf(stderr, 
 					       "xdr_array: %s\n",
 						catgets(_libc_cat, RpcMiscSet,
 						       RpcMiscOutOfMemory,
 						       "out of memory"));
 #else
+				(void) fprintf(stderr, 
 					"xdr_array: out of memory\n");
 #endif
 				return (FALSE);
@@ -119,6 +136,7 @@ xdr_array(xdrs, addrp, sizep, maxsize, elsize, elproc)
 
 		case XDR_FREE:
 			return (TRUE);
+		default: break;
 	}
 	
 	/*
@@ -149,13 +167,19 @@ xdr_array(xdrs, addrp, sizep, maxsize, elsize, elproc)
  * > elemsize: size of each element
  * > xdr_elem: routine to XDR each element
  */
+#ifdef __STDC__
+bool_t
+xdr_vector( register XDR *xdrs, register char *basep, register u_int nelem,
+	register u_int elemsize, register xdrproc_t xdr_elem )
+#else
 bool_t
 xdr_vector(xdrs, basep, nelem, elemsize, xdr_elem)
 	register XDR *xdrs;
 	register char *basep;
 	register u_int nelem;
 	register u_int elemsize;
-	register xdrproc_t xdr_elem;	
+	register xdrproc_t xdr_elem;
+#endif
 {
 	register u_int i;
 	register char *elptr;

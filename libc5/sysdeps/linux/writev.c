@@ -30,6 +30,9 @@ Cambridge, MA 02139, USA.  */
    The data is written in the order specified.
    Operates just like `write' (see <unistd.h>) except that the data
    are taken from VECTOR instead of a contiguous buffer.  */
+
+int __writev( int, const struct iovec *, size_t);
+
 int
 DEFUN(__writev, (fd, vector, count),
       int fd AND CONST struct iovec *vector AND size_t count)
@@ -55,6 +58,7 @@ DEFUN(__writev, (fd, vector, count),
     }
   }
   return bytes;
+  nonsyscall:
 #else /* this probably means syscall doesn't exist, but just in case... */
   bytes_write = __syscall_writev (fd, vector, count);
   if (bytes_write >= 0 || (bytes_write < 0 && errno != ENOSYS))
@@ -63,7 +67,6 @@ DEFUN(__writev, (fd, vector, count),
   }
 #endif
 
-  nonsyscall:
   errno = 0;
 
   /* Find the total number of bytes to be written.  */

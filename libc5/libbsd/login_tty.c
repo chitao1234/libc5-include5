@@ -40,10 +40,12 @@ static char *rcsid = "login_tty.c,v 1.2 1995/07/01 22:20:11 hjl Exp";
 #include <sys/ioctl.h>
 #include <unistd.h>
 
-int login_tty(fd)
-	int fd;
+int login_tty( int );
+
+int login_tty( int fd )
 {
 	(void) setsid();
+	/* Set tty as session leader, steal it if invoked as su */
 	if (ioctl(fd, TIOCSCTTY, (char *)1) == -1)
 		return (-1);
 	(void) dup2(fd, 0);

@@ -3,8 +3,9 @@
 
 #undef getchar
 
+
 int
-getchar ()
+getchar ( void )
 {
 #ifdef _LIBPTHREAD
   int ret;
@@ -19,6 +20,10 @@ getchar ()
 
 #ifndef _LIBPTHREAD
 #ifdef __ELF__
+#ifdef __GNUC__
+int getchar ( void ) __attribute__ ((weak));
+#else
 #pragma weak getchar
-#endif
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+#endif   /* _LIBPTHREAD */

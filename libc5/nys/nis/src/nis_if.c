@@ -276,9 +276,17 @@ nis_result *nis_remove(const nis_name name, const nis_object *obj)
   
   nsreq.ns_name = name;
   
-  nsreq.ns_object.ns_object_len = 1;
-  nsreq.ns_object.ns_object_val = nis_clone_object(obj,NULL);
-  
+  if (obj != NULL)
+    {
+       nsreq.ns_object.ns_object_len = 1;
+       nsreq.ns_object.ns_object_val = nis_clone_object(obj,NULL);
+    }
+  else
+    {
+       nsreq.ns_object.ns_object_len = 0;
+       nsreq.ns_object.ns_object_val = NULL;
+    }
+    
   res = _nis_call((_nis_cbf_t) nis_remove_3, &nsreq, 0);
   
   nis_destroy_object(nsreq.ns_object.ns_object_val);

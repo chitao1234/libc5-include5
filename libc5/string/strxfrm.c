@@ -20,6 +20,8 @@ Cambridge, MA 02139, USA.  */
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
+#include "../locale/localeinfo.h"
 
 
 #ifndef WIDE_VERSION
@@ -40,98 +42,87 @@ Cambridge, MA 02139, USA.  */
 static __inline size_t
 print_val (u_int32_t value, char *dest, size_t max, size_t act)
 {
-  char tmp[6];
-  int idx = 0;
+	char tmp[6];
+	int idx = 0;
 
-  if (value < 0x80)
-    tmp[idx++] = (char) value;
-  else
-    {
+	if (value < 0x80)
+			tmp[idx++] = (char) value;
+	else {
       tmp[idx++] = '\x80' + (char) (value & 0x3f);
       value >>= 6;
 
       if (value < 0x20)
-	tmp[idx++] = '\xc0' + (char) value;
-      else
-	{
-	  tmp[idx++] = '\x80' + (char) (value & 0x3f);
-	  value >>= 6;
+				tmp[idx++] = '\xc0' + (char) value;
+      else {
+			tmp[idx++] = '\x80' + (char) (value & 0x3f);
+			value >>= 6;
 
-	  if (value < 0x10)
-	    tmp[idx++] = '\xe0' + (char) value;
-	  else
-	    {
-	      tmp[idx++] = '\x80' + (char) (value & 0x3f);
-	      value >>= 6;
+			if (value < 0x10)
+					tmp[idx++] = '\xe0' + (char) value;
+			else {
+				tmp[idx++] = '\x80' + (char) (value & 0x3f);
+				value >>= 6;
 
-	      if (value < 0x08)
-		tmp[idx++] = '\xf0' + (char) value;
-	      else
-		{
-		  tmp[idx++] = '\x80' + (char) (value & 0x3f);
-		  value >>= 6;
+				if (value < 0x08)
+						tmp[idx++] = '\xf0' + (char) value;
+				else {
+					tmp[idx++] = '\x80' + (char) (value & 0x3f);
+					value >>= 6;
 
-		  if (value < 0x04)
-		    tmp[idx++] = '\xf8' + (char) value;
-		  else
-		    {
-		      tmp[idx++] = '\x80' + (char) (value & 0x3f);
-		      tmp[idx++] = '\xfc' + (char) (value >> 6);
-		    }
+					if (value < 0x04)
+							tmp[idx++] = '\xf8' + (char) value;
+					else {
+						tmp[idx++] = '\x80' + (char) (value & 0x3f);
+						tmp[idx++] = '\xfc' + (char) (value >> 6);
+					}
+				}
+			}
 		}
-	    }
 	}
-    }
 
-  while (idx-- > 0)
-    {
+	while (idx-- > 0) {
       if (act < max)
-	dest[act] = tmp[idx];
+				dest[act] = tmp[idx];
       ++act;
-    }
+	}
 
-  return act;
+	return act;
 }
 #else
 static __inline size_t
 print_val (u_int32_t value, wchar_t *dest, size_t max, size_t act)
 {
-  /* We cannot really assume wchar_t is 32 bits wide.  But it is for
-     GCC and so we don't do much optimization for the other case.  */
-  if (sizeof (wchar_t) == 4)
-    {
+	/* We cannot really assume wchar_t is 32 bits wide.  But it is for
+		GCC and so we don't do much optimization for the other case.  */
+	if (sizeof (wchar_t) == 4) {
       if (act < max)
-	dest[act] = (wchar_t) value;
+				dest[act] = (wchar_t) value;
       ++act;
-    }
-  else
-    {
+	}
+	else {
       wchar_t tmp[3];
       size_t idx = 0;
 
       if (value < 0x8000)
-	tmp[idx++] = (wchar_t) act;
-      else
-	{
-	  tmp[idx++] = (wchar_t) (0x8000 + (value & 0x3fff));
-	  value >>= 14;
-	  if (value < 0x2000)
-	    tmp[idx++] = (wchar_t) (0xc000 + value);
-	  else
-	    {
-	      tmp[idx++] = (wchar_t) (0x8000 + (value & 0x3fff));
-	      value >>= 14;
-	      tmp[idx++] = (wchar_t) (0xe000 + value);
-	    }
+				tmp[idx++] = (wchar_t) act;
+      else {
+			tmp[idx++] = (wchar_t) (0x8000 + (value & 0x3fff));
+			value >>= 14;
+			if (value < 0x2000)
+					tmp[idx++] = (wchar_t) (0xc000 + value);
+			else {
+				tmp[idx++] = (wchar_t) (0x8000 + (value & 0x3fff));
+				value >>= 14;
+				tmp[idx++] = (wchar_t) (0xe000 + value);
+			}
+		}
+      while (idx-- > 0) {
+			if (act < max)
+					dest[act] = tmp[idx];
+			++act;
+		}
 	}
-      while (idx-- > 0)
-	{
-	  if (act < max)
-	    dest[act] = tmp[idx];
-	  ++act;
-	}
-    }
-  return act;
+	return act;
 }
 #endif
 
@@ -143,93 +134,85 @@ print_val (u_int32_t value, wchar_t *dest, size_t max, size_t act)
 size_t
 DEFUN(strxfrm, (dest, src, n), char *dest AND CONST char *src AND size_t n)
 {
-  weight_t *forw = NULL;
-  weight_t *backw = NULL;
-  size_t pass;
-  size_t written;
+	weight_t *forw = NULL;
+	weight_t *backw = NULL;
+	size_t pass;
+	size_t written;
 
-  /* If the current locale does not specify locale data we use normal
-     8-bit string comparison.  */
-  if (collate_nrules == 0)
-    {
+	/* If the current locale does not specify locale data we use normal
+		8-bit string comparison.  */
+	if (collate_nrules == 0) {
       if (n != 0)
-	STPNCPY (dest, src, n);
+				STPNCPY (dest, src, n);
 
       return STRLEN (src);
-    }
+	}
 
-  /* Get full information about the string.  This means we get
-     information for all passes in a special data structure.  */
-  get_string (src, forw, backw);
+	/* Get full information about the string.  This means we get
+		information for all passes in a special data structure.  */
+	get_string (src, forw, backw);
 
-  /* Now we have all the information.  In at most the given number of
-     passes we can finally decide about the order.  */
-  written = 0;
-  for (pass = 0; pass < collate_nrules; ++pass)
-    {
+	/* Now we have all the information.  In at most the given number of
+		passes we can finally decide about the order.  */
+	written = 0;
+	for (pass = 0; pass < collate_nrules; ++pass) {
       int forward = (collate_rules[pass] & sort_forward) != 0;
       const weight_t *run = forward ? forw : backw;
       int idx = forward ? 0 : run->data[pass].number - 1;
 
-      do
-	{
-	  int ignore = 0;
-	  u_int32_t w;
+      do {
+			int ignore = 0;
+			u_int32_t w;
 
-	  /* Here we have to check for IGNORE entries.  If these are
-	     found we count them and go on witht he next value.  */
-	  while ((w = run->data[pass].value[idx]) == IGNORE_CHAR)
-	    {
-	      ++ignore;
-	      if ((forward && ++idx >= run->data[pass].number)
-		  || (!forward && --idx < 0))
-		{
-		  weight_t *nextp = forward ? run->next : run->prev;
-		  if (nextp == NULL)
-		    {
-		      w = 0;
-		      break;
-		    }
-		  run = nextp;
-		  idx = forward ? 0 : run->data[pass].number - 1;
+			/* Here we have to check for IGNORE entries.  If these are
+				found we count them and go on witht he next value.  */
+			while ((w = run->data[pass].value[idx]) == IGNORE_CHAR) {
+				++ignore;
+				if ((forward && ++idx >= run->data[pass].number)
+					 || (!forward && --idx < 0)) {
+					weight_t *nextp = forward ? run->next : run->prev;
+					if (nextp == NULL) {
+						w = 0;
+						break;
+					}
+					run = nextp;
+					idx = forward ? 0 : run->data[pass].number - 1;
+				}
+			}
+
+			/* Now we have information of the number of ignored weights
+				and the value of the next weight.  We have to add 2
+				because 0 means EOS and 1 is the intermediate string end.  */
+			if ((collate_rules[pass] & sort_position) != 0)
+					written = print_val (ignore + 2, dest, n, written);
+
+			if (w != 0)
+					written = print_val (w, dest, n, written);
+
+			/* We have to increment the index counters.  */
+			if ((forward && ++idx >= run->data[pass].number)
+				 || (!forward && --idx < 0))
+					if (forward) {
+						run = run->next;
+						idx = 0;
+					}
+					else {
+						run = run->prev;
+						if (run != NULL)
+								idx = run->data[pass].number - 1;
+					}
 		}
-	    }
-
-	  /* Now we have information of the number of ignored weights
-	     and the value of the next weight.  We have to add 2
-	     because 0 means EOS and 1 is the intermediate string end.  */
-	  if ((collate_rules[pass] & sort_position) != 0)
-	    written = print_val (ignore + 2, dest, n, written);
-
-	  if (w != 0)
-	    written = print_val (w, dest, n, written);
-
-	  /* We have to increment the index counters.  */
-	  if ((forward && ++idx >= run->data[pass].number)
-	      || (!forward && --idx < 0))
-	    if (forward)
-	      {
-		run = run->next;
-		idx = 0;
-	      }
-	    else
-	      {
-		run = run->prev;
-		if (run != NULL)
-		  idx = run->data[pass].number - 1;
-	      }
-	}
       while (run != NULL);
 
       /* Write marker for end of word.  */
       if (pass + 1 < collate_nrules)
-	written = print_val (1, dest, n, written);
-    }
+				written = print_val (1, dest, n, written);
+	}
 
-  /* Terminate string.  */
-  if (written < n)
-    dest[written] = L_('\0');
+	/* Terminate string.  */
+	if (written < n)
+			dest[written] = L_('\0');
 
-  /* Return length without counting the terminating '\0'.  */
-  return written;
+	/* Return length without counting the terminating '\0'.  */
+	return written;
 }

@@ -2,8 +2,7 @@
 #include "stdio.h"
 
 int
-getw(fp)
-     FILE *fp;
+getw( FILE *fp )
 {
   int w;
   _IO_size_t bytes_read;
@@ -20,6 +19,10 @@ getw(fp)
 
 #ifndef _LIBPTHREAD
 #ifdef __ELF__
+#ifdef __GNUC__
+int getw( FILE * ) __attribute__ ((weak));
+#else
 #pragma weak getw
-#endif
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+#endif   /* _LIBPTHREAD */

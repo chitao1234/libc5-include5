@@ -21,5 +21,9 @@ getpeername(int sockfd, struct sockaddr *addr, int *paddrlen)
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int getpeernam( int, struct sockaddr *, int * ) __attribute__ (( weak ));
+#else
 #pragma weak getpeername
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

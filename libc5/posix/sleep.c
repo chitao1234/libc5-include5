@@ -23,8 +23,12 @@ Cambridge, MA 02139, USA.  */
 #include <errno.h>
 
 #ifdef __ELF__
+#ifdef __GNUC__
+unsigned int sleep( unsigned int seconds ) __attribute__ ((weak));
+#else
 #pragma weak sleep
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
 
 /* SIGALRM signal handler for `sleep'.  This does nothing but return,
    but SIG_IGN isn't supposed to break `pause'.  */

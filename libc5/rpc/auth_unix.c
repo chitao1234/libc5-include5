@@ -69,11 +69,27 @@ static char sccsid[] = "@(#)auth_unix.c 1.19 87/08/11 Copyr 1984 Sun Micro";
 /*
  * Unix authenticator operations vector
  */
-static void	authunix_nextverf();
-static bool_t	authunix_marshal();
-static bool_t	authunix_validate();
-static bool_t	authunix_refresh();
-static void	authunix_destroy();
+#ifdef __STDC__
+AUTH           *authunix_create         ( char *, uid_t, gid_t,
+                                          register int, gid_t * );
+AUTH           *authunix_create_default ( void );
+static void     authunix_nextverf       ( AUTH * );
+static void     marshal_new_auth        ( register AUTH * );
+static bool_t   authunix_marshal        ( AUTH *, XDR * );
+static bool_t   authunix_validate       ( register AUTH *,
+                                         struct opaque_auth * );
+static bool_t   authunix_refresh        ( register AUTH * );
+static void     authunix_destroy        ( register AUTH * );
+#else
+AUTH           *authunix_create();
+AUTH           *authunix_create_default();
+static void     authunix_nextverf();
+static void     marshal_new_auth();
+static bool_t   authunix_marshal();
+static bool_t   authunix_validate();
+static bool_t   authunix_refresh();
+static void     authunix_destroy();
+#endif
 
 static struct auth_ops auth_unix_ops = {
 	authunix_nextverf,
@@ -95,13 +111,16 @@ struct audata {
 };
 #define	AUTH_PRIVATE(auth)	((struct audata *)auth->ah_private)
 
-static void marshal_new_auth();
-
 
 /*
  * Create a unix style authenticator.
  * Returns an auth handle with the given stuff in it.
  */
+#ifdef __STDC__
+AUTH *
+authunix_create( char *machname, uid_t uid, gid_t gid,
+					 register int len, gid_t *aup_gids )
+#else
 AUTH *
 authunix_create(machname, uid, gid, len, aup_gids)
 	char *machname;
@@ -109,6 +128,7 @@ authunix_create(machname, uid, gid, len, aup_gids)
 	gid_t gid;
 	register int len;
 	gid_t *aup_gids;
+#endif
 {
 	struct authunix_parms aup;
 	char mymem[MAX_AUTH_BYTES];
@@ -195,8 +215,13 @@ authunix_create(machname, uid, gid, len, aup_gids)
  * Returns an auth handle with parameters determined by doing lots of
  * syscalls.
  */
+#ifdef __STDC__
+AUTH *
+authunix_create_default( void )
+#else
 AUTH *
 authunix_create_default()
+#endif
 {
 	register int len;
 	char machname[MAX_MACHINE_NAME + 1];
@@ -235,34 +260,49 @@ authunix_create_default()
  * authunix operations
  */
 
+#ifdef __STDC__
+static void
+authunix_nextverf( AUTH *auth )
+#else
 static void
 authunix_nextverf(auth)
 	AUTH *auth;
+#endif
 {
 	/* no action necessary */
 }
 
+#ifdef __STDC__
+static bool_t
+authunix_marshal( AUTH *auth, XDR *xdrs )
+#else
 static bool_t
 authunix_marshal(auth, xdrs)
 	AUTH *auth;
 	XDR *xdrs;
+#endif
 {
 	register struct audata *au = AUTH_PRIVATE(auth);
 
 	return (XDR_PUTBYTES(xdrs, au->au_marshed, au->au_mpos));
 }
 
+#ifdef __STDC__
+static bool_t
+authunix_validate( register AUTH *auth, struct opaque_auth *verf )
+#else
 static bool_t
 authunix_validate(auth, verf)
 	register AUTH *auth;
-	struct opaque_auth verf;
+	struct opaque_auth *verf;
+#endif
 {
 	register struct audata *au;
 	XDR xdrs;
 
-	if (verf.oa_flavor == AUTH_SHORT) {
+	if (verf->oa_flavor == AUTH_SHORT) {
 		au = AUTH_PRIVATE(auth);
-		xdrmem_create(&xdrs, verf.oa_base, verf.oa_length, XDR_DECODE);
+		xdrmem_create(&xdrs, verf->oa_base, verf->oa_length, XDR_DECODE);
 
 		if (au->au_shcred.oa_base != NULL) {
 			mem_free(au->au_shcred.oa_base,
@@ -282,9 +322,14 @@ authunix_validate(auth, verf)
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static bool_t
+authunix_refresh( register AUTH *auth )
+#else
 static bool_t
 authunix_refresh(auth)
 	register AUTH *auth;
+#endif
 {
 	register struct audata *au = AUTH_PRIVATE(auth);
 	struct authunix_parms aup;
@@ -325,9 +370,14 @@ done:
 	return (stat);
 }
 
+#ifdef __STDC__
+static void
+authunix_destroy( register AUTH *auth )
+#else
 static void
 authunix_destroy(auth)
 	register AUTH *auth;
+#endif
 {
 	register struct audata *au = AUTH_PRIVATE(auth);
 
@@ -348,9 +398,14 @@ authunix_destroy(auth)
  * Marshals (pre-serializes) an auth struct.
  * sets private data, au_marshed and au_mpos
  */
+#ifdef __STDC__
+static void
+marshal_new_auth( register AUTH *auth )
+#else
 static void
 marshal_new_auth(auth)
 	register AUTH *auth;
+#endif
 {
 	XDR		xdr_stream;
 	register XDR	*xdrs = &xdr_stream;

@@ -2,12 +2,15 @@
 #include <signal.h>
 #include <errno.h>
 
-extern void ___sig_restore();
-extern void ___masksig_restore();
+extern void ___sig_restore(void);
+extern void ___masksig_restore(void);
 
 #ifdef PTHREAD_KERNEL
 
 #pragma weak machdep_sys_sigaction = __machdep_sys_sigaction
+
+int __sigaction  (int, struct sigaction *, struct sigaction *);
+int __machdep_sys_sigaction(int, struct sigaction *, struct sigaction *);
 
 int
 __machdep_sys_sigaction(int sig,struct sigaction * new, struct sigaction * old)

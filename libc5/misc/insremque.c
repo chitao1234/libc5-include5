@@ -26,6 +26,9 @@ struct qelem
     char q_data[1];
   };
 
+void insque( struct qelem *, struct qelem * );
+void remque( struct qelem * );
+
 /* Insert ELEM into a doubly-linked list, after PREV.  */
 
 void

@@ -45,6 +45,7 @@ static  char sccsid[] = "@(#)getrpcent.c 1.9 87/08/11  Copyr 1984 Sun Micro";
 #ifdef YP
 #include <rpcsvc/yp_prot.h>
 #include <rpcsvc/ypclnt.h>
+extern int __yp_check (char **);
 #endif
 
 #ifdef __STDC__
@@ -56,43 +57,66 @@ static  char sccsid[] = "@(#)getrpcent.c 1.9 87/08/11  Copyr 1984 Sun Micro";
  */
 static
 struct rpcdata {
-	FILE	*rpcf;
-	char	*current;
-	int	currentlen;
-	int	stayopen;
-#define	MAXALIASES	35
-	char	*rpc_aliases[MAXALIASES];
-	struct	rpcent rpc;
-	char	line[BUFSIZ+1];
-	char	*domain;
+	FILE          *rpcf;
+	char          *current;
+	int            currentlen;
+	int            stayopen;
+#define MAXALIASES 35
+	char          *rpc_aliases[MAXALIASES];
+	struct         rpcent rpc;
+	char           line[BUFSIZ+1];
+	char          *domain;
 } *rpcdata;
 
 #ifdef __linux__
 #include <string.h>
 #include <arpa/inet.h>
-static	struct rpcent *interpret(char *, int);
-static  struct rpcent *_fgetrpcent(void);
-#else
-static	struct rpcent *interpret();
-static  struct rpcent *_fgetrpcent();
-char	*inet_ntoa();
-struct	hostent *gethostent();
-static	char *index();
 static char RPCDB[] = _PATH_RPC; /* Changed from "/etc/rpc" by roland@gnu */
 #endif
 
 #ifdef YP
-static struct rpcent * _nis_getrpcent(int);
-static struct rpcent * _nis_getrpcbynumber(int);
-static int ypmode = 0;
-static int inkeylen;
-static char *inkey = NULL;
+static int    ypmode = 0;
+static int    inkeylen;
+static char  *inkey = NULL;
 #endif
 
-static struct rpcdata *
+#ifdef __STDC__
+static struct rpcdata      *_rpcdata             ( void );
+struct rpcent              *getrpcbynumber       ( int );
+void                        setrpcent            ( int );
+void                        endrpcent            ( void );
+struct rpcent              *getrpcent            ( void );
+static struct rpcent       *_fgetrpcent          ( void );
 #ifdef __linux__
+static char                *firstwhite           ( char * );
+#endif	/* __linux__ */
+static struct rpcent       *interpret            (char *, int );
+#ifdef	YP
+static struct rpcent       *_nis_getrpcent       ( int );
+static struct rpcent       *_nis_getrpcbynumber  ( int );
+#endif	/* YP */
+#else		/* ! __STDC__ */
+static struct rpcdata      *_rpcdata();
+struct rpcent              *getrpcbynumber();
+void                        setrpcent();
+void                        endrpcent();
+struct rpcent              *getrpcent();
+static struct rpcent       *_fgetrpcent();
+#ifdef __linux__
+static char                *firstwhite();
+#endif	/* __linux__ */
+static struct rpcent       *interpret();
+#ifdef	YP
+static struct rpcent       *_nis_getrpcent();
+static struct rpcent       *_nis_getrpcbynumber();
+#endif	/* YP */
+#endif	/* __STDC__ */
+
+#ifdef __STDC__
+static struct rpcdata *
 _rpcdata(void)
 #else
+static struct rpcdata *
 _rpcdata()
 #endif
 {
@@ -105,10 +129,11 @@ _rpcdata()
 	return (d);
 }
 
+#ifdef __STDC__
 struct rpcent *
-#ifdef __linux__
 getrpcbynumber(int number)
 #else
+struct rpcent *
 getrpcbynumber(number)
 	register int number;
 #endif
@@ -131,10 +156,11 @@ getrpcbynumber(number)
     return (p);
 }
 
+#ifdef __STDC__
 struct rpcent *
-#ifdef __linux__
 getrpcbyname(const char *name)
 #else
+struct rpcent *
 getrpcbyname(name)
 	char *name;
 #endif
@@ -169,22 +195,21 @@ getrpcbyname(name)
     return (NULL);
 }
 
-#ifdef __linux__
+#ifdef __STDC__
 void
-#endif
+setrpcent( int f )
+#else
+void
 setrpcent(f)
 	int f;
+#endif
 {
 	register struct rpcdata *d = _rpcdata();
 
 	if (d == 0)
 		return;
 	if (d->rpcf == NULL)
-#ifdef __linux__
-		d->rpcf = fopen(_PATH_RPC, "r");
-#else
 		d->rpcf = fopen(RPCDB, "r");
-#endif
 	else
 		rewind(d->rpcf);
 	if (d->current)
@@ -201,10 +226,13 @@ setrpcent(f)
 #endif    
 }
 
-#ifdef __linux__
+#ifdef __STDC__
 void
-#endif
+endrpcent( void )
+#else
+void
 endrpcent()
+#endif
 {
 	register struct rpcdata *d = _rpcdata();
 
@@ -228,8 +256,13 @@ endrpcent()
 #endif    
 }
 
+#ifdef __STDC__
 struct rpcent *
 getrpcent(void)
+#else
+struct rpcent *
+getrpcent()
+#endif
 {
 #ifdef YP
   register struct rpcent *entry;
@@ -252,9 +285,13 @@ getrpcent(void)
 #endif
 }
 
-
+#ifdef __STDC__
 static struct rpcent *
 _fgetrpcent(void)
+#else
+static struct rpcent *
+_fgetrpcent()
+#endif
 {
 	register struct rpcdata *d = _rpcdata();
 
@@ -272,8 +309,14 @@ _fgetrpcent(void)
 }
 
 #ifdef __linux__
+#ifdef __STDC__
 static char *
-firstwhite(char *s)
+firstwhite(char *s )
+#else
+static char *
+firstwhite( s )
+   char *s;
+#endif
 {
 	char *s1, *s2;
 
@@ -290,10 +333,11 @@ firstwhite(char *s)
 }
 #endif
 
+#ifdef __STDC__
 static struct rpcent *
-#ifdef __linux__
 interpret(char *val, int len)
 #else
+static struct rpcent *
 interpret(val, len)
     char *val;
 	int len;
@@ -380,8 +424,14 @@ interpret(val, len)
 }
 
 #ifdef	YP
+#ifdef __STDC__
 static struct rpcent *
 _nis_getrpcent(int first)
+#else
+static struct rpcent *
+_nis_getrpcent( first )
+   int first;
+#endif  /* __STDC__ */
 {
   static char *nisdomain = NULL;
   char *outkey, *outval;
@@ -433,8 +483,14 @@ _nis_getrpcent(int first)
 
 }
 
+#ifdef __STDC__
 static struct rpcent *
 _nis_getrpcbynumber(int number)
+#else
+static struct rpcent *
+_nis_getrpcbynumber( number)
+   int number;
+#endif
 {
   register struct rpcdata *d = _rpcdata();
   register struct rpcent *p;
@@ -458,4 +514,4 @@ _nis_getrpcbynumber(int number)
   return(NULL);
 }
 
-#endif
+#endif	/* YP */

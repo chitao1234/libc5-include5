@@ -21,5 +21,9 @@ socket(int family, int type, int protocol)
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int socket(int, int, int) __attribute__ ((weak));
+#else
 #pragma weak socket
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

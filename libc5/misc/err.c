@@ -18,13 +18,24 @@ not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
 #include <stdarg.h>
-#include <err.h>
 #include <stdlib.h>
 #include <errno.h>
 #include <string.h>
 #include <stdio.h>
 
 extern char *__progname;
+
+/*
+ * Prototypes
+ */
+void errx( int, const char *, ...);
+void err(int, const char *, ...);
+void verrx(int, const char *, __gnuc_va_list);
+void verr(int, const char *, __gnuc_va_list);
+void warnx(const char *, ...);
+void warn(const char *, ...);
+void vwarn(const char *, __gnuc_va_list);
+void vwarnx(const char *, __gnuc_va_list);
 
 #define VA(call)							      \
 {									      \
@@ -58,7 +69,6 @@ vwarn (const char *format, __gnuc_va_list ap)
     }
   fprintf (stderr, "%s\n", strerror (error));
 }
-
 
 void
 warn (const char *format, ...)

@@ -100,7 +100,7 @@ DEFUN(scandir, (dir, namelist, select, cmp),
 
   /* Sort the list if we have a comparison function to sort with.  */
   if (cmp != NULL)
-    qsort (v, i, sizeof (*v), cmp);
+    qsort (v, i, sizeof (*v),  (__compar_fn_t)cmp);
   *namelist = v;
   return i;
 }

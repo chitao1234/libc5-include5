@@ -35,4 +35,5 @@ __argz_count (const char *argz, size_t len)
     }
   return count;
 }
-weak_alias (__argz_count, argz_count);
+size_t argz_count ( const char *, size_t )
+   __attribute__ (( weak, alias ("__argz_count")));

@@ -26,6 +26,10 @@ Boston, MA 02111-1307, USA.  */
 
 #include "localeinfo.h"
 
+extern char *__libc_secure_getenv(const char *);
+extern void _nl_free_locale (const struct locale_data *);
+extern void _nl_free_locale_file_list( int );
+
 /* For each category declare two external variables (with weak references):
      extern const struct locale_data *_nl_current_CATEGORY;
    This points to the current locale's in-core data for CATEGORY.

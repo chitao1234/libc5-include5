@@ -31,8 +31,10 @@
  *  Modifications for linux by Swen Thuemmler <swen@uni-paderborn.de>
  */
 
+#if 0
 #ifndef LINT
 static char *rcsid = "yplib.c,v 2.6 1994/05/27 14:34:43 swen Exp";
+#endif
 #endif
 
 #include <sys/param.h>
@@ -52,19 +54,50 @@ static char *rcsid = "yplib.c,v 2.6 1994/05/27 14:34:43 swen Exp";
 #define YPMATCHCACHE
 #define USE_BINDINGDIR 1
 
-static void ypmatch_add (char *, char *, int, char *, int);
-static bool_t ypmatch_find (char *, char *, int, char **, int *);
-int __yp_dobind (char *, struct dom_binding **);
-static void __yp_unbind (struct dom_binding *);
-int __yp_check (char **);
-int yp_maplist (char *, struct ypmaplist **);
-int (*ypresp_allfn)(int, char *, int, char *, int, char *);
-void *ypresp_data;
+/*
+ * End of Prototypes
+ */
+
+#ifdef YPMATCHCACHE
+static void     ypmatch_add             (char *, char *, int, char *, int);
+static bool_t   ypmatch_find            (char *, char *, int, char **, int *);
+#endif
+int             __yp_dobind             (char *, struct dom_binding **);
+static void     __yp_unbind             (struct dom_binding *);
+int             yp_bind                 (char *);
+void            yp_unbind               (char *);
+int             yp_match                (char *, char *, char *, int,
+                                         char **, int *);
+int             yp_get_default_domain   (char **);
+int             yp_first                (char *, char *, char **, int *,
+                                         char **, int *);
+int             yp_next                 (char *, char *, char *, int, char **,
+                                         int *, char **, int *);
+int             yp_all                  (char *, char *,
+                                         struct ypall_callback *);
+int             yp_order                (char *, char *, int *);
+int             yp_master               (char *, char *, char **);
+int             yp_maplist              (char *, struct ypmaplist **);
+char           *yperr_string            (int);
+int             ypprot_err              (long int);
+int             __yp_check              (char **);
+
+/*
+ * End of Prototypes
+ */
 
 struct dom_binding *__ypbindlist;
 static char __yp_domain[MAXHOSTNAMELEN];
 int const __yplib_timeout = 10;
 int const __yplib_maxtries = 5;
+
+/* Added by vch. These two variables are not defined elsewhere. */
+/* This is rather dangerous coding. The address of 'ypresp' is assigned
+ * in 'yp_all()' from 'struct ypall_callback.foreach'.  There are no checks
+ * here or in 'getpwent()' that 'ypresp_allfn()' is inialized. vch */
+
+int (*ypresp_allfn) (int, char *, int, char *, int, char *);
+char *ypresp_data;
 
 #ifdef YPMATCHCACHE
 int const __yplib_cache = 5;
@@ -276,8 +309,8 @@ __yp_dobind (char *dom, struct dom_binding **ypdb)
       tv.tv_usec = 0;
       r = clnt_call (client,
                      YPBINDPROC_DOMAIN,
-                     xdr_domainname, dom,
-                     xdr_ypbind_resp, &ypbr,
+                     (xdrproc_t)xdr_domainname, dom,
+                     (xdrproc_t)xdr_ypbind_resp, (char *)&ypbr,
                      tv);
       if (r != RPC_SUCCESS)
         {
@@ -389,6 +422,11 @@ yp_unbind (char *dom)
   return;
 }
 
+#ifdef __STDC__
+int
+yp_match ( char *indomain, char *inmap, char *inkey, int inkeylen,
+	  char **outval, int *outvallen)
+#else
 int
 yp_match (char *indomain,
 	  char *inmap,
@@ -396,6 +434,7 @@ yp_match (char *indomain,
 	  int inkeylen,
 	  char **outval,
 	  int *outvallen)
+#endif
 {
   struct dom_binding *ysd;
   struct ypresp_val yprv;
@@ -441,8 +480,8 @@ yp_match (char *indomain,
   bzero ((char *) &yprv, sizeof yprv);
   
   result = clnt_call (ysd->dom_client, YPPROC_MATCH,
-                      xdr_ypreq_key, &yprk,
-                      xdr_ypresp_val, &yprv,
+                      (xdrproc_t)xdr_ypreq_key, (char *)&yprk,
+                      (xdrproc_t)xdr_ypresp_val, (char *)&yprv,
                       tv);
   if (RPC_SUCCESS != result)
     {
@@ -466,7 +505,7 @@ yp_match (char *indomain,
         ypmatch_add (inmap, inkey, inkeylen, *outval, *outvallen);
 #endif
     }
-  xdr_free (xdr_ypresp_val, (char *) &yprv);
+  xdr_free ((xdrproc_t)xdr_ypresp_val, (char *) &yprv);
   __yp_unbind (ysd);
   return result;
 }
@@ -483,13 +522,15 @@ yp_get_default_domain (char **domp)
 }
 
 int
-yp_first (char *indomain, char *inmap, char **outkey, int *outkeylen, char **outval, int *outvallen)
+yp_first (char *indomain, char *inmap, char **outkey, int *outkeylen,
+          char **outval, int *outvallen)
 {
   struct ypresp_key_val yprkv;
   struct ypreq_nokey yprnk;
   struct dom_binding *ysd;
   struct timeval tv;
-  int result, tries = 0;
+  int result = 0;
+  int tries = 0;
 
   *outkey = *outval = NULL;
   *outkeylen = *outvallen = 0;
@@ -510,8 +551,8 @@ yp_first (char *indomain, char *inmap, char **outkey, int *outkeylen, char **out
   bzero ((char *) &yprkv, sizeof yprkv);
   
   result = clnt_call (ysd->dom_client, YPPROC_FIRST,
-                      xdr_ypreq_nokey, &yprnk,
-                      xdr_ypresp_key_val, &yprkv,
+                      (xdrproc_t)xdr_ypreq_nokey, (char *)&yprnk,
+                      (xdrproc_t)xdr_ypresp_key_val, (char *)&yprkv,
                       tv);
   if (result != RPC_SUCCESS)
     {
@@ -536,13 +577,14 @@ yp_first (char *indomain, char *inmap, char **outkey, int *outkeylen, char **out
       (*outval)[*outvallen] = '\n';
       (*outval)[*outvallen + 1] = '\0';
     }
-  xdr_free (xdr_ypresp_key_val, (char *) &yprkv);
+  xdr_free ((xdrproc_t)xdr_ypresp_key_val, (char *) &yprkv);
   __yp_unbind (ysd);
   return result;
 }
 
 int
-yp_next (char *indomain, char *inmap, char *inkey, int inkeylen, char **outkey, int *outkeylen, char **outval, int *outvallen)
+yp_next (char *indomain, char *inmap, char *inkey, int inkeylen,
+         char **outkey, int *outkeylen, char **outval, int *outvallen)
 {
   struct ypresp_key_val yprkv;
   struct ypreq_key yprk;
@@ -572,8 +614,8 @@ yp_next (char *indomain, char *inmap, char *inkey, int inkeylen, char **outkey, 
   bzero ((char *) &yprkv, sizeof yprkv);
   
   result = clnt_call (ysd->dom_client, YPPROC_NEXT,
-                      xdr_ypreq_key, &yprk,
-                      xdr_ypresp_key_val, &yprkv,
+                      (xdrproc_t)xdr_ypreq_key, (char *)&yprk,
+                      (xdrproc_t)xdr_ypresp_key_val, (char *)&yprkv,
                       tv);
   if (result != RPC_SUCCESS)
     {
@@ -598,7 +640,7 @@ yp_next (char *indomain, char *inmap, char *inkey, int inkeylen, char **outkey, 
       (*outval)[*outvallen] = '\n';
       (*outval)[*outvallen + 1] = '\0';
     }
-  xdr_free (xdr_ypresp_key_val, (char *) &yprkv);
+  xdr_free ((xdrproc_t)xdr_ypresp_key_val, (char *) &yprkv);
   __yp_unbind (ysd);
   return result;
 }
@@ -635,13 +677,15 @@ yp_all (char *indomain, char *inmap, struct ypall_callback *incallback)
   
   yprnk.domain = indomain;
   yprnk.map = inmap;
-  ypresp_allfn = incallback->foreach;
-  ypresp_data = (void *) incallback->data;
+  ypresp_allfn = (void *)incallback->foreach;
+  ypresp_data = (char *) incallback->data;
   
   (void) clnt_call (clnt, YPPROC_ALL,
-		  xdr_ypreq_nokey, &yprnk, xdr_ypresp_all_seq, &status, tv);
+		  (xdrproc_t)xdr_ypreq_nokey, (char *)&yprnk,
+        (xdrproc_t)xdr_ypresp_all_seq, (char *)&status, tv);
   clnt_destroy (clnt);
-  xdr_free (xdr_ypresp_all_seq, (char *) &status);	/* not really needed... */
+   	/* not really needed... */
+  xdr_free ((xdrproc_t)xdr_ypresp_all_seq, (char *) &status);
   __yp_unbind (ysd);
   
   if (status != YP_FALSE)
@@ -675,8 +719,8 @@ yp_order (char *indomain, char *inmap, int *outorder)
   bzero ((char *) (char *) &ypro, sizeof ypro);
   
   result = clnt_call (ysd->dom_client, YPPROC_ORDER,
-                      xdr_ypreq_nokey, &yprnk,
-                      xdr_ypresp_order, &ypro,
+                      (xdrproc_t)xdr_ypreq_nokey, (char *)&yprnk,
+                      (xdrproc_t)xdr_ypresp_order, (char *)&ypro,
                       tv);
   if (result != RPC_SUCCESS)
     {
@@ -689,7 +733,7 @@ yp_order (char *indomain, char *inmap, int *outorder)
     }
   
   *outorder = ypro.ordernum;
-  xdr_free (xdr_ypresp_order, (char *) &ypro);
+  xdr_free ((xdrproc_t)xdr_ypresp_order, (char *) &ypro);
   __yp_unbind (ysd);
   return ypprot_err (ypro.status);
 }
@@ -720,8 +764,8 @@ yp_master (char *indomain, char *inmap, char **outname)
   bzero ((char *) &yprm, sizeof yprm);
 
   result = clnt_call (ysd->dom_client, YPPROC_MASTER,
-                      xdr_ypreq_nokey, &yprnk,
-                      xdr_ypresp_master, &yprm,
+                      (xdrproc_t)xdr_ypreq_nokey, (char *)&yprnk,
+                      (xdrproc_t)xdr_ypresp_master, (char *)&yprm,
                       tv);
   if (result != RPC_SUCCESS)
     {
@@ -737,7 +781,7 @@ yp_master (char *indomain, char *inmap, char **outname)
     {
       *outname = (char *) strdup (yprm.master);
     }
-  xdr_free (xdr_ypresp_master, (char *) &yprm);
+  xdr_free ((xdrproc_t)xdr_ypresp_master, (char *) &yprm);
   __yp_unbind (ysd);
   return result;
 }
@@ -763,8 +807,8 @@ yp_maplist (char *indomain, struct ypmaplist **outmaplist)
   bzero ((char *) &ypml, sizeof ypml);
   
   result = clnt_call (ysd->dom_client, YPPROC_MAPLIST,
-                      xdr_domainname, indomain,
-                      xdr_ypresp_maplist, &ypml,
+                      (xdrproc_t)xdr_domainname, indomain,
+                      (xdrproc_t)xdr_ypresp_maplist, (char *)&ypml,
                       tv);
   if (result != RPC_SUCCESS)
     {

@@ -72,7 +72,11 @@ correctly_grouped_prefix (const char *begin, const char *end,
 	      /* Skip the thousands separator.  */
 	      --cp;
 
+#ifdef __CHAR_UNSIGNED__
+	      if (*gp == CHAR_MAX )
+#else
 	      if (*gp == CHAR_MAX || *gp < 0)
+#endif
 	        {
 	          /* No more thousands separators are allowed to follow.  */
 	          while (cp >= begin && (wchar_t) *cp != thousands)

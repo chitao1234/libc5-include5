@@ -58,20 +58,41 @@ static char sccsid[] = "@(#)clnt_raw.c 1.22 87/08/11 Copyr 1984 Sun Micro";
  * This is the "network" we will be moving stuff over.
  */
 static struct clntraw_private {
-	CLIENT	client_object;
-	XDR	xdr_stream;
-	char	_raw_buf[UDPMSGSIZE];
-	char	mashl_callmsg[MCALL_MSG_SIZE];
-	u_int	mcnt;
+   CLIENT   client_object;
+   XDR      xdr_stream;
+   char     _raw_buf[UDPMSGSIZE];
+   char     mashl_callmsg[MCALL_MSG_SIZE];
+   u_int    mcnt;
 } *clntraw_private;
 
-static enum clnt_stat	clntraw_call();
-static void		clntraw_abort();
-static void		clntraw_geterr();
-static bool_t		clntraw_freeres();
-static bool_t		clntraw_control();
-static void		clntraw_destroy();
+#ifdef __STDC__
+extern void            svc_getreq   __P ((int __rdfds));
 
+CLIENT                *clntraw_create   ( u_long, u_long );
+static enum clnt_stat  clntraw_call     ( CLIENT *, u_long, xdrproc_t, __ptr_t,
+                                          xdrproc_t, __ptr_t, struct timeval );
+static void            clntraw_geterr   ( CLIENT *, struct rpc_err *);
+static bool_t          clntraw_freeres  ( CLIENT *, xdrproc_t, __ptr_t );
+static void            clntraw_abort    ( void );
+static bool_t          clntraw_control  ( CLIENT *, int, __ptr_t * );
+static void            clntraw_destroy  ( CLIENT * );
+#else		/* K&R C */
+extern void svc_getreq();
+
+CLIENT *clntraw_create();
+static enum clnt_stat clntraw_call();
+static void clntraw_geterr();
+static bool_t clntraw_freeres();
+static void clntraw_abort();
+static bool_t clntraw_control();
+static void clntraw_destroy();
+#endif	/* __STDC__ */
+
+/* 
+ * The unimplemented procedures should be referenced by 'NULL' instead of
+ * the empty procedures provided.  All calls to this array must be examined
+ * to see that they test for 'NULL' before calling a dummy. vch
+ */
 static struct clnt_ops client_ops = {
 	clntraw_call,
 	clntraw_abort,
@@ -81,15 +102,18 @@ static struct clnt_ops client_ops = {
 	clntraw_control
 };
 
-void	svc_getreq();
-
 /*
  * Create a client handle for memory based rpc.
  */
+#ifdef __STDC__
+CLIENT *
+clntraw_create( u_long prog, u_long vers )
+#else
 CLIENT *
 clntraw_create(prog, vers)
 	u_long prog;
 	u_long vers;
+#endif
 {
 	register struct clntraw_private *clp = clntraw_private;
 	struct rpc_msg call_msg;
@@ -137,6 +161,11 @@ clntraw_create(prog, vers)
 	return (client);
 }
 
+#ifdef __STDC__
+static enum clnt_stat 
+clntraw_call( CLIENT *h, u_long proc, xdrproc_t xargs, __ptr_t argsp,
+				 xdrproc_t xresults, __ptr_t resultsp, struct timeval timeout )
+#else
 static enum clnt_stat 
 clntraw_call(h, proc, xargs, argsp, xresults, resultsp, timeout)
 	CLIENT *h;
@@ -146,6 +175,7 @@ clntraw_call(h, proc, xargs, argsp, xresults, resultsp, timeout)
 	xdrproc_t xresults;
 	caddr_t resultsp;
 	struct timeval timeout;
+#endif
 {
 	register struct clntraw_private *clp = clntraw_private;
 	register XDR *xdrs = &clp->xdr_stream;
@@ -212,17 +242,26 @@ call_again:
 	return (status);
 }
 
+#ifdef __STDC__
+static void
+clntraw_geterr( CLIENT *dummy, struct rpc_err *idiot)
+#else
 static void
 clntraw_geterr()
+#endif
 {
 }
 
-
+#ifdef __STDC__
+static bool_t
+clntraw_freeres( CLIENT *cl, xdrproc_t xdr_res, __ptr_t res_ptr )
+#else
 static bool_t
 clntraw_freeres(cl, xdr_res, res_ptr)
 	CLIENT *cl;
 	xdrproc_t xdr_res;
 	caddr_t res_ptr;
+#endif
 {
 	register struct clntraw_private *clp = clntraw_private;
 	register XDR *xdrs = &clp->xdr_stream;
@@ -237,18 +276,33 @@ clntraw_freeres(cl, xdr_res, res_ptr)
 	return ((*xdr_res)(xdrs, res_ptr));
 }
 
+#ifdef __STDC__
+static void
+clntraw_abort( void )
+#else
 static void
 clntraw_abort()
+#endif
 {
 }
 
+#ifdef __STDC__
+static bool_t
+clntraw_control( CLIENT *dummy, int none, __ptr_t *idiot )
+#else
 static bool_t
 clntraw_control()
+#endif
 {
 	return (FALSE);
 }
 
+#ifdef __STDC__
+static void
+clntraw_destroy( CLIENT *dummy )
+#else
 static void
 clntraw_destroy()
+#endif
 {
 }

@@ -204,67 +204,59 @@ struct servent *
 _yp_getservbyname(const char *name,
                   const char *protocol)
 {
-    struct servent *sp;
-    int i, found;
+	struct servent *sp;
+	int i, found;
     
-    _yp_setservent(0);
+	_yp_setservent(0);
 
-    found = 0;
-    while ( !found && (sp = _yp_getservent()) )
-    {
-	if ( strcmp(sp->s_proto, protocol) == 0 )
-	{
-	    if (strcmp(sp->s_name, name) == 0 )
-	    {
-		found = 1;
-	    }
-	    else 
-	    {
-		for( i = 0 ; !found && sp->s_aliases[i] != NULL ; i++ )
-		{
-		    if (strcmp(sp->s_aliases[i], name) == 0 )
-		    {
-			found = 1;
-		    }
+	found = 0;
+	while ( !found && (sp = _yp_getservent()) ) {
+		if ( strcmp(sp->s_proto, protocol) == 0 ) {
+			if (strcmp(sp->s_name, name) == 0 ) {
+				found = 1;
+			}
+			else {
+				for( i = 0 ; !found && sp->s_aliases[i] != NULL ; i++ ) {
+					if (strcmp(sp->s_aliases[i], name) == 0 ) {
+						found = 1;
+					}
+				}
+			}
 		}
-	    }
 	}
-    }
 
-    _yp_endservent();
-    return sp;
+	_yp_endservent();
+	return sp;
 }
 
 
 struct servent *
 _yp_getservbyport(int port, const char *protocol)
 {
-    struct servent *sp;
-    char buf[256];
-    char *map;
-    char *domain;
-    char *result;
-    int len;
+	struct servent *sp;
+	char buf[256];
+	char *map;
+	char *domain;
+	char *result;
+	int len;
 
+	map = _ypopts_getmd("services", ".byname", &domain);
+	if (map == NULL)
+			return NULL;
 
-    map = _ypopts_getmd("services", ".byname", &domain);
-    if (map == NULL)
-	return NULL;
-
-    sprintf(buf, "%d/%s", port, protocol);
+	sprintf(buf, "%d/%s", port, protocol);
 	    
-    sp = NULL;
+	sp = NULL;
     
-    if (yp_match(domain, map, buf, strlen(buf), &result, &len) == 0)
-    {
-	sp = servent_parse(result, len);
-	free(result);
-    }
+	if (yp_match(domain, map, buf, strlen(buf), &result, &len) == 0) {
+		sp = servent_parse(result, len);
+		free(result);
+	}
 
-    free(map);
-    free(domain);
+	free(map);
+	free(domain);
     
-    return sp;
+	return sp;
 }
 
 #endif /* ENABLE_YP */

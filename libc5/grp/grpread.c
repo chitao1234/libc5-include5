@@ -26,8 +26,12 @@ Cambridge, MA 02139, USA.  */
 #include <grp.h>
 
 #ifdef YP
+/* The ifdef is confusing since __getline is used even when YP is
+ * undefined. see line 94. vch */
 extern ssize_t __getline(char **, size_t *, FILE *);
 extern struct group * __nis_parsegroupdata(char *, void *);
+#else		/* added by vch */
+extern ssize_t __getline(char **, size_t *, FILE *);
 #endif
 
 /* This is the function that all the others are based on.

@@ -79,6 +79,11 @@ typedef struct
 void
 DEFUN(_quicksort, (pbase, total_elems, size, cmp),
       PTR CONST pbase AND size_t total_elems AND size_t size AND
+      int EXFUN((*cmp), (CONST PTR, CONST PTR)));
+
+void
+DEFUN(_quicksort, (pbase, total_elems, size, cmp),
+      PTR CONST pbase AND size_t total_elems AND size_t size AND
       int EXFUN((*cmp), (CONST PTR, CONST PTR)))
 {
   register char *base_ptr = (char *) pbase;

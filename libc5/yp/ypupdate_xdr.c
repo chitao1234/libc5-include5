@@ -48,10 +48,10 @@
 bool_t
 xdr_yp_buf(XDR *xdrs, yp_buf *objp)
 {
-
 	 register long *buf;
 
-	 if (!xdr_bytes(xdrs, (char **)&objp->yp_buf_val, (u_int *)&objp->yp_buf_len, MAXYPDATALEN)) {
+	 if (!xdr_bytes(xdrs, (char **)&objp->yp_buf_val,
+                  (u_int *)&objp->yp_buf_len, MAXYPDATALEN)) {
 		 return (FALSE);
 	 }
 	return (TRUE);
@@ -60,7 +60,6 @@ xdr_yp_buf(XDR *xdrs, yp_buf *objp)
 bool_t
 xdr_ypupdate_args(XDR *xdrs, ypupdate_args *objp)
 {
-
 	 register long *buf;
 
 	 if (!xdr_string(xdrs, &objp->mapname, MAXMAPNAMELEN)) {
@@ -78,7 +77,6 @@ xdr_ypupdate_args(XDR *xdrs, ypupdate_args *objp)
 bool_t
 xdr_ypdelete_args(XDR *xdrs, ypdelete_args *objp)
 {
-
 	 register long *buf;
 
 	 if (!xdr_string(xdrs, &objp->mapname, MAXMAPNAMELEN)) {

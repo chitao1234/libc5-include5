@@ -9,7 +9,7 @@ extern int __init_brk (void);
 void *
 __sbrk(ptrdiff_t increment)
 {
-    if (__init_brk () == 0)
+    if (__init_brk (void) == 0)
     {
 	register void * tmp asm ("%d1") = ___brk_addr+increment;
 	__asm__ volatile ("movel %1,%/d0\n\t"

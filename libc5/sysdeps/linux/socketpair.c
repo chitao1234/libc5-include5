@@ -22,5 +22,9 @@ socketpair(int family, int type, int protocol, int sockvec[2])
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int socketpair(int, int, int, int sockvec[2]) __attribute__ ((weak));
+#else
 #pragma weak socketpair
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

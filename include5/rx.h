@@ -1985,15 +1985,16 @@ struct rx_search_state
   struct rx_backtrack_frame * saved_bf;
   
 };
+static __inline__ void init_fastmap( struct re_pattern_buffer *,
+												struct rx_search_state * );
 
 
 extern char rx_slowmap[];
 extern unsigned char rx_id_translation[];
 
 static __inline__ void
-init_fastmap (rxb, search_state)
-     struct re_pattern_buffer * rxb;
-     struct rx_search_state * search_state;
+init_fastmap( struct re_pattern_buffer * rxb,
+				 struct rx_search_state * search_state )
 {
   search_state->fastmap = (rxb->fastmap
 			   ? (char *)rxb->fastmap
@@ -2011,9 +2012,8 @@ init_fastmap (rxb, search_state)
 }
 
 static __inline__ void
-uninit_fastmap (rxb, search_state)
-     struct re_pattern_buffer * rxb;
-     struct rx_search_state * search_state;
+uninit_fastmap ( struct re_pattern_buffer * rxb,
+					 struct rx_search_state * search_state )
 {
   /* Unset the fastmap sentinel */
   if (search_state->fastmap_chr >= 0)
@@ -2022,12 +2022,9 @@ uninit_fastmap (rxb, search_state)
 }
 
 static __inline__ int
-fastmap_search (rxb, stop, get_burst, app_closure, search_state)
-     struct re_pattern_buffer * rxb;
-     int stop;
-     rx_get_burst_fn get_burst;
-     void * app_closure;
-     struct rx_search_state * search_state;
+fastmap_search ( struct re_pattern_buffer * rxb, int stop,
+					 rx_get_burst_fn get_burst, void * app_closure,
+					 struct rx_search_state * search_state )
 {
   enum rx_fastmap_entry pc;
 
@@ -2806,6 +2803,7 @@ rx_search  (rxb, startpos, range, stop, total_size,
 	{
 	  struct rx_inx * next_tr_table;
 	  struct rx_inx * this_tr_table;
+
 	  /* The fastest route through the loop is when the instruction 
 	   * is RX_NEXT_CHAR.  This case is detected when SEARCH_STATE.IFR->DATA
 	   * is non-zero.  In that case, it points to the next

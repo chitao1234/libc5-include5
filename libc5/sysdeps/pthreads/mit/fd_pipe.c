@@ -57,6 +57,26 @@ static const char rcsid[] = "fd_pipe.c,v 1.1 1995/06/11 00:21:37 hjl Exp";
 #define MIN(a,b)	((a)<(b)?(a):(b))
 #endif
 
+extern void pthread_resched_resume (enum pthread_state);
+extern pthread_sched_other_resume (struct pthread * );
+
+/*
+ * Prototypes
+ */
+pthread_ssize_t   __pipe_read      (union fd_data, int, void *, size_t,
+                                    struct timespec *);
+pthread_ssize_t   __pipe_write     (union fd_data, int, const void *, 
+                                    size_t, struct timespec *);
+int               enoclose         (union fd_data dumb1, int dumb2 );
+int               __pipe_close     (struct __pipe *, int);
+static int        __pipe_enosys    (union fd_data, int, ... );
+static int        __pipe_enosys_v  (union fd_data, int,
+                                    const struct iovec *, int,
+                                    struct timespec *);
+static off_t      __pipe_enosys_o  (union fd_data, int, off_t, int);
+int               newpipe          (int *);
+
+
 /* ==========================================================================
  * The pipe lock is never unlocked until all pthreads waiting are done with it
  * read()
@@ -91,7 +111,7 @@ pthread_ssize_t __pipe_read(union fd_data fd_data, int flags, void *buf,
 			fd->offset = 0;
 		}
 
-		if (pthread = fd->wait) {
+		if ((pthread = fd->wait)) {
 			fd->wait = NULL;
 			pthread_sched_prevent();
 			pthread_sched_other_resume(pthread);
@@ -111,7 +131,8 @@ pthread_ssize_t __pipe_read(union fd_data fd_data, int flags, void *buf,
  * is still data it goes to sleep.
  */
 pthread_ssize_t __pipe_write(union fd_data fd_data, int flags, const void *buf,
- size_t nbytes, struct timespec * timeout) {
+ size_t nbytes, struct timespec * timeout)
+{
 	struct __pipe *fd = (struct __pipe *)fd_data.ptr;
 	struct pthread * pthread;
 	int ret, count;
@@ -119,7 +140,7 @@ pthread_ssize_t __pipe_write(union fd_data fd_data, int flags, const void *buf,
 	if (!(flags & O_ACCMODE)) { return(NOTOK); }
 
 	while (fd->flags != RD_CLOSED) {
-		if (pthread = fd->wait) {
+		if ((pthread = fd->wait)) {
 
 			pthread_sched_prevent();
 	
@@ -135,7 +156,7 @@ pthread_ssize_t __pipe_write(union fd_data fd_data, int flags, const void *buf,
 			pthread_sched_other_resume(pthread);
 		}
 
-		if (count = MIN(nbytes, fd->size - (fd->offset + fd->count))) {
+		if ((count = MIN(nbytes, fd->size - (fd->offset + fd->count)))) {
 			memcpy(fd->buf + (fd->offset + fd->count), buf, count);
 			buf = (const char *)buf + count;
 			nbytes -= count;
@@ -152,6 +173,19 @@ pthread_ssize_t __pipe_write(union fd_data fd_data, int flags, const void *buf,
 	return(NOTOK);
 }
 
+/* =========================================================================
+ * close()
+ *
+ * This is a dummy created just to get this file to compile. vch
+ *
+ */
+
+int enoclose(union fd_data dumb1, int dumb2 )
+{
+	SET_ERRNO(ENOSYS);
+	return(NOTOK);
+}
+
 /* ==========================================================================
  * __pipe_close()
  *
@@ -160,22 +194,32 @@ pthread_ssize_t __pipe_write(union fd_data fd_data, int flags, const void *buf,
  * there are any other fd values poinging to the same real fd. If so
  * It breaks the wait queue into two sections those that are waiting on fd
  * and those waiting on other fd's. Those that are waiting on fd are connected
- * to the fd_table[fd] queue, and the count is set to zero, (BUT THE LOCK IS NOT
- * RELEASED). close() then calls fd_unlock which give the fd to the next queued
- * element which determins that the fd is closed and then calls fd_unlock etc...
+ * to the fd_table[fd] queue, and the count is set to zero, (BUT THE LOCK IS
+ * NOT RELEASED). close() then calls fd_unlock which give the fd to the next
+ * queued element which determins that the fd is closed and then calls
+ * fd_unlock etc...
  */
+/* This isn't a legitimate alias for fd_ops.close.  That prototype is:
+ * int (*close) __P ((union fd_data, int));
+ * vch
+ */
+
 int __pipe_close(struct __pipe *fd, int flags)
 {
 	struct pthread * pthread;
 
 	if (!(fd->flags)) {
-		if (pthread = fd->wait) {
+		if ((pthread = fd->wait)) {
 			if (flags & O_ACCMODE) {
 				fd->count = 0;
 				fd->wait = NULL;
 				fd->flags |= WR_CLOSED;
 				pthread_sched_prevent();
+#if 0
+/* This is not a proper arg for 'pthread_resched_resume'.  It should be
+ * 'enum pthread_state' type. vch */
 				pthread_resched_resume(pthread);
+#endif
 			} else {
 				/* Should send a signal */
 				fd->flags |= RD_CLOSED;
@@ -185,13 +229,14 @@ int __pipe_close(struct __pipe *fd, int flags)
 		free(fd);
 		return(OK);
 	}
+	return( -1 );		/* Added by vch to shut up gcc */
 }
 
 /* ==========================================================================
  * For fcntl() which isn't implemented yet
  * __pipe_enosys()
  */
-static int __pipe_enosys()
+static int __pipe_enosys(union fd_data dummy, int idiot, ... )
 {
 	SET_ERRNO(ENOSYS);
 	return(NOTOK);
@@ -213,7 +258,8 @@ static int __pipe_enosys_v(union fd_data fd, int flags,
  * For lseek() which isn't implemented yet
  * __pipe_enosys_o()
  */
-static off_t __pipe_enosys_o()
+static off_t __pipe_enosys_o(union fd_data dumb1, int dumb2, off_t dumb3,
+                             int dumb4 )
 {
 	SET_ERRNO(ENOSYS);
 	return(NOTOK);
@@ -222,9 +268,19 @@ static off_t __pipe_enosys_o()
 /*
  * File descriptor operations
  */
+
 struct fd_ops fd_ops[] = {
-{	__pipe_write, __pipe_read, __pipe_close, __pipe_enosys,
-	__pipe_enosys_v, __pipe_enosys_v, __pipe_enosys_o, 0 },
+   __pipe_write,         /* write  */
+   __pipe_read,          /* read   */
+#if 0
+   __pipe_close,         /* close  */
+#endif
+   enoclose,             /* dummy by vch */
+   __pipe_enosys,        /* fcntl  */
+	__pipe_enosys_v,      /* readv  */
+	__pipe_enosys_v,      /* writev */
+   __pipe_enosys_o,      /* lseek  */
+   0
 };
 
 /* ==========================================================================
@@ -235,7 +291,8 @@ int newpipe(int fd[2])
 {
 	struct __pipe *fd_data;
 
-	if ((!((fd[0] = fd_allocate()) < OK)) && (!((fd[1] = fd_allocate()) < OK))) {
+	if ((!((fd[0] = fd_allocate()) < OK)) && (!((fd[1] = fd_allocate())
+          < OK))) {
 		fd_data = malloc(sizeof(struct __pipe));
 		fd_data->buf = malloc(4096);
 		fd_data->size = 4096;

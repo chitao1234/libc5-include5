@@ -54,7 +54,7 @@ __BEGIN_DECLS
  */
 
 struct ypall_callback {
-	int (*foreach)();		/* Return non-0 to stop getting
+	int (*foreach)(void);		/* Return non-0 to stop getting
 					 *  called */
 	char *data;			/* Opaque pointer for use of callback
 					 *   function */

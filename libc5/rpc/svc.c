@@ -76,19 +76,62 @@ static struct svc_callout {
 	struct svc_callout *sc_next;
 	u_long		    sc_prog;
 	u_long		    sc_vers;
-	void		    (*sc_dispatch)();
+	void		    (*sc_dispatch)( struct svc_req*, SVCXPRT  * );
 } *svc_head;
 
+#ifdef __STDC__
+void   xprt_register                 ( SVCXPRT * );
+void   xprt_unregister               ( SVCXPRT * );
+bool_t svc_register                  ( SVCXPRT *, u_long, u_long,
+                                       void (*dispatch), u_long );
+void   svc_unregister                ( u_long, u_long );
+static struct svc_callout *svc_find  ( u_long, u_long, struct svc_callout ** );
+bool_t svc_sendreply                 ( register SVCXPRT *,
+                                       xdrproc_t, caddr_t );
+void   svcerr_noproc                 ( register SVCXPRT * );
+void   svcerr_decode                 ( register SVCXPRT * );
+void   svcerr_systemerr              ( register SVCXPRT * );
+void   svcerr_auth                   ( SVCXPRT *, enum auth_stat );
+void   svcerr_weakauth               ( SVCXPRT * );
+void   svcerr_noprog                 ( register SVCXPRT * );
+void   svcerr_progvers               ( register SVCXPRT *, u_long, u_long );
+void   svc_getreq                    ( int );
+#ifdef FD_SETSIZE
+void   svc_getreqset                 ( fd_set * );
+#else
+void   svc_getreqset                 ( int * );
+#endif	/* FD_SETSIZE */
+#else	/* __STDC__ */
+void   xprt_register();
+void   xprt_unregister();
+bool_t svc_register();
+void   svc_unregister();
 static struct svc_callout *svc_find();
+bool_t svc_sendreply();
+void   svcerr_noproc();
+void   svcerr_decode();
+void   svcerr_systemerr();
+void   svcerr_auth();
+void   svcerr_weakauth();
+void   svcerr_noprog();
+void   svcerr_progvers();
+void   svc_getreq();
+void   svc_getreqset();
+#endif	/* __STDC__ */
 
 /* ***************  SVCXPRT related stuff **************** */
 
 /*
  * Activate a transport handle.
  */
+#ifdef __STDC__
+void
+xprt_register( SVCXPRT *xprt )
+#else
 void
 xprt_register(xprt)
 	SVCXPRT *xprt;
+#endif
 {
 	register int sock = xprt->xp_sock;
 
@@ -113,9 +156,14 @@ xprt_register(xprt)
 /*
  * De-activate a transport handle. 
  */
+#ifdef __STDC__
+void
+xprt_unregister( SVCXPRT *xprt )
+#else
 void
 xprt_unregister(xprt) 
 	SVCXPRT *xprt;
+#endif
 { 
 	register int sock = xprt->xp_sock;
 
@@ -132,7 +180,6 @@ xprt_unregister(xprt)
 #endif /* def FD_SETSIZE */
 }
 
-
 /* ********************** CALLOUT list related stuff ************* */
 
 /*
@@ -140,6 +187,11 @@ xprt_unregister(xprt)
  * The dispatch routine will be called when a rpc request for this
  * program number comes in.
  */
+#ifdef __STDC__
+bool_t
+svc_register( SVCXPRT *xprt, u_long prog, u_long vers,
+	void (*dispatch), u_long protocol )
+#else
 bool_t
 svc_register(xprt, prog, vers, dispatch, protocol)
 	SVCXPRT *xprt;
@@ -147,6 +199,7 @@ svc_register(xprt, prog, vers, dispatch, protocol)
 	u_long vers;
 	void (*dispatch)();
 	u_long protocol;
+#endif
 {
 	struct svc_callout *prev;
 	register struct svc_callout *s;
@@ -176,10 +229,15 @@ pmap_it:
 /*
  * Remove a service program from the callout list.
  */
+#ifdef __STDC__
+void
+svc_unregister( u_long prog, u_long vers )
+#else
 void
 svc_unregister(prog, vers)
 	u_long prog;
 	u_long vers;
+#endif
 {
 	struct svc_callout *prev;
 	register struct svc_callout *s;
@@ -201,11 +259,16 @@ svc_unregister(prog, vers)
  * Search the callout list for a program number, return the callout
  * struct.
  */
+#ifdef __STDC__
+static struct svc_callout *
+svc_find( u_long prog, u_long vers, struct svc_callout **prev )
+#else
 static struct svc_callout *
 svc_find(prog, vers, prev)
 	u_long prog;
 	u_long vers;
 	struct svc_callout **prev;
+#endif
 {
 	register struct svc_callout *s, *p;
 
@@ -225,11 +288,17 @@ done:
 /*
  * Send a reply to an rpc request
  */
+#ifdef __STDC__
+bool_t
+svc_sendreply( register SVCXPRT *xprt, xdrproc_t xdr_results,
+   caddr_t xdr_location )
+#else
 bool_t
 svc_sendreply(xprt, xdr_results, xdr_location)
 	register SVCXPRT *xprt;
 	xdrproc_t xdr_results;
 	caddr_t xdr_location;
+#endif
 {
 	struct rpc_msg rply; 
 
@@ -245,9 +314,14 @@ svc_sendreply(xprt, xdr_results, xdr_location)
 /*
  * No procedure error reply
  */
+#ifdef __STDC__
+void
+svcerr_noproc( register SVCXPRT *xprt )
+#else
 void
 svcerr_noproc(xprt)
 	register SVCXPRT *xprt;
+#endif
 {
 	struct rpc_msg rply;
 
@@ -261,9 +335,14 @@ svcerr_noproc(xprt)
 /*
  * Can't decode args error reply
  */
+#ifdef __STDC__
+void
+svcerr_decode( register SVCXPRT *xprt )
+#else
 void
 svcerr_decode(xprt)
 	register SVCXPRT *xprt;
+#endif
 {
 	struct rpc_msg rply; 
 
@@ -277,9 +356,14 @@ svcerr_decode(xprt)
 /*
  * Some system error
  */
+#ifdef __STDC__
+void
+svcerr_systemerr( register SVCXPRT *xprt )
+#else
 void
 svcerr_systemerr(xprt)
 	register SVCXPRT *xprt;
+#endif
 {
 	struct rpc_msg rply; 
 
@@ -293,10 +377,15 @@ svcerr_systemerr(xprt)
 /*
  * Authentication error reply
  */
+#ifdef __STDC__
+void
+svcerr_auth( SVCXPRT *xprt, enum auth_stat why )
+#else
 void
 svcerr_auth(xprt, why)
 	SVCXPRT *xprt;
 	enum auth_stat why;
+#endif
 {
 	struct rpc_msg rply;
 
@@ -310,9 +399,14 @@ svcerr_auth(xprt, why)
 /*
  * Auth too weak error reply
  */
+#ifdef __STDC__
+void
+svcerr_weakauth( SVCXPRT *xprt )
+#else
 void
 svcerr_weakauth(xprt)
 	SVCXPRT *xprt;
+#endif
 {
 
 	svcerr_auth(xprt, AUTH_TOOWEAK);
@@ -321,9 +415,14 @@ svcerr_weakauth(xprt)
 /*
  * Program unavailable error reply
  */
+#ifdef __STDC__
+void
+svcerr_noprog( register SVCXPRT *xprt )
+#else
 void 
 svcerr_noprog(xprt)
 	register SVCXPRT *xprt;
+#endif
 {
 	struct rpc_msg rply;  
 
@@ -337,11 +436,16 @@ svcerr_noprog(xprt)
 /*
  * Program version mismatch error reply
  */
+#ifdef __STDC__
+void
+svcerr_progvers( register SVCXPRT *xprt, u_long low_vers, u_long high_vers )
+#else
 void  
 svcerr_progvers(xprt, low_vers, high_vers)
 	register SVCXPRT *xprt; 
 	u_long low_vers;
 	u_long high_vers;
+#endif
 {
 	struct rpc_msg rply;
 
@@ -372,9 +476,14 @@ svcerr_progvers(xprt, low_vers, high_vers)
  * is mallocated in kernel land.
  */
 
+#ifdef __STDC__
+void
+svc_getreq( int rdfds )
+#else
 void
 svc_getreq(rdfds)
 	int rdfds;
+#endif
 {
 #ifdef FD_SETSIZE
 	fd_set readfds;
@@ -389,6 +498,18 @@ svc_getreq(rdfds)
 #endif /* def FD_SETSIZE */
 }
 
+#ifdef __STDC__
+#ifdef FD_SETSIZE
+void
+svc_getreqset( fd_set *readfds )
+{
+#else
+void
+svc_getreqset( int *readfds )
+{
+    int readfds_local = *readfds;
+#endif   /* def FD_SETSIZE */
+#else    /* __STDC__ */
 void
 svc_getreqset(readfds)
 #ifdef FD_SETSIZE
@@ -398,7 +519,8 @@ svc_getreqset(readfds)
 	int *readfds;
 {
     int readfds_local = *readfds;
-#endif /* def FD_SETSIZE */
+#endif   /* def FD_SETSIZE */
+#endif   /* __STDC__ */
 	enum xprt_stat stat;
 	struct rpc_msg msg;
 	int prog_found;
@@ -412,6 +534,7 @@ svc_getreqset(readfds)
 	register int setsize;
 	register int sock;
 	char cred_area[2*MAX_AUTH_BYTES + RQCRED_SIZE];
+
 	msg.rm_call.cb_cred.oa_base = cred_area;
 	msg.rm_call.cb_verf.oa_base = &(cred_area[MAX_AUTH_BYTES]);
 	r.rq_clntcred = &(cred_area[2*MAX_AUTH_BYTES]);
@@ -421,7 +544,7 @@ svc_getreqset(readfds)
 	setsize = _rpc_dtablesize();	
 	maskp = (u_long *)readfds->fds_bits;
 	for (sock = 0; sock < setsize; sock += NFDBITS) {
-	    for (mask = *maskp++; bit = ffs(mask); mask ^= (1 << (bit - 1))) {
+	    for (mask = *maskp++; (bit = ffs(mask)); mask ^= (1 << (bit - 1))) {
 		/* sock has input waiting */
 		xprt = xports[sock + bit - 1];
 #else

@@ -72,23 +72,34 @@ enum xprt_stat {
 /*
  * Server side transport handle
  */
-typedef struct {
-	int		xp_sock;
-	u_short		xp_port;	 /* associated port number */
+typedef struct SVCXPRT {
+	int         xp_sock;
+	u_short     xp_port;   /* associated port number */
 	struct xp_ops {
-	    bool_t	(*xp_recv)();	 /* receive incomming requests */
-	    enum xprt_stat (*xp_stat)(); /* get transport status */
-	    bool_t	(*xp_getargs)(); /* get arguments */
-	    bool_t	(*xp_reply)();	 /* send reply */
-	    bool_t	(*xp_freeargs)();/* free mem allocated for args */
-	    void	(*xp_destroy)(); /* destroy this struct */
+         /* receive incomming requests */
+	    bool_t            (*xp_recv)      __P (( struct SVCXPRT *,
+                                                struct rpc_msg * ));
+         /* get transport status */
+	    enum xprt_stat    (*xp_stat)      __P (( struct SVCXPRT * ));
+         /* get arguments */
+	    bool_t            (*xp_getargs)   __P (( struct SVCXPRT *,
+                                              xdrproc_t, caddr_t ));
+         /* send reply */
+	    bool_t            (*xp_reply)     __P (( struct SVCXPRT *,
+                                                struct rpc_msg * ));
+         /* free mem allocated for args */
+	    bool_t            (*xp_freeargs)  __P (( struct SVCXPRT *,
+                                             xdrproc_t, caddr_t ));
+         /* destroy this struct */
+	    void              (*xp_destroy)   __P (( struct SVCXPRT * ));
 	} *xp_ops;
-	int		xp_addrlen;	 /* length of remote address */
+	int                xp_addrlen; /* length of remote address */
 	struct sockaddr_in xp_raddr;	 /* remote address */
 	struct opaque_auth xp_verf;	 /* raw response verifier */
-	caddr_t		xp_p1;		 /* private */
-	caddr_t		xp_p2;		 /* private */
+	caddr_t		       xp_p1;		 /* private */
+	caddr_t		       xp_p2;		 /* private */
 } SVCXPRT;
+
 #ifdef __SVR4_I386_ABI_L1__
 #define xp_fd	xp_sock
 /* Note: This definition of SVCXPRT does not match the SVR4 ABI
@@ -103,10 +114,10 @@ typedef struct {
 /*
  * Operations defined on an SVCXPRT handle
  *
- * SVCXPRT		*xprt;
- * struct rpc_msg	*msg;
- * xdrproc_t		 xargs;
- * caddr_t		 argsp;
+ * SVCXPRT         *xprt;
+ * struct rpc_msg  *msg;
+ * xdrproc_t        xargs;
+ * caddr_t          argsp;
  */
 #define SVC_RECV(xprt, msg)				\
 	(*(xprt)->xp_ops->xp_recv)((xprt), (msg))
@@ -143,12 +154,12 @@ typedef struct {
  * Service request
  */
 struct svc_req {
-	u_long		rq_prog;	/* service program number */
-	u_long		rq_vers;	/* service protocol version */
-	u_long		rq_proc;	/* the desired procedure */
-	struct opaque_auth rq_cred;	/* raw creds from the wire */
-	caddr_t		rq_clntcred;	/* read only cooked cred */
-	SVCXPRT	*rq_xprt;		/* associated transport */
+   u_long             rq_prog;       /* service program number */
+   u_long             rq_vers;       /* service protocol version */
+   u_long             rq_proc;       /* the desired procedure */
+   struct opaque_auth rq_cred;       /* raw creds from the wire */
+   caddr_t            rq_clntcred;   /* read only cooked cred */
+   SVCXPRT           *rq_xprt;       /* associated transport */
 };
 
 
@@ -167,8 +178,13 @@ typedef void (*__dispatch_fn_t) __P((struct svc_req*, SVCXPRT*));
  *	void (*dispatch)();
  *	u_long protocol;  (like TCP or UDP, zero means do not register )
  */
+/* This version of 'svc_register' created much problems when
+ * prototyping 'svc.c'.  vch
+ * extern bool_t svc_register __P ((SVCXPRT *__xpr, u_long __prog,
+ *		u_long __vers, __dispatch_fn_t __dispatch, u_long __protocol));
+ */
 extern bool_t svc_register __P ((SVCXPRT *__xpr, u_long __prog,
-		u_long __vers, __dispatch_fn_t __dispatch, u_long __protocol));
+		u_long __vers, void (*dispatch), u_long __protocol));
 
 /*
  * Service un-registration
@@ -224,18 +240,16 @@ extern void	xprt_unregister __P ((SVCXPRT *__xprt));
  * deadlock the caller and server processes!
  */
 
-extern bool_t	svc_sendreply __P ((SVCXPRT *__xprt,
-			xdrproc_t __xdr_results,
-			caddr_t __xdr_location));
-extern void	svcerr_decode __P ((SVCXPRT *__xprt));
-extern void	svcerr_weakauth __P ((SVCXPRT *__xprt));
-extern void	svcerr_noproc __P ((SVCXPRT *__xprt));
-extern void	svcerr_progvers __P ((SVCXPRT *__xprt,
-			u_long __low_vers, u_long __high_vers));
-extern void	svcerr_auth __P ((SVCXPRT *__xprt,
-			enum auth_stat __why));
-extern void	svcerr_noprog __P ((SVCXPRT *__xprt));
-extern void	svcerr_systemerr __P ((SVCXPRT *__xprt));
+extern bool_t  svc_sendreply    __P ((SVCXPRT *__xprt, xdrproc_t __xdr_results,
+                                     caddr_t __xdr_location));
+extern void    svcerr_decode    __P ((SVCXPRT *__xprt));
+extern void    svcerr_weakauth  __P ((SVCXPRT *__xprt));
+extern void    svcerr_noproc    __P ((SVCXPRT *__xprt));
+extern void    svcerr_progvers  __P ((SVCXPRT *__xprt, u_long __low_vers,
+                                     u_long __high_vers));
+extern void    svcerr_auth      __P ((SVCXPRT *__xprt, enum auth_stat __why));
+extern void    svcerr_noprog    __P ((SVCXPRT *__xprt));
+extern void    svcerr_systemerr __P ((SVCXPRT *__xprt));
     
 /*
  * Lowest level dispatching -OR- who owns this process anyway.
@@ -263,12 +277,12 @@ extern int svc_fds;
  * a small program implemented by the svc_rpc implementation itself;
  * also see clnt.h for protocol numbers.
  */
-extern void rpctest_service();
+extern void    rpctest_service  __P (( void ));
 
-extern void	svc_getreq __P ((int __rdfds));
+extern void    svc_getreq       __P ((int __rdfds));
 /* takes fdset instead of int */
-extern void	svc_getreqset __P ((fd_set *__readfds));
-extern void	svc_run __P((void)); 	 /* never returns */
+extern void    svc_getreqset    __P ((fd_set *__readfds));
+extern void    svc_run          __P ((void)); 	 /* never returns */
 
 /*
  * Socket to use on svcxxx_create call to get default socket

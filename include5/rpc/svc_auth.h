@@ -32,6 +32,8 @@
 #define _RPC_SVC_AUTH_H
 
 #include <features.h>
+#include <rpc/rpc_msg.h>
+#include <rpc/svc.h>
 
 /*      @(#)svc_auth.h 1.6 86/07/16 SMI      */
 
@@ -40,7 +42,6 @@
  * 
  * Copyright (C) 1984, Sun Microsystems, Inc.
  */
-
 
 /*
  * Server side authenticator

@@ -57,4 +57,5 @@ __argz_create_sep (const char *string, int delim, char **argz, size_t *len)
 
   return 0;
 }
-weak_alias (__argz_create_sep, argz_create_sep);
+error_t argz_create_sep (const char *, int, char **, size_t * )
+   __attribute__ (( weak, alias ("__argz_create_sep")));

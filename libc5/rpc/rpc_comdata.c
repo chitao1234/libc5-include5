@@ -33,7 +33,7 @@
  * by public interfaces 
  */
 #ifdef __linux__
-fd_set svc_fdset = {0};
+fd_set svc_fdset = { 0L };
 #else
 #ifdef FD_SETSIZE
 fd_set svc_fdset = 0;

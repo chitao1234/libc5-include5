@@ -53,6 +53,9 @@ static char sccsid[] = "@(#)get_myaddress.c 1.4 87/08/11 Copyr 1984 Sun Micro";
 #include "nl_types.h"
 #endif
 
+void get_myaddress( struct sockaddr_in * );
+void get_myaddress( struct sockaddr_in * );
+
 /*
 #ifdef linux
 */
@@ -66,8 +69,14 @@ static char sccsid[] = "@(#)get_myaddress.c 1.4 87/08/11 Copyr 1984 Sun Micro";
 
 /* DO use gethostbyname because it's portable */
 
-void get_myaddress(addr)
+#ifdef __STDC__
+void
+get_myaddress( struct sockaddr_in *addr )
+#else
+void 
+get_myaddress(addr)
 	struct sockaddr_in *addr;
+#endif
 {
 #ifdef USE_GETHOSTNAME
 	char localhost[256 + 1];
@@ -94,13 +103,19 @@ void get_myaddress(addr)
 	addr->sin_port = htons(PMAPPORT);
 }
 
-#else
+#else		/* if 0 */
 
 /* 
  * don't use gethostbyname, which would invoke yellow pages
  */
-void get_myaddress(addr)
+#ifdef __STDC__
+void
+get_myaddress( struct sockaddr_in *addr )
+#else
+void
+get_myaddress(addr)
 	struct sockaddr_in *addr;
+#endif
 {
 	int s;
 	char buf[BUFSIZ];
@@ -155,4 +170,4 @@ void get_myaddress(addr)
 	}
 	(void) close(s);
 }
-#endif
+#endif		/* if 0 */

@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: signal.c,v 1.6 1996/02/14 07:40:08 hjl Exp $";
+static const char rcsid[] = "$Id: signal.c,v 1.7 1996/10/04 22:53:37 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -72,15 +72,53 @@ static sig_atomic_t sig_to_process = 0;
 /* static volatile	sigset_t sig_to_process; */
 static volatile	int	sig_count = 0;
 
-static void sig_handler(int signal);
-static void set_thread_timer();
-void sig_prevent(void);
-void sig_resume(void);
+#if 0
+    /* These prototypes were in the file but don't really exist vch */
+void          sig_prevent       (void);
+void          sig_resume        (void);
+#endif
 
 /* Make this global so BROKEN signal semantics can restart signals */
 #if defined(SA_RESTART) || defined(SA_RESETHAND)
 struct sigaction act;
 #endif
+
+extern void fd_kern_poll            (void);
+extern void free                    (__ptr_t __ptr);
+extern void fd_kern_wait            (void);
+extern int  machdep_sys_sigsuspend  (sigset_t *);
+extern int  pthread_sig_register    (int);
+extern int  sleep_wakeup            (void);
+extern int  wait_wakeup             (void);
+extern void pthread_sig_process     (void);
+extern int  pthread_signal          (int, void (*dispatch)(int));
+
+/*
+ * These don't seem to be implemented. vch
+ */
+extern void machdep_sys_sigprocmask (int, sigset_t *, sigset_t *);
+
+/*
+ * Prototypes.
+ */
+static void          context_switch              (void);
+#if !defined(HAVE_SYSCALL_SIGSUSPEND) && defined(HAVE_SYSCALL_SIGPAUSE)
+int                  machdep_sys_sigsuspend      (sigset_t * set);
+#endif
+void                 sig_handler_pause           (void);
+void                 context_switch_done         (void);
+static void          set_thread_timer            (void);
+static inline void   sigvtalrm                   (void); 
+static inline void   sigdefault                  (int);
+static inline void   sig_handler_switch          (int);
+static void          sig_handler                 (int);
+void                 sig_handler_real            (int);
+void                 sig_handler_fake            (int);
+void                 pthread_sched_other_resume  (struct pthread *);
+void                 pthread_resched_resume      (enum pthread_state);
+void                 pthread_sched_resume        (void);
+void                 pthread_sched_prevent       (void);
+void                 sig_init                    (void);
 
 /* ==========================================================================
  * context_switch()
@@ -138,7 +176,7 @@ static void context_switch()
 
  context_switch_reschedule:;
   /* Are there any threads to run */
-  if (pthread_run = pthread_prio_queue_deq(pthread_current_prio_queue)) {
+  if ((pthread_run = pthread_prio_queue_deq(pthread_current_prio_queue))) {
     /* restore floating point registers if necessary */
     if (!(pthread_run->attr.flags & PTHREAD_NOFLOAT)) {
       machdep_restore_float_state();
@@ -213,7 +251,7 @@ int machdep_sys_sigsuspend(sigset_t * set)
  * 
  * Wait until a signal is sent to the process.
  */
-void sig_handler_pause()
+void sig_handler_pause(void)
 {
   sigset_t sig_to_block, sig_to_pause, oset;
 
@@ -447,7 +485,7 @@ void sig_handler_fake(int sig)
  * Check if thread to be resumed is of higher priority and if so
  * stop current thread and start new thread.
  */
-pthread_sched_other_resume(struct pthread * pthread)
+void pthread_sched_other_resume(struct pthread * pthread)
 {
   pthread->state = PS_RUNNING;
   pthread_prio_queue_enq(pthread_current_prio_queue, pthread);
@@ -504,7 +542,7 @@ void pthread_resched_resume(enum pthread_state state)
 /* ==========================================================================
  * pthread_sched_resume()
  */
-void pthread_sched_resume()
+void pthread_sched_resume( void )
 {
   /* Only bother if we are truely unlocking the kernel */
   while (!(--pthread_kernel_lock)) {

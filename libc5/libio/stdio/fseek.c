@@ -1,11 +1,9 @@
 #include "stdio.h"
 #include "libioP.h"
 
+
 int
-fseek(fp, offset, whence)
-     _IO_FILE* fp;
-     long int offset;
-     int whence;
+fseek( _IO_FILE* fp, long int offset, int whence )
 {
 #ifdef _LIBPTHREAD
   CHECK_FILE(fp, -1);
@@ -21,6 +19,10 @@ fseek(fp, offset, whence)
 
 #ifndef _LIBPTHREAD
 #ifdef __ELF__
+#ifdef __GNUC__
+int fseek( _IO_FILE *, long int, int ) __attribute__ ((weak));
+#else
 #pragma weak fseek
-#endif
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+#endif   /* _LIBPTHREAD */

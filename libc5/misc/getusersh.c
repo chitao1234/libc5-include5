@@ -50,13 +50,17 @@ static char sccsid[] = "@(#)getusershell.c	8.1 (Berkeley) 6/4/93";
 static const char *okshells[] = { _PATH_BSHELL, _PATH_CSHELL, NULL };
 static char **shells, *strings;
 static char **curshell = NULL;
-static char **initshells __P((void));
+
+char *getusershell( void );
+void endusershell ( void );
+void setusershell ( void );
+static char **initshells ( void );
 
 /*
  * Get a list of shells from SHELLS, if it exists.
  */
 char *
-getusershell()
+getusershell( void )
 {
 	char *ret;
 
@@ -69,7 +73,7 @@ getusershell()
 }
 
 void
-endusershell()
+endusershell( void )
 {
 	
 	if (shells != NULL)
@@ -82,14 +86,14 @@ endusershell()
 }
 
 void
-setusershell()
+setusershell( void )
 {
 
 	curshell = initshells();
 }
 
 static char **
-initshells()
+initshells( void )
 {
 	register char **sp, *cp;
 	register FILE *fp;
@@ -102,21 +106,21 @@ initshells()
 		free(strings);
 	strings = NULL;
 	if ((fp = fopen(_PATH_SHELLS, "r")) == NULL)
-		return(okshells);
+		return((char **)&okshells);
 	if (fstat(fileno(fp), &statb) == -1) {
 		(void)fclose(fp);
-		return(okshells);
+		return((char **)&okshells);
 	}
 	if ((strings = malloc((unsigned)statb.st_size)) == NULL) {
 		(void)fclose(fp);
-		return(okshells);
+		return((char **)&okshells);
 	}
 	shells = (char **)calloc((unsigned)statb.st_size / 3, sizeof (char *));
 	if (shells == NULL) {
 		(void)fclose(fp);
 		free(strings);
 		strings = NULL;
-		return(okshells);
+		return((char **)&okshells);
 	}
 	sp = shells;
 	cp = strings;
@@ -132,5 +136,5 @@ initshells()
 	}
 	*sp = NULL;
 	(void)fclose(fp);
-	return (shells);
+	return ((char **)&shells);
 }

@@ -1,6 +1,8 @@
+#if 0		/* To suppress a gcc warning */
 #ifndef lint
 static char sccsid[] = "@(#)des_crypt.c	2.2 88/08/10 4.0 RPCSRC; from 1.13 88/02/08 SMI";
 #endif
+#endif	/* #if 0 */
 /*
  * Sun RPC is a product of Sun Microsystems, Inc. and is provided for
  * unrestricted use provided that this legend is included on all tape
@@ -38,7 +40,12 @@ static char sccsid[] = "@(#)des_crypt.c	2.2 88/08/10 4.0 RPCSRC; from 1.13 88/02
 
 #include "des.h"
 
-static int common_crypt();	
+extern int _des_crypt( char *, unsigned, struct desparams * );
+
+int cbc_crypt( char *, char *, unsigned, unsigned, char * );
+int ecb_crypt( char *, char *, unsigned, unsigned );
+static int common_crypt( char *, char *, unsigned, unsigned,
+								struct desparams * );
 
 #if 0
 /*
@@ -75,12 +82,7 @@ static int g_desfd = UNOPENED;
  * CBC mode encryption
  */
 int
-cbc_crypt(key, buf, len, mode, ivec)
-	char *key;
-	char *buf;
-	unsigned len;
-	unsigned mode;
-	char *ivec;	
+cbc_crypt( char *key, char *buf, unsigned len, unsigned mode, char *ivec )
 {
 	int err;
 	struct desparams dp;
@@ -97,11 +99,7 @@ cbc_crypt(key, buf, len, mode, ivec)
  * ECB mode encryption
  */
 int 
-ecb_crypt(key, buf, len, mode)
-	char *key;
-	char *buf;
-	unsigned len;
-	unsigned mode;
+ecb_crypt( char *key, char *buf, unsigned len, unsigned mode )
 {
 	struct desparams dp;
 
@@ -115,12 +113,8 @@ ecb_crypt(key, buf, len, mode)
  * Common code to cbc_crypt() & ecb_crypt()
  */
 static int 
-common_crypt(key, buf, len, mode, desp)	
-	char *key;	
-	char *buf;
-	unsigned len;
-	unsigned mode;
-	struct desparams *desp;
+common_crypt( char *key, char *buf, unsigned len, unsigned mode,
+	struct desparams *desp )
 {
 	register int desdev;
 

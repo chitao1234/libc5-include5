@@ -50,18 +50,29 @@ static char sccsid[] = "@(#)svc_raw.c 1.15 87/08/11 Copyr 1984 Sun Micro";
  * This is the "network" that we will be moving data over
  */
 static struct svcraw_private {
-	char	_raw_buf[UDPMSGSIZE];
-	SVCXPRT	server;
-	XDR	xdr_stream;
-	char	verf_body[MAX_AUTH_BYTES];
+   char     raw_buf[UDPMSGSIZE];
+   SVCXPRT  server;
+   XDR      xdr_stream;
+   char     verf_body[MAX_AUTH_BYTES];
 } *svcraw_private;
 
-static bool_t		svcraw_recv();
-static enum xprt_stat 	svcraw_stat();
-static bool_t		svcraw_getargs();
-static bool_t		svcraw_reply();
-static bool_t		svcraw_freeargs();
-static void		svcraw_destroy();
+#ifdef __STDC__
+SVCXPRT               *svcraw_create    ( void );
+static enum xprt_stat  svcraw_stat      ( SVCXPRT * );
+static bool_t          svcraw_recv      ( SVCXPRT *, struct rpc_msg * );
+static bool_t          svcraw_reply     ( SVCXPRT *, struct rpc_msg * );
+static bool_t          svcraw_getargs   ( SVCXPRT *, xdrproc_t, caddr_t );
+static bool_t          svcraw_freeargs  ( SVCXPRT *, xdrproc_t, caddr_t );
+static void            svcraw_destroy   ( SVCXPRT * );
+#else
+static SVCXPRT *svcraw_create( void );
+static enum xprt_stat  svcraw_stat();
+static bool_t          svcraw_recv();
+static bool_t          svcraw_reply();
+static bool_t          svcraw_getargs();
+static bool_t          svcraw_freeargs();
+static void            svcraw_destroy();
+#endif	/* __STDC__ */
 
 static struct xp_ops server_ops = {
 	svcraw_recv,
@@ -72,8 +83,13 @@ static struct xp_ops server_ops = {
 	svcraw_destroy
 };
 
+#ifdef __STDC__
+SVCXPRT *
+svcraw_create( void )
+#else
 SVCXPRT *
 svcraw_create()
+#endif
 {
 	register struct svcraw_private *srp = svcraw_private;
 
@@ -86,21 +102,31 @@ svcraw_create()
 	srp->server.xp_port = 0;
 	srp->server.xp_ops = &server_ops;
 	srp->server.xp_verf.oa_base = srp->verf_body;
-	xdrmem_create(&srp->xdr_stream, srp->_raw_buf, UDPMSGSIZE, XDR_FREE);
+	xdrmem_create(&srp->xdr_stream, srp->raw_buf, UDPMSGSIZE, XDR_FREE);
 	return (&srp->server);
 }
 
+#ifdef __STDC__
+static enum xprt_stat
+svcraw_stat( struct SVCXPRT *dummy )
+#else
 static enum xprt_stat
 svcraw_stat()
+#endif
 {
 
 	return (XPRT_IDLE);
 }
 
+#ifdef __STDC__
+static bool_t
+svcraw_recv( SVCXPRT *xprt, struct rpc_msg *msg )
+#else
 static bool_t
 svcraw_recv(xprt, msg)
 	SVCXPRT *xprt;
 	struct rpc_msg *msg;
+#endif
 {
 	register struct svcraw_private *srp = svcraw_private;
 	register XDR *xdrs;
@@ -115,10 +141,15 @@ svcraw_recv(xprt, msg)
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static bool_t
+svcraw_reply( SVCXPRT *xprt, struct rpc_msg *msg )
+#else
 static bool_t
 svcraw_reply(xprt, msg)
 	SVCXPRT *xprt;
 	struct rpc_msg *msg;
+#endif
 {
 	register struct svcraw_private *srp = svcraw_private;
 	register XDR *xdrs;
@@ -134,11 +165,16 @@ svcraw_reply(xprt, msg)
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static bool_t
+svcraw_getargs( SVCXPRT *xprt, xdrproc_t xdr_args, caddr_t args_ptr )
+#else
 static bool_t
 svcraw_getargs(xprt, xdr_args, args_ptr)
 	SVCXPRT *xprt;
 	xdrproc_t xdr_args;
 	caddr_t args_ptr;
+#endif
 {
 	register struct svcraw_private *srp = svcraw_private;
 
@@ -147,11 +183,16 @@ svcraw_getargs(xprt, xdr_args, args_ptr)
 	return ((*xdr_args)(&srp->xdr_stream, args_ptr));
 }
 
+#ifdef __STDC__
+static bool_t
+svcraw_freeargs( SVCXPRT *xprt, xdrproc_t xdr_args, caddr_t args_ptr )
+#else
 static bool_t
 svcraw_freeargs(xprt, xdr_args, args_ptr)
 	SVCXPRT *xprt;
 	xdrproc_t xdr_args;
 	caddr_t args_ptr;
+#endif
 { 
 	register struct svcraw_private *srp = svcraw_private;
 	register XDR *xdrs;
@@ -163,7 +204,12 @@ svcraw_freeargs(xprt, xdr_args, args_ptr)
 	return ((*xdr_args)(xdrs, args_ptr));
 } 
 
+#ifdef __STDC__
+static void
+svcraw_destroy( SVCXPRT *dummy )
+#else
 static void
 svcraw_destroy()
+#endif
 {
 }

@@ -47,9 +47,20 @@ static char sccsid[] = "@(#)gmon.c	5.3 (Berkeley) 5/22/91";
 
 #include "gmon.h"
 
-extern void mcount(); /* asm ("mcount"); */
+/* extern asm ("mcount"); */
 /* extern */ char *minbrk; /* asm ("_minbrk"); */
 
+#ifdef __STDC__
+void moncontrol  ( int );
+void monstartup  ( char *, char * );
+void _mcleanup   ( void );
+void mcount      ( void );
+#else
+void moncontrol  ();
+void monstartup  ();
+void _mcleanup   ();
+void mcount      ();
+#endif
 /*
  *	froms is actually a bunch of unsigned shorts indexing tos
  */
@@ -72,9 +83,14 @@ static int	s_scale;
  *	profiling is what mcount checks to see if
  *	all the data structures are ready.
  */
+#ifdef __STDC__
+void
+moncontrol( int mode )
+#else
 void
 moncontrol(mode)
     int mode;
+#endif
 {
     int ret;
     static int warned = 0;
@@ -98,10 +114,15 @@ moncontrol(mode)
 
 #define	MSG "No space for profiling buffer(s)\n"
 
+#ifdef __STDC__
+void
+monstartup( char *lowpc, char *highpc )
+#else
 void
 monstartup(lowpc, highpc)
     char	*lowpc;
     char	*highpc;
+#endif
 {
     int			monsize;
     char		*buffer;
@@ -176,8 +197,13 @@ monstartup(lowpc, highpc)
     moncontrol(1);
 }
 
+#ifdef __STDC__
+void
+_mcleanup( void )
+#else
 void
 _mcleanup()
+#endif
 {
     int			fd;
     int			fromindex;
@@ -217,8 +243,13 @@ _mcleanup()
     close( fd );
 }
 
+#ifdef __STDC__
+void
+mcount( void )
+#else
 void
 mcount()
+#endif
 {
 	register char			*selfpc;
 	register unsigned short		*frompcindex;

@@ -10,6 +10,8 @@ _syscall1(long,_mmap,unsigned long *,buffer);
 
 #pragma weak mmap = __mmap
 
+__ptr_t __mmap (__ptr_t, size_t, int, int, int, off_t );
+
 __ptr_t
 __mmap(__ptr_t addr, size_t len, int prot, int flags, int fd, off_t off)
 {

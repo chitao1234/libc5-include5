@@ -36,12 +36,24 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: mutex.c,v 1.2 1995/09/13 02:10:28 hjl Exp $";
+static const char rcsid[] = "$Id: mutex.c,v 1.3 1996/10/04 22:53:36 hjl Exp $";
 #endif
 
 #include <pthread.h>
 #include <stdlib.h>
 #include <errno.h>
+
+extern void pthread_sched_resume (void);
+extern void pthread_resched_resume (enum pthread_state);
+extern pthread_sched_other_resume (struct pthread * );
+
+static inline int   pthread_mutex_is_debug  (pthread_mutex_t *); 
+int                 pthread_mutex_init      (pthread_mutex_t *mutex, 
+                                             const pthread_mutexattr_t *);
+int                 pthread_mutex_destroy   (pthread_mutex_t *mutex);
+int                 pthread_mutex_trylock   (pthread_mutex_t *mutex);
+int                 pthread_mutex_lock      (pthread_mutex_t *mutex);
+int                 pthread_mutex_unlock    (pthread_mutex_t *mutex);
 
 /* ==========================================================================
  * pthread_mutex_is_debug()
@@ -323,7 +335,7 @@ int pthread_mutex_unlock(pthread_mutex_t *mutex)
      */
     case MUTEX_TYPE_FAST:
     case MUTEX_TYPE_STATIC_FAST:
-		if (mutex->m_owner = pthread_queue_deq(&mutex->m_queue)) {
+		if ((mutex->m_owner = pthread_queue_deq(&mutex->m_queue))) {
 
 			/* Reschedule will unlock scheduler */
 			pthread_sched_other_resume(mutex->m_owner);
@@ -337,7 +349,7 @@ int pthread_mutex_unlock(pthread_mutex_t *mutex)
 			rval = OK;
 			break;
 		}
-		if (mutex->m_owner = pthread_queue_deq(&mutex->m_queue)) {
+		if ((mutex->m_owner = pthread_queue_deq(&mutex->m_queue))) {
 
 			/* Reschedule will unlock scheduler */
 			pthread_sched_other_resume(mutex->m_owner);
@@ -348,7 +360,7 @@ int pthread_mutex_unlock(pthread_mutex_t *mutex)
 	 case MUTEX_TYPE_DEBUG:
 		if (pthread_mutex_is_debug(mutex) != NOTOK) {
         	if (mutex->m_owner == pthread_run) {
-            	if (mutex->m_owner = pthread_queue_deq(&mutex->m_queue)) {
+            	if ((mutex->m_owner = pthread_queue_deq(&mutex->m_queue))) {
 
 					/* Reschedule will unlock scheduler */
 					pthread_sched_other_resume(mutex->m_owner);

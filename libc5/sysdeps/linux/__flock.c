@@ -21,6 +21,7 @@ Cambridge, MA 02139, USA.  */
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/file.h>
+#include "sysdep.h"
 
 /* Apply or remove an advisory lock, according to OPERATION,
    on the file FD refers to.  */

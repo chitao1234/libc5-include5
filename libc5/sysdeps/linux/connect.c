@@ -21,5 +21,9 @@ connect(int sockfd, const struct sockaddr *saddr, int addrlen)
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int connect ( int, const struct sockaddr *, int ) __attribute__ (( weak ));
+#else
 #pragma weak connect
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

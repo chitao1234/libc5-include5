@@ -24,5 +24,9 @@ setsockopt (int fd, int level, int optname, const void *optval,
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int setsockopt (int, int, int, const void *, int) __attribute__ ((weak));
+#else
 #pragma weak setsockopt
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

@@ -35,7 +35,7 @@
 #ifndef lint
 static char sccsid[] = "@(#)gmon.c	5.3 (Berkeley) 5/22/91";
 #endif /* not lint */
-#endif
+#endif /* if 0 */
 
 #include <unistd.h>
 #include <fcntl.h>
@@ -47,27 +47,43 @@ static char sccsid[] = "@(#)gmon.c	5.3 (Berkeley) 5/22/91";
 
 #include "gmon.h"
 
+#ifdef __STDC__
+void    moncontrol       ( int );
+void    monstartup       ( char *, char * );
+void    _mcleanup        ( void );
 #ifdef __ELF__
-extern void _mcount();
+void    _mcount          ( void );
 #else
-extern void mcount() asm ("mcount");
-#endif
+void    mcount           ( void ) asm ("mcount");
+#endif  /* __ELF__ */
+#else
+void    moncontrol       ();
+void    monstartup       ();
+void    _mcleanup        ();
+#ifdef __ELF__
+void    _mcount          ();
+#else
+void    mcount           () asm ("mcount");
+#endif  /* __ELF__ */
+#endif  /* __STDC__ */
+
 /* extern */ char *minbrk; /* asm ("_minbrk"); */
 
 /*
  *	froms is actually a bunch of unsigned shorts indexing tos
  */
-static int		profiling = 3;
-static unsigned short	*froms;
-static struct tostruct	*tos = 0;
-static long		tolimit = 0;
-static char		*s_lowpc = 0;
-static char		*s_highpc = 0;
-static unsigned long	s_textsize = 0;
+static int               profiling = 3;
+static unsigned short   *froms;
+static struct tostruct  *tos = 0;
+static long              tolimit = 0;
+static char             *s_lowpc = 0;
+static char             *s_highpc = 0;
+static unsigned long     s_textsize = 0;
 
-static int	ssiz;
-static char	*sbuf;
-static int	s_scale;
+static int               ssiz;
+static char             *sbuf;
+static int               s_scale;
+
     /* see profil(2) where this is describe (incorrectly) */
 #define		SCALE_1_TO_1	0x10000L
 
@@ -76,9 +92,14 @@ static int	s_scale;
  *	profiling is what mcount checks to see if
  *	all the data structures are ready.
  */
+#ifdef __STDC__
+void
+moncontrol( int mode )
+#else
 void
 moncontrol(mode)
     int mode;
+#endif
 {
     int ret;
     static int warned = 0;
@@ -88,7 +109,7 @@ moncontrol(mode)
 	ret = profil(sbuf + sizeof(struct phdr), ssiz - sizeof(struct phdr),
 		(int)s_lowpc, s_scale);
 	if (ret < 0 && errno == ENOSYS && !warned) {
-#   define	PROFIL_WARN	"warning: kernel does not support profiling\n"
+#define	PROFIL_WARN	"warning: kernel does not support profiling\n"
 		write(2, PROFIL_WARN, sizeof(PROFIL_WARN) - 1);
 		warned = 1;
 	}
@@ -102,10 +123,15 @@ moncontrol(mode)
 
 #define	MSG "No space for profiling buffer(s)\n"
 
+#ifdef __STDC__
+void
+monstartup( char *lowpc, char *highpc )
+#else
 void
 monstartup(lowpc, highpc)
     char	*lowpc;
     char	*highpc;
+#endif
 {
     int			monsize;
     char		*buffer;
@@ -180,8 +206,13 @@ monstartup(lowpc, highpc)
     moncontrol(1);
 }
 
+#ifdef __STDC__
+void
+_mcleanup( void )
+#else
 void
 _mcleanup()
+#endif
 {
     int			fd;
     int			fromindex;
@@ -221,10 +252,11 @@ _mcleanup()
     close( fd );
 }
 
+#ifdef __ELF__ || defined __STDC__
 void
-#ifdef __ELF__
-_mcount()
+_mcount( void )
 #else
+void
 mcount()
 #endif
 {

@@ -23,8 +23,10 @@ Cambridge, MA 02139, USA.  */
 
 #ifdef _LIBC
 # define USE_NUMBER_GROUPING
-# define STDC_HEADERS
 # define HAVE_LIMITS_H
+#ifndef STDC_HEADERS
+# define STDC_HEADERS
+#endif
 #endif
 
 #include <ctype.h>
@@ -291,10 +293,14 @@ __strtol
 #else
 strtol
 #endif
+#ifdef __STDC__
+    ( const char *nptr, char **endptr, int base)
+#else
 	(nptr, endptr, base)
      const char *nptr;
      char **endptr;
      int base;
+#endif
 {
   return INTERNAL (strtol) (nptr, endptr, base, 0);
 }

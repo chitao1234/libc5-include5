@@ -20,6 +20,8 @@ Cambridge, MA 02139, USA.  */
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
+#include "../locale/localeinfo.h"
 
 #ifndef STRING_TYPE
 # define STRING_TYPE char

@@ -42,6 +42,7 @@
 #define _RPC_AUTH_H
 
 #include <features.h>
+#include <rpc/xdr.h>
 #include <rpc/types.h>
 
 #define MAX_AUTH_BYTES	400
@@ -84,7 +85,7 @@ union des_block {
 typedef union des_block des_block;
 
 
-extern bool_t xdr_des_block();
+extern bool_t xdr_des_block( register XDR *, register des_block * );
 
 /*
  * Authentication info.  Opaque to client.
@@ -99,6 +100,25 @@ struct opaque_auth {
 /*
  * Auth handle, interface to client side authenticators.
  */
+#ifdef __STDC__
+typedef struct AUTH {
+	struct	opaque_auth	ah_cred;
+	struct	opaque_auth	ah_verf;
+	union	des_block	ah_key;
+	struct auth_ops {
+		void	(*ah_nextverf) __P (( struct AUTH * ));
+		int	(*ah_marshal)  __P (( struct AUTH *, struct XDR * ));
+      /* nextverf & serialize */
+		int	(*ah_validate) __P (( struct AUTH *, struct opaque_auth * ));
+      /* validate varifier */
+		int	(*ah_refresh)  __P (( struct AUTH * ));
+      /* refresh credentials */
+		void	(*ah_destroy)  __P (( struct AUTH * ));
+      /* destroy this structure */
+	} *ah_ops;
+	caddr_t ah_private;
+} AUTH;
+#else
 typedef struct {
 	struct	opaque_auth	ah_cred;
 	struct	opaque_auth	ah_verf;
@@ -112,6 +132,7 @@ typedef struct {
 	} *ah_ops;
 	caddr_t ah_private;
 } AUTH;
+#endif
 
 #ifdef __SVR4_I386_ABI_L1__
 struct authsys_parms {

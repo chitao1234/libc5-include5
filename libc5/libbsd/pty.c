@@ -48,11 +48,14 @@ static char *rcsid = "pty.c,v 1.3 1995/07/01 22:20:11 hjl Exp";
 #include <string.h>
 #include <grp.h>
 
-int openpty(amaster, aslave, name, termp, winp)
-	int *amaster, *aslave;
-	char *name;
-	struct termios *termp;
-	struct winsize *winp;
+extern int revoke( char * );
+extern int login_tty( int fd );
+
+int openpty( int *, int *, char *, struct termios *, struct winsize * );
+int forkpty( int *, char *, struct termios *, struct winsize * );
+
+int openpty( int *amaster, int *aslave, char *name,
+				struct termios *termp, struct winsize *winp )
 {
 	char line[] = "/dev/ptyXX";
 	register const char *cp1, *cp2;
@@ -98,11 +101,8 @@ int openpty(amaster, aslave, name, termp, winp)
 	return (-1);
 }
 
-int forkpty(amaster, name, termp, winp)
-	int *amaster;
-	char *name;
-	struct termios *termp;
-	struct winsize *winp;
+int forkpty( int *amaster, char *name,
+				struct termios *termp, struct winsize *winp )
 {
 	int master, slave, pid;
 

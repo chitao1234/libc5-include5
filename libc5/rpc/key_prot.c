@@ -34,6 +34,7 @@ static char sccsid[] = 	"@(#)key_prot.c	2.1 88/08/07 4.0 RPCSRC; from 1.4 88/02/
  * Mountain View, California  94043
  */
 #include <rpc/rpc.h>
+#include <rpc/auth.h>
 #include <rpc/key_prot.h>
 
 
@@ -43,11 +44,38 @@ static char sccsid[] = 	"@(#)key_prot.c	2.1 88/08/07 4.0 RPCSRC; from 1.4 88/02/
  * This is NOT source code!
  */
 
+/*
+ * Sorry Sun, I added the __STDC__ prototypes so that gcc could
+ * compile it for Linux.  vch Aug 18, 96
+ */
 
+#ifdef __STDC__
+bool_t xdr_keystatus   ( XDR *, keystatus * );
+bool_t xdr_keybuf      ( XDR *, keybuf );
+bool_t xdr_netnamestr  ( XDR *, netnamestr * );
+bool_t xdr_cryptkeyarg ( XDR *, cryptkeyarg * );
+bool_t xdr_cryptkeyres ( XDR *, cryptkeyres * );
+bool_t xdr_unixcred    ( XDR *, unixcred * );
+bool_t xdr_getcredres  ( XDR *, getcredres * );
+#else
+bool_t xdr_keystatus();
+bool_t xdr_keybuf();
+bool_t xdr_netnamestr();
+bool_t xdr_cryptkeyarg();
+bool_t xdr_cryptkeyres();
+bool_t xdr_unixcred();
+bool_t xdr_getcredres();
+#endif	/* __STDC__ */
+
+#ifdef __STDC__
+bool_t
+xdr_keystatus( XDR *xdrs, keystatus *objp )
+#else
 bool_t
 xdr_keystatus(xdrs, objp)
 	XDR *xdrs;
 	keystatus *objp;
+#endif
 {
 	if (!xdr_enum(xdrs, (enum_t *)objp)) {
 		return (FALSE);
@@ -55,13 +83,15 @@ xdr_keystatus(xdrs, objp)
 	return (TRUE);
 }
 
-
-
-
+#ifdef __STDC__
+bool_t
+xdr_keybuf( XDR *xdrs, keybuf objp )
+#else
 bool_t
 xdr_keybuf(xdrs, objp)
 	XDR *xdrs;
 	keybuf objp;
+#endif
 {
 	if (!xdr_opaque(xdrs, objp, HEXKEYBYTES)) {
 		return (FALSE);
@@ -69,13 +99,15 @@ xdr_keybuf(xdrs, objp)
 	return (TRUE);
 }
 
-
-
-
+#ifdef __STDC__
+bool_t
+xdr_netnamestr( XDR *xdrs, netnamestr *objp )
+#else
 bool_t
 xdr_netnamestr(xdrs, objp)
 	XDR *xdrs;
 	netnamestr *objp;
+#endif
 {
 	if (!xdr_string(xdrs, objp, MAXNETNAMELEN)) {
 		return (FALSE);
@@ -83,13 +115,15 @@ xdr_netnamestr(xdrs, objp)
 	return (TRUE);
 }
 
-
-
-
+#ifdef __STDC__
+bool_t
+xdr_cryptkeyarg( XDR *xdrs, cryptkeyarg *objp )
+#else
 bool_t
 xdr_cryptkeyarg(xdrs, objp)
 	XDR *xdrs;
 	cryptkeyarg *objp;
+#endif
 {
 	if (!xdr_netnamestr(xdrs, &objp->remotename)) {
 		return (FALSE);
@@ -100,13 +134,15 @@ xdr_cryptkeyarg(xdrs, objp)
 	return (TRUE);
 }
 
-
-
-
+#ifdef __STDC__
+bool_t
+xdr_cryptkeyres( XDR *xdrs, cryptkeyres *objp )
+#else
 bool_t
 xdr_cryptkeyres(xdrs, objp)
 	XDR *xdrs;
 	cryptkeyres *objp;
+#endif
 {
 	if (!xdr_keystatus(xdrs, &objp->status)) {
 		return (FALSE);
@@ -117,17 +153,20 @@ xdr_cryptkeyres(xdrs, objp)
 			return (FALSE);
 		}
 		break;
+	default: break;
 	}
 	return (TRUE);
 }
 
-
-
-
+#ifdef __STDC__
+bool_t
+xdr_unixcred( XDR *xdrs, unixcred *objp )
+#else
 bool_t
 xdr_unixcred(xdrs, objp)
 	XDR *xdrs;
 	unixcred *objp;
+#endif
 {
 	if (!xdr_int(xdrs, &objp->uid)) {
 		return (FALSE);
@@ -135,19 +174,23 @@ xdr_unixcred(xdrs, objp)
 	if (!xdr_int(xdrs, &objp->gid)) {
 		return (FALSE);
 	}
-	if (!xdr_array(xdrs, (char **)&objp->gids.gids_val, (u_int *)&objp->gids.gids_len, MAXGIDS, sizeof(int), xdr_int)) {
+	if (!xdr_array(xdrs, (char **)&objp->gids.gids_val,
+       (u_int *)&objp->gids.gids_len, MAXGIDS, sizeof(int),
+       (xdrproc_t)xdr_int )) {
 		return (FALSE);
 	}
 	return (TRUE);
 }
 
-
-
-
+#ifdef __STDC__
+bool_t
+xdr_getcredres( XDR *xdrs, getcredres *objp )
+#else
 bool_t
 xdr_getcredres(xdrs, objp)
 	XDR *xdrs;
 	getcredres *objp;
+#endif
 {
 	if (!xdr_keystatus(xdrs, &objp->status)) {
 		return (FALSE);
@@ -158,6 +201,7 @@ xdr_getcredres(xdrs, objp)
 			return (FALSE);
 		}
 		break;
+	default: break;
 	}
 	return (TRUE);
 }

@@ -41,11 +41,19 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #define KARATSUBA_THRESHOLD 2
 #endif
 
-void
 #if __STDC__
-____mpn_mul_n (mp_ptr, mp_srcptr, mp_srcptr, mp_size_t, mp_ptr);
+void        ____mpn_mul_n_basecase   (mp_ptr, mp_srcptr, mp_srcptr, mp_size_t);
+void        ____mpn_mul_n            (mp_ptr, mp_srcptr, mp_srcptr,
+                                      mp_size_t, mp_ptr);
+void        ____mpn_sqr_n_basecase   (mp_ptr, mp_srcptr, mp_size_t);
+inline void __mpn_mul_n              (mp_ptr, mp_srcptr, mp_srcptr, mp_size_t);
+void        ____mpn_sqr_n            (mp_ptr, mp_srcptr, mp_size_t, mp_ptr);
 #else
-____mpn_mul_n ();
+void        ____mpn_mul_n_basecase   ();
+void        ____mpn_mul_n            ();
+void        ____mpn_sqr_n_basecase   ();
+inline void __mpn_mul_n              ();
+void        ____mpn_sqr_n            ();
 #endif
 
 /* Handle simple cases with traditional multiplication.
@@ -55,10 +63,12 @@ ____mpn_mul_n ();
    ones arrive here as this is the base case for Karatsuba's recursive
    algorithm below.  */
 
-void
 #if __STDC__
-____mpn_mul_n_basecase (mp_ptr prodp, mp_srcptr up, mp_srcptr vp, mp_size_t size)
+void
+____mpn_mul_n_basecase (mp_ptr prodp, mp_srcptr up, mp_srcptr vp,
+    mp_size_t size)
 #else
+void
 ____mpn_mul_n_basecase (prodp, up, vp, size)
      mp_ptr prodp;
      mp_srcptr up;
@@ -106,11 +116,12 @@ ____mpn_mul_n_basecase (prodp, up, vp, size)
     }
 }
 
-void
 #if __STDC__
+void
 ____mpn_mul_n (mp_ptr prodp,
 	     mp_srcptr up, mp_srcptr vp, mp_size_t size, mp_ptr tspace)
 #else
+void
 ____mpn_mul_n (prodp, up, vp, size, tspace)
      mp_ptr prodp;
      mp_srcptr up;
@@ -197,7 +208,8 @@ ____mpn_mul_n (prodp, up, vp, size, tspace)
 
       /*** Add/copy product H.  */
       MPN_COPY (prodp + hsize, prodp + size, hsize);
-      cy = __mpn_add_n (prodp + size, prodp + size, prodp + size + hsize, hsize);
+      cy = __mpn_add_n (prodp + size, prodp + size,
+								prodp + size + hsize, hsize);
 
       /*** Add product M (if NEGFLG M is a negative number).  */
       if (negflg)
@@ -233,10 +245,11 @@ ____mpn_mul_n (prodp, up, vp, size, tspace)
     }
 }
 
-void
 #if __STDC__
+void
 ____mpn_sqr_n_basecase (mp_ptr prodp, mp_srcptr up, mp_size_t size)
 #else
+void
 ____mpn_sqr_n_basecase (prodp, up, size)
      mp_ptr prodp;
      mp_srcptr up;
@@ -283,11 +296,12 @@ ____mpn_sqr_n_basecase (prodp, up, size)
     }
 }
 
-void
 #if __STDC__
+void
 ____mpn_sqr_n (mp_ptr prodp,
 	     mp_srcptr up, mp_size_t size, mp_ptr tspace)
 #else
+void
 ____mpn_sqr_n (prodp, up, size, tspace)
      mp_ptr prodp;
      mp_srcptr up;
@@ -346,7 +360,8 @@ ____mpn_sqr_n (prodp, up, size, tspace)
 
       /*** Add/copy product H.  */
       MPN_COPY (prodp + hsize, prodp + size, hsize);
-      cy = __mpn_add_n (prodp + size, prodp + size, prodp + size + hsize, hsize);
+      cy = __mpn_add_n (prodp + size, prodp + size,
+								prodp + size + hsize, hsize);
 
       /*** Add product M (if NEGFLG M is a negative number).  */
       cy -= __mpn_sub_n (prodp + hsize, prodp + hsize, tspace, size);
@@ -380,10 +395,11 @@ ____mpn_sqr_n (prodp, up, size, tspace)
 }
 
 /* This should be made into an inline function in gmp.h.  */
-inline void
 #if __STDC__
+inline void
 __mpn_mul_n (mp_ptr prodp, mp_srcptr up, mp_srcptr vp, mp_size_t size)
 #else
+inline void
 __mpn_mul_n (prodp, up, vp, size)
      mp_ptr prodp;
      mp_srcptr up;

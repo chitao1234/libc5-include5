@@ -45,13 +45,32 @@ static char sccsid[] = "@(#)svc_run.c 1.1 87/10/13 Copyr 1984 Sun Micro";
 
 static int svc_stop = 0;
 
-void svc_exit (void)
+#ifdef __STDC__
+void svc_exit (void);
+void svc_run( void );
+#else
+void svc_exit();
+void svc_run();
+#endif	/* __STDC__ */
+
+#ifdef __STDC__
+void
+svc_exit (void)
+#else
+void
+svc_exit ()
+#endif
 {
   svc_stop = 1;
 }
 
+#ifdef __STDC__
+void
+svc_run( void )
+#else
 void
 svc_run()
+#endif
 {
 #ifdef FD_SETSIZE
 	fd_set readfds;

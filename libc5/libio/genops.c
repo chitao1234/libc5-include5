@@ -30,6 +30,54 @@ the executable file might be covered by the GNU General Public License. */
 #endif
 #include <string.h>
 
+void _IO_un_link( _IO_FILE *);
+void _IO_link_in( _IO_FILE *);
+_IO_size_t _IO_least_marker( register _IO_FILE * );
+void _IO_switch_to_main_get_area( _IO_FILE * );
+void _IO_switch_to_backup_area( register _IO_FILE * );
+void _IO_free_backup_area( register _IO_FILE * );
+int __overflow( _IO_FILE *, int );
+static int save_for_backup( _IO_FILE * );
+int __underflow( _IO_FILE * );
+int __uflow( _IO_FILE * );
+void _IO_setb( _IO_FILE *, char *, char *, int );
+void _IO_doallocbuf( register _IO_FILE * );
+int _IO_default_underflow( _IO_FILE * );
+int _IO_default_uflow( _IO_FILE * );
+_IO_size_t _IO_default_xsputn( register _IO_FILE *, const void *, _IO_size_t );
+_IO_size_t _IO_sgetn( _IO_FILE *, void *, _IO_size_t );
+_IO_size_t _IO_default_xsgetn( _IO_FILE *, void *, _IO_size_t );
+int _IO_sync( register _IO_FILE * );
+_IO_FILE* _IO_default_setbuf( register _IO_FILE *, char *, _IO_ssize_t );
+_IO_pos_t _IO_default_seekpos( _IO_FILE *, _IO_pos_t, int );
+int _IO_default_doallocate( _IO_FILE * );
+void _IO_init( register _IO_FILE *, int );
+int _IO_default_sync( _IO_FILE * );
+void _IO_default_finish( _IO_FILE * );
+_IO_pos_t _IO_default_seekoff( register _IO_FILE *, _IO_off_t, int, int );
+int _IO_sputbackc( register _IO_FILE *, int );
+int _IO_sungetc( register _IO_FILE * );
+int _IO_set_column( register _IO_FILE *, int );
+unsigned _IO_adjust_column( unsigned, const char *, int );
+int _IO_get_column( register _IO_FILE * );
+int _IO_flush_all( void );
+void _IO_flush_all_linebuffered( void );
+void _IO_unbuffer_all( void );
+void _IO_cleanup( void );
+void _IO_init_marker( struct _IO_marker *, _IO_FILE * );
+void _IO_remove_marker( register struct _IO_marker * );
+int _IO_marker_difference( struct _IO_marker *, struct _IO_marker * );
+int _IO_marker_delta( struct _IO_marker * );
+int _IO_seekmark( _IO_FILE *, struct _IO_marker *, int );
+void _IO_unsave_markers( register _IO_FILE * );
+int _IO_nobackup_pbackfail( register _IO_FILE *, int );
+int _IO_default_pbackfail( register _IO_FILE *, int );
+_IO_pos_t _IO_default_seek( _IO_FILE *, _IO_off_t, int );
+int _IO_default_stat( _IO_FILE *, void * );
+_IO_ssize_t _IO_default_read( register _IO_FILE *, void *, _IO_ssize_t );
+_IO_ssize_t _IO_default_write( register _IO_FILE *, const void *,
+										_IO_ssize_t );
+
 void
 DEFUN(_IO_un_link, (fp),
       _IO_FILE *fp)
@@ -568,6 +616,7 @@ DEFUN(_IO_set_column, (fp, c),
     fp->_column = c - (fp->_IO_write_ptr - fp->_IO_write_base);
 }
 #else
+
 int
 DEFUN(_IO_set_column, (fp, i),
       register _IO_FILE *fp AND int i)

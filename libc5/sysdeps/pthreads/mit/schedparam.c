@@ -36,11 +36,19 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: schedparam.c,v 1.3 1996/01/19 22:04:45 hjl Exp $";
+static const char rcsid[] = "$Id: schedparam.c,v 1.4 1996/10/04 22:53:37 hjl Exp $";
 #endif
 
 #include <pthread.h>
 #include <errno.h>
+
+extern void pthread_sched_resume (void);
+extern pthread_sched_other_resume (struct pthread * );
+
+int pthread_getschedparam   (pthread_t pthread, int * policy,
+                             struct sched_param *);
+int pthread_setschedparam   (pthread_t pthread, int policy,
+                             struct sched_param *);
 
 /* Currently only policy is supported */
 

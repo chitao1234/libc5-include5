@@ -21,6 +21,10 @@ Cambridge, MA 02139, USA.  */
 
 void
 DEFUN(swab, (from, to, n),
+      CONST char *from AND char *to AND size_t n);
+
+void
+DEFUN(swab, (from, to, n),
       CONST char *from AND char *to AND size_t n)
 {
   while (n > 1)

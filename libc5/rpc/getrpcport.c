@@ -42,11 +42,16 @@ static  char sccsid[] = "@(#)getrpcport.c 1.3 87/08/11 SMI";
 #include <sys/socket.h>
 #include <strings.h>
 
+#ifdef __STDC__
+int getrpcport( __const char *host, u_long prognum, u_long versnum,
+                u_int proto )
+#else
 int getrpcport(host, prognum, versnum, proto)
 	u_long prognum;
 	u_long versnum;
 	u_int proto;
 	__const char *host;
+#endif
 {
 	struct sockaddr_in addr;
 	struct hostent *hp;

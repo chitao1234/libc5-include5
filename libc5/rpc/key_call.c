@@ -46,6 +46,8 @@ static char sccsid[] = 	"@(#)key_call.c	2.2 88/08/15 4.0 RPCSRC; from 1.11 88/02
 #include <sys/socket.h>
 #include <rpc/rpc.h>
 #include <rpc/key_prot.h>
+#include <rpc/auth.h>
+#include <signal.h>
 
 #define KEY_TIMEOUT	5	/* per-try timeout in seconds */
 #define KEY_NRETRY	12	/* number of retries */
@@ -55,16 +57,46 @@ static char sccsid[] = 	"@(#)key_call.c	2.2 88/08/15 4.0 RPCSRC; from 1.11 88/02
 static struct timeval trytimeout = { KEY_TIMEOUT, 0 };
 static struct timeval tottimeout = { KEY_TIMEOUT * KEY_NRETRY, 0 };
 
-static int key_call();
+#ifdef __STDC__
+extern int        _openchild       ( char *, FILE **, FILE ** );
+extern bool_t     xdr_keybuf       ( XDR *xdrs, keybuf objp );
+extern bool_t     xdr_keystatus    ( XDR *xdrs, keystatus *objp );
+extern bool_t     xdr_cryptkeyarg  ( XDR *, cryptkeyarg * );
+extern bool_t     xdr_cryptkeyres  ( XDR *, cryptkeyres * );
 
-key_setsecret(secretkey)
-	char *secretkey;
+int         key_setsecret      __P (( char * ));
+int         key_encryptsession __P (( char *, des_block * ));
+int         key_decryptsession __P (( char *, des_block * ));
+int         key_gendes         __P (( des_block * ));
+static int  key_call           __P (( u_long proc,
+                                   bool_t (*xdr_arg)( XDR *, void * ),
+                                   void *arg,
+                                   bool_t (*xdr_rslt)( XDR *, void * ),
+                                   void *rslt ));
+#else
+extern bool_t xdr_des_block();
+extern int _openchild();
+
+int key_setsecret();
+int key_encryptsession();
+int key_decryptsession();
+int key_gendes();
+static int key_call();
+#endif	/* __STDC__ */
+
+#ifdef __STDC__
+int
+key_setsecret( char *secretkey )
+#else
+int
+key_setsecret( secretkey )
+   char *secretkey;
+#endif
 {
 	keystatus status;
 
-	if (!key_call((u_long)KEY_SET, xdr_keybuf, secretkey, xdr_keystatus, 
-		(char*)&status)) 
-	{
+	if (!key_call( (u_long)KEY_SET, (void *)xdr_keybuf,
+                   secretkey, (void *)xdr_keystatus, &status )) {
 		return (-1);
 	}
 	if (status != KEY_SUCCESS) {
@@ -74,19 +106,23 @@ key_setsecret(secretkey)
 	return (0);
 }
 
-
-key_encryptsession(remotename, deskey)
-	char *remotename;
-	des_block *deskey;
+#ifdef __STDC__
+int
+key_encryptsession( char *remotename, des_block *deskey )
+#else
+int
+key_encryptsession( remotename, deskey )
+   char *remotename;
+   des_block *deskey;
+#endif
 {
 	cryptkeyarg arg;
 	cryptkeyres res;
 
 	arg.remotename = remotename;
 	arg.deskey = *deskey;
-	if (!key_call((u_long)KEY_ENCRYPT, 
-		xdr_cryptkeyarg, (char *)&arg, xdr_cryptkeyres, (char *)&res)) 
-	{
+	if (!key_call((u_long)KEY_ENCRYPT, (void *)xdr_cryptkeyarg,
+                  &arg, (void *)xdr_cryptkeyres, &res)) {
 		return (-1);
 	}
 	if (res.status != KEY_SUCCESS) {
@@ -97,18 +133,24 @@ key_encryptsession(remotename, deskey)
 	return (0);
 }
 
-
-key_decryptsession(remotename, deskey)
-	char *remotename;
-	des_block *deskey;
+#ifdef __STDC__
+int
+key_decryptsession( char *remotename, des_block *deskey )
+#else
+int
+key_decryptsession( remotename, deskey )
+   char *remotename;
+   des_block *deskey;
+#endif
 {
 	cryptkeyarg arg;
 	cryptkeyres res;
 
 	arg.remotename = remotename;
 	arg.deskey = *deskey;
-	if (!key_call((u_long)KEY_DECRYPT, 
-		xdr_cryptkeyarg, (char *)&arg, xdr_cryptkeyres, (char *)&res))  
+	if (!key_call((u_long)KEY_DECRYPT, (void *)xdr_cryptkeyarg,
+					  (caddr_t)&arg, (void *)xdr_cryptkeyres,
+					  (caddr_t)&res))
 	{
 		return (-1);
 	}
@@ -120,8 +162,14 @@ key_decryptsession(remotename, deskey)
 	return (0);
 }
 
-key_gendes(key)
-	des_block *key;
+#ifdef __STDC__
+int
+key_gendes( des_block *key )
+#else
+int
+key_gendes( key )
+   des_block *key;
+#endif
 {
 	struct sockaddr_in sin;
 	CLIENT *client;
@@ -139,8 +187,8 @@ key_gendes(key)
 	if (client == NULL) {
 		return (-1);
 	}
-	stat = clnt_call(client, KEY_GEN, xdr_void, NULL,
-		xdr_des_block, key, tottimeout);
+	stat = clnt_call(client, KEY_GEN, (xdrproc_t)xdr_void, NULL,
+		(xdrproc_t)xdr_des_block, (caddr_t)key, tottimeout);
 	clnt_destroy(client);
 /*	(void) close(socket); */
 	if (stat != RPC_SUCCESS) {
@@ -154,20 +202,25 @@ key_gendes(key)
 #include <signal.h>
 #include <sys/wait.h>
 
- 
-static
-key_call(proc, xdr_arg, arg, xdr_rslt, rslt)
-	u_long proc;
-	bool_t (*xdr_arg)();
-	char *arg;
-	bool_t (*xdr_rslt)();
-	char *rslt;
+#ifdef __STDC__
+static int
+key_call( u_long proc, bool_t (*xdr_arg)( XDR *, void * ), void *arg,
+			bool_t (*xdr_rslt)( XDR *, void * ), void *rslt )
+#else
+static int
+key_call( proc, xdr_arg, arg, xdr_rslt, rslt )
+   u_long proc;
+   bool_t (*xdr_arg)();
+   char *arg;
+   bool_t (*xdr_rslt)();
+   char *rslt;
+#endif
 {
 	XDR xdrargs;
 	XDR xdrrslt;
 	FILE *fargs;
 	FILE *frslt;
-	int (*osigchild)();
+	int (*osigchild);
 	union wait status;
 	int pid;
 	int success;
@@ -176,7 +229,7 @@ key_call(proc, xdr_arg, arg, xdr_rslt, rslt)
 	static char MESSENGER[] = "/usr/etc/keyenvoy";
 
 	success = 1;
-	osigchild = signal(SIGCHLD, SIG_IGN);
+	osigchild = (void *)signal(SIGCHLD, SIG_IGN);
 
 	/*
 	 * We are going to exec a set-uid program which makes our effective uid
@@ -224,7 +277,7 @@ key_call(proc, xdr_arg, arg, xdr_rslt, rslt)
 		debug("wait");
 		success = 0;
 	}
-	(void)signal(SIGCHLD, osigchild);
+	(void)signal(SIGCHLD, (void *)osigchild);
 
 	return (success);
 }

@@ -1,5 +1,5 @@
 #if 0
-static char rcsid[] = "@(#)$Id: msgcat.c,v 1.5 1996/09/19 21:23:02 hjl Exp $";
+static char rcsid[] = "@(#)$Id: msgcat.c,v 1.6 1996/10/04 22:53:05 hjl Exp $";
 #endif
 
 /* -*- c++ -*- */
@@ -91,6 +91,15 @@ static nl_catd loadCat();
 static nl_catd loadSet();
 extern char *malloc(), *getenv();
 #else /* Strict prototypes makes better programmers */
+
+static nl_catd
+loadSet( MCCatT *, MCSetT * );
+int catclose( nl_catd );
+char *catgets( nl_catd, int, int, const char * );
+MCMsgT *MCGetMsg( MCSetT *, int );
+MCSetT *MCGetSet( MCCatT *, int );
+nl_catd catopen( const char *, int );
+
 #ifdef HAVE_MMAP
 /*
  *  We need to find the size of the file if we are mmap()'ing, but we have
@@ -108,16 +117,15 @@ static nl_catd loadSet(MCCatT *, MCSetT *);
 #include <string.h>
 #include <malloc.h>
 #include <paths.h>
-#endif
+#endif	/* !__linux__ */
 
 #ifdef HAVE_MMAP
 #include <sys/types.h>
 #include <sys/mman.h>
 #endif
 
-nl_catd 	catopen( name, type)
-const char *name;
-int type;
+nl_catd
+catopen( const char *name, int type )
 {
     char	path[MAXPATHLEN];
     const char	*catpath = NULL;
@@ -241,9 +249,9 @@ error:
  *			>=9	>=10	>=11
  *
  */
-MCSetT	*MCGetSet( cat, setId)
-MCCatT *cat;
-int setId;
+
+MCSetT *
+MCGetSet( MCCatT *cat, int setId )
 {
     MCSetT	*set;
     long	lo, hi, cur, dir;
@@ -279,9 +287,8 @@ int setId;
 }
 
     
-MCMsgT	*MCGetMsg( set, msgId)
-MCSetT *set;
-int msgId;
+MCMsgT *
+MCGetMsg( MCSetT *set, int msgId )
 {
     MCMsgT	*msg;
     long	lo, hi, cur, dir;
@@ -315,11 +322,8 @@ int msgId;
     return(msg);
 }
 
-char		*catgets( catd, setId, msgId, dflt)
-nl_catd catd;
-int setId;
-int msgId;
-const char *dflt;
+char *
+catgets( nl_catd catd, int setId, int msgId, const char *dflt )
 {
     MCMsgT	*msg;
     MCCatT	*cat = (MCCatT *) catd;
@@ -332,8 +336,8 @@ const char *dflt;
 }
 
 
-int	catclose (catd)
-nl_catd catd;
+int
+catclose ( nl_catd catd )
 {
     MCCatT	*cat = (MCCatT *) catd;
     MCSetT	*set;
@@ -373,17 +377,14 @@ nl_catd catd;
 #define NOSPACE() {fprintf(stderr, "%s: no more memory.\n", ERRNAME); return(NLERR);}
 
 #ifdef HAVE_MMAP
-static nl_catd loadCat( catpath, type, st)
+static nl_catd
+loadCat( char *catpath, int type, struct stat *st )
 #else
-static nl_catd loadCat( catpath, type)
+static nl_catd
+loadCat( char *catpath, int type )
 #endif
-char *catpath;
-int type;
+{
 #ifdef HAVE_MMAP
-struct stat *st;
-{
-#else
-{
     MCHeaderT	header;
 #endif
     MCCatT	*cat;
@@ -431,7 +432,7 @@ struct stat *st;
 #else
     if (header.majorVer != MCMajorVer) {
 #endif
-	fprintf(stderr, "%s: %s is version %d, we need %d.\n", ERRNAME, catpath,
+	fprintf(stderr, "%s: %s is version %ld, we need %d.\n", ERRNAME, catpath,
 #ifdef HAVE_MMAP
 		((MCHeaderT *)(cat->u.addr))->majorVer, MCMajorVer);
 #else
@@ -445,7 +446,7 @@ struct stat *st;
 #else
     if (header.numSets <= 0) {
 #endif
-	fprintf(stderr, "%s: %s has %d sets!\n", ERRNAME, catpath,
+	fprintf(stderr, "%s: %s has %ld sets!\n", ERRNAME, catpath,
 #ifdef HAVE_MMAP
 		((MCHeaderT *)(cat->u.addr))->numSets);
 #else
@@ -512,9 +513,8 @@ struct stat *st;
     return((nl_catd) cat);
 }
 
-static nl_catd loadSet( cat, set)
-MCCatT *cat;
-MCSetT *set;
+static nl_catd
+loadSet( MCCatT *cat, MCSetT *set )
 {
     MCMsgT	*msg;
     int		i;

@@ -424,7 +424,10 @@ extern _IO_ssize_t _IO_read __P((int, void*, _IO_size_t));
 extern _IO_ssize_t _IO_write __P((int, const void*, _IO_size_t));
 extern _IO_off_t _IO_lseek __P((int, _IO_off_t, int));
 extern int _IO_close __P((int));
+#ifdef __linux__
+/* this is defined as 'static __inline__' in <sys/stat.h> */
 extern int _IO_fstat __P((int, struct stat *));
+#endif
 
 /* Operations on _IO_fpos_t.
    Normally, these are trivial, but we provide hooks for configurations

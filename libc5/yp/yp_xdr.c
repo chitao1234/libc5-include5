@@ -35,6 +35,45 @@
 #include <rpcsvc/yp_prot.h>
 #include <string.h>
 
+/*
+ *  Prototypes
+ */
+#if 0
+bool_t xdr_ypxfrstat         (XDR *, enum ypxfrstat *);
+#endif
+bool_t xdr_domainname        (XDR *, char *);
+bool_t xdr_mapname           (XDR *, mapname *);
+bool_t xdr_peername          (XDR *, peername *);
+bool_t xdr_datum             (XDR *, datum *);
+#if 0
+bool_t xdr_ypmap_parms       (XDR *, struct ypmap_parms *);
+#endif
+bool_t xdr_ypreq_key         (XDR *, struct ypreq_key *);
+bool_t xdr_ypreq_nokey       (XDR *, struct ypreq_nokey *);
+#if 0
+bool_t xdr_ypreq_xfr         (XDR *, struct ypreq_xfr *);
+#endif
+bool_t xdr_ypresp_val        (XDR *, struct ypresp_val *);
+bool_t xdr_ypresp_key_val    (XDR *, struct ypresp_key_val *);
+bool_t xdr_ypresp_master     (XDR *, struct ypresp_master *);
+bool_t xdr_ypresp_order      (XDR *, struct ypresp_order *);
+bool_t xdr_ypresp_all        (XDR *, struct ypresp_all *);
+bool_t xdr_ypmaplist_str     (XDR *, char *);
+bool_t xdr_ypresp_maplist    (XDR *, struct ypresp_maplist *);
+#if 0
+bool_t xdr_yppushresp_xfr    (XDR *, struct yppushresp_xfr *);
+#endif
+bool_t xdr_ypbind_resptype   (XDR *, enum ypbind_resptype *);
+bool_t xdr_ypbind_binding    (XDR *, struct ypbind_binding *);
+bool_t xdr_ypbind_resp       (XDR *, struct ypbind_resp *);
+bool_t xdr_ypbind_setdom     (XDR *, struct ypbind_setdom *);
+bool_t xdr_ypresp_all_seq    (XDR *, u_long *);
+bool_t xdr_yp_inaddr         (XDR *, struct in_addr *);
+bool_t xdr_ypstat            (XDR *, enum ypbind_resptype *);
+
+/*
+ * Begin functions
+ */
 #if 0
 bool_t
 xdr_ypxfrstat(XDR *xdrs, enum ypxfrstat *objp)
@@ -392,13 +431,13 @@ xdr_ypresp_all_seq (XDR *xdrs, u_long *objp)
     {
       if (!xdr_ypresp_all (xdrs, &out))
         {
-          xdr_free (xdr_ypresp_all, (char *) &out);
+          xdr_free((xdrproc_t) xdr_ypresp_all, (char *) &out);
           *objp = YP_YPERR;
           return FALSE;
         }
       if (out.more == 0)
         {
-          xdr_free (xdr_ypresp_all, (char *) &out);
+          xdr_free((xdrproc_t) xdr_ypresp_all, (char *) &out);
           return FALSE;
         }
       status = out.ypresp_all_u.val.status;
@@ -413,12 +452,11 @@ xdr_ypresp_all_seq (XDR *xdrs, u_long *objp)
           bcopy (out.ypresp_all_u.val.valdat.dptr, val,
                  out.ypresp_all_u.val.valdat.dsize);
           val[out.ypresp_all_u.val.valdat.dsize] = '\0';
-          xdr_free (xdr_ypresp_all, (char *) &out);
+          xdr_free((xdrproc_t) xdr_ypresp_all, (char *) &out);
           
-          r = (*ypresp_allfn) (status,
-                               key, out.ypresp_all_u.val.keydat.dsize,
-                               val, out.ypresp_all_u.val.valdat.dsize,
-                               ypresp_data);
+          r = (*ypresp_allfn) (status, key,
+                            out.ypresp_all_u.val.keydat.dsize, val,
+                            out.ypresp_all_u.val.valdat.dsize, ypresp_data);
           *objp = status;
           free (key);
           free (val);
@@ -426,10 +464,10 @@ xdr_ypresp_all_seq (XDR *xdrs, u_long *objp)
             return TRUE;
           break;
         case YP_NOMORE:
-          xdr_free (xdr_ypresp_all, (char *) &out);
+          xdr_free((xdrproc_t) xdr_ypresp_all, (char *) &out);
           return TRUE;
         default:
-          xdr_free (xdr_ypresp_all, (char *) &out);
+          xdr_free((xdrproc_t) xdr_ypresp_all, (char *) &out);
           *objp = status;
           return TRUE;
         }

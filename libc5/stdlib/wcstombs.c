@@ -36,7 +36,7 @@ wcstombs (s, pwcs, n)
 #if 0
   register const mb_char *mb;
 #endif
-  register int shift = 0;
+  register int shift = 0;		/* GCC says this is unused */
 
   register size_t written = 0;
   register wchar_t w;

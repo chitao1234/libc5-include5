@@ -48,14 +48,25 @@ static char sccsid[] = "@(#)xdr_mem.c 1.19 87/08/11 Copyr 1984 Sun Micro";
 #include <netinet/in.h>
 #include <strings.h>
 
-static bool_t	xdrmem_getlong();
-static bool_t	xdrmem_putlong();
-static bool_t	xdrmem_getbytes();
-static bool_t	xdrmem_putbytes();
-static u_int	xdrmem_getpos();
-static bool_t	xdrmem_setpos();
-static long *	xdrmem_inline();
-static void	xdrmem_destroy();
+#ifdef __STDC__
+static void    xdrmem_destroy   ( XDR * );
+static bool_t  xdrmem_getlong   ( register XDR *, long * );
+static bool_t  xdrmem_putlong   ( register XDR *, long * );
+static bool_t  xdrmem_getbytes  ( register XDR *, caddr_t, register int );
+static bool_t  xdrmem_putbytes  ( register XDR *, caddr_t, register int );
+static u_int   xdrmem_getpos    ( register XDR * );
+static bool_t  xdrmem_setpos    ( register XDR *, u_int );
+static long   *xdrmem_inline    ( register XDR *, int );
+#else
+static void    xdrmem_destroy();
+static bool_t  xdrmem_getlong();
+static bool_t  xdrmem_putlong();
+static bool_t  xdrmem_getbytes();
+static bool_t  xdrmem_putbytes();
+static u_int   xdrmem_getpos();
+static bool_t  xdrmem_setpos();
+static long   *xdrmem_inline();
+#endif	/* __STDC__ */
 
 static struct	xdr_ops xdrmem_ops = {
 	xdrmem_getlong,
@@ -72,12 +83,17 @@ static struct	xdr_ops xdrmem_ops = {
  * The procedure xdrmem_create initializes a stream descriptor for a
  * memory buffer.  
  */
+#ifdef __STDC__
+void
+xdrmem_create( register XDR *xdrs, caddr_t addr, u_int size, enum xdr_op op )
+#else
 void
 xdrmem_create(xdrs, addr, size, op)
 	register XDR *xdrs;
 	caddr_t addr;
 	u_int size;
 	enum xdr_op op;
+#endif
 {
 
 	xdrs->x_op = op;
@@ -86,16 +102,26 @@ xdrmem_create(xdrs, addr, size, op)
 	xdrs->x_handy = size;
 }
 
+#ifdef __STDC__
+static void
+xdrmem_destroy( XDR *xdrs )
+#else
 static void
 xdrmem_destroy(/*xdrs*/)
 	/*XDR *xdrs;*/
+#endif
 {
 }
 
+#ifdef __STDC__
+static bool_t
+xdrmem_getlong( register XDR *xdrs, long *lp )
+#else
 static bool_t
 xdrmem_getlong(xdrs, lp)
 	register XDR *xdrs;
 	long *lp;
+#endif
 {
 
 	if ((xdrs->x_handy -= sizeof(long)) < 0)
@@ -105,10 +131,15 @@ xdrmem_getlong(xdrs, lp)
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static bool_t
+xdrmem_putlong( register XDR *xdrs, long *lp )
+#else
 static bool_t
 xdrmem_putlong(xdrs, lp)
 	register XDR *xdrs;
 	long *lp;
+#endif
 {
 
 	if ((xdrs->x_handy -= sizeof(long)) < 0)
@@ -118,11 +149,16 @@ xdrmem_putlong(xdrs, lp)
 	return (TRUE);
 }
 
+#ifdef __STDC__
 static bool_t
-xdrmem_getbytes(xdrs, addr, len)
-	register XDR *xdrs;
-	caddr_t addr;
-	register u_int len;
+xdrmem_getbytes( register XDR *xdrs, caddr_t addr, register int len )
+#else
+static bool_t
+xdrmem_getbytes( xdrs, addr, len )
+   register XDR *xdrs;
+   caddr_t addr;
+   register int len;
+#endif
 {
 
 	if ((xdrs->x_handy -= len) < 0)
@@ -132,11 +168,16 @@ xdrmem_getbytes(xdrs, addr, len)
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static bool_t
+xdrmem_putbytes( register XDR *xdrs, caddr_t addr, register int len )
+#else
 static bool_t
 xdrmem_putbytes(xdrs, addr, len)
 	register XDR *xdrs;
 	caddr_t addr;
-	register u_int len;
+	register int len;
+#endif
 {
 
 	if ((xdrs->x_handy -= len) < 0)
@@ -146,18 +187,28 @@ xdrmem_putbytes(xdrs, addr, len)
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static u_int
+xdrmem_getpos( register XDR *xdrs )
+#else
 static u_int
 xdrmem_getpos(xdrs)
 	register XDR *xdrs;
+#endif
 {
 
 	return ((u_int)xdrs->x_private - (u_int)xdrs->x_base);
 }
 
+#ifdef __STDC__
+static bool_t
+xdrmem_setpos( register XDR *xdrs, u_int pos )
+#else
 static bool_t
 xdrmem_setpos(xdrs, pos)
 	register XDR *xdrs;
 	u_int pos;
+#endif
 {
 	register caddr_t newaddr = xdrs->x_base + pos;
 	register caddr_t lastaddr = xdrs->x_private + xdrs->x_handy;
@@ -169,10 +220,15 @@ xdrmem_setpos(xdrs, pos)
 	return (TRUE);
 }
 
+#ifdef __STDC__
+static long *
+xdrmem_inline( register XDR *xdrs, int len )
+#else
 static long *
 xdrmem_inline(xdrs, len)
 	register XDR *xdrs;
 	int len;
+#endif
 {
 	long *buf = 0;
 

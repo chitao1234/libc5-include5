@@ -23,6 +23,9 @@
 
 static int lockfd = -1;
 
+int __lckpwdf(void);
+int __ulckpwdf(void);
+
 static int
 set_close_on_exec(int fd)
 {

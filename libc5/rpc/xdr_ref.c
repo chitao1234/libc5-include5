@@ -55,6 +55,14 @@ static char sccsid[] = "@(#)xdr_reference.c 1.11 87/08/11 SMI";
 
 #define LASTUNSIGNED	((u_int)0-1)
 
+#ifdef __STDC__
+bool_t xdr_reference( register XDR *, caddr_t *, u_int, xdrproc_t );
+bool_t xdr_pointer( register XDR *, char **, u_int, xdrproc_t );
+#else
+bool_t xdr_reference();
+bool_t xdr_pointer();
+#endif	/* __STDC__ */
+
 /*
  * XDR an indirect pointer
  * xdr_reference is for recursively translating a structure that is
@@ -64,12 +72,17 @@ static char sccsid[] = "@(#)xdr_reference.c 1.11 87/08/11 SMI";
  * size is the sizeof the referneced structure.
  * proc is the routine to handle the referenced structure.
  */
+#ifdef __STDC__
+bool_t
+xdr_reference( register XDR *xdrs, caddr_t *pp, u_int size, xdrproc_t proc )
+#else
 bool_t
 xdr_reference(xdrs, pp, size, proc)
 	register XDR *xdrs;
 	caddr_t *pp;		/* the pointer to work on */
 	u_int size;		/* size of the object pointed to */
 	xdrproc_t proc;		/* xdr routine to handle the object */
+#endif
 {
 	register caddr_t loc = *pp;
 	register bool_t stat;
@@ -85,18 +98,20 @@ xdr_reference(xdrs, pp, size, proc)
 		case XDR_DECODE:
 			*pp = loc = (caddr_t) mem_alloc(size);
 			if (loc == NULL) {
-				(void) fprintf(stderr,
 #if NLS
+				(void) fprintf(stderr,
 			    "xdr_reference: %s\n",
 				catgets(_libc_cat, RpcMiscSet,
 					RpcMiscOutOfMemory, "out of memory"));
 #else
+				(void) fprintf(stderr,
 				    "xdr_reference: out of memory\n");
 #endif
 				return (FALSE);
 			}
 			bzero(loc, (int)size);
 			break;
+		default: break;
 	}
 
 	stat = (*proc)(xdrs, loc, LASTUNSIGNED);
@@ -128,12 +143,18 @@ xdr_reference(xdrs, pp, size, proc)
  * > xdr_obj: routine to XDR an object.
  *
  */
+#ifdef __STDC__
+bool_t
+xdr_pointer( register XDR *xdrs, char **objpp, u_int obj_size,
+	xdrproc_t xdr_obj )
+#else
 bool_t
 xdr_pointer(xdrs,objpp,obj_size,xdr_obj)
 	register XDR *xdrs;
 	char **objpp;
 	u_int obj_size;
 	xdrproc_t xdr_obj;
+#endif
 {
 
 	bool_t more_data;

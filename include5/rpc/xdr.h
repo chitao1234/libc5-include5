@@ -96,32 +96,32 @@ enum xdr_op {
  * The XDR handle.
  * Contains operation which is being applied to the stream,
  * an operations vector for the paticular implementation (e.g. see xdr_mem.c),
- * and two private fields for the use of the particular impelementation.
+ * and two private fields for the use of the particular implementation.
  */
 typedef struct XDR {
 	enum xdr_op	x_op;		/* operation; fast additional param */
 	struct xdr_ops {
-		bool_t	(*x_getlong) __P ((struct XDR *, long *));
-		/* get a long from underlying stream */
-		bool_t	(*x_putlong) __P ((struct XDR *, long *));
-		/* put a long to " */
-		bool_t	(*x_getbytes) __P ((struct XDR *, caddr_t, int));
-		/* get some bytes from " */
-		bool_t	(*x_putbytes) __P ((struct XDR *, caddr_t, int));
-		/* put some bytes to " */
-		u_int	(*x_getpostn) __P ((struct XDR *));
-		/* returns bytes off from beginning */
-		bool_t  (*x_setpostn) __P ((struct XDR *, u_int));
-		/* lets you reposition the stream */
-		long *	(*x_inline) __P ((struct XDR *, int));
-		/* buf quick ptr to buffered data */
-		void	(*x_destroy) __P ((struct XDR *));
-		/* free privates of this xdr_stream */
+        /* get a long from underlying stream */
+      bool_t   (*x_getlong)    __P ((struct XDR *, long *));
+        /* put a long to " */
+      bool_t   (*x_putlong)    __P ((struct XDR *, long *));
+        /* get some bytes from " */
+      bool_t   (*x_getbytes)   __P ((struct XDR *, caddr_t, int));
+        /* put some bytes to " */
+      bool_t   (*x_putbytes)   __P ((struct XDR *, caddr_t, int));
+        /* returns bytes off from beginning */
+      u_int    (*x_getpostn)   __P ((struct XDR *));
+        /* lets you reposition the stream */
+      bool_t   (*x_setpostn)   __P ((struct XDR *, u_int));
+        /* buf quick ptr to buffered data */
+      long *   (*x_inline)     __P ((struct XDR *, int));
+        /* free privates of this xdr_stream */
+      void     (*x_destroy)    __P ((struct XDR *));
 	} *x_ops;
-	caddr_t 	x_public;	/* users' data */
-	caddr_t		x_private;	/* pointer to private data */
-	caddr_t 	x_base;		/* private used for position info */
-	int		x_handy;	/* extra private word */
+	caddr_t 	x_public;   /* users' data */
+	caddr_t	x_private;  /* pointer to private data */
+	caddr_t 	x_base;     /* private used for position info */
+	int		x_handy;    /* extra private word */
 } XDR;
 
 /*
@@ -131,18 +131,18 @@ typedef struct XDR {
  * The opaque pointer generally points to a structure of the data type
  * to be decoded.  If this pointer is 0, then the type routines should
  * allocate dynamic storage of the appropriate size and return it.
- * bool_t	(*xdrproc_t)(XDR *, __ptr_t, ...);
+ * bool_t  (*xdrproc_t)(XDR *, __ptr_t, ... );
  */
-typedef	bool_t (*xdrproc_t) __P ((XDR *, __ptr_t, ...));
+typedef  bool_t  (*xdrproc_t) __P ((XDR *, __ptr_t, ... ));
 
 /*
  * Operations defined on a XDR handle
  *
- * XDR		*xdrs;
- * long		*longp;
- * caddr_t	 addr;
- * u_int	 len;
- * u_int	 pos;
+ * XDR      *xdrs;
+ * long     *longp;
+ * caddr_t   addr;
+ * u_int     len;
+ * u_int     pos;
  */
 #define XDR_GETLONG(xdrs, longp)			\
 	(*(xdrs)->x_ops->x_getlong)(xdrs, longp)
@@ -235,42 +235,42 @@ struct xdr_discrim {
 /*
  * These are the "generic" xdr routines.
  */
-extern bool_t	xdr_void __P ((void));
-extern bool_t	xdr_int __P ((XDR *__xdrs, int *__ip));
-extern bool_t	xdr_u_int __P ((XDR *__xdrs, u_int *__up));
-extern bool_t	xdr_long __P ((XDR *__xdrs, long *__lp));
-extern bool_t	xdr_u_long __P ((XDR *__xdrs, u_long *__ulp));
-extern bool_t	xdr_short __P ((XDR *__xdrs, short *__sp));
-extern bool_t	xdr_u_short __P ((XDR *__xdrs, u_short *__usp));
-extern bool_t	xdr_bool __P ((XDR *__xdrs, bool_t *__bp));
-extern bool_t	xdr_enum __P ((XDR *__xdrs, enum_t *__ep));
-extern bool_t	xdr_array __P ((XDR *__xdrs, caddr_t *__addrp,
-			u_int *__sizep, u_int __maxsize,
-			u_int __elsize, xdrproc_t __elproc));
-extern bool_t	xdr_bytes __P ((XDR *__xdrs, char **__cpp,
-			u_int *__sizep, u_int __maxsize));
-extern bool_t	xdr_opaque __P ((XDR *__xdrs, caddr_t __cp,
-			u_int __cnt));
-extern bool_t	xdr_string __P ((XDR *__xdrs, char **__cpp,
-			u_int __maxsize));
-extern bool_t	xdr_union __P ((XDR *__xdrs, enum_t *__dscmp,
-			char *__unp, struct xdr_discrim *__choices,
-			xdrproc_t __dfault));
-extern bool_t	xdr_char __P ((XDR *__xdrs, char *__cp));
-extern bool_t	xdr_u_char __P ((XDR *__xdrs, u_char * __ucp));
-extern bool_t	xdr_vector __P ((XDR *__xdrs, char *__basep,
-			u_int __nelem, u_int __elemsize,
-			xdrproc_t __xdr_elem));
-extern bool_t	xdr_float __P ((XDR *__xdrs, float *__fp));
-extern bool_t	xdr_double __P ((XDR *__xdrs, double *__dp));
-extern bool_t	xdr_reference __P ((XDR *__xdrs, caddr_t *__p,
-			u_int __size, xdrproc_t __proc));
-extern bool_t	xdr_pointer __P ((XDR *__xdrs, char **__objpp,
-			u_int __obj_size, xdrproc_t __xdr_obj));
-extern bool_t	xdr_wrapstring __P ((XDR *__xdrs, char **__cpp));
+extern bool_t  xdr_void       __P ((void));
+extern bool_t  xdr_int        __P ((XDR *__xdrs, int *__ip));
+extern bool_t  xdr_u_int      __P ((XDR *__xdrs, u_int *__up));
+extern bool_t  xdr_long       __P ((XDR *__xdrs, long *__lp));
+extern bool_t  xdr_u_long     __P ((XDR *__xdrs, u_long *__ulp));
+extern bool_t  xdr_short      __P ((XDR *__xdrs, short *__sp));
+extern bool_t  xdr_u_short    __P ((XDR *__xdrs, u_short *__usp));
+extern bool_t  xdr_bool       __P ((XDR *__xdrs, bool_t *__bp));
+extern bool_t  xdr_enum       __P ((XDR *__xdrs, enum_t *__ep));
+extern bool_t  xdr_array      __P ((XDR *__xdrs, caddr_t *__addrp,
+                                  u_int *__sizep, u_int __maxsize,
+                                  u_int __elsize, xdrproc_t __elproc));
+extern bool_t  xdr_bytes      __P ((XDR *__xdrs, char **__cpp,
+                                  u_int *__sizep, u_int __maxsize));
+extern bool_t  xdr_opaque     __P ((XDR *__xdrs, caddr_t __cp,
+                                  u_int __cnt));
+extern bool_t  xdr_string     __P ((XDR *__xdrs, char **__cpp,
+                                  u_int __maxsize));
+extern bool_t  xdr_union      __P ((XDR *__xdrs, enum_t *__dscmp,
+                                   char *__unp, struct xdr_discrim *__choices,
+                                   xdrproc_t __dfault));
+extern bool_t  xdr_char       __P ((XDR *__xdrs, char *__cp));
+extern bool_t  xdr_u_char     __P ((XDR *__xdrs, u_char * __ucp));
+extern bool_t  xdr_vector     __P ((XDR *__xdrs, char *__basep,
+                                   u_int __nelem, u_int __elemsize,
+                                   xdrproc_t __xdr_elem));
+extern bool_t  xdr_float      __P ((XDR *__xdrs, float *__fp));
+extern bool_t  xdr_double     __P ((XDR *__xdrs, double *__dp));
+extern bool_t  xdr_reference  __P ((XDR *__xdrs, caddr_t *__p,
+                                   u_int __size, xdrproc_t __proc));
+extern bool_t  xdr_pointer    __P ((XDR *__xdrs, char **__objpp,
+                                   u_int __obj_size, xdrproc_t __xdr_obj));
+extern bool_t  xdr_wrapstring __P ((XDR *__xdrs, char **__cpp));
 
 
-extern void xdr_free __P ((xdrproc_t __proc, char *__objp));
+extern void xdr_free          __P ((xdrproc_t __proc, char *__objp));
 
 /*
  * Common opaque bytes objects used by many rpc protocols;
@@ -282,32 +282,39 @@ struct netobj {
 	char	*n_bytes;
 };
 typedef struct netobj netobj;
-extern bool_t	xdr_netobj __P ((XDR *__xdrs, struct netobj *__np));
+extern bool_t	xdr_netobj        __P ((XDR *__xdrs, struct netobj *__np));
 
 /*
  * These are the public routines for the various implementations of
  * xdr streams.
  */
 /* XDR using memory buffers */
-extern void   xdrmem_create __P((XDR *__xdrs, caddr_t __addr,
-		u_int __size, enum xdr_op __o));
+extern void   xdrmem_create      __P ((XDR *__xdrs, caddr_t __addr,
+                                      u_int __size, enum xdr_op __o));
 /* XDR using stdio library */
-extern void   xdrstdio_create __P((XDR *__xdrs, FILE *__file,
-		enum xdr_op __o));
+extern void   xdrstdio_create    __P ((XDR *__xdrs, FILE *__file,
+                                      enum xdr_op __o));
 /* XDR pseudo records for tcp */
-extern void   xdrrec_create __P((XDR *__xdrs, u_int __sendsize,
-		u_int recvsize, caddr_t __tcp_handle,
-		int (*__readit)(), int (*__writeit)()));
+#define WRITE_IT	int (*writeit)( void *, void *, int )
+#define READ_IT   int (*readit)( void *, void *, int )
+
+extern void   xdrrec_create      __P ((XDR *__xdrs, u_int __sendsize,
+                                      u_int recvsize, void *__tcp_handle,
+                                      READ_IT, WRITE_IT ));
+/*                                       int (__readit), int (__writeit))); */
+
 /* make end of xdr record */
-extern bool_t xdrrec_endofrecord __P((XDR *__xdrs, bool_t __sendnow));
+extern bool_t xdrrec_endofrecord __P ((XDR *__xdrs, bool_t __sendnow));
+
 /* move to beginning of next record */
-extern bool_t xdrrec_skiprecord __P((XDR *__xdrs));
+extern bool_t xdrrec_skiprecord  __P ((XDR *__xdrs));
+
 /* true if no more input */
-extern bool_t xdrrec_eof __P((XDR *__xdrs));
+extern bool_t xdrrec_eof         __P ((XDR *__xdrs));
 
 struct opaque_auth;
 
-extern bool_t xdr_opaque_auth __P ((XDR *, struct opaque_auth *));
+extern bool_t xdr_opaque_auth    __P ((XDR *, struct opaque_auth *));
 
 __END_DECLS
 

@@ -152,29 +152,42 @@ __BEGIN_DECLS
 
 struct _obstack_chunk		/* Lives at front of each chunk. */
 {
-  char  *limit;			/* 1 past end of this chunk */
-  struct _obstack_chunk *prev;	/* address of prior chunk or NULL */
-  char	contents[4];		/* objects begin here */
+  char  *limit;                  /* 1 past end of this chunk */
+  struct _obstack_chunk *prev;   /* address of prior chunk or NULL */
+  char	contents[4];            /* objects begin here */
 };
 
 struct obstack		/* control current object in current chunk */
 {
-  long	chunk_size;		/* preferred size to allocate chunks in */
-  struct _obstack_chunk* chunk;	/* address of current struct obstack_chunk */
-  char	*object_base;		/* address of object we are building */
-  char	*next_free;		/* where to add next char to current object */
-  char	*chunk_limit;		/* address of char after current chunk */
-  PTR_INT_TYPE temp;		/* Temporary for some macros.  */
-  int   alignment_mask;		/* Mask of alignment for each object. */
-  struct _obstack_chunk *(*chunkfun) (); /* User's fcn to allocate a chunk.  */
-  void (*freefun) ();		/* User's function to free a chunk.  */
-  char *extra_arg;		/* first arg for chunk alloc/dealloc funcs */
-  unsigned use_extra_arg:1;	/* chunk alloc/dealloc funcs take extra arg */
-  unsigned maybe_empty_object:1;/* There is a possibility that the current
-				   chunk contains a zero-length object.  This
-				   prevents freeing the chunk if we allocate
-				   a bigger chunk to replace it. */
-  unsigned alloc_failed:1;	/* chunk alloc func returned 0 */
+		/* preferred size to allocate chunks in */
+	long	chunk_size;
+		/* address of current struct obstack_chunk */
+	struct _obstack_chunk* chunk;
+		/* address of object we are building */
+	char	*object_base;
+		/* where to add next char to current object */
+	char	*next_free;
+		/* address of char after current chunk */
+	char	*chunk_limit;
+		/* Temporary for some macros.  */
+	PTR_INT_TYPE temp;
+		/* Mask of alignment for each object. */
+	int   alignment_mask;
+		/* User's fcn to allocate a chunk.  */
+/* These two functions defy prototyping vch */
+	struct _obstack_chunk *(*chunkfun) ();
+		/* User's function to free a chunk.  */
+	void (*freefun) ();
+		/* first arg for chunk alloc/dealloc funcs */
+	char *extra_arg;
+		/* chunk alloc/dealloc funcs take extra arg */
+	unsigned use_extra_arg:1;
+		/* There is a possibility that the current chunk contains
+			a zero-length object.  This prevents freeing the chunk
+			if we allocate a bigger chunk to replace it. */
+	unsigned maybe_empty_object:1;
+		/* chunk alloc func returned 0 */
+	unsigned alloc_failed:1;
 };
 
 /* Declare the external functions we use; they are in obstack.c.  */
@@ -183,9 +196,9 @@ struct obstack		/* control current object in current chunk */
 extern void _obstack_newchunk (struct obstack *, int);
 extern void _obstack_free (struct obstack *, void *);
 extern int _obstack_begin (struct obstack *, int, int,
-			    void *(*) (), void (*) ());
+			    void *(*) (void), void (*) (void));
 extern int _obstack_begin_1 (struct obstack *, int, int,
-			      void *(*) (), void (*) (), void *);
+			      void *(*) (void), void (*) (void), void *);
 #else
 extern void _obstack_newchunk ();
 extern void _obstack_free ();

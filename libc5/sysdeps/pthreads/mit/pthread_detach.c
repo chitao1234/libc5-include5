@@ -42,6 +42,9 @@ static const char rcsid[] = "pthread_detach.c,v 1.1 1995/06/11 00:21:39 hjl Exp"
 #include <errno.h>
 #include <pthread.h>
 
+extern pthread_sched_other_resume (struct pthread * );
+extern void pthread_sched_resume (void);
+
 /* ==========================================================================
  * pthread_detach()
  */
@@ -58,11 +61,12 @@ int pthread_detach(pthread_t pthread)
 		pthread->attr.flags |= PTHREAD_DETACHED;
 
 		/* Wakeup all threads waiting on a join */
-		if (next_thread = pthread_queue_deq(&(pthread->join_queue))) {
+		if ((next_thread = pthread_queue_deq(&(pthread->join_queue)))) {
 			high_thread = next_thread;
 			
-			while (next_thread = pthread_queue_deq(&(pthread->join_queue))) {
-				if (high_thread->pthread_priority < next_thread->pthread_priority) {
+			while ((next_thread = pthread_queue_deq(&(pthread->join_queue)))) {
+				if (high_thread->pthread_priority
+                   < next_thread->pthread_priority) {
 					low_thread = high_thread;
 					high_thread = next_thread;
 				} else {

@@ -4,11 +4,11 @@
 
 extern void * ___brk_addr;
 
-extern int __init_brk ();
+extern int __init_brk (void);
 
 int __brk(void * end_data_seg)
 {
-    if (__init_brk () == 0)
+    if (__init_brk (void) == 0)
     {
 	__asm__ volatile ("movel %2,%/d1\n\t"
 			  "moveq %1,%/d0\n\t"

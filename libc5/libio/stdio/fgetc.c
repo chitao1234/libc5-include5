@@ -1,9 +1,9 @@
 #include "libioP.h"
 #include "stdio.h"
 
+
 int
-fgetc(fp)
-     FILE *fp;
+fgetc( FILE *fp )
 {
 #ifdef _LIBPTHREAD
   int ret;
@@ -20,6 +20,10 @@ fgetc(fp)
 
 #ifndef _LIBPTHREAD
 #ifdef __ELF__
+#ifdef __GNUC__
+int fgetc( FILE * ) __attribute__ ((weak));
+#else
 #pragma weak fgetc
+#endif
 #endif
 #endif

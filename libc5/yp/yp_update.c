@@ -7,7 +7,9 @@
 
 static struct timeval TIMEOUT = { 25, 0 };
 
-	
+extern int host2netname( char *, char *, char * );	
+int yp_update(char *, char *, unsigned, char *, int, char *, int);
+
 int
 yp_update(char *domain, char *map, unsigned ypop, 
 	  char *key, int keylen, char *data, int datalen)
@@ -69,8 +71,8 @@ yp_update(char *domain, char *map, unsigned ypop,
       clnt->cl_auth = authunix_create_default();
 
   again:    
-    r = clnt_call (clnt, ypop, xdr_argument, &args,
-		   xdr_u_int, &res, TIMEOUT);
+    r = clnt_call (clnt, ypop, (xdrproc_t)xdr_argument, (char *)&args,
+		   (xdrproc_t)xdr_u_int, (char *)&res, TIMEOUT);
 
     if (r == RPC_AUTHERROR) {
 

@@ -25,6 +25,8 @@ Cambridge, MA 02139, USA.  */
 /* Return the username of the caller.
    If S is not NULL, it points to a buffer of at least L_cuserid bytes
    into which the name is copied; otherwise, a static buffer is used.  */
+char *cuserid( char * );
+
 char *
 DEFUN(cuserid, (s), char *s)
 {

@@ -221,24 +221,24 @@ __BEGIN_DECLS
 #if defined(DCE_COMPAT)
 
 typedef	void *(*pthread_startroutine_t)(void *)
-typedef void *pthread_addr_t
+typedef  void *pthread_addr_t
 
-int pthread_create __P((pthread_t *, pthread_attr_t,
-                        pthread_startroutine_t, pthread_addr_t));
-void pthread_exit __P((pthread_addr_t));
-int pthread_join __P((pthread_t, pthread_addr_t *));
+int   pthread_create    __P((pthread_t *, pthread_attr_t,
+                             pthread_startroutine_t, pthread_addr_t));
+void  pthread_exit      __P((pthread_addr_t));
+int   pthread_join      __P((pthread_t, pthread_addr_t *));
 
 #else
 
-void pthread_init __P((void));
-int pthread_create __P((pthread_t *, const pthread_attr_t *,
-                        void * (*start_routine)(void *), void *));
-void pthread_exit __P((void *));
-pthread_t pthread_self __P((void));
-int pthread_equal __P((pthread_t, pthread_t));
-int pthread_join __P((pthread_t, void **));
-int pthread_detach __P((pthread_t));
-void pthread_yield __P((void));
+void  pthread_init      __P((void));
+int   pthread_create    __P((pthread_t *, const pthread_attr_t *,
+                             void * (*start_routine)(void *), void *));
+void  pthread_exit      __P((void *));
+pthread_t pthread_self  __P((void));
+int   pthread_equal     __P((pthread_t, pthread_t));
+int   pthread_join      __P((pthread_t, void **));
+int   pthread_detach    __P((pthread_t));
+void  pthread_yield     __P((void));
 
 int pthread_setschedparam __P((pthread_t pthread, int policy,
                                struct sched_param * param));

@@ -20,5 +20,9 @@ sendmsg (int sockfd, const struct msghdr *msg, unsigned flags)
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int sendmsg (int, const struct msghdr *, unsigned) __attribute__ ((weak));
+#else
 #pragma weak sendmsg
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

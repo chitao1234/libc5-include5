@@ -95,17 +95,17 @@ bool_t xdr_valdat();
 extern "C" bool_t xdr_ypresp_all(XDR *, struct ypresp_all*);
 extern "C" bool_t xdr_ypresp_all_seq(XDR *, u_long *);
 extern "C" int (*ypresp_allfn) (int, char *, int, char *, int, char *);
-extern "C" void *ypresp_data;
+extern "C" char *ypresp_data;
 #elif __STDC__ 
 extern  bool_t xdr_ypresp_all(XDR *, struct ypresp_all*);
 extern  bool_t xdr_ypresp_all_seq(XDR *, u_long *);
 extern  int (*ypresp_allfn) (int, char *, int, char *, int, char *);
-extern  void *ypresp_data;
+extern  char *ypresp_data;
 #else /* Old Style C */ 
 bool_t xdr_ypresp_all();
 bool_t xdr_ypresp_all_seq();
 extern int (*ypresp_allfn) ();
-extern void *ypresp_data;
+extern char *ypresp_data;
 #endif /* Old Style C */ 
 
 

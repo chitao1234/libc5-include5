@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: select.c,v 1.4 1996/01/19 22:04:46 hjl Exp $";
+static const char rcsid[] = "$Id: select.c,v 1.5 1996/10/04 22:53:37 hjl Exp $";
 #endif
 
 #include <string.h>
@@ -48,7 +48,23 @@ static const char rcsid[] = "$Id: select.c,v 1.4 1996/01/19 22:04:46 hjl Exp $";
 #include <sys/types.h>
 #include <sys/time.h>
 
-extern struct pthread_queue fd_wait_select;
+extern struct   pthread_queue fd_wait_select;
+
+extern int    machdep_sys_select     (int, fd_set *, fd_set *, fd_set *,
+                                      struct timeval * tv);
+extern void   pthread_resched_resume (enum pthread_state);
+extern void   pthread_sched_resume   (void);
+
+/*
+ * These don't seem to be implemented. vch
+ */
+extern int    sleep_cancel           (struct pthread * );
+
+/*
+ * Prototype
+ */
+int           select                 (int, fd_set *, fd_set *, fd_set *,
+                                      struct timeval *);
 
 /* ==========================================================================
  * select() 

@@ -17,6 +17,8 @@
  * that will always work (as we know that it cannot be bigger than 1
  * in the future: we just asked for one entry).
  */
+int old_readdir_r (DIR *, struct dirent *, struct dirent **);
+
 int
 old_readdir_r (DIR * dir, struct dirent * entry,
 	struct dirent ** ret)

@@ -62,12 +62,40 @@ extern bool_t abort();
 /*
  * Ops vector for TCP/IP based rpc service handle
  */
-static bool_t		svctcp_recv();
-static enum xprt_stat	svctcp_stat();
-static bool_t		svctcp_getargs();
-static bool_t		svctcp_reply();
-static bool_t		svctcp_freeargs();
-static void		svctcp_destroy();
+
+#ifdef __STDC__
+SVCXPRT               *svctcp_create      ( register int, u_int, u_int );
+SVCXPRT               *svcfd_create       ( int, u_int, u_int );
+static SVCXPRT        *makefd_xprt        ( int, u_int, u_int );
+static enum xprt_stat  rendezvous_stat    ( SVCXPRT * );
+static void            svctcp_destroy     ( register SVCXPRT * );
+static bool_t          rendezvous_request ( register SVCXPRT *,
+                                           struct rpc_msg * );
+static int             readtcp            ( register SVCXPRT *, caddr_t,
+                                           register int );
+static int             writetcp           ( register SVCXPRT *, caddr_t, int );
+static enum xprt_stat  svctcp_stat        ( SVCXPRT * );
+static bool_t          svctcp_recv        ( SVCXPRT *,
+                                           register struct rpc_msg * );
+static bool_t          svctcp_getargs     ( SVCXPRT *, xdrproc_t, caddr_t );
+static bool_t          svctcp_freeargs    ( SVCXPRT *, xdrproc_t, caddr_t );
+static bool_t          svctcp_reply       ( SVCXPRT *,
+                                           register struct rpc_msg * );
+#else
+SVCXPRT               *svctcp_create();
+SVCXPRT               *svcfd_create();
+static SVCXPRT        *makefd_xprt();
+static enum xprt_stat  rendezvous_stat();
+static void            svctcp_destroy();
+static bool_t          rendezvous_request();
+static int             readtcp();
+static int             writetcp();
+static enum xprt_stat  svctcp_stat();
+static bool_t          svctcp_recv();
+static bool_t          svctcp_getargs();
+static bool_t          svctcp_freeargs();
+static bool_t          svctcp_reply();
+#endif	/* __STDC__ */
 
 static struct xp_ops svctcp_op = {
 	svctcp_recv,
@@ -81,8 +109,8 @@ static struct xp_ops svctcp_op = {
 /*
  * Ops vector for TCP/IP rendezvous handler
  */
-static bool_t		rendezvous_request();
-static enum xprt_stat	rendezvous_stat();
+static bool_t rendezvous_request( register SVCXPRT *, struct rpc_msg * );
+static enum xprt_stat   rendezvous_stat( SVCXPRT * );
 
 static struct xp_ops svctcp_rendezvous_op = {
 	rendezvous_request,
@@ -92,9 +120,6 @@ static struct xp_ops svctcp_rendezvous_op = {
 	(bool_t (*)()) abort,
 	svctcp_destroy
 };
-
-static int readtcp(), writetcp();
-static SVCXPRT *makefd_xprt();
 
 struct tcp_rendezvous { /* kept in xprt->xp_p1 */
 	u_int sendsize;
@@ -128,11 +153,16 @@ struct tcp_conn {  /* kept in xprt->xp_p1 */
  * how big the send and receive buffers are via the second and third parms;
  * 0 => use the system default.
  */
+#ifdef __STDC__
 SVCXPRT *
-svctcp_create(sock, sendsize, recvsize)
-	register int sock;
-	u_int sendsize;
-	u_int recvsize;
+svctcp_create( register int sock, u_int sendsize, u_int recvsize )
+#else
+SVCXPRT *
+svctcp_create( sock, sendsize, recvsize (
+   register int sock;
+   u_int sendsize;
+   u_int recvsize;
+#endif
 {
 	bool_t madesock = FALSE;
 	register SVCXPRT *xprt;
@@ -213,21 +243,31 @@ svctcp_create(sock, sendsize, recvsize)
  * Like svtcp_create(), except the routine takes any *open* UNIX file
  * descriptor as its first input.
  */
+#ifdef __STDC__
 SVCXPRT *
-svcfd_create(fd, sendsize, recvsize)
-	int fd;
-	u_int sendsize;
-	u_int recvsize;
+svcfd_create( int fd, u_int sendsize, u_int recvsize )
+#else
+SVCXPRT *
+svcfd_create( fd, sendsize, recvsize )
+   int fd;
+   u_int sendsize;
+   u_int recvsize;
+#endif
 {
 
 	return (makefd_xprt(fd, sendsize, recvsize));
 }
 
+#ifdef __STDC__
 static SVCXPRT *
-makefd_xprt(fd, sendsize, recvsize)
-	int fd;
-	u_int sendsize;
-	u_int recvsize;
+makefd_xprt( int fd, u_int sendsize, u_int recvsize )
+#else
+static SVCXPRT *
+makefd_xprt( fd, sendsize, recvsize )
+   int fd;
+   u_int sendsize;
+   u_int recvsize;
+#endif
 {
 	register SVCXPRT *xprt;
 	register struct tcp_conn *cd;
@@ -263,7 +303,7 @@ makefd_xprt(fd, sendsize, recvsize)
 	}
 	cd->strm_stat = XPRT_IDLE;
 	xdrrec_create(&(cd->xdrs), sendsize, recvsize,
-	    (caddr_t)xprt, readtcp, writetcp);
+	    (caddr_t)xprt, (void *)readtcp, (void *)writetcp);
 	xprt->xp_p2 = NULL;
 	xprt->xp_p1 = (caddr_t)cd;
 	xprt->xp_verf.oa_base = cd->verf_body;
@@ -276,9 +316,14 @@ makefd_xprt(fd, sendsize, recvsize)
 	return (xprt);
 }
 
+#ifdef __STDC__
 static bool_t
-rendezvous_request(xprt)
-	register SVCXPRT *xprt;
+rendezvous_request( register SVCXPRT *xprt, struct rpc_msg *dummy )
+#else
+static bool_t
+rendezvous_request( xprt )
+   register SVCXPRT *xprt;
+#endif
 {
 	int sock;
 	struct tcp_rendezvous *r;
@@ -303,16 +348,26 @@ rendezvous_request(xprt)
 	return (FALSE); /* there is never an rpc msg to be processed */
 }
 
+#ifdef __STDC__
+static enum xprt_stat
+rendezvous_stat( SVCXPRT *dummy )
+#else
 static enum xprt_stat
 rendezvous_stat()
+#endif
 {
 
 	return (XPRT_IDLE);
 }
 
+#ifdef __STDC__
 static void
-svctcp_destroy(xprt)
-	register SVCXPRT *xprt;
+svctcp_destroy( register SVCXPRT *xprt )
+#else
+static void
+svctcp_destroy( xprt )
+   register SVCXPRT *xprt;
+#endif
 {
 	register struct tcp_conn *cd = (struct tcp_conn *)xprt->xp_p1;
 
@@ -340,11 +395,16 @@ static struct timeval wait_per_try = { 35, 0 };
  * any error is fatal and the connection is closed.
  * (And a read of zero bytes is a half closed stream => error.)
  */
+#ifdef __STDC__
 static int
-readtcp(xprt, buf, len)
-	register SVCXPRT *xprt;
-	caddr_t buf;
-	register int len;
+readtcp( register SVCXPRT *xprt, caddr_t buf, register int len )
+#else
+static int
+readtcp( xprt, buf, len )
+   register SVCXPRT *xprt;
+   caddr_t buf;
+   register int len;
+#endif
 {
 	register int sock = xprt->xp_sock;
 #ifdef FD_SETSIZE
@@ -392,11 +452,16 @@ fatal_err:
  * writes data to the tcp connection.
  * Any error is fatal and the connection is closed.
  */
+#ifdef __STDC__
 static int
-writetcp(xprt, buf, len)
-	register SVCXPRT *xprt;
-	caddr_t buf;
-	int len;
+writetcp( register SVCXPRT *xprt, caddr_t buf, int len )
+#else
+static int
+writetcp( xprt, buf, len )
+   register SVCXPRT *xprt;
+   caddr_t buf;
+   int len;
+#endif
 {
 	register int i, cnt;
 
@@ -410,9 +475,14 @@ writetcp(xprt, buf, len)
 	return (len);
 }
 
+#ifdef __STDC__
 static enum xprt_stat
-svctcp_stat(xprt)
-	SVCXPRT *xprt;
+svctcp_stat( SVCXPRT *xprt )
+#else
+static enum xprt_stat
+svctcp_stat( xprt )
+   SVCXPRT *xprt;
+#endif
 {
 	register struct tcp_conn *cd =
 	    (struct tcp_conn *)(xprt->xp_p1);
@@ -424,10 +494,15 @@ svctcp_stat(xprt)
 	return (XPRT_IDLE);
 }
 
+#ifdef __STDC__
 static bool_t
-svctcp_recv(xprt, msg)
-	SVCXPRT *xprt;
-	register struct rpc_msg *msg;
+svctcp_recv( SVCXPRT *xprt, register struct rpc_msg *msg )
+#else
+static bool_t
+svctcp_recv( xprt, msg )
+   SVCXPRT *xprt;
+   register struct rpc_msg *msg;
+#endif
 {
 	register struct tcp_conn *cd =
 	    (struct tcp_conn *)(xprt->xp_p1);
@@ -442,21 +517,31 @@ svctcp_recv(xprt, msg)
 	return (FALSE);
 }
 
+#ifdef __STDC__
 static bool_t
-svctcp_getargs(xprt, xdr_args, args_ptr)
-	SVCXPRT *xprt;
-	xdrproc_t xdr_args;
-	caddr_t args_ptr;
+svctcp_getargs( SVCXPRT *xprt, xdrproc_t xdr_args, caddr_t args_ptr )
+#else
+static bool_t
+svctcp_getargs( xprt, xdr_args, args_ptr )
+   SVCXPRT *xprt;
+   xdrproc_t xdr_args;
+   caddr_t args_ptr;
+#endif
 {
 
 	return ((*xdr_args)(&(((struct tcp_conn *)(xprt->xp_p1))->xdrs), args_ptr));
 }
 
+#ifdef __STDC__
 static bool_t
-svctcp_freeargs(xprt, xdr_args, args_ptr)
-	SVCXPRT *xprt;
-	xdrproc_t xdr_args;
-	caddr_t args_ptr;
+svctcp_freeargs( SVCXPRT *xprt, xdrproc_t xdr_args, caddr_t args_ptr )
+#else
+static bool_t
+svctcp_freeargs( xprt, xdr_args, args_ptr )
+   SVCXPRT *xprt;
+   xdrproc_t xdr_args;
+   caddr_t args_ptr;
+#endif
 {
 	register XDR *xdrs =
 	    &(((struct tcp_conn *)(xprt->xp_p1))->xdrs);
@@ -465,10 +550,15 @@ svctcp_freeargs(xprt, xdr_args, args_ptr)
 	return ((*xdr_args)(xdrs, args_ptr));
 }
 
+#ifdef __STDC__
 static bool_t
-svctcp_reply(xprt, msg)
-	SVCXPRT *xprt;
-	register struct rpc_msg *msg;
+svctcp_reply( SVCXPRT *xprt, register struct rpc_msg *msg )
+#else
+static bool_t
+svctcp_reply( xprt, msg )
+   SVCXPRT *xprt;
+   register struct rpc_msg *msg;
+#endif
 {
 	register struct tcp_conn *cd =
 	    (struct tcp_conn *)(xprt->xp_p1);

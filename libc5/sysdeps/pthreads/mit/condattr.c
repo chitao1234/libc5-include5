@@ -42,6 +42,11 @@ static const char rcsid[] = "condattr.c,v 1.1 1995/08/22 22:09:13 proven Exp";
 #include <pthread.h>
 #include <errno.h>
 
+int pthread_condattr_init(pthread_condattr_t *);
+int pthread_condattr_destroy(pthread_condattr_t *);
+int pthread_condattr_settype(pthread_condattr_t *, unsigned int);
+int pthread_condattr_gettype(pthread_condattr_t *, unsigned int *);
+
 /* ==========================================================================
  * pthread_condattr_init()
  */

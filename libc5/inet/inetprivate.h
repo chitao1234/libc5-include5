@@ -21,7 +21,7 @@
 extern void _sethtent(int f);
 extern void _endhtent(void);
 extern struct hostent *_gethtent(void);
-extern struct hostent *_gethtbyname(const char *name);
+extern struct hostent *_gethtbyname( char *name);
 extern struct hostent *_gethtbyaddr(const char *addr, int len,
 		 int type);
 extern int _validuser(FILE *hostf, const char *rhost,

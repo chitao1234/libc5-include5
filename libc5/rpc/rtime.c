@@ -50,16 +50,33 @@ static char sccsid[] = 	"@(#)rtime.c	2.2 88/08/10 4.0 RPCSRC; from 1.8 88/02/08 
 #include <sys/errno.h>
 #include <netinet/in.h>
 #include <stdio.h>
+#include <rpc/clnt.h>
+#include <unistd.h>
 
 #define NYEARS	(1970 - 1900)
 #define TOFFSET (60*60*24*(365*NYEARS + (NYEARS/4)))
 
-static void do_close();
+extern int select( int, fd_set *, fd_set *, fd_set *, struct timeval *);
 
+#ifdef __STDC__
+int rtime( struct sockaddr_in *, struct timeval *, struct timeval * );
+static void do_close( int );
+#else
+int rtime();
+static void do_close();
+#endif
+
+#ifdef __STDC__
+int
+rtime( struct sockaddr_in *addrp, struct timeval *timep,
+   struct timeval *timeout )
+#else
+int
 rtime(addrp, timep, timeout)
 	struct sockaddr_in *addrp;
 	struct timeval *timep;
 	struct timeval *timeout;
+#endif
 {
 	int s;
 	fd_set readfds;
@@ -90,8 +107,8 @@ rtime(addrp, timep, timeout)
 		do {
 			FD_ZERO(&readfds);
 			FD_SET(s, &readfds);
-			res = select(_rpc_dtablesize(), &readfds, (int *)NULL, 
-				     (int *)NULL, timeout);
+			res = select(_rpc_dtablesize(), &readfds, (void *)NULL, 
+				     (void *)NULL, timeout);
 		} while (res < 0 && errno == EINTR);
 		if (res <= 0) {
 			if (res == 0) {
@@ -128,9 +145,14 @@ rtime(addrp, timep, timeout)
 	return(0);
 }
 
+#ifdef __STDC__
+static void
+do_close( int s )
+#else
 static void
 do_close(s)
 	int s;
+#endif
 {
 	int save;
 

@@ -50,19 +50,29 @@ static char sccsid[] = "@(#)pmap_clnt.c 1.37 87/08/11 Copyr 1984 Sun Micro";
 static struct timeval timeout = { 5, 0 };
 static struct timeval tottimeout = { 60, 0 };
 
-void clnt_perror();
-
+#ifdef __STDC__
+bool_t pmap_set( u_long, u_long, u_long, u_short );
+bool_t pmap_unset( u_long, u_long );
+#else
+bool_t pmap_set();
+bool_t pmap_unset();
+#endif	/* __STDC__ */
 
 /*
  * Set a mapping between program,version and port.
  * Calls the pmap service remotely to do the mapping.
  */
+#ifdef __STDC__
+bool_t
+pmap_set( u_long program, u_long version, u_long protocol, u_short port )
+#else
 bool_t
 pmap_set(program, version, protocol, port)
 	u_long program;
 	u_long version;
 	u_long protocol;
 	u_short port;
+#endif
 {
 	struct sockaddr_in myaddress;
 	int socket = -1;
@@ -82,8 +92,10 @@ pmap_set(program, version, protocol, port)
 	parms.pm_vers = version;
 	parms.pm_prot = protocol;
 	parms.pm_port = port;
-	if (CLNT_CALL(client, PMAPPROC_SET, xdr_pmap, &parms, xdr_bool, &rslt,
-	    tottimeout) != RPC_SUCCESS) {
+	if (CLNT_CALL(client, PMAPPROC_SET,
+                (xdrproc_t)xdr_pmap, (caddr_t)&parms,
+                (xdrproc_t)xdr_bool, (caddr_t)&rslt,
+         tottimeout) != RPC_SUCCESS) {
 #if NLS
 		clnt_perror(client, catgets(_libc_cat, RpcMiscSet,
 					    RpcMiscCannotRegister,
@@ -102,10 +114,15 @@ pmap_set(program, version, protocol, port)
  * Remove the mapping between program,version and port.
  * Calls the pmap service remotely to do the un-mapping.
  */
+#ifdef __STDC__
+bool_t
+pmap_unset( u_long program, u_long version )
+#else
 bool_t
 pmap_unset(program, version)
 	u_long program;
 	u_long version;
+#endif
 {
 	struct sockaddr_in myaddress;
 	int socket = -1;
@@ -121,8 +138,10 @@ pmap_unset(program, version)
 	parms.pm_prog = program;
 	parms.pm_vers = version;
 	parms.pm_port = parms.pm_prot = 0;
-	CLNT_CALL(client, PMAPPROC_UNSET, xdr_pmap, &parms, xdr_bool, &rslt,
-	    tottimeout);
+	CLNT_CALL(client, PMAPPROC_UNSET,
+            (xdrproc_t)xdr_pmap, (caddr_t)&parms,
+            (xdrproc_t)xdr_bool, (caddr_t)&rslt,
+	          tottimeout);
 	CLNT_DESTROY(client);
 /*	(void)close(socket); */
 	return (rslt);

@@ -26,5 +26,10 @@ sendto (int sockfd, const void *buffer, size_t len, unsigned flags,
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int sendto (int, const void *, size_t, unsigned, const struct sockaddr *, int)
+   __attribute__ ((weak));
+#else
 #pragma weak sendto
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

@@ -702,7 +702,7 @@ Void_t* cALLOc(size_t, size_t);
 void    cfree(Void_t*);
 int     malloc_trim(size_t);
 size_t  malloc_usable_size(Void_t*);
-void    malloc_stats();
+void    malloc_stats(void);
 int     mALLOPt(int, int);
 struct mallinfo mALLINFo(void);
 #else
@@ -2618,7 +2618,7 @@ size_t malloc_usable_size(mem) Void_t* mem;
 
 /* Utility to update current_mallinfo for malloc_stats and mallinfo() */
 
-static void malloc_update_mallinfo() 
+static void malloc_update_mallinfo(void) 
 {
   int i;
   mbinptr b;
@@ -2673,7 +2673,7 @@ static void malloc_update_mallinfo()
 
 */
 
-void malloc_stats()
+void malloc_stats(void)
 {
   malloc_update_mallinfo();
   fprintf(stderr, "max system bytes = %10u\n", 

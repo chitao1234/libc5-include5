@@ -25,6 +25,8 @@ Cambridge, MA 02139, USA.  */
 /* Return the name of the controlling terminal.
    If S is not NULL, the name is copied into it (it should be at
    least L_ctermid bytes long), otherwise a static buffer is used.  */
+char *ctermid( char * );
+
 char *
 DEFUN(ctermid, (s), char *s)
 {

@@ -23,5 +23,9 @@ recv (int sockfd, void *buffer, size_t len, unsigned flags)
 }
 
 #ifdef __ELF__
+#ifdef __GNUC__
+int recv (int, void *, size_t, unsigned) __attribute__ ((weak));
+#else
 #pragma weak recv
-#endif
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */

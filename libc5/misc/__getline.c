@@ -38,10 +38,14 @@ Library General Public License for more details. */
  * terminator), or -1 on error or EOF.
  */
 #ifdef __linux__
+ssize_t __getline( char **, size_t *, FILE * );
+
 ssize_t
 DEFUN(__getline, (lineptr, n, stream),
       char **lineptr AND size_t *n AND FILE *stream)
 #else       
+__getline (char **, int *, FILE *);
+
 __getline (char **lineptr, int *n, FILE *stream)
 #endif
 {
