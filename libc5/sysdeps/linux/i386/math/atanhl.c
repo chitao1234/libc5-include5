@@ -12,31 +12,24 @@ but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 Library General Public License for more details.  */
 
+/* 
+ Original Code by John C. Bowman (bowman@hagar.ph.utexas.edu).
+*/
+
+
 #include <ansidecl.h>
 #include <errno.h>
-#include <fp.h>
+#include <math.h>
 
 long double
 DEFUN(atanhl, (x), long double x)
 {
-  if (x < -1.0L ) {
-    if (x == -1.0L) {
-      return __infnanl( -ERANGE);
-    }
-    return __infnanl( EDOM);
-  } 
-
-  if (x >= 1.0L ) {
-    if (x == 1.0L) {
+  long double y = fabsl( x);
+  if (y >= 1.0 ) {
+    if (y==1.0)
       return __infnanl( ERANGE);
-    }
-    return __infnanl( EDOM);
+    else
+      return __infnanl( (x > 0? EDOM:-EDOM));
   } 
-
-  x = (1.0L + x) / (1.0L - x);
-  __asm__ __volatile__ ("fldln2\n\t"
-  			"fxch %%st(1)\n\t"
-  			"fyl2x"
-			:"=t" (x) : "0" (x));
-  return x * 0.5L;
+  return copysignl( 0.5*log1pl(-2.0*y/(1.0+y)), x);
 }

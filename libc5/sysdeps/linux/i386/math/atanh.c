@@ -11,6 +11,11 @@ but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 Library General Public License for more details.  */
 
+/* 
+ Original Code by John C. Bowman (bowman@hagar.ph.utexas.edu).
+*/
+
+
 #include <ansidecl.h>
 #include <math.h>
 #include <errno.h>
@@ -18,24 +23,12 @@ Library General Public License for more details.  */
 double
 DEFUN(atanh, (x), double x)
 {
-  if (x <= -1.0 ) {
-    if (x == -1.0) {
-      return __infnan( -ERANGE);
-    }
-    return __infnan( EDOM);
-  } 
-
-  if (x >= 1.0 ) {
-    if (x == 1.0) {
+  double y = fabs( x);
+  if (y >= 1.0 ) {
+    if (y==1.0)
       return __infnan( ERANGE);
-    }
-    return __infnan( EDOM);
+    else
+      return __infnan( (x > 0? EDOM:-EDOM));
   } 
-
-  x = (1.0 + x) / (1.0 - x);
-  __asm__ __volatile__ ("fldln2\n\t"
-  			"fxch %%st(1)\n\t"
-  			"fyl2x"
-			:"=t" (x) : "0" (x));
-  return x * 0.5;
+  return copysign( 0.5*log1p(-2.0*y/(1.0+y)), x);
 }
