@@ -1,6 +1,40 @@
+Sat Apr 22 11:04:21 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.0.2 is released.
+
+	* sysdeps/i386/setjmp/__setjmp.c: remove old gcc hack.
+
+	* inet/res_init.c (_res): initialized to 0.
+	  (res_init): set _res.options to RES_DEFAULT if RES_INIT
+	  is not set.
+
+	* <sys/stat.h>: change const to __const.
+
+	* locale/setlocale.c: undo the change of Thu Apr 20 00:59:45
+	  1995. As of Apr. 21, 1995, the gnu linker still cannot do
+	  it right.
+
+Thu Apr 20 00:59:45 1995  H.J. Lu (hjl@nynexst.com)
+
+	* inet/gethstnmd.c (gethostent): new.
+	  (_getnishost): modified to take NULL as name and
+	  call yp_first ()/yp_next ().
+
+	* locale/setlocale.c: enable weak symbols. Need the new
+	  binutils (> 950421).
+
 Tue Apr 18 21:48:28 1995  H.J. Lu (hjl@nynexst.com)
 
+	* locale/setlocale.c (setlocale): set errno to EINVIAL before
+	  return NULL if necessary.
+	  fix some memory leaks.
+
+	* locale/loadlocale.c: (_nl_free_locale): return for NULL or
+	  no file is mapped.
+
 	* <_G_config.h>: change verion to 5.0.2.
+
+	* misc/Makefile (SRC3S): remove __environ.S.
 
 	* elf/libc/jump.params: set version to 5.0.2.
 
