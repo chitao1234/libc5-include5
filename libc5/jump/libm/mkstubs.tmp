@@ -1,5 +1,0 @@
-	.globl _tanl
-_tanl = 0x600e02d0
-.stabs "___libm_4_627",0,0,0,0
-
-	.stabs "__NEEDS_SHRLIB_libc_4",0,0,0,0
