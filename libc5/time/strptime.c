@@ -75,7 +75,7 @@ Boston, MA 02111-1307, USA.  */
 
 char *
 DEFUN (strptime, (buf, format, tm),
-       char *buf AND CONST char *format AND register struct tm *tm)
+       CONST char *buf AND CONST char *format AND register struct tm *tm)
 {
   const char *rp;
   const char *fmt;

@@ -883,11 +883,6 @@ extern Void_t*     sbrk();
 
 #endif
 
-#if defined(MALLOC_HOOKS)
-/* Nonzero if already initialized. */
-extern int __malloc_initialized;
-#endif
-
 /* Public routines */
 
 #if __STD_C
@@ -3213,7 +3208,7 @@ int mALLOPt(param_number, value) int param_number; int value;
 #ifdef MALLOC_HOOKS
 
 /* Already initialized? */
-int __malloc_initialized = 0;
+int __libc_malloc_initialized = 0;
 
 /* Initialization routine. */
 static void
@@ -3221,8 +3216,8 @@ malloc_init ()
 {
   char* s;
 
-  if(__malloc_initialized) return;
-  __malloc_initialized = 1;
+  if(__libc_malloc_initialized) return;
+  __libc_malloc_initialized = 1;
   s = getenv("MALLOC_CHECK_");
   if(s) {
     if(s[0]) mALLOPt(M_CHECK_ACTION, (int)(s[0] - '0'));

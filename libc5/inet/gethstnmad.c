@@ -1024,7 +1024,7 @@ gethostbyname(const char *name)
 		switch (service_order[cc]) {
 		case SERVICE_BIND:
 			if ((n = res_search(name, C_IN, T_A,
-					    buf.buf, sizeof(buf))) < 0) {
+					    buf.buf, sizeof(buf.buf))) < 0) {
 #ifdef DEBUG
 				if (_res.options & RES_DEBUG)
 					printf("res_search failed\n");
