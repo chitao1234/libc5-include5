@@ -31,28 +31,20 @@
  *  Modifications for linux by Swen Thuemmler <swen@uni-paderborn.de>
  */
 
-#include "yp.h"
-#include <rpcsvc/yp_prot.h>
+#include <rpcsvc/yp.h>
 #include <string.h>
 
 /*
  *  Prototypes
  */
-#if 0
-bool_t xdr_ypxfrstat         (XDR *, enum ypxfrstat *);
-#endif
-bool_t xdr_domainname        (XDR *, char *);
+bool_t xdr_ypxfrstat         (XDR *, ypxfrstat *);
+bool_t xdr_domainname        (XDR *, domainname *);
 bool_t xdr_mapname           (XDR *, mapname *);
 bool_t xdr_peername          (XDR *, peername *);
-bool_t xdr_datum             (XDR *, datum *);
-#if 0
 bool_t xdr_ypmap_parms       (XDR *, struct ypmap_parms *);
-#endif
 bool_t xdr_ypreq_key         (XDR *, struct ypreq_key *);
 bool_t xdr_ypreq_nokey       (XDR *, struct ypreq_nokey *);
-#if 0
 bool_t xdr_ypreq_xfr         (XDR *, struct ypreq_xfr *);
-#endif
 bool_t xdr_ypresp_val        (XDR *, struct ypresp_val *);
 bool_t xdr_ypresp_key_val    (XDR *, struct ypresp_key_val *);
 bool_t xdr_ypresp_master     (XDR *, struct ypresp_master *);
@@ -60,23 +52,20 @@ bool_t xdr_ypresp_order      (XDR *, struct ypresp_order *);
 bool_t xdr_ypresp_all        (XDR *, struct ypresp_all *);
 bool_t xdr_ypmaplist_str     (XDR *, char *);
 bool_t xdr_ypresp_maplist    (XDR *, struct ypresp_maplist *);
-#if 0
 bool_t xdr_yppushresp_xfr    (XDR *, struct yppushresp_xfr *);
-#endif
 bool_t xdr_ypbind_resptype   (XDR *, enum ypbind_resptype *);
 bool_t xdr_ypbind_binding    (XDR *, struct ypbind_binding *);
 bool_t xdr_ypbind_resp       (XDR *, struct ypbind_resp *);
 bool_t xdr_ypbind_setdom     (XDR *, struct ypbind_setdom *);
 bool_t xdr_ypresp_all_seq    (XDR *, u_long *);
 bool_t xdr_yp_inaddr         (XDR *, struct in_addr *);
-bool_t xdr_ypstat            (XDR *, enum ypbind_resptype *);
+bool_t xdr_ypstat            (XDR *, ypstat *);
 
 /*
  * Begin functions
  */
-#if 0
 bool_t
-xdr_ypxfrstat(XDR *xdrs, enum ypxfrstat *objp)
+xdr_ypxfrstat(XDR *xdrs, ypxfrstat *objp)
 {
   if (!xdr_enum(xdrs, (enum_t *)objp))
     {
@@ -84,12 +73,11 @@ xdr_ypxfrstat(XDR *xdrs, enum ypxfrstat *objp)
     }
   return (TRUE);
 }
-#endif
 
 bool_t
-xdr_domainname(XDR *xdrs, char *objp)
+xdr_domainname(XDR *xdrs, domainname *objp)
 {
-  if (!xdr_string(xdrs, &objp, YPMAXDOMAIN))
+  if (!xdr_string(xdrs, objp, YPMAXDOMAIN))
     {
       return (FALSE);
     }
@@ -117,23 +105,31 @@ xdr_peername(XDR *xdrs, peername *objp)
 }
 
 bool_t
-xdr_datum(XDR *xdrs, datum *objp)
+xdr_keydat(XDR *xdrs, keydat *objp)
 {
-  if (!xdr_bytes(xdrs,
-                 (char **)&objp->dptr,
-                 (u_int *)&objp->dsize,
-                 YPMAXRECORD))
-    {
-      return (FALSE);
-    }
+  if (!xdr_bytes(xdrs, (char **)&objp->keydat_val,
+	(u_int *)&objp->keydat_len, YPMAXRECORD))
+  {
+    return (FALSE);
+  }
   return (TRUE);
 }
 
-#if 0
+bool_t
+xdr_valdat(XDR *xdrs, valdat *objp)
+{
+  if (!xdr_bytes(xdrs, (char **)&objp->valdat_val,
+	(u_int *)&objp->valdat_len, YPMAXRECORD)) 
+  {
+    return (FALSE);
+  }
+  return (TRUE);
+}
+
 bool_t
 xdr_ypmap_parms(XDR *xdrs, struct ypmap_parms *objp)
 {
-  if (!xdr_domainname(xdrs, objp->domain))
+  if (!xdr_domainname(xdrs, &objp->domain))
     {
       return (FALSE);
     }
@@ -141,22 +137,21 @@ xdr_ypmap_parms(XDR *xdrs, struct ypmap_parms *objp)
     {
       return (FALSE);
     }
-  if (!xdr_u_long(xdrs, &objp->ordernum))
+  if (!xdr_u_int (xdrs, &objp->ordernum))
     {
       return (FALSE);
     }
-  if (!xdr_peername(xdrs, &objp->owner))
+  if (!xdr_peername(xdrs, &objp->peer))
     {
       return (FALSE);
     }
   return (TRUE);
 }
-#endif
 
 bool_t
 xdr_ypreq_key(XDR *xdrs, struct ypreq_key *objp)
 {
-  if (!xdr_domainname(xdrs, objp->domain))
+  if (!xdr_domainname(xdrs, &objp->domain))
     {
       return (FALSE);
     }
@@ -164,7 +159,7 @@ xdr_ypreq_key(XDR *xdrs, struct ypreq_key *objp)
     {
       return (FALSE);
     }
-  if (!xdr_datum(xdrs, &objp->keydat))
+  if (!xdr_keydat (xdrs, &objp->key))
     {
       return (FALSE);
     }
@@ -174,7 +169,7 @@ xdr_ypreq_key(XDR *xdrs, struct ypreq_key *objp)
 bool_t
 xdr_ypreq_nokey(XDR *xdrs, struct ypreq_nokey *objp)
 {
-  if (!xdr_domainname(xdrs, objp->domain))
+  if (!xdr_domainname(xdrs, &objp->domain))
     {
       return (FALSE);
     }
@@ -185,7 +180,6 @@ xdr_ypreq_nokey(XDR *xdrs, struct ypreq_nokey *objp)
   return (TRUE);
 }
 
-#if 0
 bool_t
 xdr_ypreq_xfr(XDR *xdrs, struct ypreq_xfr *objp)
 {
@@ -193,30 +187,29 @@ xdr_ypreq_xfr(XDR *xdrs, struct ypreq_xfr *objp)
     {
       return (FALSE);
     }
-  if (!xdr_u_long(xdrs, &objp->transid))
+  if (!xdr_u_int (xdrs, &objp->transid))
     {
       return (FALSE);
     }
-  if (!xdr_u_long(xdrs, &objp->proto))
+  if (!xdr_u_int (xdrs, &objp->prog))
     {
       return (FALSE);
     }
-  if (!xdr_u_short(xdrs, &objp->port))
+  if (!xdr_u_int (xdrs, &objp->port))
     {
       return (FALSE);
     }
   return (TRUE);
 }
-#endif
 
 bool_t
 xdr_ypresp_val(XDR *xdrs, struct ypresp_val *objp)
 {
-  if (!xdr_u_long(xdrs, &objp->status))
+  if (!xdr_ypstat (xdrs, &objp->stat))
     {
       return (FALSE);
     }
-  if (!xdr_datum(xdrs, &objp->valdat))
+  if (!xdr_valdat (xdrs, &objp->val))
     {
       return (FALSE);
     }
@@ -226,16 +219,16 @@ xdr_ypresp_val(XDR *xdrs, struct ypresp_val *objp)
 bool_t
 xdr_ypresp_key_val(XDR *xdrs, struct ypresp_key_val *objp)
 {
-  if (!xdr_u_long(xdrs, &objp->status))
+  if (!xdr_ypstat (xdrs, &objp->stat))
     {
       return (FALSE);
     }
 /* Silly. The server responds in wrong order !? */
-  if (!xdr_datum(xdrs, &objp->valdat))
+  if (!xdr_valdat (xdrs, &objp->val))
     {
       return (FALSE);
     }
-  if (!xdr_datum(xdrs, &objp->keydat))
+  if (!xdr_keydat (xdrs, &objp->key))
     {
       return (FALSE);
     }
@@ -245,11 +238,11 @@ xdr_ypresp_key_val(XDR *xdrs, struct ypresp_key_val *objp)
 bool_t
 xdr_ypresp_master(XDR *xdrs, struct ypresp_master *objp)
 {
-  if (!xdr_u_long(xdrs, &objp->status))
+  if (!xdr_ypstat (xdrs, &objp->stat))
     {
       return (FALSE);
     }
-  if (!xdr_peername(xdrs, &objp->master))
+  if (!xdr_peername(xdrs, &objp->peer))
     {
       return (FALSE);
     }
@@ -259,11 +252,11 @@ xdr_ypresp_master(XDR *xdrs, struct ypresp_master *objp)
 bool_t
 xdr_ypresp_order(XDR *xdrs, struct ypresp_order *objp)
 {
-  if (!xdr_u_long(xdrs, &objp->status))
+  if (!xdr_ypstat (xdrs, &objp->stat))
     {
       return (FALSE);
     }
-  if (!xdr_u_long(xdrs, &objp->ordernum))
+  if (!xdr_u_int (xdrs, &objp->ordernum))
     {
       return (FALSE);
     }
@@ -305,12 +298,12 @@ xdr_ypmaplist_str (XDR *xdrs, char *objp)
 bool_t
 xdr_ypmaplist(XDR *xdrs, struct ypmaplist *objp)
 {
-  if (!xdr_ypmaplist_str(xdrs, objp->ypml_name))
+  if (!xdr_ypmaplist_str(xdrs, objp->map))
     {
       return (FALSE);
     }
   if (!xdr_pointer(xdrs,
-                   (char **)&objp->ypml_next,
+                   (char **)&objp->next,
                    sizeof(struct ypmaplist),
                    (xdrproc_t)xdr_ypmaplist))
     {
@@ -322,11 +315,11 @@ xdr_ypmaplist(XDR *xdrs, struct ypmaplist *objp)
 bool_t
 xdr_ypresp_maplist(XDR *xdrs, struct ypresp_maplist *objp)
 {
-  if (!xdr_u_long(xdrs, &objp->status))
+  if (!xdr_ypstat (xdrs, &objp->stat))
     {
       return (FALSE);
     }
-  if (!xdr_pointer(xdrs, (char **)&objp->list,
+  if (!xdr_pointer(xdrs, (char **)&objp->maps,
                    sizeof(struct ypmaplist), (xdrproc_t)xdr_ypmaplist))
     {
       return (FALSE);
@@ -334,21 +327,28 @@ xdr_ypresp_maplist(XDR *xdrs, struct ypresp_maplist *objp)
   return (TRUE);
 }
 
-#if 0
+bool_t
+xdr_yppush_status(XDR *xdrs, yppush_status *objp)
+{
+  if (!xdr_enum(xdrs, (enum_t *)objp)) {
+    return (FALSE);
+  }
+  return (TRUE);
+}
+
 bool_t
 xdr_yppushresp_xfr(XDR *xdrs, struct yppushresp_xfr *objp)
 {
-  if (!xdr_u_long(xdrs, &objp->transid))
+  if (!xdr_u_int(xdrs, &objp->transid))
     {
       return (FALSE);
     }
-  if (!xdr_u_long(xdrs, &objp->status))
+  if (!xdr_yppush_status (xdrs, &objp->status))
     {
       return (FALSE);
     }
   return (TRUE);
 }
-#endif
 
 bool_t
 xdr_ypbind_resptype(XDR *xdrs, enum ypbind_resptype *objp)
@@ -383,13 +383,13 @@ xdr_ypbind_resp(XDR *xdrs, struct ypbind_resp *objp)
     }
   switch (objp->ypbind_status) {
   case YPBIND_FAIL_VAL:
-    if (!xdr_u_long(xdrs, &objp->ypbind_respbody.ypbind_error))
+    if (!xdr_u_int (xdrs, &objp->ypbind_resp_u.ypbind_error))
       {
         return (FALSE);
       }
     break;
   case YPBIND_SUCC_VAL:
-    if (!xdr_ypbind_binding(xdrs, &objp->ypbind_respbody.ypbind_bindinfo))
+    if (!xdr_ypbind_binding(xdrs, &objp->ypbind_resp_u.ypbind_bindinfo))
       {
         return (FALSE);
       }
@@ -403,7 +403,7 @@ xdr_ypbind_resp(XDR *xdrs, struct ypbind_resp *objp)
 bool_t
 xdr_ypbind_setdom(XDR *xdrs, struct ypbind_setdom *objp)
 {
-  if (!xdr_domainname(xdrs, objp->ypsetdom_domain))
+  if (!xdr_domainname(xdrs, &objp->ypsetdom_domain))
     {
       return (FALSE);
     }
@@ -411,12 +411,15 @@ xdr_ypbind_setdom(XDR *xdrs, struct ypbind_setdom *objp)
     {
       return (FALSE);
     }
-  if (!xdr_u_short(xdrs, &objp->ypsetdom_vers))
+  if (!xdr_u_int (xdrs, &objp->ypsetdom_vers))
     {
       return (FALSE);
     }
   return (TRUE);
 }
+
+extern int (*ypresp_allfn) (int, char *, int, char *, int, char *);
+extern char *ypresp_data;
 
 bool_t
 xdr_ypresp_all_seq (XDR *xdrs, u_long *objp)
@@ -440,23 +443,23 @@ xdr_ypresp_all_seq (XDR *xdrs, u_long *objp)
           xdr_free((xdrproc_t) xdr_ypresp_all, (char *) &out);
           return FALSE;
         }
-      status = out.ypresp_all_u.val.status;
+      status = out.ypresp_all_u.val.stat;
       switch (status)
         {
         case YP_TRUE:
-          key = (char *) malloc (out.ypresp_all_u.val.keydat.dsize + 1);
-          bcopy (out.ypresp_all_u.val.keydat.dptr, key,
-                 out.ypresp_all_u.val.keydat.dsize);
-          key[out.ypresp_all_u.val.keydat.dsize] = '\0';
-          val = (char *) malloc (out.ypresp_all_u.val.valdat.dsize + 1);
-          bcopy (out.ypresp_all_u.val.valdat.dptr, val,
-                 out.ypresp_all_u.val.valdat.dsize);
-          val[out.ypresp_all_u.val.valdat.dsize] = '\0';
+          key = (char *) malloc (out.ypresp_all_u.val.key.keydat_len + 1);
+          bcopy (out.ypresp_all_u.val.key.keydat_val, key,
+                 out.ypresp_all_u.val.key.keydat_len);
+          key[out.ypresp_all_u.val.key.keydat_len] = '\0';
+          val = (char *) malloc (out.ypresp_all_u.val.val.valdat_len + 1);
+          bcopy (out.ypresp_all_u.val.val.valdat_val, val,
+                 out.ypresp_all_u.val.val.valdat_len);
+          val[out.ypresp_all_u.val.val.valdat_len] = '\0';
           xdr_free((xdrproc_t) xdr_ypresp_all, (char *) &out);
           
           r = (*ypresp_allfn) (status, key,
-                            out.ypresp_all_u.val.keydat.dsize, val,
-                            out.ypresp_all_u.val.valdat.dsize, ypresp_data);
+                            out.ypresp_all_u.val.key.keydat_len, val,
+                            out.ypresp_all_u.val.val.valdat_len, ypresp_data);
           *objp = status;
           free (key);
           free (val);
@@ -485,7 +488,7 @@ xdr_yp_inaddr (XDR *xdrs, struct in_addr *objp)
 }
 
 bool_t
-xdr_ypstat (XDR *xdrs, enum ypbind_resptype *objp)
+xdr_ypstat (XDR *xdrs, ypstat *objp)
 {
   if (!xdr_enum (xdrs, (enum_t *) objp))
     {

@@ -1,3 +1,30 @@
+	* version 5.4.21 is released.
+
+	* <_G_config.h>: change version to 5.4.21.
+
+	* elf/libc/jump.params: set version to 5.4.21.
+
+Thu Jan 23 13:22:34 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* yp/yp.h:
+	* yp/yppasswd.h: removed.
+
+	* yp/yppasswd_xdr.c:
+	* yp/yplib.c:
+	* yp/yp_xdr.c: modified for new <rpcsvc/yp_prot.h>.
+
+	* yp/yp_xdr.c (xdr_domainname): changed to
+
+		bool_t xdr_domainname(XDR *xdrs, domainname *objp)
+
+	* <rpcsvc/yppasswd.h>: new.
+
+	* <rpcsvc/yp_prot.h> (_YPBIND, struct ypbind_binding):
+	defined before include <rpcsvc/yp.h>.
+	don't duplicate anything defined in <rpcsvc/yp.h>.
+
+	* <rpcsvc/yp.h>: new. generated from yp.x.
+
 Sat Jan 11 11:20:04 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.20 is released.

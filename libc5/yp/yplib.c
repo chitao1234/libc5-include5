@@ -45,7 +45,7 @@ static char *rcsid = "yplib.c,v 2.6 1994/05/27 14:34:43 swen Exp";
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
-#include "yp.h"
+#include <rpcsvc/yp_prot.h>
 #include <rpcsvc/ypclnt.h>
 
 #ifndef BINDINGDIR
@@ -58,6 +58,16 @@ static char *rcsid = "yplib.c,v 2.6 1994/05/27 14:34:43 swen Exp";
  * End of Prototypes
  */
 
+struct dom_binding {       
+	struct dom_binding *dom_pnext;
+	char dom_domain[YPMAXDOMAIN + 1];
+	struct sockaddr_in dom_server_addr;
+	unsigned short int dom_server_port;
+	int dom_socket;      
+	CLIENT *dom_client;  
+	unsigned short int dom_local_port;
+	long int dom_vers;   
+};
 #ifdef YPMATCHCACHE
 static void     ypmatch_add             (char *, char *, int, char *, int);
 static bool_t   ypmatch_find            (char *, char *, int, char **, int *);
@@ -458,11 +468,11 @@ yp_match (char *indomain,
 #ifdef YPMATCHCACHE
   if (!strcmp(__yp_domain, indomain)
       && ypmatch_find (inmap, inkey, inkeylen,
-                       &yprv.valdat.dptr, &yprv.valdat.dsize))
+                       &yprv.valdat.valdat_val, &yprv.valdat.valdat_len))
     {
-      *outvallen = yprv.valdat.dsize;
+      *outvallen = yprv.valdat.valdat_len;
       *outval = (char *) malloc (*outvallen + 2);
-      bcopy (yprv.valdat.dptr, *outval, *outvallen);
+      bcopy (yprv.valdat.valdat_val, *outval, *outvallen);
       (*outval)[*outvallen] = '\n';
       (*outval)[*outvallen + 1] = '\0';
       return 0;
@@ -474,8 +484,8 @@ yp_match (char *indomain,
   
   yprk.domain = indomain;
   yprk.map = inmap;
-  yprk.keydat.dptr = inkey;
-  yprk.keydat.dsize = inkeylen;
+  yprk.keydat.keydat_val = inkey;
+  yprk.keydat.keydat_len = inkeylen;
   
   bzero ((char *) &yprv, sizeof yprv);
   
@@ -495,9 +505,9 @@ yp_match (char *indomain,
   result = ypprot_err (yprv.status);
   if (0 == result)
     {
-      *outvallen = yprv.valdat.dsize;
+      *outvallen = yprv.valdat.valdat_len;
       *outval = (char *) malloc (*outvallen + 2);
-      bcopy (yprv.valdat.dptr, *outval, *outvallen);
+      bcopy (yprv.valdat.valdat_val, *outval, *outvallen);
       (*outval)[*outvallen] = '\n';
       (*outval)[*outvallen + 1] = '\0';
 #ifdef YPMATCHCACHE
@@ -566,14 +576,14 @@ yp_first (char *indomain, char *inmap, char **outkey, int *outkeylen,
   result = ypprot_err (yprkv.status);
   if (0 == result)
     {
-      *outkeylen = yprkv.keydat.dsize;
+      *outkeylen = yprkv.keydat.keydat_len;
       *outkey = (char *) malloc (*outkeylen + 2);
-      bcopy (yprkv.keydat.dptr, *outkey, *outkeylen);
+      bcopy (yprkv.keydat.keydat_val, *outkey, *outkeylen);
       (*outkey)[*outkeylen] = '\n';
       (*outkey)[*outkeylen + 1] = '\0';
-      *outvallen = yprkv.valdat.dsize;
+      *outvallen = yprkv.valdat.valdat_len;
       *outval = (char *) malloc (*outvallen + 2);
-      bcopy (yprkv.valdat.dptr, *outval, *outvallen);
+      bcopy (yprkv.valdat.valdat_val, *outval, *outvallen);
       (*outval)[*outvallen] = '\n';
       (*outval)[*outvallen + 1] = '\0';
     }
@@ -609,8 +619,8 @@ yp_next (char *indomain, char *inmap, char *inkey, int inkeylen,
   
   yprk.domain = indomain;
   yprk.map = inmap;
-  yprk.keydat.dptr = inkey;
-  yprk.keydat.dsize = inkeylen;
+  yprk.keydat.keydat_val = inkey;
+  yprk.keydat.keydat_len = inkeylen;
   bzero ((char *) &yprkv, sizeof yprkv);
   
   result = clnt_call (ysd->dom_client, YPPROC_NEXT,
@@ -629,14 +639,14 @@ yp_next (char *indomain, char *inmap, char *inkey, int inkeylen,
   result = ypprot_err (yprkv.status);
   if (0 == result)
     {
-      *outkeylen = yprkv.keydat.dsize;
+      *outkeylen = yprkv.keydat.keydat_len;
       *outkey = (char *) malloc (*outkeylen + 2);
-      bcopy (yprkv.keydat.dptr, *outkey, *outkeylen);
+      bcopy (yprkv.keydat.keydat_val, *outkey, *outkeylen);
       (*outkey)[*outkeylen] = '\n';
       (*outkey)[*outkeylen + 1] = '\0';
-      *outvallen = yprkv.valdat.dsize;
+      *outvallen = yprkv.valdat.valdat_len;
       *outval = (char *) malloc (*outvallen + 2);
-      bcopy (yprkv.valdat.dptr, *outval, *outvallen);
+      bcopy (yprkv.valdat.valdat_val, *outval, *outvallen);
       (*outval)[*outvallen] = '\n';
       (*outval)[*outvallen + 1] = '\0';
     }
