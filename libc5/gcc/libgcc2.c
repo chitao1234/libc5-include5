@@ -402,6 +402,8 @@ static const UQItype __clz_tab[] =
   8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,
 };
 
+#pragma weak __udivmoddi4
+
 #if (defined (L_udivdi3) || defined (L_divdi3) || \
      defined (L_umoddi3) || defined (L_moddi3))
 static inline
@@ -683,6 +685,8 @@ __moddi3 (u, v)
 #endif
 
 #ifdef L_umoddi3
+#pragma weak __umoddi3
+
 UDItype __udivmoddi4 ();
 UDItype
 __umoddi3 (u, v)
@@ -697,6 +701,8 @@ __umoddi3 (u, v)
 #endif
 
 #ifdef L_udivdi3
+#pragma weak __udivdi3
+
 UDItype __udivmoddi4 ();
 UDItype
 __udivdi3 (n, d)
@@ -1141,6 +1147,8 @@ __fixunssfsi (SFtype a)
 
 #ifdef L__gcc_bcmp
 
+#pragma weak __gcc_bcmp
+
 /* Like bcmp except the sign is meaningful.
    Reult is negative if S1 is less than S2,
    positive if S1 is greater, 0 if S1 and S2 are equal.  */
@@ -1163,6 +1171,9 @@ __gcc_bcmp (s1, s2, size)
 #endif
 
 #ifdef L_varargs
+
+#pragma weak __builtin_saveregs
+
 #ifdef __i860__
 #if defined(__svr4__) || defined(__alliant__)
 	asm ("	.text");
@@ -1616,6 +1627,7 @@ __bb_init_func (struct bb *blocks)
 typedef void (*vfp)(void);
 extern vfp __new_handler;
 extern void __default_new_handler (void);
+#pragma weak __builtin_new
 
 void *
 __builtin_new (size_t sz)
@@ -1642,6 +1654,7 @@ __builtin_new (size_t sz)
    is used by C++ programs to allocate a block of memory for an array.  */
 
 extern void * __builtin_new (size_t);
+#pragma weak __builtin_vec_new
 
 void *
 __builtin_vec_new (size_t sz)
@@ -1670,7 +1683,11 @@ __builtin_vec_new (size_t sz)
 typedef void (*vfp)(void);
 void __default_new_handler (void);
 
+#pragma weak __new_handler
+
 vfp __new_handler = (vfp)0;
+
+#pragma weak set_new_handler
 
 vfp
 set_new_handler (vfp handler)
@@ -1684,6 +1701,8 @@ set_new_handler (vfp handler)
 }
 
 #define MESSAGE "Virtual memory exceeded in `new'\n"
+
+#pragma weak __default_new_handler
 
 void
 __default_new_handler ()
@@ -1705,6 +1724,8 @@ __default_new_handler ()
    by C++ programs to return to the free store a block of memory allocated
    as a single object. */
 
+#pragma weak __builtin_delete
+
 void
 __builtin_delete (void *ptr)
 {
@@ -1719,6 +1740,7 @@ __builtin_delete (void *ptr)
    allocated as an array. */
 
 extern void __builtin_delete (void *);
+#pragma weak __builtin_vec_delete
 
 void
 __builtin_vec_delete (void *ptr)
@@ -1730,6 +1752,8 @@ __builtin_vec_delete (void *ptr)
 /* End of C++ free-store management functions */
 
 #ifdef L_shtab
+#pragma weak __shtab
+
 unsigned int __shtab[] = {
     0x00000001, 0x00000002, 0x00000004, 0x00000008,
     0x00000010, 0x00000020, 0x00000040, 0x00000080,
@@ -1746,6 +1770,8 @@ unsigned int __shtab[] = {
 /* Clear part of an instruction cache.  */
 
 #define INSN_CACHE_PLANE_SIZE (INSN_CACHE_SIZE / INSN_CACHE_DEPTH)
+
+#pragma weak __clear_cache
 
 void
 __clear_cache (beg, end)
@@ -2178,6 +2204,8 @@ find_exception_table (pc)
  */
 
 
+#pragma weak __find_first_exception_table_match
+
 void *
 __find_first_exception_table_match(pc)
 void *pc;
@@ -2235,6 +2263,8 @@ void *pc;
   return (void*)0;
 }
 
+#pragma weak __throw_type_match
+
 void *
 __throw_type_match (void *catch_type, void *throw_type, void* obj)
 {
@@ -2246,6 +2276,8 @@ __throw_type_match (void *catch_type, void *throw_type, void* obj)
    return obj;
  return 0;
 }
+
+#pragma weak __register_exceptions
 
 void
 __register_exceptions (exception_table *table)
@@ -2276,7 +2308,10 @@ __register_exceptions (exception_table *table)
   exception_table_list = node;
 }
 
+#pragma weak __unwind_function
+
 #if #machine(i386)
+
 void
 __unwind_function(void *ptr)
 {
@@ -2353,6 +2388,8 @@ __unwind_function(void *ptr)
 #endif /* inhibit_libc */
 
 #define MESSAGE "pure virtual method called\n"
+
+#pragma weak __pure_virtual
 
 void
 __pure_virtual ()

@@ -14,6 +14,10 @@ Mon May  4 08:02:12 1998  H.J. Lu  (hjl@gnu.org)
 
 	* inet/inet_addr.c (inet_addr): Use strtoul and check overflow.
 
+Wed Apr 22 21:02:32 1998  H.J. Lu  (hjl@gnu.org)
+
+	* gcc/libgcc2.c: Make all global symbols weak.
+
 Fri Mar 13 14:36:49 1998  Marty Leisner <leisner@sdsp.mc.xerox.com>
 
 	* <sys/vm86.h>: Fix return values.
