@@ -1,7 +1,7 @@
 /* options.h - specify the conditionally-compiled features
  * vix 28mar92 [moved out of the Makefile because they were getting too big]
  *
- * $Id: res_options.h,v 1.1 1995/05/06 14:13:26 hjl Exp $
+ * $Id: res_options.h,v 1.2 1996/01/19 22:03:43 hjl Exp $
  */
 
 /*
@@ -99,7 +99,9 @@
 /*#define SHORT_FNAMES	*//* file names used in named-xfer need to be short */
 #define RESOLVSORT	/* allow sorting of addresses in gethostbyname (mpa) */
 #define STUBS		/* allow transfers of NS only for a zone (mpa) */
+#if 0
 #define	LOGFAC LOG_DAEMON /* what syslog facility should named use? */
+#endif
 #define SECURE_ZONES	/* if you want to inhibit world access to zones (gns)*/
 #define ROUND_ROBIN	/* rotate databuf list after each access (mtr) */
 #define ADDAUTH 	/* return NS and glue w/ authorative answers (mpa) */

@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: schedparam.c,v 1.2 1995/09/10 19:30:54 hjl Exp $";
+static const char rcsid[] = "$Id: schedparam.c,v 1.3 1996/01/19 22:04:45 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -48,107 +48,107 @@ static const char rcsid[] = "$Id: schedparam.c,v 1.2 1995/09/10 19:30:54 hjl Exp
  * pthread_setschedparam()
  */
 int pthread_setschedparam(pthread_t pthread, int policy,
-  struct sched_param * param)
+                          struct sched_param * param)
 {
-	enum schedparam_policy new_policy, old_policy;
-	int ret = OK;
-	int prio;
+  enum schedparam_policy new_policy, old_policy;
+  int ret = OK;
+  int prio;
 
-	new_policy = policy;
-	pthread_sched_prevent();
-	old_policy = pthread->attr.schedparam_policy;
+  new_policy = policy;
+  pthread_sched_prevent();
+  old_policy = pthread->attr.schedparam_policy;
 
-	if (param) {
-		if ((param->prio < PTHREAD_MIN_PRIORITY) ||
-		  (param->prio > PTHREAD_MAX_PRIORITY)) {
-			pthread_sched_resume();
-			return(EINVAL);
-		}
-		prio = param->prio;
-	} else {
-		prio = pthread->pthread_priority;
-	}
+  if (param) {
+    if ((param->prio < PTHREAD_MIN_PRIORITY) ||
+        (param->prio > PTHREAD_MAX_PRIORITY)) {
+      pthread_sched_resume();
+      return(EINVAL);
+    }
+    prio = param->prio;
+  } else {
+    prio = pthread->pthread_priority;
+  }
 
-	if (pthread == pthread_run) {
-		switch(new_policy) {
-		case SCHED_RR:
-			pthread->attr.schedparam_policy = new_policy;
-			switch (old_policy) { 
-			case SCHED_FIFO:
-				machdep_unset_thread_timer(NULL);
-			default:
-				pthread->pthread_priority = prio;
-				break;
-			}
-			break;
-		case SCHED_FIFO:
-			pthread->attr.schedparam_policy = new_policy;
-			switch (old_policy) { 
-			case SCHED_IO:
-			case SCHED_RR:
-				if (pthread->pthread_priority < prio) {
-					pthread->pthread_priority = prio;
-					pthread_sched_resume();
-					pthread_yield();
-					return(OK);
-				}
-			default:
-				pthread->pthread_priority = prio;
-				break;
-			}
-			break;
-		case SCHED_IO:
-			pthread->attr.schedparam_policy = new_policy;
-			switch (old_policy) { 
-			case SCHED_FIFO:
-				machdep_unset_thread_timer(NULL);
-			default:
-				pthread->pthread_priority = prio;
-				break;
-			}
-			break;
-		default:
-			SET_ERRNO(EINVAL);
-			ret = EINVAL;
-			break;
-		}
-	} else {
-		switch(new_policy) {
-		case SCHED_FIFO:
-		case SCHED_IO:
-		case SCHED_RR:
-			if(pthread_prio_queue_remove(pthread_current_prio_queue,pthread) == OK) {
-				pthread->attr.schedparam_policy = new_policy;
-				pthread->pthread_priority 		= prio;
-				pthread_sched_other_resume(pthread);
-			} else {
-				pthread->attr.schedparam_policy = new_policy;
-				pthread->pthread_priority 		= prio;
-				pthread_sched_resume();
-			}
-			return(OK);
-			break;
-		default:
-			SET_ERRNO(EINVAL);
-			ret = EINVAL;
-			break;
-		}
-	}
-		
-	pthread_sched_resume();
-	return(ret);
+  if (pthread == pthread_run) {
+    switch(new_policy) {
+    case SCHED_RR:
+      pthread->attr.schedparam_policy = new_policy;
+      switch (old_policy) { 
+      case SCHED_FIFO:
+        machdep_unset_thread_timer(NULL);
+      default:
+        pthread->pthread_priority = prio;
+        break;
+      }
+      break;
+    case SCHED_FIFO:
+      pthread->attr.schedparam_policy = new_policy;
+      switch (old_policy) { 
+      case SCHED_IO:
+      case SCHED_RR:
+        if (pthread->pthread_priority < prio) {
+          pthread->pthread_priority = prio;
+          pthread_sched_resume();
+          pthread_yield();
+          return(OK);
+        }
+      default:
+        pthread->pthread_priority = prio;
+        break;
+      }
+      break;
+    case SCHED_IO:
+      pthread->attr.schedparam_policy = new_policy;
+      switch (old_policy) { 
+      case SCHED_FIFO:
+        machdep_unset_thread_timer(NULL);
+      default:
+        pthread->pthread_priority = prio;
+        break;
+      }
+      break;
+    default:
+      SET_ERRNO(EINVAL);
+      ret = EINVAL;
+      break;
+    }
+  } else {
+    switch(new_policy) {
+    case SCHED_FIFO:
+    case SCHED_IO:
+    case SCHED_RR:
+      if(pthread_prio_queue_remove(pthread_current_prio_queue,pthread) == OK) {
+        pthread->attr.schedparam_policy = new_policy;
+        pthread->pthread_priority       = prio;
+        pthread_sched_other_resume(pthread);
+      } else {
+        pthread->attr.schedparam_policy = new_policy;
+        pthread->pthread_priority       = prio;
+        pthread_sched_resume();
+      }
+      return(OK);
+      break;
+    default:
+      SET_ERRNO(EINVAL);
+      ret = EINVAL;
+      break;
+    }
+  }
+
+  pthread_sched_resume();
+  return(ret);
 }
 
 /* ==========================================================================
  * pthread_getschedparam()
  */
 int pthread_getschedparam(pthread_t pthread, int * policy,
-  struct sched_param * param)
+                          struct sched_param * param)
 {
-	*policy = pthread->attr.schedparam_policy;
-	if (param) {
-		param->prio = pthread->pthread_priority;
-	}
-	return(OK);
+  *policy = pthread->attr.schedparam_policy;
+  if (param) {
+    param->prio = pthread->pthread_priority;
+  }
+  return(OK);
 }
 

@@ -65,12 +65,12 @@ struct pthread * pthread_sleep = NULL;
    struct timespec * time2) */
 static int sleep_compare_time(struct timespec * time1, struct timespec * time2)
 {
-  if ((time1->ts_sec < time2->ts_sec) || 
-      ((time1->ts_sec == time2->ts_sec) &&
-       (time1->ts_nsec < time2->ts_nsec))) {
+  if ((time1->tv_sec < time2->tv_sec) || 
+      ((time1->tv_sec == time2->tv_sec) &&
+       (time1->tv_nsec < time2->tv_nsec))) {
     return(-1);
   }
-  if ((time1->ts_sec == time2->ts_sec) && (time1->ts_nsec == time2->ts_nsec)){
+  if ((time1->tv_sec == time2->tv_sec) && (time1->tv_nsec == time2->tv_nsec)){
     return(0);
   }
   return(1);
@@ -89,8 +89,8 @@ void machdep_stop_timer(struct timespec *current)
 
   setitimer(ITIMER_REAL, & timestop, & timenow);
   if (current) {
-    current->ts_nsec = timenow.it_value.tv_usec * 1000;
-    current->ts_sec = timenow.it_value.tv_sec;
+    current->tv_nsec = timenow.it_value.tv_usec * 1000;
+    current->tv_sec = timenow.it_value.tv_sec;
   }
 }
 
@@ -101,8 +101,8 @@ int machdep_start_timer(struct timespec *current, struct timespec *wakeup)
 {
   struct itimerval timeout;
 
-  timeout.it_value.tv_usec = (wakeup->ts_nsec - current->ts_nsec) / 1000;
-  timeout.it_value.tv_sec = wakeup->ts_sec - current->ts_sec;
+  timeout.it_value.tv_usec = (wakeup->tv_nsec - current->tv_nsec) / 1000;
+  timeout.it_value.tv_sec = wakeup->tv_sec - current->tv_sec;
   timeout.it_interval.tv_usec = 0;
   timeout.it_interval.tv_sec = 0;
   if (timeout.it_value.tv_usec < 0) {
@@ -247,8 +247,8 @@ void __sleep(struct timespec * time_to_sleep)
 
   /* Get real time */
   machdep_gettimeofday(&current_time);
-  wakeup_time.ts_sec = current_time.ts_sec + time_to_sleep->ts_sec;
-  wakeup_time.ts_nsec = current_time.ts_nsec + time_to_sleep->ts_nsec;
+  wakeup_time.tv_sec = current_time.tv_sec + time_to_sleep->tv_sec;
+  wakeup_time.tv_nsec = current_time.tv_nsec + time_to_sleep->tv_nsec;
 
   sleep_schedule(&current_time, &wakeup_time);
 
@@ -258,8 +258,8 @@ void __sleep(struct timespec * time_to_sleep)
   CLEAR_PF_DONE_EVENT(pthread_run);
 
   /* Return actual time slept */
-  time_to_sleep->ts_sec = pthread_run->wakeup_time.ts_sec;
-  time_to_sleep->ts_nsec = pthread_run->wakeup_time.ts_nsec;
+  time_to_sleep->tv_sec = pthread_run->wakeup_time.tv_sec;
+  time_to_sleep->tv_nsec = pthread_run->wakeup_time.tv_nsec;
 }
 
 /* ==========================================================================
@@ -270,10 +270,10 @@ unsigned int nanosleep(unsigned int nseconds)
   struct timespec time_to_sleep;
 
   if (nseconds) {
-    time_to_sleep.ts_nsec = nseconds;
-    time_to_sleep.ts_sec = 0;
+    time_to_sleep.tv_nsec = nseconds;
+    time_to_sleep.tv_sec = 0;
     __sleep(&time_to_sleep);
-    nseconds = time_to_sleep.ts_nsec;
+    nseconds = time_to_sleep.tv_nsec;
   }
   return(nseconds);
 }
@@ -286,8 +286,8 @@ void usleep(unsigned long useconds)
   struct timespec time_to_sleep;
 
   if (useconds) {
-    time_to_sleep.ts_nsec = (useconds % 1000000) * 1000;
-    time_to_sleep.ts_sec = useconds / 1000000;
+    time_to_sleep.tv_nsec = (useconds % 1000000) * 1000;
+    time_to_sleep.tv_sec = useconds / 1000000;
     __sleep(&time_to_sleep);
   }
 }
@@ -300,10 +300,10 @@ unsigned int sleep(unsigned int seconds)
   struct timespec time_to_sleep;
 
   if (seconds) {
-    time_to_sleep.ts_sec = seconds;
-    time_to_sleep.ts_nsec = 0;
+    time_to_sleep.tv_sec = seconds;
+    time_to_sleep.tv_nsec = 0;
     __sleep(&time_to_sleep);
-    seconds = time_to_sleep.ts_sec;
+    seconds = time_to_sleep.tv_sec;
   }
   return(seconds);
 }
@@ -328,13 +328,13 @@ int sleep_cancel(struct pthread * pthread)
       rval = OK;
       machdep_stop_timer(&delta_time);
       if (pthread_sleep = pthread_sleep->sll) {
-        current_time.ts_sec 	= delta_time.ts_sec;
-        current_time.ts_nsec 	= delta_time.ts_nsec;
-        current_time.ts_sec 	+= pthread_sleep->wakeup_time.ts_sec;
-        current_time.ts_nsec 	+= pthread_sleep->wakeup_time.ts_nsec;
-        if (current_time.ts_nsec > 1000000000) {
-          current_time.ts_nsec -= 1000000000;
-          current_time.ts_sec++;
+        current_time.tv_sec 	= delta_time.tv_sec;
+        current_time.tv_nsec 	= delta_time.tv_nsec;
+        current_time.tv_sec 	+= pthread_sleep->wakeup_time.tv_sec;
+        current_time.tv_nsec 	+= pthread_sleep->wakeup_time.tv_nsec;
+        if (current_time.tv_nsec > 1000000000) {
+          current_time.tv_nsec -= 1000000000;
+          current_time.tv_sec++;
         }
         machdep_start_timer(&(current_time), 
                             &(pthread_sleep->wakeup_time));

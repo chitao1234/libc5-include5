@@ -248,8 +248,8 @@ int pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex,
 	case COND_TYPE_STATIC_FAST:
 
 		/* Set pthread wakeup time*/
-		pthread_run->wakeup_time.ts_sec = abstime->ts_sec;
-		pthread_run->wakeup_time.ts_nsec = abstime->ts_nsec;
+		pthread_run->wakeup_time.tv_sec = abstime->tv_sec;
+		pthread_run->wakeup_time.tv_nsec = abstime->tv_nsec;
 
 		/* Install us on the sleep queue */
 		sleep_schedule (&current_time, &(pthread_run->wakeup_time));
@@ -276,8 +276,8 @@ int pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex,
 		int count = mutex->m_data.m_count;
 
 		/* Set pthread wakeup time*/
-		pthread_run->wakeup_time.ts_sec = abstime->ts_sec;
-		pthread_run->wakeup_time.ts_nsec = abstime->ts_nsec;
+		pthread_run->wakeup_time.tv_sec = abstime->tv_sec;
+		pthread_run->wakeup_time.tv_nsec = abstime->tv_nsec;
 
 		/* Install us on the sleep queue */
 		sleep_schedule (&current_time, &(pthread_run->wakeup_time));

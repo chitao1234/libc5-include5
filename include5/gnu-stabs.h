@@ -105,20 +105,24 @@ Cambridge, MA 02139, USA.  */
 
 /* Make SYMBOL, which is in the text segment, an element of SET.  */
 #if 1
-#define text_set_element(set, symbol)	_elf_set_element(set, symbol)
+#define text_set_element(set, symbol)	_elf_text_set_element(set, symbol)
 #else
 #define text_set_element(set, symbol)
 #endif
 
 /* Make SYMBOL, which is in the data segment, an element of SET.  */
-#define data_set_element(set, symbol)	_elf_set_element(set, symbol)
+#define data_set_element(set, symbol)	_elf_data_set_element(set, symbol)
 /* Make SYMBOL, which is in the bss segment, an element of SET.  */
-#define bss_set_element(set, symbol)	_elf_set_element(set, symbol)
+#define bss_set_element(set, symbol)	_elf_data_set_element(set, symbol)
 
 /* These are all done the same way in ELF.
    There is a new section created for each set.  */
-#define _elf_set_element(set, symbol) \
+#define _elf_text_set_element(set, symbol) \
   static const void *const __elf_set_##set##_element_##symbol##__ \
+    __attribute__ ((section (#set))) = &(symbol)
+
+#define _elf_data_set_element(set, symbol) \
+  static const void *__elf_set_##set##_element_##symbol##__ \
     __attribute__ ((section (#set))) = &(symbol)
 
 /* Define SET as a symbol set.  This may be required (it is in a.out) to

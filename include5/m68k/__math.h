@@ -84,13 +84,17 @@ __inline_mathopl(log10l, log10)
 __inline_mathopl(logl, logn)
 __inline_mathopl(sqrtl, sqrt)
 
+__inline_mathop2(__rint, int)
+__inline_mathopl(__rintl, int)
 __inline_mathop2(__expm1, etoxm1)
 __inline_mathopl(__expm1l, etoxm1)
 
 #ifdef	__USE_MISC
+__inline_mathop2(rint, int)
 __inline_mathop2(expm1, etoxm1)
 __inline_mathop2(log1p, lognp1)
 __inline_mathop(atanh)
+__inline_mathopl(rintl, int)
 __inline_mathopl(expm1l, etoxm1)
 __inline_mathopl(log1pl, lognp1)
 __inline_mathopl(atanhl, atanh)
@@ -159,35 +163,6 @@ __m81_u(floor)(double __x)
 }
 
 extern __inline __CONSTVALUE double
-__m81_u(__rint)(double __x) __CONSTVALUE2;
-extern __inline __CONSTVALUE double
-__m81_u(__rint)(double __x)
-{
-  double __result;
-  unsigned long int __ctrl_reg;
-  __asm __volatile__ ("fmove%.l %!, %0" : "=dm" (__ctrl_reg));
-  /* Set rounding towards nearest.  */
-  __asm __volatile__ ("fmove%.l %0, %!" : /* No outputs.  */
-		      : "dmi" (__ctrl_reg & ~0x30));
-  /* Convert X to an integer, using nearest rounding.  */
-  __asm __volatile__ ("fint%.x %1, %0" : "=f" (__result) : "f" (__x));
-  /* Restore the previous rounding mode.  */
-  __asm __volatile__ ("fmove%.l %0, %!" : /* No outputs.  */
-		      : "dmi" (__ctrl_reg));
-  return __result;
-}
-
-#ifdef __USE_MISC
-extern __inline __CONSTVALUE double
-__m81_u(rint) (double __x) __CONSTVALUE2;
-extern __inline __CONSTVALUE double
-__m81_u(rint) (double __x)
-{
-  return __m81_u (__rint) (__x);
-}
-#endif
-
-extern __inline __CONSTVALUE double
 __m81_u(pow)(double __x, double __y) __CONSTVALUE2;
 extern __inline __CONSTVALUE double
 __m81_u(pow)(double __x, double __y)
@@ -212,7 +187,7 @@ __m81_u(pow)(double __x, double __y)
     __asm("ftwotox%.x %1, %0" : "=f" (__result) : "f" (__y));
   else if (__x < 0.0)
     {
-      double __temp = __m81_u (floor) (__y);
+      double __temp = __m81_u (__rint) (__y);
       if (__y == __temp)
 	{
 	  int i = (int) __y;
@@ -266,7 +241,7 @@ __m81_u(__isinf)(double __value)
      so we must extract and examine the condition codes manually.  */
   unsigned long int __fpsr;
   __asm("ftst%.x %1\n"
-	"fmove%.l %!, %0" : "=dm" (__fpsr) : "f" (__value));
+	"fmove%.l %/fpsr, %0" : "=dm" (__fpsr) : "f" (__value));
   return (__fpsr & (2 << (3 * 8))) ? (__value < 0 ? -1 : 1) : 0;
 }
 
@@ -345,35 +320,6 @@ __m81_u(floorl)(long double __x)
   return __result;
 }
 
-extern __inline __CONSTVALUE long double
-__m81_u(__rintl)(long double __x) __CONSTVALUE2;
-extern __inline __CONSTVALUE long double
-__m81_u(__rintl)(long double __x)
-{
-  long double __result;
-  unsigned long int __ctrl_reg;
-  __asm __volatile__ ("fmove%.l %!, %0" : "=dm" (__ctrl_reg));
-  /* Set rounding towards nearest.  */
-  __asm __volatile__ ("fmove%.l %0, %!" : /* No outputs.  */
-		      : "dmi" (__ctrl_reg & ~0x30));
-  /* Convert X to an integer, using nearest rounding.  */
-  __asm __volatile__ ("fint%.x %1, %0" : "=f" (__result) : "f" (__x));
-  /* Restore the previous rounding mode.  */
-  __asm __volatile__ ("fmove%.l %0, %!" : /* No outputs.  */
-		      : "dmi" (__ctrl_reg));
-  return __result;
-}
-
-#ifdef __USE_MISC
-extern __inline __CONSTVALUE long double
-__m81_u(rintl) (long double __x) __CONSTVALUE2;
-extern __inline __CONSTVALUE long double
-__m81_u(rintl) (long double __x)
-{
-  return __m81_u (__rintl) (__x);
-}
-#endif
-
 extern long double __infnanl (int error);
 
 extern __inline __CONSTVALUE long double
@@ -401,7 +347,7 @@ __m81_u(powl)(long double __x, long double __y)
     __asm("ftwotox%.x %1, %0" : "=f" (__result) : "f" (__y));
   else if (__x < 0.0L)
     {
-      long double __temp = __m81_u (floorl) (__y);
+      long double __temp = __m81_u (__rintl) (__y);
       if (__y == __temp)
 	{
 	  int i = (int) __y;
@@ -455,7 +401,7 @@ __m81_u(__isinfl)(long double __value)
      so we must extract and examine the condition codes manually.  */
   unsigned long int __fpsr;
   __asm("ftst%.x %1\n"
-	"fmove%.l %!, %0" : "=g" (__fpsr) : "f" (__value));
+	"fmove%.l %/fpsr, %0" : "=dm" (__fpsr) : "f" (__value));
   return (__fpsr & (2 << (3 * 8))) ? (__value < 0 ? -1 : 1) : 0;
 }
 
@@ -466,7 +412,7 @@ __m81_u(__isnanl)(long double __value)
 {
   char __result;
   __asm("ftst%.x %1\n"
-	"fsun %0" : "=g" (__result) : "f" (__value));
+	"fsun %0" : "=dm" (__result) : "f" (__value));
   return __result;
 }
 

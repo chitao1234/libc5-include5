@@ -13,7 +13,7 @@ Library General Public License for more details. */
 
 #include <errno.h>
 #include <fpu_control.h>
-#include <fp.h>
+#include <math.h>
     
 long double powl (long double x, long double y)  	
 {

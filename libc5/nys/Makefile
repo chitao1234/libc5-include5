@@ -90,7 +90,7 @@ lib depend realclean clean:
 		$(MAKE) NYS_LIBC=true -C $$i $@; \
 	done
 
-clients:
+clnts:
 	@set -e; for i in yp nis dns nsw; \
 	do \
 		echo making $@ in $$i; \

@@ -44,5 +44,9 @@ __init_misc (argc, argv, envp)
 }
 
 #ifdef HAVE_GNU_LD
+#if 0
 text_set_element (__libc_subinit, __init_misc);
+#else
+data_set_element (__libc_subinit, __init_misc);
+#endif
 #endif

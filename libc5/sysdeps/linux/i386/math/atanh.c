@@ -32,3 +32,4 @@ DEFUN(atanh, (x), double x)
   } 
   return copysign( 0.5*log1p(-2.0*y/(1.0+y)), x);
 }
+

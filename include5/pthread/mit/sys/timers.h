@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: timers.h,v 1.1 1995/06/11 00:26:05 hjl Exp $
+ * timers.h,v 1.1 1995/06/11 00:26:05 hjl Exp
  *
  * Description : Basic timers header.
  *
@@ -42,19 +42,23 @@
 
 #include <sys/types.h>
 #include <time.h>
+#include <sys/time.h>
 
+#if 0
+/* The new kernel has it. */
 struct timespec {
 	time_t	ts_sec;
 	long	ts_nsec;
 };
+#endif
 
 #define TIMEVAL_TO_TIMESPEC(tv, ts) {                                   \
-        (ts)->ts_sec = (tv)->tv_sec;                                    \
-        (ts)->ts_nsec = (tv)->tv_usec * 1000;                           \
+        (ts)->tv_sec = (tv)->tv_sec;                                    \
+        (ts)->tv_nsec = (tv)->tv_usec * 1000;                           \
 }
 #define TIMESPEC_TO_TIMEVAL(tv, ts) {                                   \
-        (tv)->tv_sec = (ts)->ts_sec;                                    \
-        (tv)->tv_usec = (ts)->ts_nsec / 1000;                           \
+        (tv)->tv_sec = (ts)->tv_sec;                                    \
+        (tv)->tv_usec = (ts)->tv_nsec / 1000;                           \
 }
 
 /*

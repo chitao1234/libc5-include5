@@ -17,7 +17,7 @@ not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
 /*
- *	POSIX Standard: 2.10 Symbolic Constants		<unistd.h>
+ *	POSIX Standard: 2.9 Symbolic Constants		<unistd.h>
  */
 
 #ifndef	_UNISTD_H
@@ -30,8 +30,8 @@ __BEGIN_DECLS
 /* These may be used to determine what facilities are present at compile time.
    Their values can be obtained at run time from sysconf.  */
 
-/* POSIX Standard approved as IEEE Std 1003.1 as of August, 1988.  */
-#define	_POSIX_VERSION	199009L
+/* POSIX Standard approved as IEEE Std 1003.1b as of September 15, 1993.  */
+#define	_POSIX_VERSION	199309L
 
 /* These are not #ifdef __USE_POSIX2 because they are
    in the theoretically application-owned namespace.  */

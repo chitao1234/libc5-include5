@@ -84,7 +84,7 @@ struct yp_conf *ypconf_read(char *path)
     struct yp_conf *ncp;
     FILE *fp;
     char buf[1024];
-    char *cp, *tmp, *tmp2;
+    char *cp, *tmp, *tmp2, *tmp3;
 
     
     ncp = malloc(sizeof(struct yp_conf));
@@ -115,6 +115,7 @@ struct yp_conf *ypconf_read(char *path)
 	if (*cp == '\0')
 	    continue;
 
+	/* Get first entry */
 	tmp = cp;
 	while (!isspace(*cp))
 	    cp++;
@@ -124,6 +125,7 @@ struct yp_conf *ypconf_read(char *path)
 	while (isspace(*cp))
 	    cp++;
 
+	/* Get second entry */
 	if (*cp == '\0')
 	    tmp2 = NULL;
 	else
@@ -138,6 +140,18 @@ struct yp_conf *ypconf_read(char *path)
 	while (isspace(*cp))
 	    cp++;
 	
+	/* And the third */
+	if (*cp == '\0')
+	    tmp3 = NULL;
+	else
+	{
+	    tmp3 = cp;
+	    while (*cp && !isspace(*cp))
+		cp++;
+	    if (*cp != '\0')
+		*cp++ = '\0';
+	}
+
 	if (strcmp(tmp, "domainname") == 0)
 	{
 	    ncp->domainname = tmp2 ? strdup(tmp2) : NULL;
@@ -148,8 +162,8 @@ struct yp_conf *ypconf_read(char *path)
 	    {
 		ncp->server[ncp->servers].address = strdup(tmp2);
 		
-		if (*cp)
-		    ncp->server[ncp->servers].domain = strdup(cp);
+		if (*tmp3)
+		    ncp->server[ncp->servers].domain = strdup(tmp3);
 		else
 		    ncp->server[ncp->servers].domain = NULL;
 		

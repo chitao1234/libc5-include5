@@ -37,11 +37,15 @@ enum
     _PC_CHOWN_RESTRICTED,
 #endif
     _PC_NO_TRUNC,
-    _PC_VDISABLE
+    _PC_VDISABLE,
 #ifdef __SVR4_I386_ABI_L1__
     ,
-    _PC_CHOWN_RESTRICTED
+    _PC_CHOWN_RESTRICTED,
 #endif
+    /* the following ones are new in POSIX.1b-1993 */
+    _PC_ASYNC_IO,
+    _PC_PRIO_IO,
+    _PC_SYNC_IO
   };
 
 /* Values for the argument to `sysconf'.  */
@@ -92,7 +96,34 @@ enum
     _SC_2_FORT_DEV,
     _SC_2_FORT_RUN,
     _SC_2_SW_DEV,
-    _SC_2_LOCALEDEF
+    _SC_2_LOCALEDEF,
+
+    /* the following ones are new in POSIX.1b-1993 */
+    _SC_AIO_LISTIO_MAX,
+    _SC_AIO_MAX,
+    _SC_AIO_PRIO_DELTA_MAX,
+    _SC_DELAYTIMER_MAX,
+    _SC_MQ_OPEN_MAX,
+    _SC_MQ_PRIO_MAX,
+    _SC_RTSIG_MAX,
+    _SC_SEM_NSEMS_MAX,
+    _SC_SEM_VALUE_MAX,
+    _SC_SIGQUEUE_MAX,
+    _SC_TIMER_MAX,
+    _SC_ASYNCHRONOUS_IO,
+    _SC_FSYNC,
+    _SC_MAPPED_FILES,
+    _SC_MEMLOCK,
+    _SC_MEMLOCK_RANGE,
+    _SC_MEMORY_PROTECTION,
+    _SC_MESSAGE_PASSING,
+    _SC_PRIORITIZED_IO,
+    _SC_PRIORITY_SCHEDULING,
+    _SC_REALTIME_SIGNALS,
+    _SC_SEMAPHORES,
+    _SC_SHARED_MEMORY_OBJECTS,
+    _SC_SYNCHRONIZED_IO,
+    _SC_TIMERS
   };
 
 #ifdef __USE_POSIX2

@@ -40,4 +40,12 @@
 #endif
 #endif
 
+/* portability specification for POSIX.1b extensions */
+
+#define _POSIX_FSYNC			1
+#define _POSIX_MAPPED_FILES		1
+#define _POSIX_MEMLOCK			1
+#define _POSIX_MEMLOCK_RANGE		1
+#define _POSIX_MEMORY_PROTECTION	1
+
 #endif

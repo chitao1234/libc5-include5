@@ -15,6 +15,11 @@ Library General Public License for more details. */
 /* YES: DO NOT INCLUDE ANY HEADER FILES.
    TYPE CONVERTING, YUCK! */
 
+/* 
+   THIS FUNCTION IS STILL EXPERIMENTAL AND/OR OBSOLETE
+   Olaf Flebbe 1/96
+*/
+
 #define FP_NAN       1
 #define FP_INFINITE  2
 #define FP_NORMAL    3

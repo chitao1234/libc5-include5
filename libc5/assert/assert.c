@@ -106,6 +106,10 @@ DEFUN(set_progname, (argc, argv, envp),
   (void) &set_progname;		/* Avoid "defined but not used" warning.  */
 }
 
+#if 0
 text_set_element (__libc_subinit, set_progname);
+#else
+data_set_element (__libc_subinit, set_progname);
+#endif
 
 #endif

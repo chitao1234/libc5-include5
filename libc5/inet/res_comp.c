@@ -55,7 +55,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)res_comp.c	8.1 (Berkeley) 6/4/93";
-static char rcsid[] = "$Id: res_comp.c,v 1.2 1995/05/06 14:12:40 hjl Exp $";
+static char rcsid[] = "$Id: res_comp.c,v 1.3 1996/01/19 22:03:40 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/param.h>
@@ -111,7 +111,7 @@ dn_expand(msg, eomorig, comp_dn, exp_dn, length)
 				return (-1);
 			checked += n + 1;
 			while (--n >= 0) {
-				if ((c = *cp++) == '.') {
+				if (((c = *cp++) == '.') || (c == '\\')) {
 					if (dn + n + 2 >= eom)
 						return (-1);
 					*dn++ = '\\';
@@ -335,11 +335,7 @@ dn_find(exp_dn, msg, dnptrs, lastdnptr)
 }
 
 /*
- * Routines to insert/extract short/long's. Must account for byte
- * order and non-alignment problems. This code at least has the
- * advantage of being portable.
- *
- * used by sendmail.
+ * Routines to insert/extract short/long's.
  */
 
 u_int16_t
@@ -351,6 +347,7 @@ _getshort(msgp)
 	GETSHORT(u, msgp);
 	return (u);
 }
+
 
 u_int32_t
 _getlong(msgp)
@@ -381,3 +378,4 @@ __putlong(l, msgp)
 {
 	PUTLONG(l, msgp);
 }
+

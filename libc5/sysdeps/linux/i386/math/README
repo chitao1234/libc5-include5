@@ -6,3 +6,16 @@ license version 2, or any later version.
 H.J. Lu
 02/20/93
 hlu@eecs.wsu.edu
+(Now: hjl@gnu.ai.mit.edu)
+
+Additional sources from the cephes library by Stephen Moshier
+(moshier@world.std.com), Sun Microsystems and by me.
+
+Thanks to John C. Bowman (bowman@hagar.ph.utexas.edu) for fixing some bugs.
+
+Olaf Flebbe
+12/1/96
+(O.Flebbe@science-computing.uni-tuebingen.de)
+
+
+

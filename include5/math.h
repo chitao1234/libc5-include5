@@ -148,6 +148,7 @@ extern __CONSTVALUE int __finite __P ((double __value)) __CONSTVALUE2;
    This will set `errno' to either ERANGE or EDOM,
    and may return an infinity or NaN, or may do something else.  */
 extern double __infnan __P ((int __error));
+extern long double __infnanl __P((int __error));
 
 /* Return X with its signed changed to Y's.  */
 extern __CONSTVALUE double __copysign __P ((double __x,
@@ -171,9 +172,12 @@ extern __CONSTVALUE double hypot __P ((double __x, double __y)) __CONSTVALUE2;
 #ifdef	__USE_MISC
 
 extern __CONSTVALUE int isinf __P ((double __value)) __CONSTVALUE2;
+extern __CONSTVALUE int isinfl __P ((__long_double_t __value)) __CONSTVALUE2;
 extern __CONSTVALUE int isnan __P ((double __value)) __CONSTVALUE2;
+extern __CONSTVALUE int isnanl __P ((__long_double_t __value)) __CONSTVALUE2;
 extern __CONSTVALUE int finite __P ((double __value)) __CONSTVALUE2;
 extern __CONSTVALUE double infnan __P ((int __error)) __CONSTVALUE2;
+extern __CONSTVALUE __long_double_t infnanl __P ((int __error)) __CONSTVALUE2;
 extern __CONSTVALUE double copysign __P ((double __x,
 					  double __y)) __CONSTVALUE2;
 extern __CONSTVALUE __long_double_t copysignl __P ((__long_double_t __x,
@@ -181,10 +185,25 @@ extern __CONSTVALUE __long_double_t copysignl __P ((__long_double_t __x,
      __CONSTVALUE2;
 extern __CONSTVALUE double drem __P ((double __x, double __y)) __CONSTVALUE2;
 
+/*
+#define FP_NAN       1
+#define FP_INFINITE  2
+#define FP_NORMAL    3
+#define FP_SUBNORMAL 4
+#define FP_ZERO      5
+
+extern __CONSTVALUE int fpclassifyf( float _x) __CONSTVALUE2;
+extern __CONSTVALUE int fpclassifyd( double _x)  __CONSTVALUE2;
+extern __CONSTVALUE int fpclassifyl( __long_double_t _x) __CONSTVALUE2;
+*/
+
 #ifdef	__OPTIMIZE__
 #define	isinf(value)	__isinf(value)
+#define isinfl(value)	__isinfl(value)
 #define	isnan(value)	__isnan(value)
+#define	isnanl(value)	__isnanl(value)
 #define	infnan(error)	__infnan(error)
+#define	infnanl(error)	__infnanl(error)
 #define	finite(value)	__finite(value)
 #define	copysign(x, y)	__copysign((x), (y))
 #define	copysignl(x, y)	__copysignl((x), (y))

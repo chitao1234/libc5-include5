@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "queue.c,v 1.1 1995/06/11 00:21:40 hjl Exp";
+static const char rcsid[] = "$Id: queue.c,v 1.3 1996/01/19 22:04:44 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -49,95 +49,75 @@ static const char rcsid[] = "queue.c,v 1.1 1995/06/11 00:21:40 hjl Exp";
 /* ==========================================================================
  * pthread_queue_init()
  */
-void pthread_queue_init(struct pthread_queue *queue)
+void pthread_queue_init (struct pthread_queue *queue)
 {
-	queue->q_next = NULL;
-	queue->q_last = NULL;
-	queue->q_data = NULL;
+  queue->q_next = NULL;
+  queue->q_last = NULL;
+  queue->q_data = NULL;
 }
 
 /* ==========================================================================
  * pthread_queue_enq()
  */
-void pthread_queue_enq(struct pthread_queue *queue, struct pthread *thread)
+void pthread_queue_enq (struct pthread_queue *queue, struct pthread *thread)
 {
-	if (queue->q_last) {
-		queue->q_last->next = thread;
-	} else {
-		queue->q_next = thread;
-	}
-	queue->q_last = thread;
-	thread->queue = queue;
-	thread->next = NULL;
-	
+  if (queue->q_last)
+    queue->q_last->next = thread;
+  else
+    queue->q_next = thread;
+  queue->q_last = thread;
+  thread->queue = queue;
+  thread->next  = NULL;
 }
 
 /* ==========================================================================
  * pthread_queue_get()
  */
-struct pthread *pthread_queue_get(struct pthread_queue *queue)
+struct pthread *pthread_queue_get (struct pthread_queue *queue)
 {
-	return(queue->q_next);
+  return queue->q_next;
 }
 
 /* ==========================================================================
  * pthread_queue_deq()
  */
-struct pthread *pthread_queue_deq(struct pthread_queue *queue)
+struct pthread *pthread_queue_deq (struct pthread_queue *queue)
 {
-	struct pthread *thread = NULL;
+  struct pthread *thread = NULL;
 
-	if (queue->q_next) {
-		thread = queue->q_next;
-		if (!(queue->q_next = queue->q_next->next)) {
-			queue->q_last = NULL;
-		}
-		thread->queue = NULL;
-		thread->next = NULL;
-	}
-	return(thread);
+  if (queue->q_next) {
+    thread = queue->q_next;
+    if (!(queue->q_next = thread->next)) queue->q_last = NULL;
+    thread->queue = NULL;
+    thread->next  = NULL;
+  }
+  return(thread);
 }
 
 /* ==========================================================================
  * pthread_queue_remove()
  */
-int pthread_queue_remove(struct pthread_queue *queue, struct pthread *thread)
+int pthread_queue_remove (struct pthread_queue *queue, struct pthread *thread)
 {
-	struct pthread **current = &(queue->q_next);
-	struct pthread *prev = NULL;
-	int ret = NOTOK;
+  struct pthread *current = queue->q_next;
+  struct pthread *prev = NULL;
 
-	while (*current) {
-		if (*current == thread) {
-			if ((*current)->next) {
-				*current = (*current)->next;
-			} else {
-				queue->q_last = prev;
-				*current = NULL;
-			}
-			ret = OK;
-			break;
-		}
-		prev = *current;
-		current = &((*current)->next);
-	}
-	thread->queue = NULL;
-	thread->next = NULL;
-	return(ret);
+  if (current == thread) {
+    if (!(queue->q_next = thread->next)) queue->q_last = NULL;
+    thread->queue = NULL;
+    thread->next  = NULL;
+    return OK;
+  }
+
+  if (current)
+    for (prev=current,current=current->next; current;
+         prev=current,current=current->next)
+      if (current == thread) {
+        if (!(prev->next = current->next)) queue->q_last = prev;
+        thread->queue = NULL;
+        thread->next  = NULL;
+        return OK;
+      }
+
+  return NOTOK;
 }
-
-/* ==========================================================================
- * pthread_llist_remove()
- */
-int pthread_llist_remove(struct pthread **llist, struct pthread *thread)
-{
-	while (*llist) {
-		if (*llist == thread) {
-			*llist = thread->next;
-			return(OK);
-		}
-		llist = &(*llist)->next;
-	}
-	return(NOTOK);
-}
-

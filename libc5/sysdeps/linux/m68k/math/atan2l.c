@@ -23,20 +23,6 @@ Cambridge, MA 02139, USA.  */
 
 #ifdef	__GNUC__
 
-#include "ieee854.h"
-
-/* Return X with its signed changed to Y's.  */
-static long double
-DEFUN(__copysignl, (x, y), long double x AND long double y)
-{
-  union ieee854_double *ux = (union ieee854_double *) &x;
-  union ieee854_double *uy = (union ieee854_double *) &y;
-
-  ux->ieee.negative = uy->ieee.negative;
-
-  return x;
-}
-
 long double
 DEFUN(atan2l, (y, x), long double y AND long double x)
 {

@@ -14,15 +14,15 @@
 
 __BEGIN_DECLS
 
-extern caddr_t mmap __P((caddr_t __addr, size_t __len,
+extern __ptr_t mmap __P((__ptr_t __addr, size_t __len,
 		int __prot, int __flags, int __fd, off_t __off));
-extern int munmap __P((caddr_t __addr, size_t __len));
-extern int mprotect __P ((caddr_t __addr, size_t __len, int __prot));
+extern int munmap __P((__ptr_t __addr, size_t __len));
+extern int mprotect __P ((__const __ptr_t __addr, size_t __len, int __prot));
 
-extern int msync __P((caddr_t __addr, size_t __len, int __flags));
+extern int msync __P((__ptr_t __addr, size_t __len, int __flags));
 
-extern int mlock __P((caddr_t __addr, size_t __len));
-extern int munlock __P((caddr_t __addr, size_t __len));
+extern int mlock __P((__const __ptr_t __addr, size_t __len));
+extern int munlock __P((__const __ptr_t __addr, size_t __len));
 
 extern int mlockall __P((int __flags));
 extern int munlockall __P((void));

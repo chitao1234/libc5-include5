@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: select.c,v 1.3 1995/09/10 19:30:54 hjl Exp $";
+static const char rcsid[] = "$Id: select.c,v 1.4 1996/01/19 22:04:46 hjl Exp $";
 #endif
 
 #include <string.h>
@@ -76,11 +76,11 @@ int select(int numfds, fd_set *readfds, fd_set *writefds,
 	/* Do this first */
 	if (timeout) {
 		machdep_gettimeofday(&current_time);
-		timeout_time.ts_sec = current_time.ts_sec + timeout->tv_sec;
-		if ((timeout_time.ts_nsec = current_time.ts_nsec + 
+		timeout_time.tv_sec = current_time.tv_sec + timeout->tv_sec;
+		if ((timeout_time.tv_nsec = current_time.tv_nsec + 
 		  (timeout->tv_usec * 1000)) > 1000000000) {
-			timeout_time.ts_nsec -= 1000000000;
-			timeout_time.ts_sec++;
+			timeout_time.tv_nsec -= 1000000000;
+			timeout_time.tv_sec++;
 		}
 	}
 

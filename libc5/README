@@ -4,6 +4,9 @@ configure
 
 first to generate the "config.in."
 
+Then you need to symbolic links for asm and linux in .../src/include
+just like the ones in /usr/include.
+
 make clean
 make depend
 

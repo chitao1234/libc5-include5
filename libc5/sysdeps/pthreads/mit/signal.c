@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "signal.c,v 1.3 1995/09/13 02:10:30 hjl Exp";
+static const char rcsid[] = "$Id: signal.c,v 1.5 1996/01/19 22:04:47 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -93,7 +93,7 @@ struct sigaction act;
  */
 static void context_switch()
 {
-  struct pthread **current, *next, *last, **dead;
+  struct pthread *next, *last, **dead;
 
   if (pthread_run->state == PS_RUNNING) {
     /* Put current thread back on the queue */
@@ -119,6 +119,7 @@ static void context_switch()
       continue;
     }
     if ((*dead)->attr.flags & PTHREAD_DETACHED) {
+      struct pthread **current;
       if (!((*dead)->attr.stackaddr_attr)) {
         free (machdep_pthread_cleanup(&((*dead)->machdep_data)));
       }

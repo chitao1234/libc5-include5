@@ -3,533 +3,165 @@
   public domain.  Send questions/comments/complaints/performance data
   to dl@cs.oswego.edu
 
-  preliminary VERSION 2.6.2g Fri Dec 15 10:17:31 1995  Doug Lea  (dl at gee)
+* preliminary VERSION 2.6.2q Mon Jan  8 10:28:33 1996  Doug Lea  (dl at gee)
+  
+   Note: There may be an updated version of this malloc obtainable at
+           ftp://g.oswego.edu/pub/misc/malloc.c
+         Check before installing!
 
-* Overview
+* Synopsis of public routines
 
-  Vital statistics:
+  (Much fuller descriptions are contained in the program documentation below.)
 
-   Alignment:                            8-byte
-   Assumed pointer representation:       4 bytes
-   Assumed size_t  representation:       4 bytes
-   Minimum wastage per allocated chunk:  4 bytes
-   Maximum wastage per allocated chunk: 24 bytes 
-   Minimum allocated size:              16 bytes (12 bytes usable, 4 overhead)
-   Maximum allocated size:      2147483640 (2^31 - 8) bytes
+  malloc(size_t n);
+     Return a pointer to a newly allocated chunk of at least n bytes, or null
+     if no space is available.
+  free(Void_t* p);
+     Release the chunk of memory pointed to by p, or no effect if p is null.
+  realloc(Void_t* p, size_t n);
+     Return a pointer to a chunk of size n that contains the same data
+     as does chunk p up to the minimum of (n, p's size) bytes, or null
+     if no space is available. The returned pointer may or may not be
+     the same as p. If p is null, equivalent to malloc.  Unless the
+     #define REALLOC_ZERO_BYTES_FREES below is set, realloc with a
+     size argument of zero (re)allocates a minimum-sized chunk.
+  memalign(size_t alignment, size_t n);
+     Return a pointer to a newly allocated chunk of n bytes, aligned
+     in accord with the alignment argument, which must be a power of
+     two.
+  valloc(size_t n);
+     Equivalent to memalign(pagesize, n), where pagesize is the page
+     size of the system (or as near to this as can be figured out from
+     all the includes/defines below.)
+  calloc(size_t unit, size_t quantity);
+     Returns a pointer to quantity * unit bytes, with all locations
+     set to zero.
+  cfree(Void_t* p);
+     Equivalent to free(p).
+  malloc_trim(size_t pad);
+     Release all but pad bytes of freed top-most memory back 
+     to the system. Return 1 if successful, else 0.
+  malloc_usable_size(Void_t* p);
+     Report the number usable allocated bytes associated with allocated
+     chunk p. This may or may not report more bytes than were requested,
+     due to alignment and minimum size constraints.
+  malloc_stats();
+     Prints brief summary statistics on stderr.
+  mallinfo()
+     Returns (by copy) a struct containing various summary statistics.
+  mallopt(int parameter_number, int parameter_value)
+     Changes one of the tunable parameters described below. Returns
+     1 if successful in changing the parameter, else 0.
 
-   Explanations:
+* Vital statistics:
 
-       Malloced chunks have space overhead of 4 bytes for the size
-       field.  When a chunk is in use, only the `front' size is used,
-       plus a bit in the NEXT adjacent chunk saying that its previous
-       chunk is in use.
-
-       When a chunk is freed, 12 additional bytes are needed; 4 for
-       the trailing size field and 8 bytes for free list
-       pointers. Thus, the minimum allocatable size is 16 bytes,
-       of which 12 bytes are usable.
-
-       It is assumed that 32 bits suffice to represent chunk sizes.
-       The maximum size chunk is 2^31 - 8 bytes.  
-
-       malloc(0) returns a pointer to something of the minimum
-       allocatable size.  Requests for negative sizes (when size_t is
-       signed) or those greater than (2^31 - 8) bytes will also return
-       a minimum-sized chunk. 
+  Alignment:                            8-byte
 
        8 byte alignment is currently hardwired into the design.  This
        seems to suffice for all current machines and C compilers.
-       Calling memalign will return a chunk that is both 8-byte
-       aligned and meets the requested (power of two) alignment.
+
+  Assumed pointer representation:       4 bytes
+  Assumed size_t  representation:       4 bytes
+  Minimum overhead per allocated chunk: 4 bytes
+
+       Each malloced chunk has a hidden overhead of 4 bytes holding size
+       and status information.  
+
+  Minimum allocated size:              16 bytes (12 bytes usable, 4 overhead)
+
+       When a chunk is freed, 12 additional bytes are needed; 4 for a
+       trailing size field and 8 bytes for free list pointers. Thus,
+       the minimum allocatable size is 16 bytes, of which 12 bytes are
+       usable. Even a request for zero bytes (i.e., malloc(0)) returns 
+       a pointer to something of the minimum allocatable size.  
+
+  Maximum allocated size:      2147483640 (2^31 - 8) bytes
+
+       It is assumed that (possibly signed) 32 bit values suffice to
+       represent chunk sizes. `Possibly signed' is due to the fact
+       that `size_t' may be defined on a system as either a signed or
+       an unsigned type. To be conservative, values that would appear
+       as negative numbers are avoided.  The maximum size chunk is
+       2^31 - 8 bytes.  Requests for negative sizes (when size_t is
+       signed) or those greater than (2^31 - 8) bytes will return a
+       minimum-sized chunk.
+
+  Maximum overhead wastage per allocated chunk: normally 15 bytes
 
        Alignnment demands, plus the minimum allocatable size restriction
-       make the worst-case wastage 24 bytes. This occurs only for
-       a request of zero. The worst case for requests >= 16 bytes is 15
-       bytes. (Empirically, average wastage is around 5 to 7 bytes.)
-
-
-  Structure:
-
-    This malloc, like any other, is a compromised design. 
-
-    Chunks of memory are maintained using a `boundary tag' method as
-    described in e.g., Knuth or Standish.  (See the paper by Paul
-    Wilson ftp://ftp.cs.utexas.edu/pub/garbage/allocsrv.ps for a
-    survey of such techniques.)  Sizes of free chunks are stored both
-    in the front of each chunk and at the end.  This makes
-    consolidating fragmented chunks into bigger chunks very fast.  The
-    size fields also hold bits representing whether chunks are free or
-    in use.
-
-    Available chunks are kept in any of three places:
-
-    * `av': An array of chunks serving as bin headers for consolidated
-       chunks. Each bin is doubly linked.  The bins are approximately
-       proportionally (log) spaced.  There are a lot of these bins
-       (128). This may look excessive, but works very well in
-       practice.  All procedures maintain the invariant that no
-       consolidated chunk physically borders another one. 
-
-    * `top': The top-most available chunk (i.e., the one bordering the
-       end of available memory) is treated specially. It is never
-       included in any bin, is always kept fully consolidated, is used
-       only if no other chunk is available, and is released back to
-       the system if it is very large (see TRIM_THRESHOLD).
-
-    * `last_remainder': A bin holding only the remainder of the
-       most recently split (non-top) chunk. This bin is checked
-       before other non-fitting chunks, so as to provide better
-       locality for runs of sequentially allocated chunks. 
-
-    See below for further descriptions of these structures.
-
-
-* Descriptions of public routines
-
-  malloc:
-
-    The requested size is first converted into a usable form, `nb'.
-    This currently means to add 4 bytes overhead plus possibly more to
-    obtain 8-byte alignment and/or to obtain a size of at least
-    MINSIZE (currently 16 bytes), the smallest allocatable size.
-
-    From there, there are five possible steps. (The first successful
-    one is taken.)
-
-      1. The bin corresponding to the request size is scanned, and if
-          a chunk of exactly the right size is found, it is taken.
-          (`Exactly' here means with a remainder of < 16 bytes.)
-
-      2. The most recently remaindered chunk is used if it is
-         big enough and any of the following hold:
-           * It is exactly the right size
-           * The remainder was created from a previous malloc call
-             with a request of the same size as the current request size.
-           * The request size is < 512 bytes (In other words, for this
-             step, consecutive small requests are treated as if they 
-             were all of the size.)
-
-      3. Other bins are scanned in increasing size order, using a
-         chunk big enough to fulfill the request, and splitting off any
-         remainder.
-
-      4. The chunk bordering the end of memory is split off.
-
-      5. New space is obtained from the system using sbrk.  Memory is
-         gathered from the system (in system page-sized units) in a
-         way that allows chunks obtained across different sbrk calls
-         to be consolidated, but does not require contiguous
-         memory. Thus, it should be safe to intersperse mallocs with
-         other sbrk calls.
-
-  free: 
-
-    There are three cases:
-
-       1. free(0) has no effect.  
-
-       2. If a returned chunk borders the current high end of memory,
-          it is consolidated into the top, and if the total unused
-          topmost memory exceeds the trim threshold, malloc_trim is
-          called. The default value of the trim threshold is high enough
-          so that trimming should only occur if the program is
-          maintaining enough unused memory to be worth releasing.
-
-       3. Other chunks are consolidated as they arrive, and
-          placed in corresponding bins. (This includes the case of
-          consolidating with the current `last_remainder').
-
-  realloc:
-
-    Reallocation proceeds in the usual way. If a chunk can be extended,
-    it is, else a malloc-copy-free sequence is taken. 
-
-    The old unix realloc convention of allowing the last-free'd chunk
-    to be used as an argument to realloc is no longer supported.
-    I don't know of any programs still relying on this feature,
-    and allowing it would also allow too many other incorrect 
-    usages of realloc to be sensible.
-
-    Unless the #define REALLOC_ZERO_BYTES_FREES below is set,
-    realloc with a size argument of zero (re)allocates a minimum-sized
-    chunk. 
-
-  memalign:
-
-    memalign requests more than enough space from malloc, finds a spot
-    within that chunk that meets the alignment request, and then
-    possibly frees the leading and trailing space. Overreliance on
-    memalign is a sure way to fragment space.
-
-  valloc:
-
-    valloc just invokes memalign with alignment argument equal
-    to the page size of the system (or as near to this as can
-    be figured out from all the includes/defines below.)
-
-  calloc:
-
-    calloc calls malloc, then zeroes out the allocated chunk.
-
-  cfree:
-
-    cfree just calls free.
-
-  malloc_trim:
-
-    This routine gives memory back to the system (via negative
-    arguments to sbrk) if there is unused memory at the `high' end of
-    the malloc pool. You can call this after freeing large blocks of
-    memory to potentially reduce the system-level memory requirements
-    of a program. However, it cannot guarantee to reduce memory. Under
-    some allocation patterns, some large free blocks of memory will be
-    locked between two used chunks, so they cannot be given back to
-    the system.
-
-    The `pad' argument to malloc_trim represents the amount of free
-    trailing space to leave untrimmed. If this argument is zero,
-    only the minimum amount of memory to maintain internal data
-    structures will be left (one page or less). Non-zero arguments
-    can be supplied to maintain enough trailing space to service
-    future expected allocations without having to re-obtain memory
-    from the system.
-
-  malloc_usable_size:
-
-    This routine tells you how many bytes you can actually use in
-    an allocated chunk, which may be up to 24 bytes more than you
-    requested (although typically much less; often 0). You can use
-    this many bytes without worrying about overwriting other allocated
-    objects. Not a particularly great programming practice, but still
-    sometimes useful.
-
-  malloc_stats:
-
-    Prints on stderr the amount of space obtain from the system, the
-    maximum amount (which may be more than current if malloc_trim got
-    called), and the current number of bytes allocated via malloc (or
-    realloc, etc) but not yet freed. (Note that this is the number of
-    bytes allocated, not the number requested. It will be larger than
-    the number requested because of overhead.)
-
-  mallinfo:
-
-    This version of malloc supports to the extent possible the
-    standard SVID/XPG mallinfo routine that returns a struct
-    containing the same kind of information you can get from
-    malloc_stats. It is included mainly for use 
-    on SVID/XPG compliant systems that have a /usr/include/malloc.h
-    defining struct mallinfo. (If you'd like to install such
-    a thing yourself, cut out the preliminary declarations as
-    described below and save them in a malloc.h file. But there's
-    no compelling reason to bother to do this.)
-
-    mallinfo() returns (by-copy) a mallinfo struct.
-    The SVID/XPG malloinfo struct contains a bunch of fields,
-    most of which are not even meaningful in this version
-    of malloc. They are left blank (zero). The fields that are
-    meaningful are:
-
-       int arena;    -- total space allocated from system 
-       int ordblks;  -- number of available chunks 
-       int uordblks; -- total allocated space 
-       int fordblks; -- available (unallocated) space 
-
-  mallopt:
-
-    mallopt is the general SVID/XPG interface to tunable parameters.
-    The format is to provide a (parameter-number, parameter-value) pair.
-    mallopt then sets the corresponding parameter to the argument
-    value if it can (i.e., so long as the value is meaningful),
-    and returns 1 if successful else 0.
-
-    To be compliant, several parameter numbers are predefined
-    that have no effect on this malloc. However the following
-    are supported:
-
-    M_TRIM_THRESHOLD (parameter number -1) is 
-      the maximum amount of unused trailing memory
-      to keep before releasing via malloc_trim in free().
-
-      Automatic trimming is mainly useful in long-lived programs.
-      Because trimming can be slow, and can sometimes be wasteful (in
-      cases where programs immediately afterward allocate more large
-      chunks) the value should be high enough so that your overall
-      system performance would improve by releasing.  As a rough
-      guide, you might set to a value close to the average size of a
-      process (program) running on your system.  Releasing this much
-      memory would allow such a process to run in memory.
-
-      The default value of 256K bytes appears to be a good
-      compromise.  Must be greater than page size to have any useful
-      effect.  To disable trimming completely, you can set to 
-      (unsigned long)(-1);
-
-    M_TOP_PAD (parameter number -2) is the amount of extra `padding' 
-      space to allocate or retain whenever sbrk is called.
-      It is used in two ways internally:
-
-      * When sbrk is called to extend the top of the arena
-        to satisfy a new malloc request, this much padding is
-        added to the sbrk request.
-
-      * When malloc_trim is called automatically from free(),
-        it is used as the `pad' argument.
-
-      In both cases, the actual amount of padding is rounded 
-      so that the end of the arena is always a system page boundary.
-
-      Default value is 4K bytes.
-
-      The main reason for using padding is to avoid calling sbrk so
-      often. Having even a small pad greatly reduces the likelihood
-      that nearly every malloc request during program start-up (or
-      after trimming) will invoke sbrk. In systems where sbrk is
-      relatively slow, it can pay to increase this value. Setting it
-      to 0 reduces best-case (but not necessarily typical case) memory
-      usage to a dead minimum.
-
-
-
-* Debugging:
-
-    Because freed chunks may be overwritten with link fields, this
-    malloc will often die when freed memory is overwritten by user
-    programs.  This can be very effective (albeit in an annoying way)
-    in helping users track down dangling pointers.
-
-    If you compile with -DDEBUG, a number of assertion checks are
-    enabled that will catch more memory errors. You probably won't be
-    able to make much sense of the actual assertion errors, but they
-    should help you locate incorrectly overwritten memory.  The
-    checking is fairly extensive, and will slow down execution
-    noticeably. Calling malloc_stats or mallinfo with DEBUG set will
-    attempt to check every allocated and free chunk in the course of
-    computing the summmaries.
-
-    Setting DEBUG may also be helpful if you are trying to modify 
-    this code. The assertions in the check routines spell out in more 
-    detail the assumptions and invariants underlying the code.
-
-* Performance differences from previous versions
-
-    Users of malloc-2.5.X will find that generally, the current
-    version conserves space better, especially when large chunks are
-    allocated. For example, it wastes much less memory when user
-    programs occasionally do things like like allocate space for GIF
-    images amid other requests.  Since the current version does not
-    delay consolidation, it is usually faster for mixtures including
-    large chunks, but is (only) sometimes slower when lots of uniform
-    small ones are allocated. For example, the `cfrac' program (see
-    http://www.cs.colorado.edu/~grunwald) runs 2-6% slower (for
-    various test inputs), but uses up to 22% less memory than version
-    2.5.3 on a Sparc-10.
-
-    Version 2.6.2 has almost identical space characteristics as 2.6.1,
-    but is normally faster.
-
-* Concurrency
-
-    This malloc is NOT designed to work in multithreaded applications.
-    No semaphores or other concurrency control are provided to ensure
-    that multiple malloc or free calls don't run at the same time, which
-    could be disasterous. A single semaphore could be used across malloc,
-    realloc, and free. It would be hard to obtain finer granularity.
-
-
-* Implementation notes
-
-    (The following includes lightly edited explanations by Colin Plumb.)
-
-    An allocated chunk looks like the following.  "chunk" is the front of
-    the chunk for the purpose of most of the malloc code, but "mem" is the
-    pointer that is returned to the user.  "Nextchunk" is the beginning
-    of the next contiguous chunk.
-
-
-    chunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-            |             Size of chunk, in bytes                         |P|
-      mem-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-            |             User data starts here...                          .
-            .                                                               .
-            .             (malloc_usable_space() bytes)                     .
-            .                                                               |
-nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-            |             Size of next chunk                              |1|
-            +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-
-    Chunks always begin on odd-word boundries, so the mem portion
-    (which is returned to the user) is on an even word boundary, and
-    thus double-word aligned.
-
-    Free chunks are stored in circular doubly-linked lists, and look like this:
-
-    chunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-            |             Size of chunk, in bytes                         |P|
-      mem-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-            |             Forward pointer to next chunk in list             |
-            +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-            |             Back pointer to previous chunk in list            |
-            +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-            |             Unused space (may be 0 bytes long)                .
-            .                                                               .
-            .                                                               |
-            +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-            |             Size of chunk, in bytes                           |
-nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-            |             Size of next chunk                              |0|
-            +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-
-    The P (PREV_INUSE) bit, stored in the unused low-order bit of the
-    chunk size (which is always a multiple of two words), is an in-use
-    bit for the *previous* chunk.  If that bit is *clear*, then the
-    word before the current chunk size contains the previous chunk
-    size, and can be used to find the front of the previous chunk.
-    (The very first chunk allocated always has this
-    previous-in-use-bit set, preventing access to non-existent (or
-    non-owned) memory.)
-
-    The only exception to all this is the special chunk `top', which
-    doesn't bother using the trailing size field since there is no
-    next contiguous chunk that would have to index off it. (After
-    initialization, `top' is forced to always exist.  If it would
-    become less than MINSIZE bytes long, it is replenished via sbrk.)
-
-    The bins, `av_' are an array of fd/bk pointers serving as the
-    heads of (initially empty) doubly-linked lists of chunks.  The
-    chunks in each bin are linked in decreasing sorted order by size.
-    This is irrelevant for the small bins, which all contain the
-    same-sized chunks, but facilitates best-fit allocation for larger
-    chunks.  Chunks of the same size are linked with the most recently
-    freed at the front, and allocations are taken from the back.  This
-    results in LRU or FIFO allocation order, which tends to give each
-    chunk an equal opportunity to be consolidated with adjacent freed
-    chunks, resulting in larger free chunks and less fragmentation.
-
-    The special chunks `top' and `last_remainder' get their own bins,
-    although `top' is never properly linked to its bin since it is
-    always handled specially.
-
-    Search is generally via best-fit; i.e., the smallest (with ties
-    going to approximately the least recently used) chunk that fits is
-    selected.  The use of `top' is in accord with this rule.  In
-    effect, `top' is treated as larger (and thus less well fitting)
-    than any other available chunk since it can be extended to be as
-    large as necessary (up to system limitations).
-
-    The exception to this search rule is that in the absense of exact
-    fits, runs of same-sized (or merely `small') requests use the
-    remainder of the chunk used for the previous such request. This
-    tends to give contiguous chunks coextensive lifetimes, which
-    improves locality and often reduces fragmentation.
-
-    All allocations are made from the the `lowest' part of any found
-    chunk. (The implementation invariant is that prev_inuse is always
-    true of any allocated chunk; i.e., that each allocated chunk
-    borders a previously allocated and still in-use chunk.) This also
-    tends to reduce fragmentation, improve locality, and increase the
-    likelihood that malloc_trim will actually release memory.
-
-    A one-level index structure is placed on top of the bins.  (This
-    helps compensate for large numbers of bins.)  `binblocks' is a
-    one-word bitvector recording whether groups of BINBLOCKWIDTH bins
-    have any (possibly) non-empty bins, so they can be skipped over all
-    at once during during traversals. The bits are NOT always cleared
-    as soon as all bins in a block are empty, but instead only when all
-    are noticed to be empty during traversal in malloc.
-
-  * Style
+       make the normal worst-case wastage 15 bytes (i.e., up to 15
+       more bytes will be allocated than were requested in malloc), with 
+       two exceptions:
+         1. Because requests for zero bytes allocate non-zero space,
+            the worst case wastage for a request of zero bytes is 24 bytes.
+         2. For requests >= mmap_threshold that are serviced via
+            mmap(), the worst case wastage is 8 bytes plus the remainder
+            from a system page (the minimal mmap unit); typically 4096 bytes.
+
+
+* Synopsis of compile-time options:
+
+    People have reported using previous versions of this malloc on all
+    versions of Unix, sometimes by tweaking some of the defines
+    below. It has been tested most extensively on Solaris and
+    Linux. People have also reported adapting this malloc for use in
+    stand-alone embedded systems.
 
     The implementation is in straight, hand-tuned ANSI C.  Among other
-    consequences, it uses a lot of macros. These would be nicer as
-    inlinable procedures, but using macros allows use with
-    non-inlining compilers.  The use of macros etc., requires that, to
-    be at all usable, this code be compiled using an optimizing
-    compiler (for example gcc -O2) that can simplify expressions and
-    control paths.  Also, because there are so many different twisty
-    paths through malloc steps, the code is not exactly elegant.
+    consequences, it uses a lot of macros.  Because of this, to be at
+    all usable, this code should be compiled using an optimizing compiler
+    (for example gcc -O2) that can simplify expressions and control
+    paths.
 
+  __STD_C                  (default: derived from C compiler defines)
+     Nonzero if using ANSI-standard C compiler, a C++ compiler, or
+     a C compiler sufficiently close to ANSI to get away with it.
+  DEBUG                    (default: NOT defined)
+     Define to enable debugging. Adds fairly extensive checking
+     to help track down memory errors, but noticeably slows down
+     execution.
+  REALLOC_ZERO_BYTES_FREES (default: NOT defined) 
+     Define this if you think that realloc(p, 0) should be equivalent
+     to free(p). Otherwise, since malloc returns a unique pointer for
+     malloc(0), so does realloc(p, 0).
+  HAVE_MEMCPY               (default: defined)
+     Define if you are not otherwise using ANSI STD C, but still 
+     have memcpy and memset in your C library and want to use them.
+     Otherwise, simple internal versions are supplied.
+  HAVE_MMAP                 (default: defined as 1)
+     Define to non-zero to optionally make malloc() use mmap() to
+     allocate very large blocks.  
+  malloc_getpagesize        (default: derived from system #includes)
+     Either a constant or routine call returning the system page size.
+  HAVE_USR_INCLUDE_MALLOC_H (default: NOT defined) 
+     Optionally define if you are on a system with a /usr/include/malloc.h
+     that declares struct mallinfo. It is not at all necessary to
+     define this even if you do, but will ensure consistency.
+  INTERNAL_LINUX_C_LIB      (default: NOT defined)
+     Defined only when compiled as part of Linux libc.
+     Also note that there is some odd internal name-magling via defines
+     (for example, internally, `malloc' is named `mALLOc') needed
+     when compiling in this case. These look funny but don't otherwise
+     affect anything.
+  MORECORE                  (default: sbrk)
+     The name of the routine to call to obtain more memory from the system.
+  MORECORE_FAILURE          (default: -1)
+     The value returned upon failure of MORECORE.
+  DEFAULT_TRIM_THRESHOLD
+  DEFAULT_TOP_PAD       
+  DEFAULT_MMAP_THRESHOLD
+  DEFAULT_MMAP_MAX      
+     Default values of tunable parameters (see below for details).
+     The preset defaults are those that give best compromise of
+     time and space performance for typical programs. 
 
-
-* History:
-
-    Based loosely on libg++-1.2X malloc. (It retains some of the overall 
-       structure of old version,  but most details differ.)
-
-    Trial version Fri Aug 28 13:14:29 1992  Doug Lea  (dl at g.oswego.edu)
-
-    V2.5 Sat Aug  7 07:41:59 1993  Doug Lea  (dl at g.oswego.edu)
-      * removed potential for odd address access in prev_chunk
-      * removed dependency on getpagesize.h
-      * misc cosmetics and a bit more internal documentation
-      * anticosmetics: mangled names in macros to evade debugger strangeness
-      * tested on sparc, hp-700, dec-mips, rs6000 
-          with gcc & native cc (hp, dec only) allowing
-          Detlefs & Zorn comparison study (to appear, SIGPLAN Notices.)
-
-    V2.5.1 Sat Aug 14 15:40:43 1993  Doug Lea  (dl at g)
-      * faster bin computation & slightly different binning
-      * merged all consolidations to one part of malloc proper
-         (eliminating old malloc_find_space & malloc_clean_bin)
-      * Scan 2 returns chunks (not just 1)
-
-     Sat Apr  2 06:51:25 1994  Doug Lea  (dl at g)
-      * Propagate failure in realloc if malloc returns 0
-      * Add stuff to allow compilation on non-ANSI compilers 
-          from kpv@research.att.com
-     
-    V2.5.2 Tue Apr  5 16:20:40 1994  Doug Lea  (dl at g)
-      * realloc: try to expand in both directions
-      * malloc: swap order of clean-bin strategy;
-      * realloc: only conditionally expand backwards
-      * Try not to scavenge used bins
-      * Use bin counts as a guide to preallocation
-      * Occasionally bin return list chunks in first scan
-      * Add a few optimizations from colin@nyx10.cs.du.edu
-
-    V2.5.3 Tue Apr 26 10:16:01 1994  Doug Lea  (dl at g)
-
-    V2.5.4 Wed Nov  1 07:54:51 1995  Doug Lea  (dl at gee)
-      * Added malloc_trim, with help from Wolfram Gloger 
-        (wmglo@Dent.MED.Uni-Muenchen.DE).
-
-    V2.6.0 Sat Nov  4 07:05:23 1995  Doug Lea  (dl at gee)
-      * Removed footers when chunks are in use. Thanks to
-        Paul Wilson (wilson@cs.texas.edu) for the suggestion.
-
-    V2.6.1 Sat Dec  2 14:10:57 1995  Doug Lea  (dl at gee)
-      * Re-tuned and fixed to behave more nicely with above two changes.
-      * Removed all preallocation code since under current scheme
-        the work required to undo bad preallocations exceeds
-        the work saved in good cases for most test programs.
-      * No longer use return list or unconsolidated bins since
-        no scheme using them consistently outperforms those that don't
-        given above changes.
-      * Use best fit for very large chunks to prevent some worst-cases.
-      * Added some support for debugging
-
-    V2.6.2 Tue Dec  5 06:52:55 1995  Doug Lea  (dl at gee)
-      * Better tracking of last_remainder
-      * Pack bins using idea from  colin@nyx10.cs.du.edu
-      * Use ordered bins instead of best-fit threshhold
-      * Eliminate block-local decls to simplify tracing and debugging.
-      * Support another case of realloc via move into top
-      * Fix error occuring when initial sbrk_base not word-aligned.  
-      * Rely on page size for units instead of SBRK_UNIT to
-        avoid surprises about sbrk alignment conventions.
-      * Add mallinfo, mallopt. Thanks to Raymond Nijssen
-         (raymond@es.ele.tue.nl) for the suggestion. 
-      * Add `pad' argument to malloc_trim and top_pad mallopt parameter.
-      * More precautions for cases where other routines call sbrk,
-         courtesy of Wolfram Gloger (Gloger@lrz.uni-muenchen.de).
 
 */
 
 
 
-/* ---------- To make a malloc.h, start cutting here ------------ */
 
-/* preliminaries */
+/* Preliminaries */
 
 #ifndef __STD_C
 #ifdef __STDC__
@@ -557,110 +189,49 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #include <sys/types.h>
 #endif
 
-#include <stdio.h>    /* needed for malloc_stats */
-
-#if DEBUG             /* define DEBUG to get run-time debug assertions */
-#include <assert.h>
-#else
-#define assert(x) ((void)0)
-#endif
-
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#ifdef __linux__
-
-#if __STD_C
-
-Void_t * __default_morecore_init (ptrdiff_t);
-Void_t *(*__morecore)(ptrdiff_t) = __default_morecore_init;
-
-#else
-
-Void_t * __default_morecore_init ();
-Void_t *(*__morecore)() = __default_morecore_init;
-
-#endif
-
-#define MORECORE (*__morecore)
-#define MORECORE_FAILURE 0
-
-#else /* __linux__ */
-
-#if __STD_C
-extern Void_t*     sbrk(ptrdiff_t);
-#else
-extern Void_t*     sbrk();
-#endif
-
-#define MORECORE sbrk
-#define MORECORE_FAILURE -1
-
-#endif /* __linux__ */
-
-#if defined(__linux__) && defined(__ELF__)
-
-#define CALLOC		__libc_calloc
-#define FREE		__libc_free
-#define MALLOC		__libc_malloc
-#define MEMALIGN	__libc_memalign
-#define REALLOC		__libc_realloc
-#define VALLOC		__libc_valloc
-
-#pragma weak calloc = __libc_calloc
-#pragma weak free = __libc_free
-#pragma weak cfree = __libc_free
-#pragma weak malloc = __libc_malloc
-#pragma weak memalign = __libc_memalign
-#pragma weak realloc = __libc_realloc
-#pragma weak valloc = __libc_valloc
-
-#else
-
-#define CALLOC		calloc
-#define FREE		free
-#define MALLOC		malloc
-#define MEMALIGN	memalign
-#define REALLOC		realloc
-#define VALLOC		valloc
-
-#endif
-
-/* Declarations of public routines */
-
-#if __STD_C
-Void_t* MALLOC(size_t);
-void    FREE(Void_t*);
-Void_t* REALLOC(Void_t*, size_t);
-Void_t* MEMALIGN(size_t, size_t);
-Void_t* VALLOC(size_t);
-Void_t* CALLOC(size_t, size_t);
-void    cfree(Void_t*);
-int     malloc_trim(size_t);
-size_t  malloc_usable_size(Void_t*);
-void    malloc_stats();
-int     mallopt(int, int);
-struct mallinfo mallinfo(void);
-#else
-Void_t* MALLOC();
-void    FREE();
-Void_t* REALLOC();
-Void_t* MEMALIGN();
-Void_t* VALLOC();
-Void_t* CALLOC();
-void    cfree();
-int     malloc_trim();
-size_t  malloc_usable_size();
-void    malloc_stats();
-int     mallopt();
-struct mallinfo mallinfo();
-#endif
+#include <stdio.h>    /* needed for malloc_stats */
 
 
 /*
   Compile-time options
 */
+
+
+/*
+    Debugging:
+
+    Because freed chunks may be overwritten with link fields, this
+    malloc will often die when freed memory is overwritten by user
+    programs.  This can be very effective (albeit in an annoying way)
+    in helping track down dangling pointers.
+
+    If you compile with -DDEBUG, a number of assertion checks are
+    enabled that will catch more memory errors. You probably won't be
+    able to make much sense of the actual assertion errors, but they
+    should help you locate incorrectly overwritten memory.  The
+    checking is fairly extensive, and will slow down execution
+    noticeably. Calling malloc_stats or mallinfo with DEBUG set will
+    attempt to check every non-mmapped allocated and free chunk in the
+    course of computing the summmaries. (By nature, mmapped regions
+    cannot be checked very much automatically.)
+
+    Setting DEBUG may also be helpful if you are trying to modify 
+    this code. The assertions in the check routines spell out in more 
+    detail the assumptions and invariants underlying the algorithms.
+
+*/
+
+#if DEBUG 
+#include <assert.h>
+#else
+#define assert(x) ((void)0)
+#endif
+
+
 
 /*
   REALLOC_ZERO_BYTES_FREES should be set if a call to
@@ -676,12 +247,11 @@ struct mallinfo mallinfo();
 /*
   HAVE_MEMCPY should be defined if you are not otherwise using
   ANSI STD C, but still have memcpy and memset in your C library
-  and want to use them. By default defined.
+  and want to use them in calloc and realloc. Otherwise simple
+  macro versions are defined here.
 */
 
 #define HAVE_MEMCPY 
-
-/* how to zero out and copy memory (needed in calloc, realloc) */
 
 #if __STD_C || defined(HAVE_MEMCPY)
 
@@ -712,68 +282,37 @@ void* memcpy(void*, const void*, size_t);
 
 #endif
 
+/*
+  Define HAVE_MMAP to optionally make malloc() use mmap() to
+  allocate very large blocks.  These will be returned to the
+  operating system immediately after a free().
+*/
+
+#ifndef HAVE_MMAP
+#define HAVE_MMAP 1
+#endif
+
+#if HAVE_MMAP
+
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/mman.h>
+
+#if !defined(MAP_ANONYMOUS) && defined(MAP_ANON)
+#define MAP_ANONYMOUS MAP_ANON
+#endif
+
+#endif /* HAVE_MMAP */
 
 /*
-
-  HAVE_USR_INCLUDE_MALLOC_H should be set if you have a
-  /usr/include/malloc.h file that includes an SVID2/XPG2 declaration
-  of struct mallinfo.  If so, it is included; else an SVID2/XPG2
-  compliant version is declared within this file. Since these must be
-  precisely the same for mallinfo and mallopt to work anyway, the main
-  reason to define this would be to prevent multiple-declaration
-  errors in files already including malloc.h.
-
+  Access to system page size. To the extent possible, this malloc
+  manages memory from the system in page-size units.
+  
+  The following mechanics for getpagesize were adapted from 
+  bsd/gnu getpagesize.h 
 */
 
-/* #define HAVE_USR_INCLUDE_MALLOC_H */
-
-#if HAVE_USR_INCLUDE_MALLOC_H
-#include "/usr/include/malloc.h"
-#else
-
-/* SVID2/XPG mallinfo structure */
-
-struct mallinfo {
-  int arena;    /* total space allocated from system */
-  int ordblks;  /* number of available chunks */
-  int smblks;   /* unused -- always zero */
-  int hblks;    /* unused -- always zero */
-  int hblkhd;   /* unused -- always zero */
-  int usmblks;  /* unused -- always zero */
-  int fsmblks;  /* unused -- always zero */
-  int uordblks; /* total allocated space */
-  int fordblks; /* available (unallocated) space */
-  int keepcost; /* unused -- always zero */
-};	
-
-/* SVID2/XPG mallopt options */
-#define M_MXFAST  1
-#define M_NLBLKS  2
-#define M_GRAIN   3
-#define M_KEEP    4
-
-#endif
-
-/* mallopt options that actually do something */
-
-#define M_TRIM_THRESHOLD  -1
-#define M_TOP_PAD         -2
-
-/* 
-  Initial values of tunable parameters 
-*/
-
-#ifndef DEFAULT_TRIM_THRESHOLD
-#define DEFAULT_TRIM_THRESHOLD (256 * 1024)
-#endif
-
-
-#ifndef DEFAULT_TOP_PAD
-#define DEFAULT_TOP_PAD        (4 * 1024)
-#endif
-
-/* mechanics for getpagesize; adapted from bsd/gnu getpagesize.h */
-
+#ifndef malloc_getpagesize
 #if defined(BSD) || defined(DGUX) || defined(HAVE_GETPAGESIZE)
    extern size_t getpagesize();
 #  define malloc_getpagesize getpagesize()
@@ -801,7 +340,335 @@ struct mallinfo {
 #    endif 
 #  endif
 #endif 
+#endif
 
+/*
+
+  This version of malloc supports the standard SVID/XPG mallinfo
+  routine that returns a struct containing the same kind of
+  information you can get from malloc_stats. It should work on
+  any SVID/XPG compliant system that has a /usr/include/malloc.h
+  defining struct mallinfo. (If you'd like to install such a thing
+  yourself, cut out the preliminary declarations as described above
+  and below and save them in a malloc.h file. But there's no
+  compelling reason to bother to do this.)
+
+  HAVE_USR_INCLUDE_MALLOC_H should be set if you have a
+  /usr/include/malloc.h file that includes an SVID2/XPG2 declaration
+  of struct mallinfo.  If so, it is included; else an SVID2/XPG2
+  compliant version is declared below.  These must be precisely
+  the same for mallinfo() to work.
+
+  The main declaration in /usr/include/malloc.h is the mallinfo
+  struct that is returned (by-copy) by mallinfo().  The SVID/XPG
+  malloinfo struct contains a bunch of fields, most of which are not
+  even meaningful in this version of malloc. Some of these fields are
+  are instead filled by mallinfo() with other numbers that might possibly 
+  be of interest.
+
+*/
+
+/* #define HAVE_USR_INCLUDE_MALLOC_H */
+
+#if HAVE_USR_INCLUDE_MALLOC_H
+#include "/usr/include/malloc.h"
+#else
+
+/* SVID2/XPG mallinfo structure */
+
+struct mallinfo {
+  int arena;    /* total space allocated from system */
+  int ordblks;  /* number of non-inuse chunks */
+  int smblks;   /* unused -- always zero */
+  int hblks;    /* number of mmapped regions */
+  int hblkhd;   /* total space in mmapped regions */
+  int usmblks;  /* unused -- always zero */
+  int fsmblks;  /* unused -- always zero */
+  int uordblks; /* total allocated space */
+  int fordblks; /* total non-inuse space */
+  int keepcost; /* top-most, releasable (via malloc_trim) space */
+};	
+
+/* SVID2/XPG mallopt options */
+
+#define M_MXFAST  1    /* UNUSED in this malloc */
+#define M_NLBLKS  2    /* UNUSED in this malloc */
+#define M_GRAIN   3    /* UNUSED in this malloc */
+#define M_KEEP    4    /* UNUSED in this malloc */
+
+#endif
+
+/* mallopt options that actually do something */
+
+#define M_TRIM_THRESHOLD    -1
+#define M_TOP_PAD           -2
+#define M_MMAP_THRESHOLD    -3
+#define M_MMAP_MAX          -4
+
+
+
+#ifndef DEFAULT_TRIM_THRESHOLD
+#define DEFAULT_TRIM_THRESHOLD (1024 * 1024)
+#endif
+
+/*
+    M_TRIM_THRESHOLD is the maximum amount of unused top-most memory 
+      to keep before releasing via malloc_trim in free().
+
+      Automatic trimming is mainly useful in long-lived programs.
+      Because trimming via sbrk can be slow on some systems, and can
+      sometimes be wasteful (in cases where programs immediately
+      afterward allocate more large chunks) the value should be high
+      enough so that your overall system performance would improve by
+      releasing.  As a rough guide, you might set to a value close to
+      the average size of a process (program) running on your system.
+      Releasing this much memory would allow such a process to run in
+      memory.
+
+      The default value is high enough to cause trimming only in
+      fairly extreme (by current memory consumption standards) cases.
+      It must be greater than page size to have any useful effect.  To
+      disable trimming completely, you can set to (unsigned long)(-1);
+
+      The trim threshold and the mmap control parameters (see below)
+      can be traded off with one another. Trimming and mmapping are
+      two different ways of releasing unused memory back to the
+      system. Combining their effects doesn't seem to provide any
+      additional benefit over depending mostly on either one or the
+      other. So usually, at most one of the controlling parameters
+      should be a relatively low (but still large) value.
+
+      Generally, it's worth it to tune for trimming rather tham memory
+      mapping when a program undergoes phases where several large
+      chunks are allocated and released in ways that can reuse each
+      other's storage, perhaps mixed with phases where there are no
+      such chunks at all.  And in  well-behaved long-lived
+      programs, controlling release of large blocks via trimming
+      versus mapping gives faster performance on most systems.
+
+*/
+
+
+#ifndef DEFAULT_TOP_PAD
+#define DEFAULT_TOP_PAD        (0)
+#endif
+
+/*
+    M_TOP_PAD is the amount of extra `padding' space to allocate or 
+      retain whenever sbrk is called. It is used in two ways internally:
+
+      * When sbrk is called to extend the top of the arena to satisfy
+        a new malloc request, this much padding is added to the sbrk
+        request.
+
+      * When malloc_trim is called automatically from free(),
+        it is used as the `pad' argument.
+
+      In both cases, the actual amount of padding is rounded 
+      so that the end of the arena is always a system page boundary.
+
+      The main reason for using padding is to avoid calling sbrk so
+      often. Having even a small pad greatly reduces the likelihood
+      that nearly every malloc request during program start-up (or
+      after trimming) will invoke sbrk, which needlessly wastes
+      time. 
+
+      Automatic rounding-up to page-size units is normally sufficient
+      to avoid measurable overhead, so the default is 0.  However, in
+      systems where sbrk is relatively slow, it can pay to increase
+      this value, at the expense of carrying around more memory than 
+      the program needs.
+
+*/
+
+
+#ifndef DEFAULT_MMAP_THRESHOLD
+#define DEFAULT_MMAP_THRESHOLD (128 * 1024)
+#endif
+
+/*
+
+    M_MMAP_THRESHOLD is the request size threshold for using mmap() 
+      to service a request. Requests of at least this size that cannot 
+      be allocated using already-existing space will be serviced via mmap.  
+      (If enough normal freed space already exists it is used instead.)
+
+      Using mmap segregates relatively large chunks of memory so that
+      they can be individually obtained and released from the host
+      system. A request serviced through mmap is never reused by any
+      other request (at least not directly; the system may just so
+      happen to remap successive requests to the same locations).
+
+      Segregating space in this way has the benefit that mmapped space
+      can ALWAYS be individually released back to the system, which
+      helps keep the system level memory demands of a long-lived
+      program low. Mapped memory can never become `locked' between
+      other chunks, as can happen with normally allocated chunks, which
+      menas that even trimming via malloc_trim would not release them.
+
+      However, it has the disadvantages that:
+
+         1. The space cannot be reclaimed, consolidated, and then
+            used to service later requests, as happens with normal chunks. 
+         2. It can lead to more wastage because of mmap page alignment
+            requirements
+         3. It causes malloc performance to be more dependent on host
+            system memory management support routines which may vary in
+            implementation quality and may impose arbitrary
+            limitations. Generally, servicing a request via normal
+            malloc steps is faster than going through a system's mmap.
+
+      All together, these considerations should lead you to use mmap
+      only for relatively large requests.  
+
+
+*/
+
+
+
+#ifndef DEFAULT_MMAP_MAX
+#if HAVE_MMAP
+#define DEFAULT_MMAP_MAX       (8)
+#else
+#define DEFAULT_MMAP_MAX       (0)
+#endif
+#endif
+
+/*
+    M_MMAP_MAX is the maximum number of requests to simultaneously 
+      service using mmap. This parameter exists because:
+
+         1. Some systems have a limited number of internal tables for
+            use by mmap.
+         2. In most systems, overreliance on mmap can degrade overall
+            performance.
+         3. If a program allocates many large regions, it is probably
+            better off using normal sbrk-based allocation routines that
+            can reclaim and reallocate normal heap memory. Using a
+            small value allows transition into this mode after the
+            first few allocations.
+
+      Setting to 0 disables all use of mmap.  If HAVE_MMAP is not set,
+      the default value is 0, and attempts to set it to non-zero values
+      in mallopt will fail.
+*/
+
+
+
+/* 
+
+  Special defines for linux libc
+
+  Except when compiled using these special defines for Linux
+  libc using weak aliases, this malloc is NOT designed to work in
+  multithreaded applications.  No semaphores or other concurrency
+  control are provided to ensure that multiple malloc or free calls
+  don't run at the same time, which could be disasterous. A single
+  semaphore could be used across malloc, realloc, and free. It would
+  be hard to obtain finer granularity.
+
+*/
+
+
+#ifdef INTERNAL_LINUX_C_LIB
+
+#if __STD_C
+
+Void_t * __default_morecore_init (ptrdiff_t);
+Void_t *(*__morecore)(ptrdiff_t) = __default_morecore_init;
+
+#else
+
+Void_t * __default_morecore_init ();
+Void_t *(*__morecore)() = __default_morecore_init;
+
+#endif
+
+#define MORECORE (*__morecore)
+#define MORECORE_FAILURE 0
+
+#else /* INTERNAL_LINUX_C_LIB */
+
+#if __STD_C
+extern Void_t*     sbrk(ptrdiff_t);
+#else
+extern Void_t*     sbrk();
+#endif
+
+#ifndef MORECORE
+#define MORECORE sbrk
+#endif
+
+#ifndef MORECORE_FAILURE
+#define MORECORE_FAILURE -1
+#endif
+
+#endif /* INTERNAL_LINUX_C_LIB */
+
+#if defined(INTERNAL_LINUX_C_LIB) && defined(__ELF__)
+
+#define cALLOc		__libc_calloc
+#define fREe		__libc_free
+#define mALLOc		__libc_malloc
+#define mEMALIGn	__libc_memalign
+#define rEALLOc		__libc_realloc
+#define vALLOc		__libc_valloc
+#define mALLINFo	__libc_mallinfo
+#define mALLOPt		__libc_mallopt
+
+#pragma weak calloc = __libc_calloc
+#pragma weak free = __libc_free
+#pragma weak cfree = __libc_free
+#pragma weak malloc = __libc_malloc
+#pragma weak memalign = __libc_memalign
+#pragma weak realloc = __libc_realloc
+#pragma weak valloc = __libc_valloc
+#pragma weak mallinfo = __libc_mallinfo
+#pragma weak mallopt = __libc_mallopt
+
+#else
+
+#define cALLOc		calloc
+#define fREe		free
+#define mALLOc		malloc
+#define mEMALIGn	memalign
+#define rEALLOc		realloc
+#define vALLOc		valloc
+#define mALLINFo	mallinfo
+#define mALLOPt		mallopt
+
+#endif
+
+/* Public routines */
+
+#if __STD_C
+
+Void_t* mALLOc(size_t);
+void    fREe(Void_t*);
+Void_t* rEALLOc(Void_t*, size_t);
+Void_t* mEMALIGn(size_t, size_t);
+Void_t* vALLOc(size_t);
+Void_t* cALLOc(size_t, size_t);
+void    cfree(Void_t*);
+int     malloc_trim(size_t);
+size_t  malloc_usable_size(Void_t*);
+void    malloc_stats();
+int     mALLOPt(int, int);
+struct mallinfo mALLINFo(void);
+#else
+Void_t* mALLOc();
+void    fREe();
+Void_t* rEALLOc();
+Void_t* mEMALIGn();
+Void_t* vALLOc();
+Void_t* cALLOc();
+void    cfree();
+int     malloc_trim();
+size_t  malloc_usable_size();
+void    malloc_stats();
+int     mALLOPt();
+struct mallinfo mALLINFo();
+#endif
 
 
 #ifdef __cplusplus
@@ -810,8 +677,12 @@ struct mallinfo {
 
 /* ---------- To make a malloc.h, end cutting here ------------ */
 
+
 
-/*  CHUNKS */
+
+/*
+  Type declarations
+*/
 
 
 struct malloc_chunk
@@ -822,18 +693,142 @@ struct malloc_chunk
   size_t unused;             /* to pad decl to min chunk size */
 };
 
-/* size field is or'ed with PREV_INUSE when previous adjacent chunk in use*/
-
-#define PREV_INUSE 0x1 
-
-
 typedef struct malloc_chunk* mchunkptr;
+
+/*
+
+   malloc_chunk details:
+
+    (The following includes lightly edited explanations by Colin Plumb.)
+
+    Chunks of memory are maintained using a `boundary tag' method as
+    described in e.g., Knuth or Standish.  (See the paper by Paul
+    Wilson ftp://ftp.cs.utexas.edu/pub/garbage/allocsrv.ps for a
+    survey of such techniques.)  Sizes of free chunks are stored both
+    in the front of each chunk and at the end.  This makes
+    consolidating fragmented chunks into bigger chunks very fast.  The
+    size fields also hold bits representing whether chunks are free or
+    in use.
+
+    An allocated chunk looks like this:  
+
+
+    chunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+            |             Size of chunk, in bytes                         |P|
+      mem-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+            |             User data starts here...                          .
+            .                                                               .
+            .             (malloc_usable_space() bytes)                     .
+            .                                                               |
+nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+            |             Size of next chunk                              |1|
+            +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+
+
+    Where "chunk" is the front of the chunk for the purpose of most of
+    the malloc code, but "mem" is the pointer that is returned to the
+    user.  "Nextchunk" is the beginning of the next contiguous chunk.
+
+    Chunks always begin on odd-word boundries, so the mem portion
+    (which is returned to the user) is on an even word boundary, and
+    thus double-word aligned.
+
+    Free chunks are stored in circular doubly-linked lists, and look like this:
+
+    chunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+    `head:' |             Size of chunk, in bytes                         |P|
+      mem-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+            |             Forward pointer to next chunk in list             |
+            +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+            |             Back pointer to previous chunk in list            |
+            +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+            |             Unused space (may be 0 bytes long)                .
+            .                                                               .
+            .                                                               |
+            +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+    `foot:' |             Size of chunk, in bytes                           |
+nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+            |             Size of next chunk                              |0|
+            +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+
+    The P (PREV_INUSE) bit, stored in the unused low-order bit of the
+    chunk size (which is always a multiple of two words), is an in-use
+    bit for the *previous* chunk.  If that bit is *clear*, then the
+    word before the current chunk size contains the previous chunk
+    size, and can be used to find the front of the previous chunk.
+    (The very first chunk allocated always has this bit set,
+    preventing access to non-existent (or non-owned) memory.)
+
+    The two exceptions to all this are 
+
+     1. The special chunk `top', which doesn't bother using the 
+        trailing size field since there is no
+        next contiguous chunk that would have to index off it. (After
+        initialization, `top' is forced to always exist.  If it would
+        become less than MINSIZE bytes long, it is replenished via
+        malloc_extend_top.)
+
+     2. Chunks allocated via mmap, which have the second-lowest-order
+        bit (IS_MMAPPED) set in their size fields.  Because they are
+        never merged or traversed from any other chunk, they have no
+        foot size or inuse information.
+
+    Available chunks are kept in any of several places (all declared below):
+
+    * `av': An array of chunks serving as bin headers for consolidated
+       chunks. Each bin is doubly linked.  The bins are approximately
+       proportionally (log) spaced.  There are a lot of these bins
+       (128). This may look excessive, but works very well in
+       practice.  All procedures maintain the invariant that no
+       consolidated chunk physically borders another one. Chunks in
+       bins are kept in size order, with ties going to the
+       approximately least recently used chunk.
+
+       The chunks in each bin are maintained in decreasing sorted order by
+       size.  This is irrelevant for the small bins, which all contain
+       the same-sized chunks, but facilitates best-fit allocation for
+       larger chunks. (These lists are just sequential. Keeping them in
+       order almost never requires enough traversal to warrant using
+       fancier ordered data structures.)  Chunks of the same size are
+       linked with the most recently freed at the front, and allocations
+       are taken from the back.  This results in LRU or FIFO allocation
+       order, which tends to give each chunk an equal opportunity to be
+       consolidated with adjacent freed chunks, resulting in larger free
+       chunks and less fragmentation. 
+
+    * `top': The top-most available chunk (i.e., the one bordering the
+       end of available memory) is treated specially. It is never
+       included in any bin, is always kept fully consolidated, is used
+       only if no other chunk is available, and is released back to
+       the system if it is very large (see TRIM_THRESHOLD).
+
+    * `last_remainder': A bin holding only the remainder of the
+       most recently split (non-top) chunk. This bin is checked
+       before other non-fitting chunks, so as to provide better
+       locality for runs of sequentially allocated chunks. 
+
+    *  Implicitly, through the host system's memory mapping tables.
+       If supported, requests greater than a threshold are usually 
+       serviced via calls to mmap, and then later released via munmap.
+
+*/
+
+
+
+
+
 
 /*  sizes, alignments */
 
 #define SIZE_SZ                (sizeof(size_t))
-#define MALLOC_ALIGN_MASK      (SIZE_SZ + SIZE_SZ - 1)
+#define MALLOC_ALIGNMENT       (SIZE_SZ + SIZE_SZ)
+#define MALLOC_ALIGN_MASK      (MALLOC_ALIGNMENT - 1)
 #define MINSIZE                (sizeof(struct malloc_chunk))
+
+/* conversion from malloc headers to user pointers, and back */
+
+#define chunk2mem(p)   ((Void_t*)((char*)(p) + SIZE_SZ))
+#define mem2chunk(mem) ((mchunkptr)((char*)(mem) - SIZE_SZ))
 
 /* pad request bytes into a usable size */
 
@@ -853,6 +848,20 @@ typedef struct malloc_chunk* mchunkptr;
   Physical chunk operations  
 */
 
+
+/* size field is or'ed with PREV_INUSE when previous adjacent chunk in use */
+
+#define PREV_INUSE 0x1 
+
+/* size field is or'ed with IS_MMAPPED if the chunk was obtained with mmap() */
+
+#define IS_MMAPPED 0x2
+
+/* Bits to mask off when extracting size */
+
+#define SIZE_BITS (PREV_INUSE|IS_MMAPPED)
+
+
 /* Ptr to next physical malloc_chunk. */
 
 #define next_chunk(p) ((mchunkptr)( ((char*)(p)) + ((p)->size & ~PREV_INUSE) ))
@@ -867,10 +876,6 @@ typedef struct malloc_chunk* mchunkptr;
 
 #define chunk_at_offset(p, s)  ((mchunkptr)(((char*)(p)) + (s)))
 
-/* conversion from malloc headers to user pointers, and back */
-
-#define chunk2mem(p)   ((Void_t*)((char*)(p) + SIZE_SZ))
-#define mem2chunk(mem) ((mchunkptr)((char*)(mem) - SIZE_SZ))
 
 
 
@@ -886,6 +891,10 @@ typedef struct malloc_chunk* mchunkptr;
 /* extract inuse bit of previous chunk */
 
 #define prev_inuse(p)  ((p)->size & PREV_INUSE)
+
+/* check for mmap()'ed chunk */
+
+#define chunk_is_mmapped(p) ((p)->size & IS_MMAPPED)
 
 /* set/clear chunk as in use without otherwise disturbing */
 
@@ -907,8 +916,6 @@ typedef struct malloc_chunk* mchunkptr;
  (((mchunkptr)(((char*)(p)) + (s)))->size &= ~(PREV_INUSE))
 
 
-
-
 
 
 /* 
@@ -917,7 +924,7 @@ typedef struct malloc_chunk* mchunkptr;
 
 /* Get size, ignoring use bits */
 
-#define chunksize(p)          ((p)->size & ~PREV_INUSE)
+#define chunksize(p)          ((p)->size & ~(SIZE_BITS))
 
 /* Set size at head, without disturbing its use bit */
 
@@ -929,7 +936,7 @@ typedef struct malloc_chunk* mchunkptr;
 
 /* Set size at footer (only when chunk is not in use) */
 
-#define set_foot_size(p, s)   (*((size_t*)((char*)(p) + (s) - SIZE_SZ)) = (s))
+#define set_foot(p, s)   (*((size_t*)((char*)(p) + (s) - SIZE_SZ)) = (s))
 
 /* Get size of previous (but not inuse) chunk */
 
@@ -938,23 +945,45 @@ typedef struct malloc_chunk* mchunkptr;
 
 
 
+
 /*
-   BINS and related static data
+   Bins
+
+    The bins, `av_' are an array of pointers serving as the heads of
+    (initially empty) doubly-linked lists of chunks.  Bins for sizes <
+    512 bytes contain chunks of all the same size, spaced 8 bytes
+    apart. Larger bins are approximately logarithmically spaced. (See
+    the table below.) The `av_' array is never mentioned directly 
+    in the code, but instead via bin access macros.
+
+    Bin layout:
+
+    64 bins of size       8
+    32 bins of size      64
+    16 bins of size     512
+     8 bins of size    4096
+     4 bins of size   32768
+     2 bins of size  262144
+     1 bin  of size what's left
+
+    There is actually a little bit of slop in the numbers in bin_index
+    for the sake of speed. This makes no difference elsewhere.
+
+    The special chunks `top' and `last_remainder' get their own bins,
+    (this is implemented via yet more trickery with the av_ array),
+    although `top' is never properly linked to its bin since it is
+    always handled specially.
+
 */
 
-/* 
-   The bins are just an array of list headers, arranged in
-   a way so that they can always be coerced into malloc_chunks
-   (so long as the size fields aren't ever accessed).
-*/
+#define NAV             128   /* number of bins */
 
 typedef struct malloc_chunk* mbinptr;
 
+/* access macros */
+
 #define bin_at(i)      ((mbinptr)(&(av_[2 * (i)])))
 #define next_bin(b)    ((mbinptr)((char*)(b) + 2 * sizeof(mbinptr)))
-
-#define NAV             128   /* number of bins */
-#define BINBLOCKWIDTH     4   /* bins per block */
 
 /*
    The first 2 bins are never indexed. The corresponding av_ cells are instead
@@ -962,13 +991,12 @@ typedef struct malloc_chunk* mbinptr;
    indexing, maintain locality, and avoid some initialization tests.
 */
 
-
-#define binblocks      (bin_at(0)->size) /* bitvector of nonempty blocks */
-
 #define top            (bin_at(0)->fd)   /* The topmost chunk */
+#define last_remainder (bin_at(1))       /* remainder from last split */
+
 
 /*
-   Because top initially points to its own bin with initially
+   Because top initially points to its own bin with initial
    zero size, thus forcing extension on the first malloc request, 
    we avoid having any special code in malloc to check whether 
    it even exists yet. But we still need to in malloc_extend_top.
@@ -976,85 +1004,40 @@ typedef struct malloc_chunk* mbinptr;
 
 #define initial_top    ((mchunkptr)(av_)) 
 
-
-#define last_remainder (bin_at(1))       /* remainder from last split */
-/* (Even though overlaps with bin_at(0), size field of bin_at(1) is usable) */
-
-
 /* Helper macro to initialize bins */
 
 #define IAV(i)  (mbinptr)(av_ + 2 * i), (mbinptr)(av_ + 2 * i)
 
 static mbinptr av_[NAV * 2 + 2] = {
-       0, 
-  IAV(0),   IAV(1),   IAV(2),   IAV(3),   IAV(4), 
-  IAV(5),   IAV(6),   IAV(7),   IAV(8),   IAV(9),
-  IAV(10),  IAV(11),  IAV(12),  IAV(13),  IAV(14), 
-  IAV(15),  IAV(16),  IAV(17),  IAV(18),  IAV(19),
-  IAV(20),  IAV(21),  IAV(22),  IAV(23),  IAV(24), 
-  IAV(25),  IAV(26),  IAV(27),  IAV(28),  IAV(29),
-  IAV(30),  IAV(31),  IAV(32),  IAV(33),  IAV(34), 
-  IAV(35),  IAV(36),  IAV(37),  IAV(38),  IAV(39),
-  IAV(40),  IAV(41),  IAV(42),  IAV(43),  IAV(44), 
-  IAV(45),  IAV(46),  IAV(47),  IAV(48),  IAV(49),
-  IAV(50),  IAV(51),  IAV(52),  IAV(53),  IAV(54), 
-  IAV(55),  IAV(56),  IAV(57),  IAV(58),  IAV(59),
-  IAV(60),  IAV(61),  IAV(62),  IAV(63),  IAV(64), 
-  IAV(65),  IAV(66),  IAV(67),  IAV(68),  IAV(69),
-  IAV(70),  IAV(71),  IAV(72),  IAV(73),  IAV(74), 
-  IAV(75),  IAV(76),  IAV(77),  IAV(78),  IAV(79),
-  IAV(80),  IAV(81),  IAV(82),  IAV(83),  IAV(84), 
-  IAV(85),  IAV(86),  IAV(87),  IAV(88),  IAV(89),
-  IAV(90),  IAV(91),  IAV(92),  IAV(93),  IAV(94), 
-  IAV(95),  IAV(96),  IAV(97),  IAV(98),  IAV(99),
-  IAV(100), IAV(101), IAV(102), IAV(103), IAV(104), 
-  IAV(105), IAV(106), IAV(107), IAV(108), IAV(109),
-  IAV(110), IAV(111), IAV(112), IAV(113), IAV(114), 
-  IAV(115), IAV(116), IAV(117), IAV(118), IAV(119),
-  IAV(120), IAV(121), IAV(122), IAV(123), IAV(124), 
-  IAV(125), IAV(126), IAV(127), 0
+ 0, 
+ IAV(0),   IAV(1),   IAV(2),   IAV(3),   IAV(4),   IAV(5),   IAV(6),   IAV(7),
+ IAV(8),   IAV(9),   IAV(10),  IAV(11),  IAV(12),  IAV(13),  IAV(14),  IAV(15),
+ IAV(16),  IAV(17),  IAV(18),  IAV(19),  IAV(20),  IAV(21),  IAV(22),  IAV(23),
+ IAV(24),  IAV(25),  IAV(26),  IAV(27),  IAV(28),  IAV(29),  IAV(30),  IAV(31),
+ IAV(32),  IAV(33),  IAV(34),  IAV(35),  IAV(36),  IAV(37),  IAV(38),  IAV(39),
+ IAV(40),  IAV(41),  IAV(42),  IAV(43),  IAV(44),  IAV(45),  IAV(46),  IAV(47),
+ IAV(48),  IAV(49),  IAV(50),  IAV(51),  IAV(52),  IAV(53),  IAV(54),  IAV(55),
+ IAV(56),  IAV(57),  IAV(58),  IAV(59),  IAV(60),  IAV(61),  IAV(62),  IAV(63),
+ IAV(64),  IAV(65),  IAV(66),  IAV(67),  IAV(68),  IAV(69),  IAV(70),  IAV(71),
+ IAV(72),  IAV(73),  IAV(74),  IAV(75),  IAV(76),  IAV(77),  IAV(78),  IAV(79),
+ IAV(80),  IAV(81),  IAV(82),  IAV(83),  IAV(84),  IAV(85),  IAV(86),  IAV(87),
+ IAV(88),  IAV(89),  IAV(90),  IAV(91),  IAV(92),  IAV(93),  IAV(94),  IAV(95),
+ IAV(96),  IAV(97),  IAV(98),  IAV(99),  IAV(100), IAV(101), IAV(102), IAV(103),
+ IAV(104), IAV(105), IAV(106), IAV(107), IAV(108), IAV(109), IAV(110), IAV(111),
+ IAV(112), IAV(113), IAV(114), IAV(115), IAV(116), IAV(117), IAV(118), IAV(119),
+ IAV(120), IAV(121), IAV(122), IAV(123), IAV(124), IAV(125), IAV(126), IAV(127),
+ 0
 };
-
-
-/* Other static bookkeeping data */
-
-static unsigned long trim_threshold = DEFAULT_TRIM_THRESHOLD;
-static unsigned long top_pad = DEFAULT_TOP_PAD;
-
-/* internal working copy of mallinfo */
-static struct mallinfo current_mallinfo = {  0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-
-/* The total memory obtained from system via sbrk */
-#define sbrked_mem  (current_mallinfo.arena)
-
-/* The maximum memory obtained from system via sbrk */
-static size_t max_sbrked_mem = 0; 
-
-/* The first value returned from sbrk */
-static char* sbrk_base = (char*)(-1);
 
 
 
-/* 
-  Operations on bins and bin lists
-*/
+/* field-extraction macros */
 
+#define first(b) ((b)->fd)
+#define last(b)  ((b)->bk)
 
 /* 
   Indexing into bins
-
-  Bins are log-spaced:
-
-  64 bins of size       8
-  32 bins of size      64
-  16 bins of size     512
-   8 bins of size    4096
-   4 bins of size   32768
-   2 bins of size  262144
-   1 bin  of size what's left
-
-  There is actually a little bit of slop in the numbers in bin_index
-  for the sake of speed. This makes no difference elsewhere.
 */
 
 #define bin_index(sz)                                                          \
@@ -1076,20 +1059,27 @@ static char* sbrk_base = (char*)(-1);
 
 #define smallbin_index(sz)  (((unsigned long)(sz)) >> 3)
 
-
 /* 
    Requests are `small' if both the corresponding and the next bin are small
 */
 
 #define is_small_request(nb) (nb < MAX_SMALLBIN_SIZE - SMALLBIN_WIDTH)
 
+
 
+/*
+    To help compensate for the large number of bins, a one-level index
+    structure is used for bin-by-bin searching.  `binblocks' is a
+    one-word bitvector recording whether groups of BINBLOCKWIDTH bins
+    have any (possibly) non-empty bins, so they can be skipped over
+    all at once during during traversals. The bits are NOT always
+    cleared as soon as all bins in a block are empty, but instead only
+    when all are noticed to be empty during traversal in malloc.
+*/
 
-/* field-extraction macros */
+#define BINBLOCKWIDTH     4   /* bins per block */
 
-#define first(b) ((b)->fd)
-#define last(b)  ((b)->bk)
-
+#define binblocks      (bin_at(0)->size) /* bitvector of nonempty blocks */
 
 /* bin<->block macros */
 
@@ -1098,94 +1088,38 @@ static char* sbrk_base = (char*)(-1);
 #define clear_binblock(ii)  (binblocks &= ~(idx2binblock(ii)))
 
 
-/*  
-  Linking macros.
-  Call these only with variables, not arbitrary expressions, as arguments 
-*/
+
 
-/* 
-  Place chunk p of size s in its bin, in size order,
-  putting it ahead of others of same size 
-*/
+/*  Other static bookkeeping data */
 
-#define frontlink(P, S, IDX, BK, FD)                                          \
-{                                                                             \
-  IDX = bin_index(S);                                                         \
-  mark_binblock(IDX);                                                         \
-  BK = bin_at(IDX);                                                           \
-  FD = BK->fd;                                                                \
-  if (FD != BK  && IDX > MAX_SMALLBIN)                                        \
-  {                                                                           \
-    while (FD != BK && S < chunksize(FD))                                     \
-    {                                                                         \
-      FD = FD->fd;                                                            \
-    }                                                                         \
-    BK = FD->bk;                                                              \
-  }                                                                           \
-  P->bk = BK;                                                                 \
-  P->fd = FD;                                                                 \
-  FD->bk = BK->fd = P;                                                        \
-}
+/* variables holding tunable values */
 
-/* Simplified version for known small chunks */
+static unsigned long trim_threshold   = DEFAULT_TRIM_THRESHOLD;
+static unsigned long top_pad          = DEFAULT_TOP_PAD;
+static unsigned int  n_mmaps_max      = DEFAULT_MMAP_MAX;
+static unsigned long mmap_threshold   = DEFAULT_MMAP_THRESHOLD;
 
-#define smallfrontlink(P, S, IDX, BK, FD)                                     \
-{                                                                             \
-  IDX = smallbin_index(S);                                                    \
-  mark_binblock(IDX);                                                         \
-  BK = bin_at(IDX);                                                           \
-  FD = BK->fd;                                                                \
-  P->bk = BK;                                                                 \
-  P->fd = FD;                                                                 \
-  FD->bk = BK->fd = P;                                                        \
-}
+/* The first value returned from sbrk */
+static char* sbrk_base = (char*)(-1);
 
+/* The maximum memory obtained from system via sbrk */
+static unsigned long max_sbrked_mem = 0; 
 
+/* The maximum via either sbrk or mmap */
+static unsigned long max_total_mem = 0; 
 
-/* Same, except start at back instead of front -- used for known old chunks */
+/* internal working copy of mallinfo */
+static struct mallinfo current_mallinfo = {  0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
-#define backlink(P, S, IDX, BK, FD)                                           \
-{                                                                             \
-  IDX = bin_index(S);                                                         \
-  mark_binblock(IDX);                                                         \
-  FD = bin_at(IDX);                                                           \
-  BK = FD->bk;                                                                \
-  if (FD != BK  && IDX > MAX_SMALLBIN)                                        \
-  {                                                                           \
-    while (FD != BK && S > chunksize(BK))                                     \
-    {                                                                         \
-      BK = BK->bk;                                                            \
-    }                                                                         \
-    FD = BK->fd;                                                              \
-  }                                                                           \
-  P->bk = BK;                                                                 \
-  P->fd = FD;                                                                 \
-  FD->bk = BK->fd = P;                                                        \
-}
+/* The total memory obtained from system via sbrk */
+#define sbrked_mem  (current_mallinfo.arena)
 
-/* take a chunk off a list */
+/* Tracking mmaps */
 
-#define unlink(P, BK, FD)                                                     \
-{                                                                             \
-  BK = P->bk;                                                                 \
-  FD = P->fd;                                                                 \
-  FD->bk = BK;  BK->fd = FD;                                                  \
-}                                                                             \
-
-/* Place p as the last remainder */
-
-#define link_remainder(P)                                                     \
-{                                                                             \
-  P->fd = P->bk = last_remainder;                                             \
-  last_remainder->fd = last_remainder->bk =   P;                              \
-}
-
-/* Clear the last_remainder bin */
-
-#define clear_remainder                                                       \
-{                                                                             \
-  last_remainder->fd = last_remainder->bk = last_remainder;                   \
-}
+static unsigned int n_mmaps = 0;
+static unsigned int max_n_mmaps = 0;
+static unsigned long mmapped_mem = 0;
+static unsigned long max_mmapped_mem = 0;
 
 
 
@@ -1212,12 +1146,16 @@ static void do_check_chunk(p) mchunkptr p;
 { 
   size_t sz = p->size & ~PREV_INUSE;
 
+  /* No checkable chunk is mmapped */
+  assert(!chunk_is_mmapped(p));
+
   /* Check for legal address ... */
   assert((char*)p >= sbrk_base);
   if (p != top) 
     assert((char*)p + sz <= (char*)top);
   else
     assert((char*)p + sz <= sbrk_base + sbrked_mem);
+
 }
 
 
@@ -1250,6 +1188,8 @@ static void do_check_free_chunk(p) mchunkptr p;
     assert(p->fd->bk == p);
     assert(p->bk->fd == p);
   }
+  else /* markers are always of size SIZE_SZ */
+    assert(sz == SIZE_SZ); 
 }
 
 #if __STD_C
@@ -1265,8 +1205,8 @@ static void do_check_inuse_chunk(p) mchunkptr p;
   assert(inuse(p));
 
   /* ... and is surrounded by OK chunks.
-         Since more things can be checked with free chunks than inuse ones,
-         if an inuse chunk borders them and debug is on, it's worth doing them.
+    Since more things can be checked with free chunks than inuse ones,
+    if an inuse chunk borders them and debug is on, it's worth doing them.
   */
   if (!prev_inuse(p)) 
   {
@@ -1301,8 +1241,10 @@ static void do_check_malloced_chunk(p, s) mchunkptr p; size_t s;
   /* ... and alignment */
   assert((((size_t)((char*)(p) + SIZE_SZ)) & MALLOC_ALIGN_MASK) == 0);
 
+
   /* ... and was allocated at front of an available chunk */
   assert(prev_inuse(p));
+
 }
 
 
@@ -1319,10 +1261,177 @@ static void do_check_malloced_chunk(p, s) mchunkptr p; size_t s;
 
 
 
+/* 
+  Macro-based internal utilities
+*/
+
+
+/*  
+  Linking chunks in bin lists.
+  Call these only with variables, not arbitrary expressions, as arguments.
+*/
+
+/* 
+  Place chunk p of size s in its bin, in size order,
+  putting it ahead of others of same size.
+*/
+
+
+#define frontlink(P, S, IDX, BK, FD)                                          \
+{                                                                             \
+  if (S < MAX_SMALLBIN_SIZE)                                                  \
+  {                                                                           \
+    IDX = smallbin_index(S);                                                  \
+    mark_binblock(IDX);                                                       \
+    BK = bin_at(IDX);                                                         \
+    FD = BK->fd;                                                              \
+    P->bk = BK;                                                               \
+    P->fd = FD;                                                               \
+    FD->bk = BK->fd = P;                                                      \
+  }                                                                           \
+  else                                                                        \
+  {                                                                           \
+    IDX = bin_index(S);                                                       \
+    BK = bin_at(IDX);                                                         \
+    FD = BK->fd;                                                              \
+    if (FD == BK) mark_binblock(IDX);                                         \
+    else                                                                      \
+    {                                                                         \
+      while (FD != BK && S < chunksize(FD)) FD = FD->fd;                      \
+      BK = FD->bk;                                                            \
+    }                                                                         \
+    P->bk = BK;                                                               \
+    P->fd = FD;                                                               \
+    FD->bk = BK->fd = P;                                                      \
+  }                                                                           \
+}
+
+
+/* take a chunk off a list */
+
+#define unlink(P, BK, FD)                                                     \
+{                                                                             \
+  BK = P->bk;                                                                 \
+  FD = P->fd;                                                                 \
+  FD->bk = BK;                                                                \
+  BK->fd = FD;                                                                \
+}                                                                             \
+
+/* Place p as the last remainder */
+
+#define link_last_remainder(P)                                                \
+{                                                                             \
+  last_remainder->fd = last_remainder->bk =  P;                               \
+  P->fd = P->bk = last_remainder;                                             \
+}
+
+/* Clear the last_remainder bin */
+
+#define clear_last_remainder \
+  (last_remainder->fd = last_remainder->bk = last_remainder)
+
+
+
+
+
+
+/* Routines dealing with mmap(). */
+
+#if HAVE_MMAP
+
 #if __STD_C
-static Void_t* malloc_extend_top(size_t nb)
+static mchunkptr mmap_chunk(size_t size)
 #else
-static Void_t* malloc_extend_top(nb) size_t nb;
+static mchunkptr mmap_chunk(size) size_t size;
+#endif
+{
+  size_t offset = (MALLOC_ALIGNMENT) - SIZE_SZ;
+  size_t page_mask = malloc_getpagesize - 1;
+  char *cp;
+  mchunkptr p;
+
+#ifndef MAP_ANONYMOUS
+  static int fd = -1;
+#endif
+
+  if(n_mmaps >= n_mmaps_max) return 0; /* too many regions */
+
+  /* The offset to the start of the mmapped region is stored
+   * in a size_t field immediately before the chunk.
+   */
+  size = (size + offset + page_mask) & ~page_mask;
+
+#ifdef MAP_ANONYMOUS
+  cp = (char *)mmap(0, size, PROT_READ|PROT_WRITE,
+                    MAP_PRIVATE|MAP_ANONYMOUS, -1, 0);
+#else /* !MAP_ANONYMOUS */
+  if (fd < 0) 
+  {
+    fd = open("/dev/zero", O_RDWR);
+    if(fd < 0) return 0;
+  }
+  cp = (char *)mmap(0, size, PROT_READ|PROT_WRITE, MAP_PRIVATE, fd, 0);
+#endif
+
+  if(cp == (char *)-1) return 0;
+
+  n_mmaps++;
+  if (n_mmaps > max_n_mmaps) max_n_mmaps = n_mmaps;
+  
+  p = (mchunkptr)(cp + offset);
+
+  /* We demand that eight bytes into a page must be 8-byte aligned. */
+  assert(aligned_OK(chunk2mem(p)));
+
+  *((size_t *)p - 1) = offset;
+  set_head(p, (size - offset)|IS_MMAPPED);
+  
+  mmapped_mem += size;
+  if ((unsigned long)mmapped_mem > (unsigned long)max_mmapped_mem) 
+    max_mmapped_mem = mmapped_mem;
+  if ((unsigned long)(mmapped_mem + sbrked_mem) > (unsigned long)max_total_mem) 
+    max_total_mem = mmapped_mem + sbrked_mem;
+  return p;
+}
+
+#if __STD_C
+static void munmap_chunk(mchunkptr p)
+#else
+static void munmap_chunk(p) mchunkptr p;
+#endif
+{
+  size_t offset = *((size_t *)p - 1);
+  size_t size = chunksize(p);
+  int ret;
+
+  assert (chunk_is_mmapped(p));
+  assert(! ((char*)p >= sbrk_base && (char*)p < sbrk_base + sbrked_mem));
+  assert((n_mmaps > 0));
+  assert(((size + offset) & (malloc_getpagesize-1)) == 0);
+
+  ret = munmap((char *)p - offset, size + offset);
+
+  /* munmap returns non-zero on failure */
+  assert(ret == 0);
+
+  n_mmaps--;
+  mmapped_mem -= (size + offset);
+}
+
+#endif /* HAVE_MMAP */
+
+
+
+
+/* 
+  Extend the top-most chunk by obtaining memory from system.
+  Main interface to sbrk (but see also malloc_trim).
+*/
+
+#if __STD_C
+static void malloc_extend_top(size_t nb)
+#else
+static void malloc_extend_top(nb) size_t nb;
 #endif
 {
   char*     brk;                 /* return value from sbrk */
@@ -1331,17 +1440,17 @@ static Void_t* malloc_extend_top(nb) size_t nb;
   char*     new_brk;             /* return of 2nd sbrk call */
   size_t    top_size;            /* new size of top chunk */
 
-  mchunkptr old_top = top;       /* Record state of old top */
+  mchunkptr old_top      = top;  /* Record state of old top */
   size_t    old_top_size = chunksize(old_top);
-  char*     old_end = (char*)(chunk_at_offset(old_top, old_top_size));
+  char*     old_end      = (char*)(chunk_at_offset(old_top, old_top_size));
 
   /* Pad request with top_pad plus minimal overhead */
   
-  size_t sbrk_size = nb + top_pad + MINSIZE;
-  unsigned long pagesz = malloc_getpagesize;
+  size_t    sbrk_size     = nb + top_pad + MINSIZE;
+  unsigned long pagesz    = malloc_getpagesize;
 
-  /* if not the first time through, round to preserve page boundary */
-  /* (Otherwise, we need to correct to a page size below anyway.) */
+  /* If not the first time through, round to preserve page boundary */
+  /* Otherwise, we need to correct to a page size below anyway. */
   /* (We also correct below if an intervening foreign sbrk call.) */
 
   if (sbrk_base != (char*)(-1))
@@ -1349,9 +1458,10 @@ static Void_t* malloc_extend_top(nb) size_t nb;
 
   brk = (char*)(MORECORE (sbrk_size));
 
-  /* Return 0 if sbrk failed or if a foreign sbrk call killed our space */
-  if (brk == (char*)(MORECORE_FAILURE) || (brk < old_end && old_top != initial_top))
-    return 0;     
+  /* Fail if sbrk failed or if a foreign sbrk call killed our space */
+  if (brk == (char*)(MORECORE_FAILURE) || 
+      (brk < old_end && old_top != initial_top))
+    return;     
 
   sbrked_mem += sbrk_size;
 
@@ -1371,7 +1481,7 @@ static Void_t* malloc_extend_top(nb) size_t nb;
     front_misalign = (size_t)chunk2mem(brk) & MALLOC_ALIGN_MASK;
     if (front_misalign > 0) 
     {
-      correction = (MALLOC_ALIGN_MASK + 1) - front_misalign;
+      correction = (MALLOC_ALIGNMENT) - front_misalign;
       brk += correction;
     }
     else
@@ -1382,7 +1492,7 @@ static Void_t* malloc_extend_top(nb) size_t nb;
 
     /* Allocate correction */
     new_brk = (char*)(MORECORE (correction));
-    if (new_brk == (char*)(MORECORE_FAILURE)) return 0; 
+    if (new_brk == (char*)(MORECORE_FAILURE)) return; 
 
     sbrked_mem += correction;
 
@@ -1398,31 +1508,100 @@ static Void_t* malloc_extend_top(nb) size_t nb;
         SIZE_SZ|PREV_INUSE;
       chunk_at_offset(old_top, old_top_size -   SIZE_SZ)->size = 
         SIZE_SZ|PREV_INUSE;
-      
-      /* Release the rest of it via free. */
-      set_head_size(old_top, old_top_size - 2 * SIZE_SZ);
-      if ((long)(old_top_size - 2 * SIZE_SZ) >= (long)MINSIZE) 
-        FREE(chunk2mem(old_top));
+
+      /* Also keep size a multiple of MINSIZE */
+      old_top_size = (old_top_size - 2*SIZE_SZ) & MALLOC_ALIGN_MASK;
+      chunk_at_offset(old_top, old_top_size          )->size =
+        SIZE_SZ|PREV_INUSE;
+      chunk_at_offset(old_top, old_top_size + SIZE_SZ)->size =
+        SIZE_SZ|PREV_INUSE;
+      set_head_size(old_top, old_top_size);
+      /* If possible, release the rest. */
+      if (old_top_size >= MINSIZE) 
+        fREe(chunk2mem(old_top));
     }
   }
 
-  if (sbrked_mem > max_sbrked_mem) max_sbrked_mem = sbrked_mem;
+  if ((unsigned long)sbrked_mem > (unsigned long)max_sbrked_mem) 
+    max_sbrked_mem = sbrked_mem;
+  if ((unsigned long)(mmapped_mem + sbrked_mem) > (unsigned long)max_total_mem) 
+    max_total_mem = mmapped_mem + sbrked_mem;
 
   /* We always land on a page boundary */
   assert(((size_t)((char*)top + top_size) & (pagesz - 1)) == 0);
-
-  return top;
 }
 
 
 
 
+/* Main public routines */
 
+
+/*
+  Malloc Algorthim:
+
+    The requested size is first converted into a usable form, `nb'.
+    This currently means to add 4 bytes overhead plus possibly more to
+    obtain 8-byte alignment and/or to obtain a size of at least
+    MINSIZE (currently 16 bytes), the smallest allocatable size.
+    (All fits are considered `exact' if they are within MINSIZE bytes.)
+
+    From there, the first successful of the following steps is
+    taken. 
+
+
+      1. The bin corresponding to the request size is scanned, and if
+         a chunk of exactly the right size is found, it is taken.
+
+      2. The most recently remaindered chunk is used if it is big
+         enough.  This is a form of (roving) first fit, used only in
+         the absence of exact fits. Runs of consecutive requests use
+         the remainder of the chunk used for the previous such request
+         whenever possible. This limited use of a first-fit style
+         allocation strategy tends to give contiguous chunks
+         coextensive lifetimes, which improves locality and can reduce
+         fragmentation in the long run.
+
+      3. Other bins are scanned in increasing size order, using a
+         chunk big enough to fulfill the request, and splitting off
+         any remainder.  This search is strictly by best-fit; i.e.,
+         the smallest (with ties going to approximately the least
+         recently used) chunk that fits is selected.
+
+      4. If large enough, the chunk bordering the end of memory
+         (`top') is split off. (This use of `top' is in accord with
+         the best-fit search rule.  In effect, `top' is treated as
+         larger (and thus less well fitting) than any other available
+         chunk since it can be extended to be as large as necessary
+         (up to system limitations).
+
+      5. If the request size meets the mmap threshold and the
+         system supports mmap, and there are few enough currently
+         allocated mmapped regions, and a call to mmap succeeds,
+         the request is allocated via direct memory mapping.
+
+      6. Otherwise, the top of memory is extended by
+         obtaining more space from the system (normally using sbrk,
+         but definable to anything else via the MORECORE macro).
+         Memory is gathered from the system (in system page-sized
+         units) in a way that allows chunks obtained across different
+         sbrk calls to be consolidated, but does not require
+         contiguous memory. Thus, it should be safe to intersperse
+         mallocs with other sbrk calls.
+
+
+      All allocations are made from the the `lowest' part of any found
+      chunk. (The implementation invariant is that prev_inuse is
+      always true of any allocated chunk; i.e., that each allocated
+      chunk borders either a previously allocated and still in-use chunk,
+      or the base of its memory arena.)
+
+*/
 
 #if __STD_C
-Void_t* MALLOC(size_t bytes)
+Void_t* mALLOc(size_t bytes)
 #else
-Void_t* MALLOC(bytes) size_t bytes;
+Void_t* mALLOc(bytes) size_t bytes;
 #endif
 {
   mchunkptr victim;                  /* inspected/selected chunk */
@@ -1433,214 +1612,171 @@ Void_t* MALLOC(bytes) size_t bytes;
   long      remainder_size;          /* its size */
   int       remainder_index;         /* its bin index */
   unsigned long block;               /* block traverser bit */
-  unsigned long bb;                  /* bit vec of available blocks */
-  int       bincount;                /* count empty bins to clear block */
-  mbinptr   sib;                     /* bin traverser for clearing blocks */
+  int       startidx;                /* first bin of a traversed block */
   mchunkptr fwd;                     /* misc temp for linking */
   mchunkptr bck;                     /* misc temp for linking */
 
   size_t nb  = request2size(bytes);  /* padded request size; */
 
-  /* 
-    Specialized code for the first two steps is faster
-    for requests corresponding to small bins so is split out.
-  */
+  /* Check for exact match in a bin */
 
-  if (is_small_request(nb))
+  if (is_small_request(nb))  /* Faster version for small requests */
   {
     idx = smallbin_index(nb); 
 
-    /*  Look for exact match in bin */
-
     /* No traversal or size check necessary for small bins.  */
-    /* Also check the next one, since it would have a remainder < MINSIZE */
+    /* Also scan the next one, since it would have a remainder < MINSIZE */
 
     if ( ((victim = last(bin_at(idx)))   != bin_at(idx)) || 
          ((victim = last(bin_at(idx+1))) != bin_at(idx+1)))
     {
+      victim_size = chunksize(victim);
       unlink(victim, bck, fwd);
-      set_inuse(victim);
+      set_inuse_bit_at_offset(victim, victim_size);
       check_malloced_chunk(victim, nb);
       return chunk2mem(victim);
     }
 
-    idx += 2; /* adjust index for loop below-- we've already scanned 2 bins */
-
-    /* Try to use the last split-off remainder */
-    if ( (victim = last_remainder->fd) != last_remainder)
-    {
-      victim_size = chunksize(victim);
-      remainder_size = victim_size - nb;
-      if (remainder_size >= 0)
-      {
-        if (remainder_size < (long)MINSIZE)
-        {
-          clear_remainder;
-          set_inuse_bit_at_offset(victim, victim_size);
-        }
-        else
-        {
-          remainder = chunk_at_offset(victim, nb);
-          link_remainder(remainder);
-          set_head(remainder, remainder_size | PREV_INUSE);
-          set_foot_size(remainder, remainder_size);
-          set_head(victim, nb | PREV_INUSE);
-        }
-        check_malloced_chunk(victim, nb);
-        return chunk2mem(victim);
-      }
-      else /* Place in bin -- we know it is a `small' chunk */
-      {
-        clear_remainder;
-        smallfrontlink(victim, victim_size, remainder_index, bck, fwd);
-      }
-    }
+    idx += 2; /* Set for bin scan below. We've already scanned 2 bins. */
 
   }
-  else 
+  else
   {
     idx = bin_index(nb);
-
-    /*  Look for exact match in bin */
-
     bin = bin_at(idx);
-    if ( (victim = last(bin)) != bin)
-    {
-      do
-      {
-        victim_size = chunksize(victim);
-        remainder_size = victim_size - nb;
-        if (remainder_size >= 0)
-        {
-          if (remainder_size < MINSIZE)
-          {
-            unlink(victim, bck, fwd);
-            set_inuse_bit_at_offset(victim, victim_size);
-            check_malloced_chunk(victim, nb);
-            return chunk2mem(victim);
-          }
-          else 
-            break;
-        }
-      }
-      while ( (victim = victim->bk) != bin);
-      if (remainder_size < 0) ++idx; /* Don't bother rescanning below */
-    }
-    else
-      ++idx;
 
-    /* Try to use the last split-off remainder */
-    if ( (victim = last_remainder->fd) != last_remainder)
+
+    for (victim = last(bin); victim != bin; victim = victim->bk)
     {
       victim_size = chunksize(victim);
       remainder_size = victim_size - nb;
-
-      /* Use it only if exact or if part of a run of same size */
-      /* (The size causing the split is kept in size field.) */
-      if (remainder_size >= 0 && 
-          (remainder_size < (long)MINSIZE || nb == last_remainder->size))
+      
+      if (remainder_size >= (long)MINSIZE) /* too big */
       {
-        if (remainder_size < (long)MINSIZE)
-        {
-          clear_remainder;
-          set_inuse_bit_at_offset(victim, victim_size);
-        }
-        else
-        {
-          remainder = chunk_at_offset(victim, nb);
-          link_remainder(remainder);
-          set_head(remainder, remainder_size | PREV_INUSE);
-          set_foot_size(remainder, remainder_size);
-          set_head(victim, nb | PREV_INUSE);
-        }
+        --idx; /* adjust to rescan below after checking last remainder */
+        break;   
+      }
+
+      else if (remainder_size >= 0) /* exact fit */
+      {
+        set_inuse_bit_at_offset(victim, victim_size);
+        unlink(victim, bck, fwd);
         check_malloced_chunk(victim, nb);
         return chunk2mem(victim);
       }
-      else /* Place in bin */
-      {
-        clear_remainder;
-        backlink(victim, victim_size, remainder_index, bck, fwd);
-      }
     }
+
+    ++idx; 
 
   }
 
-  /* Search for best fitting chunk by scanning bins in blockwidth units */
+  /* Try to use the last split-off remainder */
 
-  block = idx2binblock(idx);
-  bb = binblocks;   /* Cache as local */
+  if ( (victim = last_remainder->fd) != last_remainder)
+  {
+    victim_size = chunksize(victim);
+    remainder_size = victim_size - nb;
 
-  if (block <= bb)  /* if there are any possibly nonempty blocks ... */
+    if (remainder_size >= (long)MINSIZE) /* re-split */
+    {
+      remainder = chunk_at_offset(victim, nb);
+      link_last_remainder(remainder);
+      set_head(remainder, remainder_size | PREV_INUSE);
+      set_foot(remainder, remainder_size);
+      set_head(victim, nb | PREV_INUSE);
+      check_malloced_chunk(victim, nb);
+      return chunk2mem(victim);
+    }
+
+    clear_last_remainder;
+
+    if (remainder_size >= 0)  /* exhaust */
+    {
+      set_inuse_bit_at_offset(victim, victim_size);
+      check_malloced_chunk(victim, nb);
+      return chunk2mem(victim);
+    }
+
+    /* Else place in bin */
+
+    frontlink(victim, victim_size, remainder_index, bck, fwd);
+  }
+
+  /* 
+     If there are any possibly nonempty big-enough blocks, 
+     search for best fitting chunk by scanning bins in blockwidth units.
+  */
+
+  if ( (block = idx2binblock(idx)) <= binblocks)  
   {
 
-    /* get to first possibly nonempty block */
-    if ( (block & bb) == 0) 
+    /* Get to the first marked block */
+    if ( (block & binblocks) == 0) 
     {
       /* force to an even block boundary */
       idx = (idx & ~(BINBLOCKWIDTH - 1)) + BINBLOCKWIDTH;
       block <<= 1;
-      while ((block & bb) == 0)
+      while ((block & binblocks) == 0)
       {
         idx += BINBLOCKWIDTH;
         block <<= 1;
       }
     }
       
-    for (;;)  /* For each possibly nonempty block ... */
+    /* For each possibly nonempty block ... */
+    for (;;)  
     {
-      bincount = BINBLOCKWIDTH; /* count empty bins to clear bit */
+      startidx = idx;          /* (track incomplete blocks) */
 
-      do           /* For each bin in this block ... */
+      /* For each bin in this block ... */
+      do           
       { 
         bin = bin_at(idx);
-        victim = last(bin);  
 
-        if (victim != bin) /* If nonempty .. */
+        /* Take first big enough chunk ... */
+
+        for (victim = last(bin); victim != bin; victim = victim->bk)
         {
-          do                  /* Take first big enough chunk ... */
-          {
-            victim_size = chunksize(victim);
-            remainder_size = victim_size - nb;
-            if (remainder_size >= 0)
-            {
-              unlink(victim, bck, fwd);
-              if (remainder_size < (long)MINSIZE)  
-                set_inuse_bit_at_offset(victim, victim_size);
-              else
-              {
-                remainder = chunk_at_offset(victim, nb);
-                link_remainder(remainder);
-                last_remainder->size = nb;
-                set_head(remainder, remainder_size | PREV_INUSE);
-                set_foot_size(remainder, remainder_size);
-                set_head(victim, nb | PREV_INUSE);
-              }
-              check_malloced_chunk(victim, nb);
-              return chunk2mem(victim);
-            }
-          } while ( (victim = victim->bk) != bin); 
-          bincount = -1; /* If fail to find, disable bit clear below */
-        }
-        else
-          --bincount;
+          victim_size = chunksize(victim);
+          remainder_size = victim_size - nb;
 
-      } while ((++idx % BINBLOCKWIDTH) != 0);
+          if (remainder_size >= 0)
+          {
+            unlink(victim, bck, fwd);
+            
+            if (remainder_size < (long)MINSIZE)  /* exact fit */
+              set_inuse_bit_at_offset(victim, victim_size);
+            
+            else    /* place remainder in last_remainder */
+            {
+              remainder = chunk_at_offset(victim, nb);
+              link_last_remainder(remainder);
+              set_head(remainder, remainder_size | PREV_INUSE);
+              set_foot(remainder, remainder_size);
+              set_head(victim, nb | PREV_INUSE);
+            }
+            check_malloced_chunk(victim, nb);
+            return chunk2mem(victim);
+          }
+        }
+      } while ((++idx & (BINBLOCKWIDTH - 1)) != 0);
 
       /* Clear out the block bit. */
-
-      if (bincount > 0) /* backtrack to try to clear a partial block */
+      /* Possibly backtrack to try to clear a partial block */
+      do
       {
-        sib = bin_at(idx - BINBLOCKWIDTH); 
-        while (last(sib) == sib && --bincount > 0) sib = next_bin(sib);
-      }
-
-      if (bincount == 0)
-        binblocks = bb &= ~block;
+        if ((startidx & (BINBLOCKWIDTH - 1)) == 0)
+        {
+          binblocks &= ~block;
+          break;
+        }
+        --startidx;
+      } while (first(bin_at(startidx)) == bin_at(startidx));
 
       /* Get to the next possibly nonempty block */
-      if ( (block <<= 1) <= bb && (block != 0) ) 
+      if ( (block <<= 1) <= binblocks && (block != 0) ) 
       {
-        while ((block & bb) == 0)
+        while ((block & binblocks) == 0)
         {
           idx += BINBLOCKWIDTH;
           block <<= 1;
@@ -1651,92 +1787,127 @@ Void_t* MALLOC(bytes) size_t bytes;
     }
   }
 
-  /* If fall though, use top chunk */
 
-  victim = top;
-  remainder_size = chunksize(victim) - nb;
+  /* Try to use top chunk */
 
-  /* Require that there be a remainder (simplifies other processing)  */
-  if (remainder_size < (long)MINSIZE)
+  /* Require that there be a remainder, ensuring top always exists  */
+  if ( (remainder_size = chunksize(top) - nb) < (long)MINSIZE)
   {
-    victim = malloc_extend_top(nb);
-    if (victim == 0)
-      return 0;               /* propagate sbrk failure */
-    else
-      remainder_size = chunksize(victim) - nb;
+
+#if HAVE_MMAP
+    /* If big and would otherwise need to extend, try to use mmap instead */
+    if ((unsigned long)nb >= (unsigned long)mmap_threshold &&
+        (victim = mmap_chunk(nb)) != 0)
+      return chunk2mem(victim);
+#endif
+
+    /* Try to extend */
+    malloc_extend_top(nb);
+    if ( (remainder_size = chunksize(top) - nb) < (long)MINSIZE)
+      return 0; /* propagate failure */
   }
 
-  set_head(victim, nb | PREV_INUSE);
+  victim = top;
   top = chunk_at_offset(victim, nb);
   set_head(top, remainder_size | PREV_INUSE);
+  set_head(victim, nb | PREV_INUSE);
   check_malloced_chunk(victim, nb);
   return chunk2mem(victim);
 
 }
 
+
 
 
+/*
+
+  free() algorithm :
+
+    cases:
+
+       1. free(0) has no effect.  
+
+       2. If the chunk was allocated via mmap, it is release via munmap().
+
+       3. If a returned chunk borders the current high end of memory,
+          it is consolidated into the top, and if the total unused
+          topmost memory exceeds the trim threshold, malloc_trim is
+          called.
+
+       4. Other chunks are consolidated as they arrive, and
+          placed in corresponding bins. (This includes the case of
+          consolidating with the current `last_remainder').
+
+*/
 
 #if __STD_C
-void FREE(Void_t* mem)
+void fREe(Void_t* mem)
 #else
-void FREE(mem) Void_t* mem;
+void fREe(mem) Void_t* mem;
 #endif
 {
-  mchunkptr p;        /* chunk corresponding to mem */
-  size_t    sz;       /* its size */
-  int       idx;      /* its bin index */
-  mchunkptr next;     /* next contiguous chunk */
-  size_t    nextsz;   /* its size */
-  size_t    prevsz;   /* size of previous contiguous chunk */
-  mchunkptr bck;      /* misc temp for linking */
-  mchunkptr fwd;      /* misc temp for linking */
+  mchunkptr p;         /* chunk corresponding to mem */
+  size_t    hd;        /* its head field */
+  size_t    sz;        /* its size */
+  int       idx;       /* its bin index */
+  mchunkptr next;      /* next contiguous chunk */
+  size_t    nextsz;    /* its size */
+  size_t    prevsz;    /* size of previous contiguous chunk */
+  mchunkptr bck;       /* misc temp for linking */
+  mchunkptr fwd;       /* misc temp for linking */
 
-  if (mem != 0)                        /* free(0) has no effect */
+  if (mem != 0)                          /* free(0) has no effect */
   {
     p = mem2chunk(mem);
+    hd = p->size;
+
+#if HAVE_MMAP
+    if (hd & IS_MMAPPED)                  /* release mmapped memory. */
+    {
+      munmap_chunk(p);
+      return;
+    }
+#endif
 
     check_inuse_chunk(p);
 
-    sz = chunksize(p);
+    sz = hd & ~PREV_INUSE;
     next = chunk_at_offset(p, sz);
     nextsz = chunksize(next);
-
-    if (next == top)                     /* merge with top */
+      
+    if (next == top)                                 /* merge with top */
     {
       sz += nextsz;
-      if (!prev_inuse(p))                /* consolidate backward */
+      if (!(hd & PREV_INUSE))                         /* consolidate backward */
       {
         prevsz = prev_size(p);
         p = chunk_at_offset(p, -prevsz);
         sz += prevsz;
         unlink(p, bck, fwd);
       }
-
       set_head(p, sz | PREV_INUSE);
       top = p;
-      /* If top is too big, call malloc_trim  */
-      if ((unsigned long)sz >= (unsigned long)trim_threshold) 
+      if ((unsigned long)(sz) >= (unsigned long)trim_threshold) 
         malloc_trim(top_pad); 
     }
     else
     {
-      set_head(next, nextsz);            /* clear inuse bit for p */
+      set_head(next, nextsz);                     /* clear inuse bit for p */
 
-      if (!prev_inuse(p))                /* consolidate backward */
+      if (!(hd & PREV_INUSE))                     /* consolidate backward */
       {
         prevsz = prev_size(p);
         p = chunk_at_offset(p, -prevsz);
         sz += prevsz;
-        if (p->fd == last_remainder)    /* leave intact as last_remainder */
+        if (p->fd == last_remainder)              /* keep as last_remainder */
         {
-          if (!(inuse_bit_at_offset(next, nextsz))) /* add forward */
+          if (!(inuse_bit_at_offset(next, nextsz)))   /* add forward */
           {
             sz += nextsz;
             unlink(next, bck, fwd);
           }
           set_head(p, sz | PREV_INUSE);
-          set_foot_size(p, sz);
+          set_foot(p, sz);
           return;
         }
         else
@@ -1746,11 +1917,11 @@ void FREE(mem) Void_t* mem;
       if (!(inuse_bit_at_offset(next, nextsz)))   /* consolidate forward */
       {
         sz += nextsz;
-        if (next->fd == last_remainder) /* re-insert as last_remainder */
+        if (next->fd == last_remainder)           /* re-insert last_remainder */
         {
-          link_remainder(p);   
+          link_last_remainder(p);   
           set_head(p, sz | PREV_INUSE);
-          set_foot_size(p, sz);
+          set_foot(p, sz);
           return;
         }
         else
@@ -1758,19 +1929,54 @@ void FREE(mem) Void_t* mem;
       }
 
       set_head(p, sz | PREV_INUSE);
-      set_foot_size(p, sz);
+      set_foot(p, sz);
       frontlink(p, sz, idx, bck, fwd);  
     }
-
   }
 }
 
+
 
 
+
+/*
+
+  Realloc algorithm:
+
+    If the reallocation is for additional space, and the chunk can be
+    extended, it is, else a malloc-copy-free sequence is taken.  There
+    are several different ways that a chunk could be extended. All are
+    tried:
+
+       * Extending forward into following adjacent free chunk.
+       * Shifting backwards, joining preceding adjacent space
+       * Both shifting backwards and extending forward.
+       * Extending into newly sbrked space
+
+
+    If the reallocation is for less space, the trailing space is
+    lopped off and freed.  Unless the #define REALLOC_ZERO_BYTES_FREES
+    is set, realloc with a size argument of zero (re)allocates a
+    minimum-sized chunk.
+
+    Chunks that were obtained via mmap cannot be extended or shrunk.
+    If their reallocation is for additional space, they are copied.
+    If for less, they are just left alone.
+
+    The old unix realloc convention of allowing the last-free'd chunk
+    to be used as an argument to realloc is no longer supported.
+    I don't know of any programs still relying on this feature,
+    and allowing it would also allow too many other incorrect 
+    usages of realloc to be sensible.
+
+
+*/
+
+
 #if __STD_C
-Void_t* REALLOC(Void_t* oldmem, size_t bytes)
+Void_t* rEALLOc(Void_t* oldmem, size_t bytes)
 #else
-Void_t* REALLOC(oldmem, bytes) Void_t* oldmem; size_t bytes;
+Void_t* rEALLOc(oldmem, bytes) Void_t* oldmem; size_t bytes;
 #endif
 {
   size_t    nb;               /* padded request size */
@@ -1794,34 +2000,47 @@ Void_t* REALLOC(oldmem, bytes) Void_t* oldmem; size_t bytes;
   mchunkptr bck;              /* misc temp for linking */
   mchunkptr fwd;              /* misc temp for linking */
 
-#if REALLOC_ZERO_BYTES_FREES
-  if (bytes == 0) { FREE(oldmem); return 0; }
+#ifdef REALLOC_ZERO_BYTES_FREES
+  if (bytes == 0) { fREe(oldmem); return 0; }
 #endif
 
 
   /* realloc of null is supposed to be same as malloc */
-  if (oldmem == 0) return MALLOC(bytes);
+  if (oldmem == 0) return mALLOc(bytes);
 
-  newp = oldp = mem2chunk(oldmem);
+  newp    = oldp    = mem2chunk(oldmem);
   newsize = oldsize = chunksize(oldp);
 
-  check_inuse_chunk(oldp);
 
   nb = request2size(bytes);
 
+#if HAVE_MMAP
+  if (chunk_is_mmapped(oldp)) 
+  {
+    if(oldsize >= nb) return oldmem; /* do nothing */
+    /* Must alloc, copy, free. */
+    newmem = mALLOc(bytes);
+    if (newmem == 0) return 0; /* propagate failure */
+    MALLOC_COPY(newmem, oldmem, oldsize - SIZE_SZ);
+    munmap_chunk(oldp);
+    return newmem;
+  }
+#endif
+
+  check_inuse_chunk(oldp);
+
   if ((long)(oldsize) < (long)(nb))  
   {
-    next = chunk_at_offset(oldp, oldsize);
-    if (next == top || !inuse(next)) 
-      nextsize = chunksize(next);
-    else
-      nextsize = 0;
 
     /* Try expanding forward */
 
-    if (nextsize != 0)
+    next = chunk_at_offset(oldp, oldsize);
+    if (next == top || !inuse(next)) 
     {
-      if (next == top) 
+      nextsize = chunksize(next);
+
+      /* Forward into top only if a remainder */
+      if (next == top)
       {
         if ((long)(nextsize + newsize) >= (long)(nb + MINSIZE))
         {
@@ -1832,15 +2051,19 @@ Void_t* REALLOC(oldmem, bytes) Void_t* oldmem; size_t bytes;
           return chunk2mem(oldp);
         }
       }
-      else 
-      {
-        if (((long)(nextsize + newsize) >= (long)nb))
-        { 
-          unlink(next, bck, fwd);
-          newsize  += nextsize;
-          goto split;
-        }
+
+      /* Forward into next chunk */
+      else if (((long)(nextsize + newsize) >= (long)(nb)))
+      { 
+        unlink(next, bck, fwd);
+        newsize  += nextsize;
+        goto split;
       }
+    }
+    else
+    {
+      next = 0;
+      nextsize = 0;
     }
 
     /* Try shifting backwards. */
@@ -1852,9 +2075,10 @@ Void_t* REALLOC(oldmem, bytes) Void_t* oldmem; size_t bytes;
 
       /* try forward + backward first to save a later consolidation */
 
-      if (nextsize != 0)
+      if (next != 0)
       {
-        if (next == top) /* Expand into top only if a remainder */        
+        /* into top */
+        if (next == top)
         {
           if ((long)(nextsize + prevsize + newsize) >= (long)(nb + MINSIZE))
           {
@@ -1869,22 +2093,22 @@ Void_t* REALLOC(oldmem, bytes) Void_t* oldmem; size_t bytes;
             return chunk2mem(newp);
           }
         }
-        else
-        {
-          if ((long)(nextsize + prevsize + newsize) >= (long)nb)
-          {
-            unlink(next, bck, fwd);
-            unlink(prev, bck, fwd);
-            newp = prev;
-            newsize += nextsize + prevsize;
-            newmem = chunk2mem(newp);
-            MALLOC_COPY(newmem, oldmem, oldsize - SIZE_SZ);
-            goto split;
-          }
-        }
 
+        /* into next chunk */
+        else if (((long)(nextsize + prevsize + newsize) >= (long)(nb)))
+        {
+          unlink(next, bck, fwd);
+          unlink(prev, bck, fwd);
+          newp = prev;
+          newsize += nextsize + prevsize;
+          newmem = chunk2mem(newp);
+          MALLOC_COPY(newmem, oldmem, oldsize - SIZE_SZ);
+          goto split;
+        }
       }
-      else if ((long)(prevsize + newsize) >= (long)nb)  /* backward only */
+      
+      /* backward only */
+      if (prev != 0 && (long)(prevsize + newsize) >= (long)nb)  
       {
         unlink(prev, bck, fwd);
         newp = prev;
@@ -1893,30 +2117,29 @@ Void_t* REALLOC(oldmem, bytes) Void_t* oldmem; size_t bytes;
         MALLOC_COPY(newmem, oldmem, oldsize - SIZE_SZ);
         goto split;
       }
-
     }
 
     /* Must allocate */
 
-    newmem = MALLOC (bytes);
+    newmem = mALLOc (bytes);
 
     if (newmem == 0)  /* propagate failure */
       return 0; 
-    else if ( (newp = mem2chunk(newmem)) == next_chunk(oldp)) 
-    {
-      /* Avoid copy if newp is next chunk after oldp. */
-      /* (This can only happen when new chunk is sbrk'ed.) */
 
+    /* Avoid copy if newp is next chunk after oldp. */
+    /* (This can only happen when new chunk is sbrk'ed.) */
+
+    if ( (newp = mem2chunk(newmem)) == next_chunk(oldp)) 
+    {
       newsize += chunksize(newp);
       newp = oldp;
       goto split;
     }
-    else
-    {
-      MALLOC_COPY(newmem, oldmem, oldsize - SIZE_SZ);
-      FREE(oldmem);
-      return newmem;
-    }
+
+    /* Otherwise copy, free, and exit */
+    MALLOC_COPY(newmem, oldmem, oldsize - SIZE_SZ);
+    fREe(oldmem);
+    return newmem;
   }
 
  split:  /* split off extra room in old or expanded chunk */
@@ -1928,7 +2151,7 @@ Void_t* REALLOC(oldmem, bytes) Void_t* oldmem; size_t bytes;
     set_head_size(newp, nb);
     set_head(remainder, remainder_size | PREV_INUSE);
     set_inuse_bit_at_offset(remainder, remainder_size);
-    FREE(chunk2mem(remainder)); /* let free() deal with it */
+    fREe(chunk2mem(remainder)); /* let free() deal with it */
   }
   else
   {
@@ -1943,16 +2166,34 @@ Void_t* REALLOC(oldmem, bytes) Void_t* oldmem; size_t bytes;
 
 
 
-/* Return a pointer to space with at least the alignment requested */
-/* Alignment argument must be a power of two */
+/*
+
+  memalign algorithm:
+
+    memalign requests more than enough space from malloc, finds a spot
+    within that chunk that meets the alignment request, and then
+    possibly frees the leading and trailing space. 
+
+    The alignment argument must be a power of two. This property is not
+    checked by memalign, so misuse may result in random runtime errors.
+
+    8-byte alignment is guaranteed by normal malloc calls, so don't
+    bother calling memalign with an argument of 8 or less.
+
+    Overreliance on memalign is a sure way to fragment space.
+
+*/
+
 
 #if __STD_C
-Void_t* MEMALIGN(size_t alignment, size_t bytes)
+Void_t* mEMALIGn(size_t alignment, size_t bytes)
 #else
-Void_t* MEMALIGN(alignment, bytes) size_t alignment; size_t bytes;
+Void_t* mEMALIGn(alignment, bytes) size_t alignment; size_t bytes;
 #endif
 {
-  mchunkptr p;                /* chunk obtained from malloc */
+  size_t    nb;               /* padded  request size */
+  char*     m;                /* memory returned by malloc call */
+  mchunkptr p;                /* corresponding chunk */
   char*     brk;              /* alignment point within p */
   mchunkptr newp;             /* chunk to return */
   size_t    newsize;          /* its size */
@@ -1960,20 +2201,31 @@ Void_t* MEMALIGN(alignment, bytes) size_t alignment; size_t bytes;
   mchunkptr remainder;        /* spare room at end to split off */
   long      remainder_size;   /* its size */
 
-  /* Use an alignment that both we and the user can live with: */
+  /* If need less alignment than we give anyway, just relay to malloc */
 
-  size_t align = (alignment > MINSIZE) ? alignment : MINSIZE;
+  if (alignment <= MALLOC_ALIGNMENT) return mALLOc(bytes);
 
-  /* Call malloc with worst case padding to hit alignment; */
+  /* Otherwise, ensure that it is at least a minimum chunk size */
+  
+  if (alignment <  MINSIZE) alignment = MINSIZE;
 
-  size_t nb  = request2size(bytes);
-  char*  m   = (char*)(MALLOC(nb + align + MINSIZE));
+  /* Call malloc with worst case padding to hit alignment. */
+
+  nb = request2size(bytes);
+  m  = (char*)(mALLOc(nb + alignment + MINSIZE));
 
   if (m == 0) return 0; /* propagate failure */
 
   p = mem2chunk(m);
 
-  if ((((size_t)(m)) % align) != 0) /* misaligned */
+  if ((((size_t)(m)) % alignment) == 0) /* aligned */
+  {
+#if HAVE_MMAP
+    if(chunk_is_mmapped(p))
+      return chunk2mem(p); /* nothing more to do */
+#endif
+  }
+  else /* misaligned */
   {
     /* 
       Find an aligned spot inside chunk.
@@ -1984,19 +2236,28 @@ Void_t* MEMALIGN(alignment, bytes) size_t alignment; size_t bytes;
       this is always possible.
     */
 
-    brk = (char*) ( (((size_t)(m + align - 1)) & -align) - SIZE_SZ );
-    if ((long)(brk - (char*)(p)) < MINSIZE) brk = brk + align;
+    brk = (char*) ( (((size_t)(m + alignment - 1)) & -alignment) - SIZE_SZ );
+    if ((long)(brk - (char*)(p)) < MINSIZE) brk = brk + alignment;
 
     newp = (mchunkptr)brk;
     leadsize = brk - (char*)(p);
     newsize = chunksize(p) - leadsize;
+
+#if HAVE_MMAP
+    if(chunk_is_mmapped(p)) 
+    {
+      *((size_t *)newp - 1) = *((size_t *)p - 1) + leadsize;
+      set_head(newp, newsize|IS_MMAPPED);
+      return chunk2mem(newp);
+    }
+#endif
 
     /* give back leader, use the rest */
 
     set_head(newp, newsize | PREV_INUSE);
     set_inuse_bit_at_offset(newp, newsize);
     set_head_size(p, leadsize);
-    FREE(chunk2mem(p));
+    fREe(chunk2mem(p));
     p = newp;
   }
 
@@ -2009,7 +2270,7 @@ Void_t* MEMALIGN(alignment, bytes) size_t alignment; size_t bytes;
     remainder = chunk_at_offset(p, nb);
     set_head(remainder, remainder_size | PREV_INUSE);
     set_head_size(p, nb);
-    FREE(chunk2mem(remainder));
+    fREe(chunk2mem(remainder));
   }
 
   check_inuse_chunk(p);
@@ -2019,46 +2280,64 @@ Void_t* MEMALIGN(alignment, bytes) size_t alignment; size_t bytes;
 
 
 
-/* Derivatives */
+
+/*
+    valloc just invokes memalign with alignment argument equal
+    to the page size of the system (or as near to this as can
+    be figured out from all the includes/defines above.)
+*/
 
 #if __STD_C
-Void_t* VALLOC(size_t bytes)
+Void_t* vALLOc(size_t bytes)
 #else
-Void_t* VALLOC(bytes) size_t bytes;
+Void_t* vALLOc(bytes) size_t bytes;
 #endif
 {
-  /* Cache result of getpagesize */
-  static size_t malloc_pagesize = 0;
-
-  if (malloc_pagesize == 0) malloc_pagesize = malloc_getpagesize;
-  return MEMALIGN (malloc_pagesize, bytes);
+  return mEMALIGn (malloc_getpagesize, bytes);
 }
 
 
+/*
+
+  calloc calls malloc, then zeroes out the allocated chunk.
+
+*/
+
 #if __STD_C
-Void_t* CALLOC(size_t n, size_t elem_size)
+Void_t* cALLOc(size_t n, size_t elem_size)
 #else
-Void_t* CALLOC(n, elem_size) size_t n; size_t elem_size;
+Void_t* cALLOc(n, elem_size) size_t n; size_t elem_size;
 #endif
 {
   mchunkptr p;
   size_t csz;
 
   size_t sz = n * elem_size;
-  Void_t* mem = MALLOC (sz);
+  Void_t* mem = mALLOc (sz);
 
   if (mem == 0) 
     return 0;
   else
   {
     p = mem2chunk(mem);
+
+    if(chunk_is_mmapped(p)) /* no clearing is necessary */
+      return mem;
+
     csz = chunksize(p);
     MALLOC_ZERO(mem, csz - SIZE_SZ);
     return mem;
   }
 }
 
-#if !defined(__linux__) || !defined(__ELF__)
+/*
+ 
+  cfree just calls free. It is needed/defined on some systems
+  that pair it with calloc, presumably for odd historical reasons.
+
+*/
+
+#if !defined(INTERNAL_LINUX_C_LIB) || !defined(__ELF__)
 #if __STD_C
 void cfree(Void_t *mem)
 #else
@@ -2071,10 +2350,28 @@ void cfree(mem) Void_t *mem;
 
 
 
-/* Non-standard routines */
+/*
 
-/* If possible, release memory back to the system. Return 1 if successful */
-/* (Can only release top-most memory, in page-size units.)  */
+    Malloc_trim gives memory back to the system (via negative
+    arguments to sbrk) if there is unused memory at the `high' end of
+    the malloc pool. You can call this after freeing large blocks of
+    memory to potentially reduce the system-level memory requirements
+    of a program. However, it cannot guarantee to reduce memory. Under
+    some allocation patterns, some large free blocks of memory will be
+    locked between two used chunks, so they cannot be given back to
+    the system.
+
+    The `pad' argument to malloc_trim represents the amount of free
+    trailing space to leave untrimmed. If this argument is zero,
+    only the minimum amount of memory to maintain internal data
+    structures will be left (one page or less). Non-zero arguments
+    can be supplied to maintain enough trailing space to service
+    future expected allocations without having to re-obtain memory
+    from the system.
+
+    Malloc_trim returns 1 if it actually released any memory, else 0.
+
+*/
 
 #if __STD_C
 int malloc_trim(size_t pad)
@@ -2082,21 +2379,26 @@ int malloc_trim(size_t pad)
 int malloc_trim(pad) size_t pad;
 #endif
 {
-  char* current_brk;
-  char* new_brk;
+  long  top_size;        /* Amount of top-most memory */
+  long  extra;           /* Amount to release */
+  char* current_brk;     /* address returned by pre-check sbrk call */
+  char* new_brk;         /* address returned by negative sbrk call */
 
-  long top_size = chunksize(top);
   unsigned long pagesz = malloc_getpagesize;
-  long extra = ((top_size - pad - MINSIZE + (pagesz-1)) / pagesz - 1) * pagesz;
 
-  if (extra < pagesz)  /* Not enough memory to release */
+  top_size = chunksize(top);
+  extra = ((top_size - pad - MINSIZE + (pagesz-1)) / pagesz - 1) * pagesz;
+
+  if (extra < (long)pagesz)  /* Not enough memory to release */
     return 0;
+
   else
   {
     /* Test to make sure no one else called sbrk */
     current_brk = (char*)(MORECORE (0));
     if (current_brk != (char*)(top) + top_size)
       return 0;     /* Apparently we don't own memory; must fail */
+
     else
     {
       new_brk = (char*)(MORECORE (-extra));
@@ -2114,6 +2416,7 @@ int malloc_trim(pad) size_t pad;
         check_chunk(top);
         return 0; 
       }
+
       else
       {
         /* Success. Adjust top accordingly. */
@@ -2128,6 +2431,17 @@ int malloc_trim(pad) size_t pad;
 
 
 
+/*
+  malloc_usable_size:
+
+    This routine tells you how many bytes you can actually use in an
+    allocated chunk, which may be more than you requested (although
+    often not). You can use this many bytes without worrying about
+    overwriting other allocated objects. Not a particularly great
+    programming practice, but still sometimes useful.
+
+*/
+
 #if __STD_C
 size_t malloc_usable_size(Void_t* mem)
 #else
@@ -2140,14 +2454,21 @@ size_t malloc_usable_size(mem) Void_t* mem;
   else
   {
     p = mem2chunk(mem);
-    if (!inuse(p)) return 0;
-    check_inuse_chunk(p);
+    if(!chunk_is_mmapped(p))
+    {
+      if (!inuse(p)) return 0;
+      check_inuse_chunk(p);
+    }
     return chunksize(p) - SIZE_SZ;
   }
 }
 
+
 
-static void update_mallinfo() 
+
+/* Utility to update current_mallinfo for malloc_stats and mallinfo() */
+
+static void malloc_update_mallinfo() 
 {
   int i;
   mbinptr b;
@@ -2157,7 +2478,10 @@ static void update_mallinfo()
 #endif
 
   int navail = 0;
-  size_t avail = chunksize(top);
+  size_t avail = 0;
+
+  avail = chunksize(top);
+  current_mallinfo.keepcost = avail;
 
   if ((long)(chunksize(top)) >= (long)MINSIZE)
     navail++;
@@ -2170,7 +2494,7 @@ static void update_mallinfo()
 #if DEBUG
       check_free_chunk(p);
       for (q = next_chunk(p); 
-           q != top && inuse(q) && (long)(chunksize(q)) >= (long)MINSIZE; 
+           q < top && inuse(q) && (long)(chunksize(q)) >= (long)MINSIZE; 
            q = next_chunk(q))
         check_inuse_chunk(q);
 #endif
@@ -2182,31 +2506,72 @@ static void update_mallinfo()
   current_mallinfo.ordblks = navail;
   current_mallinfo.uordblks = sbrked_mem - avail;
   current_mallinfo.fordblks = avail;
+  current_mallinfo.hblks = n_mmaps;
+  current_mallinfo.hblkhd = mmapped_mem;
+
 }
 
+
+
+/*
+
+  malloc_stats:
+
+    Prints on stderr the amount of space obtain from the system (both
+    via sbrk and mmap), the maximum amount (which may be more than
+    current if malloc_trim and/or munmap got called), the maximum
+    number of simultaneous mmap regions used, and the current number
+    of bytes allocated via malloc (or realloc, etc) but not yet
+    freed. (Note that this is the number of bytes allocated, not the
+    number requested. It will be larger than the number requested
+    because of alignment and bookkeeping overhead.)
+
+*/
 
 void malloc_stats()
 {
-  update_mallinfo();
-  fprintf(stderr, "maximum bytes = %10u\n", (unsigned int)max_sbrked_mem);
-  fprintf(stderr, "current bytes = %10u\n", (unsigned int)sbrked_mem);
-  fprintf(stderr, "in use  bytes = %10u\n", (unsigned int)(current_mallinfo.uordblks));
-
+  malloc_update_mallinfo();
+  fprintf(stderr, "max system bytes = %10u\n", (unsigned int)(max_total_mem));
+  fprintf(stderr, "system bytes     = %10u\n", (unsigned int)(sbrked_mem + mmapped_mem));
+  fprintf(stderr, "in use bytes     = %10u\n", (unsigned int)(current_mallinfo.uordblks + mmapped_mem));
+#if HAVE_MMAP
+  fprintf(stderr, "max mmap regions = %10u\n", max_n_mmaps);
+#endif
 }
 
-struct mallinfo mallinfo()
+/*
+
+  mallinfo:
+
+    returns a copy of current mallinfo.
+*/
+
+struct mallinfo mALLINFo()
 {
-  update_mallinfo();
+  malloc_update_mallinfo();
   return current_mallinfo;
 }
 
 
 
 
+/*
+  mallopt:
+
+    mallopt is the general SVID/XPG interface to tunable parameters.
+    The format is to provide a (parameter-number, parameter-value) pair.
+    mallopt then sets the corresponding parameter to the argument
+    value if it can (i.e., so long as the value is meaningful),
+    and returns 1 if successful else 0.
+
+    See descriptions of tunable parameters above.
+
+*/
+
 #if __STD_C
-int mallopt(int param_number, int value)
+int mALLOPt(int param_number, int value)
 #else
-int mallopt(param_number, value) int param_number; int value;
+int mALLOPt(param_number, value) int param_number; int value;
 #endif
 {
   switch(param_number) 
@@ -2215,8 +2580,95 @@ int mallopt(param_number, value) int param_number; int value;
       trim_threshold = value; return 1; 
     case M_TOP_PAD:
       top_pad = value; return 1; 
+    case M_MMAP_THRESHOLD:
+      mmap_threshold = value; return 1;
+    case M_MMAP_MAX:
+#if HAVE_MMAP
+      n_mmaps_max = value; return 1;
+#else
+      if (value != 0) return 0; else  n_mmaps_max = value; return 1;
+#endif
 
     default:
       return 0;
   }
 }
+
+/*
+
+History:
+
+    V2.6.2 Tue Dec  5 06:52:55 1995  Doug Lea  (dl at gee)
+      * Integrated most documenation with the code.
+      * Add support for mmap, with help from 
+        Wolfram Gloger (Gloger@lrz.uni-muenchen.de).
+      * Use last_remainder in more cases.
+      * Pack bins using idea from  colin@nyx10.cs.du.edu
+      * Use ordered bins instead of best-fit threshhold
+      * Eliminate block-local decls to simplify tracing and debugging.
+      * Support another case of realloc via move into top
+      * Fix error occuring when initial sbrk_base not word-aligned.  
+      * Rely on page size for units instead of SBRK_UNIT to
+        avoid surprises about sbrk alignment conventions.
+      * Add mallinfo, mallopt. Thanks to Raymond Nijssen
+        (raymond@es.ele.tue.nl) for the suggestion. 
+      * Add `pad' argument to malloc_trim and top_pad mallopt parameter.
+      * More precautions for cases where other routines call sbrk,
+        courtesy of Wolfram Gloger (Gloger@lrz.uni-muenchen.de).
+      * Added macros etc., allowing use in linux libc from
+        H.J. Lu (hjl@gnu.ai.mit.edu)
+      * Inverted this history list
+
+    V2.6.1 Sat Dec  2 14:10:57 1995  Doug Lea  (dl at gee)
+      * Re-tuned and fixed to behave more nicely with V2.6.0 changes.
+      * Removed all preallocation code since under current scheme
+        the work required to undo bad preallocations exceeds
+        the work saved in good cases for most test programs.
+      * No longer use return list or unconsolidated bins since
+        no scheme using them consistently outperforms those that don't
+        given above changes.
+      * Use best fit for very large chunks to prevent some worst-cases.
+      * Added some support for debugging
+
+    V2.6.0 Sat Nov  4 07:05:23 1995  Doug Lea  (dl at gee)
+      * Removed footers when chunks are in use. Thanks to
+        Paul Wilson (wilson@cs.texas.edu) for the suggestion.
+
+    V2.5.4 Wed Nov  1 07:54:51 1995  Doug Lea  (dl at gee)
+      * Added malloc_trim, with help from Wolfram Gloger 
+        (wmglo@Dent.MED.Uni-Muenchen.DE).
+
+    V2.5.3 Tue Apr 26 10:16:01 1994  Doug Lea  (dl at g)
+
+    V2.5.2 Tue Apr  5 16:20:40 1994  Doug Lea  (dl at g)
+      * realloc: try to expand in both directions
+      * malloc: swap order of clean-bin strategy;
+      * realloc: only conditionally expand backwards
+      * Try not to scavenge used bins
+      * Use bin counts as a guide to preallocation
+      * Occasionally bin return list chunks in first scan
+      * Add a few optimizations from colin@nyx10.cs.du.edu
+
+    V2.5.1 Sat Aug 14 15:40:43 1993  Doug Lea  (dl at g)
+      * faster bin computation & slightly different binning
+      * merged all consolidations to one part of malloc proper
+         (eliminating old malloc_find_space & malloc_clean_bin)
+      * Scan 2 returns chunks (not just 1)
+      * Propagate failure in realloc if malloc returns 0
+      * Add stuff to allow compilation on non-ANSI compilers 
+          from kpv@research.att.com
+     
+    V2.5 Sat Aug  7 07:41:59 1993  Doug Lea  (dl at g.oswego.edu)
+      * removed potential for odd address access in prev_chunk
+      * removed dependency on getpagesize.h
+      * misc cosmetics and a bit more internal documentation
+      * anticosmetics: mangled names in macros to evade debugger strangeness
+      * tested on sparc, hp-700, dec-mips, rs6000 
+          with gcc & native cc (hp, dec only) allowing
+          Detlefs & Zorn comparison study (in SIGPLAN Notices.)
+
+    Trial version Fri Aug 28 13:14:29 1992  Doug Lea  (dl at g.oswego.edu)
+      * Based loosely on libg++-1.2X malloc. (It retains some of the overall 
+         structure of old version,  but most details differ.)
+
+*/

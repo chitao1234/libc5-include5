@@ -8,8 +8,8 @@
 static inline
 _syscall1(long,_mmap,unsigned long *,buffer);
 
-caddr_t
-mmap(caddr_t addr, size_t len, int prot, int flags, int fd, off_t off)
+__ptr_t
+mmap(__ptr_t addr, size_t len, int prot, int flags, int fd, off_t off)
 {
 	unsigned long buffer[6];
 
@@ -19,5 +19,5 @@ mmap(caddr_t addr, size_t len, int prot, int flags, int fd, off_t off)
 	buffer[3] = (unsigned long)flags;
 	buffer[4] = (unsigned long)fd;
 	buffer[5] = (unsigned long)off;
-	return (caddr_t) _mmap(buffer);
+	return (__ptr_t) _mmap(buffer);
 }

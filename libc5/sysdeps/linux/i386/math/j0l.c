@@ -78,6 +78,8 @@
 extern long double __polevll ( long double, long double *, int );
 extern long double __p1evll ( long double, long double *, int );
 
+#include <math.h>
+
 /*
 j0(x) = (x^2-JZ1)(x^2-JZ2)(x^2-JZ3)P(x**2)/Q(x**2)
 0 <= x <= 9

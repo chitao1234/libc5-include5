@@ -13,7 +13,7 @@ Library General Public License for more details.  */
 
 #include <ansidecl.h>
 #include <errno.h>
-#include <fp.h>
+#include <math.h>
 
 static inline long double
 domain ( long double x)

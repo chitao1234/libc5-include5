@@ -138,7 +138,13 @@ extern int mallopt __P((int __param, int __val));
 #ifndef M_TOP_PAD
 #define M_TOP_PAD		-2
 #endif
-
+#ifndef M_MMAP_THRESHOLD
+#define M_MMAP_THRESHOLD	-3
+#endif
+#ifndef M_MMAP_MAX
+#define M_MMAP_MAX		-4
+#endif
+	 
 __END_DECLS
 
 

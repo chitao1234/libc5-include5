@@ -2,7 +2,7 @@
 #include <sys/resource.h>
 #include <sys/syscall.h>
 
-#define	PZERO	15
+#define	PZERO	20
 
 int
 getpriority(int which, int who)
@@ -22,7 +22,6 @@ getpriority(int which, int who)
                 :"0" (SYS_getpriority),"b" (which), "c" (who));
 #endif
         if (res >= 0) {
-		errno = 0;
                 return (int) PZERO - res;
         }
         errno = -res;

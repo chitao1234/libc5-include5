@@ -1,3 +1,163 @@
+Fri Jan 19 13:57:32 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.3.1 is released.
+
+	* <_G_config.h>: change verion to 5.3.1.
+
+	* elf/libc/jump.params: set version to 5.3.1.
+
+	* <net/ppp-comp.h>:
+	* <net/ppp_defs.h>: new.
+
+	* sysdeps/linux/mmap.c: change caddr_t to ptr_t.
+
+	* inet/res_data.c: Linux is BSD.
+
+	* <pthread/mit/sys/timers.h>: comment out struct timespec.
+	  new kernel defines it.
+	  include <sys/time.h>.
+	  (TIMESPEC_TO_TIMEVAL, TIMEVAL_TO_TIMESPEC): use tv_sec
+	  and tv_nsec for timespec.
+
+	* sysdeps/pthreads/mit/cond.c:
+	* sysdeps/pthreads/mit/select.c:
+	* sysdeps/pthreads/mit/sleep.c (ts_sec): changed to tv_sec.
+	  (ts_nsec): changed to tv_nsec.
+
+	* <malloc.h> (M_TRIM_THRESHOLD, M_TOP_PAD, M_MMAP_THRESHOLD,
+	  M_MMAP_MAX): new. from Doug Lea's mallloc 2.6.2.
+
+Mon Jan 15 16:02:39 1996  alan@spri.levels.unisa.edu.au (Alan Modra)
+
+	* sysdeps/linux/i386/getprio.c: The kernel sys_getpriority
+	  function now returns a different range.
+	  Also, in the case of no error, I think errno should not
+	  be changed.
+
+Mon Jan 15 10:51:43 1996  misar@rbg.informatik.th-darmstadt.de (Walter Misar)
+
+	* pwd/getpwuid.c: Following scenario: /etc/passwd ends with
+	  the two lines "+foobar" and "+" but there is no user
+	  "foobar" the nis server knows. If now getpwuid() is
+	  called with a uid not found earlier in the password file
+	  it will cause a segmentation violation. This is because if
+	  __nis_getpwnam() returns a NULL pointer, the subsequent
+	  "p->pw_name" will dereference this pointer.
+
+Fri Jan 12 21:26:13 1996 Olaf Flebbe <O.Flebbe@science-computing.uni-tuebingen.de>
+
+	* sysdeps/linux/i386/math/acoshl.c:
+	* sysdeps/linux/i386/math/acosl.c:
+	* sysdeps/linux/i386/math/erfl.c:
+	* sysdeps/linux/i386/math/floorl.c:
+	* sysdeps/linux/i386/math/log10l.c:
+	* sysdeps/linux/i386/math/log1pl.c
+	* sysdeps/linux/i386/math/log2l.c:
+	* sysdeps/linux/i386/math/logl.c:
+	* sysdeps/linux/i386/math/powl.c:
+	* sysdeps/linux/i386/math/sqrtl.c:
+	Replaced obsolete include file "fp.h" with <math.h>
+
+	* sysdeps/linux/i386/math/asinh.S:
+	* sysdeps/linux/i386/math/asinhl.S: Removed.
+	
+	* sysdeps/linux/i386/math/asinh.c:
+	* sysdeps/linux/i386/math/asinhl.c: New functions. More stable
+	algorithm.
+	* sysdeps/linux/i386/math/Makefile: Changed.
+
+	* sysdeps/linux/i386/math/mtst:
+	* sysdeps/linux/i386/math/mtstl: Added small test suites by
+	  Stephen Moshier <moshier@world.std.com>.
+
+	* sysdeps/linux/i386/math/j0l.c:
+	* sysdeps/linux/i386/math/j1l.c:
+	* sysdeps/linux/i386/math/jnl.c: Added silly #include <math.h>
+
+	* <math.h>: declare isinfl, isnanl, infnanl and related private
+          functions.
+
+Thu Jan 11 06:07:34 1996  Hannes Reinecke <hare@MathI.UNI-Heidelberg.DE>
+
+	* nys/Makefile:
+	* nys/yp/src/yp_conf.c: Fix parsing of yp.conf.
+
+Wed Jan 10 03:41:54 1996  Martin Pirker <pirker@eiunix.tuwien.ac.at>
+
+	* assert/assert.c:
+	* misc/init-misc.c:
+	* misc/progname.c: change 'text_set_element' to
+	  'data_set_element'.
+
+	* <gnu-stabs.h>: add _elf_text_set_element and
+	  _elf_data_set_element.
+
+Sat Jan  6 15:40:05 1996  "Al Longyear" <longyear@sii.com>
+
+	* <resolv.h>:
+	* inet/Makefile:
+	* inet/res_comp.c:
+	* inet/res_debug.c:
+	* inet/res_init.c:
+	* inet/res_mkquery.c:
+	* inet/res_options.h:
+	* inet/res_query.c:
+	* inet/res_send.c: update to the released 4.9.3 version of
+	  the resolver library.
+
+	* inet/res_data.c: new.
+
+Fri Jan  5 14:06:07 1996  Andreas Schwab  <schwab@issan.informatik.uni-dortmund.de>
+
+	* sysdeps/linux/m68k/math/__copysignl.c: New file.
+	* sysdeps/linux/m68k/math/Makefile (SRC1S): Add __copysignl.c.
+	* sysdeps/linux/m68k/math/atan2l.c (__copysignl): Remove static
+	definition.
+
+	* sysdeps/ieee854/__isinfl.c (__isinfl) [__mc68000__]: Ignore
+	integer bit.
+	* sysdeps/ieee854/__isnanl.c (__isnanl) [__mc68000__]: Likewise.
+
+	* <m68k/__math.h> (__rint, __rintl): Use current rounding mode.
+	(pow): Use __rint instead of floor.
+	(powl): Use __rintl instead of floorl.
+	(__isinf, __isinfl): Use %fpsr, not %fpcr; correct register
+	constraint.
+	(__isnanl): Correct register constraint.
+
+	* sysdeps/m68k/hton.c: Define __htonl and __htons.  Make aliases
+ 	for __ntohl and __ntohs.  Make weak aliases for ntohl, ntohs,
+ 	htonl and htons.
+
+	* sysdeps/m68k/ffs.c (ffs): Correct register constraint.
+
+	* configure: Add linux* to the list of ANSI-like terminals;
+	put quotes around ${TARGET_ARCH_x86} in case it is empty.
+
+Mon Jan  8 07:41:50 1996  Doug Lea (dl@cs.oswego.edu)
+
+	* dl-malloc/malloc.c: new, preliminary VERSION 2.6.2.
+
+Mon Dec 25 1995 19:43:05  Markus Kuhn <mskuhn@unrza3.dialin.rrze.uni-erlangen.de>
+
+	* <confname.h>:
+	* <posix_opt.h>:
+	* <sys/mman.h>:
+	* <unistd.h>:
+	* sysdeps/linux/__sysconf.c: fix proto types for POSIX.1b.
+
+Sun Dec 17 14:57:11 1995  Sean McNeil <sean@mcneil.com>
+
+	* sysdeps/pthreads/mit/prio_queue.c:
+	* sysdeps/pthreads/mit/queue.c:
+	* sysdeps/pthreads/mit/schedparam.c:
+	* sysdeps/pthreads/mit/signal.c:
+	* sysdeps/pthreads/mit/specific.c: bug fixes.
+
+Sat Dec 23 08:30:22 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* README: update.
+
 Fri Dec 22 00:49:55 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.0 is released.

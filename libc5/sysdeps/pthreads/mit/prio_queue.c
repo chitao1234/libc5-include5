@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "prio_queue.c,v 1.1 1995/06/11 00:21:38 hjl Exp";
+static const char rcsid[] = "$Id: prio_queue.c,v 1.3 1996/01/19 22:04:44 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -48,123 +48,126 @@ static const char rcsid[] = "prio_queue.c,v 1.1 1995/06/11 00:21:38 hjl Exp";
 /* ==========================================================================
  * pthread_prio_queue_init()
  */
-void pthread_prio_queue_init(struct pthread_prio_queue * queue)
+void pthread_prio_queue_init (struct pthread_prio_queue * queue)
 {
-	int i;
+  int i;
 
-	for (i = 0; i <= PTHREAD_MAX_PRIORITY; i++) {
-		queue->level[i].first = NULL;
-		queue->level[i].last = NULL;
-	}
-	queue->next = NULL;
-	queue->data = NULL;
+  for (i = 0; i <= PTHREAD_MAX_PRIORITY; i++) {
+    queue->level[i].first = NULL;
+    queue->level[i].last  = NULL;
+  }
+  queue->next = NULL;
+  queue->data = NULL;
 }
 
 /* ==========================================================================
  * pthread_priority_enq()
  */
-void pthread_prio_queue_enq(struct pthread_prio_queue * queue,
-  struct pthread * pthread)
+void pthread_prio_queue_enq (struct pthread_prio_queue *queue,
+                             struct pthread *pthread)
 {
-	int priority = pthread->pthread_priority;
+  int priority = pthread->pthread_priority;
 
-	if (queue->next) {
-		if (queue->level[priority].first) {
-			pthread->next = (queue->level[priority].last)->next;
-			(queue->level[priority].last)->next = pthread;
-			queue->level[priority].last = pthread;
-			return;
-		} 
-		if (priority != PTHREAD_MAX_PRIORITY) {
-			int prev_priority;
-			/* Find first higher priority thread queued on queue */
-			for (prev_priority = priority + 1; prev_priority <=
-			  PTHREAD_MAX_PRIORITY; prev_priority++) {
-				if (queue->level[prev_priority].first) {
-					pthread->next = (queue->level[prev_priority].last)->next;
-					(queue->level[prev_priority].last)->next = pthread;
-					queue->level[priority].first = pthread;
-					queue->level[priority].last = pthread;
-					return;
-				}
-			}
-		}
-	}
-	queue->level[priority].first = pthread;
-	queue->level[priority].last = pthread;
-	pthread->next = queue->next;
-	queue->next = pthread;
+  if (queue->next) {
+    if (queue->level[priority].first) {
+      pthread->next = (queue->level[priority].last)->next;
+      (queue->level[priority].last)->next = pthread;
+      queue->level[priority].last = pthread;
+      return;
+    } 
+    if (priority != PTHREAD_MAX_PRIORITY) {
+      int prev_priority;
+      /* Find first higher priority thread queued on queue */
+      for (prev_priority=priority + 1;
+           prev_priority <= PTHREAD_MAX_PRIORITY;
+           prev_priority++) {
+        if (queue->level[prev_priority].first) {
+          pthread->next = (queue->level[prev_priority].last)->next;
+          (queue->level[prev_priority].last)->next = pthread;
+          queue->level[priority].first = pthread;
+          queue->level[priority].last  = pthread;
+          return;
+        }
+      }
+    }
+  }
+  queue->level[priority].first = pthread;
+  queue->level[priority].last = pthread;
+  pthread->next = queue->next;
+  queue->next = pthread;
 }
 
 /* ==========================================================================
  * pthread_prio_queue_deq()
  */
-struct pthread * pthread_prio_queue_deq(struct pthread_prio_queue * queue)
+struct pthread * pthread_prio_queue_deq (struct pthread_prio_queue * queue)
 {
-	struct pthread * pthread;
-	int priority;
+  struct pthread * pthread;
+  int priority;
 
-	if (pthread = queue->next) {
-		priority = queue->next->pthread_priority;
-		if (queue->level[priority].first == queue->level[priority].last) {
-			queue->level[priority].first = NULL;
-			queue->level[priority].last = NULL;
-		} else {
-			queue->level[priority].first = pthread->next;
-		}
-		queue->next = pthread->next;	
-		pthread->next = NULL;
-	}
-	return(pthread);
+  if (pthread = queue->next) {
+    priority = queue->next->pthread_priority;
+    if (queue->level[priority].first == queue->level[priority].last) {
+      queue->level[priority].first = NULL;
+      queue->level[priority].last  = NULL;
+    } else {
+      queue->level[priority].first = pthread->next;
+    }
+    queue->next = pthread->next;	
+    pthread->next = NULL;
+  }
+  return pthread;
 }
 
 /* ==========================================================================
  * pthread_prio_queue_remove()
  */
 int pthread_prio_queue_remove(struct pthread_prio_queue *queue, 
-  struct pthread *thread)
+                              struct pthread *thread)
 {
-	/* XXX This is slow, should start with thread priority */
-	int priority = thread->pthread_priority;
-	struct pthread **current = &(queue->level[priority].first);
-	struct pthread *prev = NULL;
+  /* XXX This is slow, should start with thread priority */
+  int priority = thread->pthread_priority;
+  struct pthread *current = queue->level[priority].first;
+  struct pthread *prev = NULL;
 
-	if (thread==*current) {
-		int current_priority=priority+1;
-		
-		if (*current == queue->next){
-			pthread_prio_queue_deq(queue);
-			thread->next = NULL;
-			return(OK);
-		}
-		for (current_priority; current_priority <= PTHREAD_MAX_PRIORITY; current_priority++) {
-			if (queue->level[current_priority].last) {
-				queue->level[current_priority].last->next = (*current)->next;
-				if ((*current)->next->pthread_priority == priority) 
-					queue->level[priority].first = (*current)->next;
-				else {
-					queue->level[priority].first = NULL;
-					queue->level[priority].last  = NULL;
-				}
-				thread->next = NULL;
-				return(OK);
-			}
-		}
-	}
+  if (thread == current) {
+    int current_priority;
 
-	for (prev=*current,current=&((*current)->next); 
-		 *current && ((*current)->pthread_priority == priority);
-		  prev=*current,current=&((*current)->next)) {
-		if (*current == thread) {
-			if (*current == queue->level[priority].last) {
-				queue->level[priority].last = prev;
-			}
-			
-			*current = (*current)->next;
-			thread->next=NULL;
-			return(OK);
-		}
-	}
-	return(NOTOK);
+    if (current == queue->next) {
+      pthread_prio_queue_deq(queue);
+      thread->next = NULL;
+      return OK;
+    }
+
+    for (current_priority = priority + 1;
+         current_priority <= PTHREAD_MAX_PRIORITY;
+         current_priority++) {
+
+      if (queue->level[current_priority].last) {
+
+        queue->level[current_priority].last->next = current->next;
+
+        if (current->next && current->next->pthread_priority == priority) 
+          queue->level[priority].first = current->next;
+        else {
+          queue->level[priority].first = NULL;
+          queue->level[priority].last  = NULL;
+        }
+        thread->next = NULL;
+        return OK;
+      }
+    }
+  }
+
+  if (current)
+    for (prev=current,current=current->next; 
+         current && current->pthread_priority == priority;
+         prev=current,current=current->next)
+      if (current == thread) {
+        if (!(prev->next = current->next)) queue->level[priority].last = prev;
+        thread->next = NULL;
+        return OK;
+      }
+
+  return NOTOK;
 }
-

@@ -122,6 +122,7 @@ DEFUN(getpwuid, (uid), register uid_t uid)
 	      __nis_copy_pwd_args(stored_pwd, p, 1);
 	      break;
 	    }
+	  continue;
 	}
       if (0 == strcmp(p->pw_name, "+"))
         {

@@ -25,17 +25,17 @@ SRC1S= __copysign.c __copysignl.c \
 	atanhl.c cbrtl.c ceill.c erfl.c floorl.c fpclassifyf.c \
 	frexpl.c j0l.c j1l.c jnl.c ldexpl.c lgammal.c \
 	log10l.c log1pl.c log2l.c logl.c powl.c sqrtl.c modfl.c \
-	tanh.c tanhl.c sinh.c sinhl.c
+	tanh.c tanhl.c sinh.c sinhl.c asinh.c asinhl.c
 
 ifeq ($(ELF),true)
-SRC2S= __drem.S asinh.S atan.S atan2.S cos.S cosh.S exp.S expm1.S \
+SRC2S= __drem.S atan.S atan2.S cos.S cosh.S exp.S expm1.S \
 	fabs.S fmod.S hypot.S sin.S tan.S \
-	asinhl.S atan2l.S atanl.S coshl.S cosl.S expl.S expm1l.S \
+	atan2l.S atanl.S coshl.S cosl.S expl.S expm1l.S \
 	fabsl.S fmodl.S hypotl.S sinl.S tanl.S
 else
-SRC2S= __drem.S asinh.S atan.S atan2.S cos.S cosh.S exp.S expm1.S \
+SRC2S= __drem.S atan.S atan2.S cos.S cosh.S exp.S expm1.S \
 	fabs.S fmod.S frexp.S hypot.S sin.S tan.S \
-	asinhl.S atan2l.S atanl.S coshl.S cosl.S expl.S expm1l.S \
+	atan2l.S atanl.S coshl.S cosl.S expl.S expm1l.S \
 	fabsl.S fmodl.S hypotl.S sinl.S tanl.S
 endif
 

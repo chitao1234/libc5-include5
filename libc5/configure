@@ -8,7 +8,7 @@
 
 # The following two are the ANSI sequences for start and end embolden
 case $TERM in
-vt*|ansi*|con*|xterm*)
+vt*|ansi*|con*|xterm*|linux*)
   S=[1m
   E=[m
   ;;
@@ -168,7 +168,7 @@ showdefaults ()
   echo 
   echo *******Current defaults********
   echo
-  if [ -n ${TARGET_ARCH_x86} ]; then
+  if [ -n "${TARGET_ARCH_x86}" ]; then
     echo "Build ${S}${TARGET_MACHINE}${E} library for ${S}i${TARGET_ARCH_x86}86${E} running ${S}${TARGET_OS}${E}"
   else
     echo "Build ${S}${TARGET_MACHINE}${E} library for ${S}${TARGET_ARCH}${E} running ${S}${TARGET_OS}${E}"
