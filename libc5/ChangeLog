@@ -7,6 +7,8 @@ Tue Mar 12 21:05:26 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* elf/libc/jump.params: set version to 5.3.6.
 
+	* Makefile (clean): use make -C $$i clean.
+
 Tue Mar 12 20:40:21 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* libio/ChangeLog.new: update.

@@ -70,7 +70,7 @@ clean realclean:
 	$(RM) -rf $(OBJS_DIRS)
 	for i in $(CLEAN_DIRS); do \
 	   echo making $@ in $$i; \
-	   (cd $$i; $(MAKE) $@); \
+	   $(MAKE) -C $$i $@; \
 	done
 
 install: install.elf
