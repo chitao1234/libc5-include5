@@ -3,6 +3,7 @@
 
 #include <features.h>
 #include <sys/types.h>
+#include <linux/version.h>
 #undef __NOT_KERNEL
 #define __NOT_KERNEL
 #include <linux/stat.h>
@@ -14,7 +15,8 @@
 
 __BEGIN_DECLS
 
-#define	FSTYPSZ		16
+/* If Linux version < 2.1.0. */
+#if LINUX_VERSION_CODE < 131328
 
 struct stat {
 	dev_t		st_dev;
@@ -46,6 +48,9 @@ struct stat {
 	timestruc_t	st_ctim;
     	long		st_blksize;
     	long		st_blocks;
+
+#define	FSTYPSZ		16
+
         char            st_fstype[FSTYPSZ];
         long		st_pad4[8];
 
@@ -67,6 +72,7 @@ struct stat {
 #endif /*! __SVR4_I386_ABI_L1__*/
 };
 
+#endif /* LINUX_VERSION_CODE */
 
 #define LINUX_MKNOD_VERSION 1     /* SVr4 */
 #define LINUX_STAT_VERSION 1      /* SVr4 */
@@ -80,7 +86,7 @@ extern int _xstat __P ((int __ver, __const char *__filename,
 extern int _lxstat __P ((int __ver, __const char *__filename,
 			struct stat *__stat_buf));
 
-#ifdef _POSIX_THREADS
+#ifdef _MIT_POSIX_THREADS
 extern int __machdep_sys__fxstat __P ((int __ver, int __fd,
 			struct stat *__stat_buf));
 #endif
@@ -170,21 +176,17 @@ static __inline__ int mknod(__const char * __path, mode_t __mode, dev_t __dev)
   return _xmknod(LINUX_MKNOD_VERSION, __path, __mode, &__dev);
 }
 
-#ifdef _POSIX_THREADS
+#ifdef _MIT_POSIX_THREADS
 
 static __inline__ int __machdep_sys_fstat(int __fd, struct stat * __statbuf)
 {
   return __machdep_sys__fxstat(LINUX_STAT_VERSION, __fd, __statbuf);
 }
 
-#ifdef _MIT_POSIX_THREADS
-
 static __inline__ int machdep_sys_fstat(int __fd, struct stat * __statbuf)
 {
   return __machdep_sys__fxstat(LINUX_STAT_VERSION, __fd, __statbuf);
 }
-
-#endif
 
 #endif
 
