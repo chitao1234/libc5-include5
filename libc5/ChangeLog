@@ -1,3 +1,77 @@
+Fri Nov 21 18:54:15 1997  H.J. Lu  (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.41 is released.
+
+	* <_G_config.h>: change version to 5.4.41.
+
+	* elf/libc/jump.params: set version to 5.4.41.
+
+	* release.libc: update.
+
+Fri Nov 21 08:33:38 1997  H.J. Lu  (hjl@gnu.ai.mit.edu)
+
+	* inet/rcmd.c (__check_rhosts_file): New, set to 1.
+	(ruserok): Check .rhosts if __check_rhosts_file is 1 or
+	for superuser.
+
+Fri Nov 21 07:32:46 1997  H.J. Lu  (hjl@gnu.ai.mit.edu)
+
+	* libio/fileops.c (_IO_file_underflow): Undo the change on
+	Thu Sep 11 08:04:03 1997 by H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* libio/iofgets.c (_IO_fgets): Return an error only if there
+	is a new error.
+	* libio/iogets.c (_IO_gets): Ditto.
+
+Thu Nov 20 16:20:30 1997  SmartCalc programmer <smartcal@primenet.com>
+
+	* ufc/crypt_md5.c:
+	* ufc/crypt_util.c:
+	* ufc/crypt_util.c: allow to compile on NT.
+
+Mon Nov 17 10:25:07 1997  H.J. Lu  (hjl@gnu.ai.mit.edu)
+
+	* <_G_config.h> (NULL): Define if necessary.
+
+Mon Nov 10 07:40:18 1997  H.J. Lu  (hjl@gnu.ai.mit.edu)
+
+	* stdlib/exit.c (exit): Handle recursive calls to exit ().
+
+Tue Nov  4 07:59:31 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/linux/glob.c (glob_in_dir): check to see if
+	file exists.
+
+Tue Nov  4 07:50:36 1997  bo@petshop.ping.dk (Bo Vagner Hoejer)
+
+	* nls/linux/Makefile: update.
+
+	* nls/linux/Danish/auth.m:
+	* nls/linux/Danish/clnt-misc.m:
+	* nls/linux/Danish/errlist-u.m:
+	* nls/linux/Danish/errlist.m:
+	* nls/linux/Danish/README:
+	* nls/linux/Danish/getopt.m:
+	* nls/linux/Danish/h-errlist.m:
+	* nls/linux/Danish/net-misc.m:
+	* nls/linux/Danish/rpc-errlist.m:
+	* nls/linux/Danish/rpc-misc.m:
+	* nls/linux/Danish/siglist-u.m:
+	* nls/linux/Danish/siglist.m: new.
+
+Mon Nov  3 08:56:24 1997  Keith Packard <keithp@ncd.com>
+
+	* Makeconfig (PROFILE_OPT_CFLAGS): add -D__GPROF__.
+
+	* Makerules: use $(PROFILE_CFLAGS) for .S.
+
+	* sysdeps/linux/i386/sysdep.h (PSEUDO): use a new one if
+	  __GPROF__ is defined.
+
+Sun Nov  2 14:08:16 1997  Richard Gooch <rgooch@atnf.CSIRO.AU>
+
+	* <sys/prctl.h>: new.
+
 Sat Nov  1 18:01:40 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.40 is released.

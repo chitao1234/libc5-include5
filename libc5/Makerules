@@ -138,15 +138,12 @@ endif
 	@$(RM) $*.s
 
 $(STATIC_DIR)/$(SUBDIR)/%.o $(SHARED_DIR)/$(SUBDIR)/%.o \
-	$(DEBUG_DIR)/$(SUBDIR)/%.o $(PROFILE_DIR)/$(SUBDIR)/%.o: %.S
+	$(DEBUG_DIR)/$(SUBDIR)/%.o: %.S
 	$(CC) $(CFLAGS) -E $< -o $*.s
 	$(JUMPAS)as -o $(SHARED_DIR)/$(SUBDIR)/$*.o  $*.s
 	$(AS) -o $(STATIC_DIR)/$(SUBDIR)/$*.o $*.s
 ifeq ($(DEBUG),true)
 	cp $(STATIC_DIR)/$(SUBDIR)/$*.o $(DEBUG_DIR)/$(SUBDIR)
-endif
-ifeq ($(PROFILE),true)
-	cp $(STATIC_DIR)/$(SUBDIR)/$*.o $(PROFILE_DIR)/$(SUBDIR)
 endif
 	@$(RM) $*.s
 
@@ -155,14 +152,10 @@ else
 $(SHARED_DIR)/$(SUBDIR)/%.o: %.S
 	$(CC) $(PIC_CFLAGS) -c $< -o $@
 
-$(STATIC_DIR)/$(SUBDIR)/%.o \
-	$(DEBUG_DIR)/$(SUBDIR)/%.o $(PROFILE_DIR)/$(SUBDIR)/%.o: %.S
+$(STATIC_DIR)/$(SUBDIR)/%.o $(DEBUG_DIR)/$(SUBDIR)/%.o: %.S
 	$(CC) $(CFLAGS) -c $< -o $@
 ifeq ($(DEBUG),true)
 	cp $(STATIC_DIR)/$(SUBDIR)/$*.o $(DEBUG_DIR)/$(SUBDIR)
-endif
-ifeq ($(PROFILE),true)
-	cp $(STATIC_DIR)/$(SUBDIR)/$*.o $(PROFILE_DIR)/$(SUBDIR)
 endif
 
 $(SHARED_DIR)/$(SUBDIR)/%.o: %.c
@@ -193,9 +186,6 @@ $(SHARED_DIR)/$(SUBDIR)/%.o $(SHARED_DIR)/%.o: %.S
 $(STATIC_DIR)/$(SUBDIR)/%.o $(STATIC_DIR)/%.o: %.S
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(PROFILE_DIR)/$(SUBDIR)/%.o $(PROFILE_DIR)/%.o: %.S
-	$(CC) $(CFLAGS) -c $< -o $@
-
 $(DEBUG_DIR)/$(SUBDIR)/%.o: %.S
 	$(CC) $(CFLAGS) -c $< -o $@
 
@@ -218,6 +208,9 @@ ifneq ($(MV),true)
 endif
 
 endif
+
+$(PROFILE_DIR)/$(SUBDIR)/%.o $(PROFILE_DIR)/%.o: %.S
+	$(CC) $(PROFILE_CFLAGS) -c $< -o $@
 
 ifeq ($(DEBUG),true)
 $(DEBUG_DIR)/$(SUBDIR)/%.o: %.c

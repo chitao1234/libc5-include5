@@ -370,7 +370,7 @@ ifeq ($(DEBUG_OPT_CFLAGS),)
 DEBUG_OPT_CFLAGS=-O -g # -mreg-alloc=d
 endif
 ifeq ($(PROFILE_OPT_CFLAGS),)
-PROFILE_OPT_CFLAGS=-O -pg # -mreg-alloc=d
+PROFILE_OPT_CFLAGS=-O -pg -D__GPROF__ # -mreg-alloc=d
 endif
 ifeq ($(CHECKER_OPT_CFLAGS),)
 CHECKER_OPT_CFLAGS=-O # -mreg-alloc=d

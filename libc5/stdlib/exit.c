@@ -36,14 +36,12 @@ CONST struct
 void
 DEFUN(exit, (status), int status)
 {
-  register CONST struct exit_function_list *l;
-
-  for (l = __exit_funcs; l != NULL; l = l->next)
+  for (; __exit_funcs; __exit_funcs = __exit_funcs->next)
     {
-      register size_t i = l->idx;
-      while (i-- > 0)
+      while ((__exit_funcs->idx)-- > 0)
 	{
-	  CONST struct exit_function *CONST f = &l->fns[i];
+	  CONST struct exit_function *CONST f
+		= &__exit_funcs->fns[__exit_funcs->idx];
 	  switch (f->flavor)
 	    {
 	    case ef_free:

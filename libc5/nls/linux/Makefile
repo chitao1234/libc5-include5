@@ -16,14 +16,26 @@ FRENCH-SRCS=$(FR-SRCS:%=French/%)
 NL-SRCS= errlist.m
 DUTCH-SRCS=$(NL-SRCS:%=Dutch/%)
 
+DA-SRCS=$(EN-SRCS)
+DANISH-SRCS=$(DA-SRCS:%=Danish/%)
+
+ES-SRCS= errlist.m errlist-u.m h-errlist.m siglist.m siglist-u.m \
+	clnt-misc.m rpc-errlist.m auth.m rpc-misc.m \
+	net-misc.m
+SPANISH-SRCS=$(ES-SRCS:%=Spanish/%)
+
+RU-SRCS=$(EN-SRCS)
+RUSSIAN-SRCS=$(RU-SRCS:%=Russian/%)
+
 TEST-SRCS=$(EN-SRCS)
 TESTING-SRCS=$(TEST-SRCS:%=Test/%)
 
-INSTDIR=/etc/locale
+# INSTDIR=/etc/locale
+INSTDIR=/usr/share/locale
 
-LOCALES=C de fr nl
+LOCALES=C de fr nl da es ru
 
-all: C
+all: $(LOCALES)
 
 ../gencat: ../gencat.c ../genlib.c
 	cd ../; make gencat
@@ -46,6 +58,18 @@ fr french:  $(FRENCH-SRCS) ../gencat
 nl dutch:	$(DUTCH-SRCS) ../gencat
 	rm -f libc.cat.nl
 	../gencat -new libc.cat.nl $(DUTCH-SRCS)
+
+da danish:  $(DANISH-SRCS) ../gencat
+	rm -f libc.cat.da
+	../gencat -new libc.cat.da $(DANISH-SRCS)
+
+es spanish:	$(SPANISH-SRCS) ../gencat
+	rm -f libc.cat.es
+	../gencat -new libc.cat.es $(SPANISH-SRCS)
+
+ru russian:	$(RUSSIAN-SRCS) ../gencat
+	rm -f libc.cat.ru
+	../gencat -new libc.cat.ru $(RUSSIAN-SRCS)
 
 test:   $(TESTING-SRCS) ../gencat
 	rm -f libc.cat.test
@@ -72,8 +96,8 @@ install:
 	install -m a+xr -d $(INSTDIR)
 	@for i in $(LOCALES); do \
 	    if [ -f libc.cat.$$i ]; then \
-		install -m a+xr -d $(INSTDIR)/$$i; \
-		install -m a+r libc.cat.$$i $(INSTDIR)/$$i/libc.cat; \
-		echo installed $(INSTDIR)/$$i/libc.cat; \
+		install -m a+xr -d $(INSTDIR)/$$i/LC_MESSAGES; \
+		install -m a+r libc.cat.$$i $(INSTDIR)/$$i/LC_MESSAGES/libc; \
+		echo installed $(INSTDIR)/$$i/LC_MESSAGES/libc; \
 	    fi; \
 	done

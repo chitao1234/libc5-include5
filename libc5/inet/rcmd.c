@@ -296,6 +296,8 @@ rresvport(alport)
 	}
 }
 
+int __check_rhosts_file = 1;
+
 int
 ruserok(const char *rhost, int superuser, const char *ruser,
 	const char *luser)
@@ -332,7 +334,7 @@ again:
 		}
 		(void) fclose(hostf);
 	}
-	if (first == 1) {
+	if (first == 1 && (__check_rhosts_file || superuser)) {
 		struct stat sbuf;
 		struct passwd *pwd;
 		char *pbuf;

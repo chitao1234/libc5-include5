@@ -2,10 +2,10 @@
 #ifndef _G_config_h
 #define _G_config_h
 
-#define _LINUX_C_LIB_VERSION		"5.4.40"
+#define _LINUX_C_LIB_VERSION		"5.4.41"
 #define _LINUX_C_LIB_VERSION_MAJOR	5
 #define _LINUX_C_LIB_VERSION_MINOR	4
-#define _LINUX_C_LIB_VERSION_SUBMINOR	40
+#define _LINUX_C_LIB_VERSION_SUBMINOR	41
 
 #define _G_LIB_VERSION "2.7.2"
 
@@ -98,5 +98,18 @@ typedef unsigned int _G_uint32_t;
 #define	_G_HAVE_LONG_DOUBLE_IO 1
 #define _G_HAVE_PRINTF_FP 1
 #define _G_HAVE_MMAP 1
+
+#undef NULL
+#if defined __GNUG__ && \
+   (__GNUC__ > 2 || (__GNUC__ == 2 && __GNUC_MINOR__ >= 8))
+#define __need_NULL
+#include <stddef.h>
+#else
+# if !defined(__cplusplus)                                          
+#  define NULL ((void*)0)
+# else                                                    
+#  define NULL (0)                                                     
+# endif
+#endif
 
 #endif /* !_G_config_h */

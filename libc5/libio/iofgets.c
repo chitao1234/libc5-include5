@@ -29,14 +29,25 @@ DEFUN(_IO_fgets, (buf, n, fp),
       char* buf AND int n AND _IO_FILE* fp)
 {
   _IO_size_t count;
+  char *result;
+  int old_error;
   CHECK_FILE(fp, NULL);
   if (n <= 0)
     return NULL;
+  old_error = fp->_IO_file_flags & _IO_ERR_SEEN;
+  fp->_IO_file_flags &= ~_IO_ERR_SEEN;
   count = _IO_getline(fp, buf, n - 1, '\n', 1);
   if (count == 0 || (fp->_IO_file_flags & _IO_ERR_SEEN))
-    return NULL;
-  buf[count] = 0;
-  return buf;
+  {
+    result = NULL;
+  }
+  else
+  {
+    buf[count] = '\0';
+    result = buf;
+  }
+  fp->_IO_file_flags |= old_error;
+  return result;
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)

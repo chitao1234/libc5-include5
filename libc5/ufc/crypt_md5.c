@@ -6,15 +6,21 @@
  * this stuff is worth it, you can buy me a beer in return.   Poul-Henning Kamp
  * ----------------------------------------------------------------------------
  *
- * $Id: crypt_md5.c,v 1.1 1997/07/20 19:02:25 hjl Exp $
+ * $Id: crypt_md5.c,v 1.2 1997/11/21 23:02:30 hjl Exp $
  *
  */
 
 #if defined(LIBC_SCCS) && !defined(lint)
-static char rcsid[] = "$Header: /home/chi/ddev/opt/libc5/cvsroot/libc5/ufc/crypt_md5.c,v 1.1 1997/07/20 19:02:25 hjl Exp $";
+static char rcsid[] = "$Header: /home/chi/ddev/opt/libc5/cvsroot/libc5/ufc/crypt_md5.c,v 1.2 1997/11/21 23:02:30 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
+#if defined(_WIN32)
+#include <io.h>
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
+
 #include <string.h>
 /* #include <stdio.h> */
 #include "md5.h"
