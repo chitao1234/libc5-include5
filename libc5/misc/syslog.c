@@ -72,11 +72,60 @@ static char sccsid[] = "@(#)syslog.c	8.4 (Berkeley) 3/18/94";
 #include <paths.h>
 #include <stdio.h>
 
+
+#if defined(_REENTRENT) || defined(_THREAD_SAFE)
+# include <pthread.h>
+
+/* We need to initialize the mutex.  For this we use a method provided
+   by pthread function 'pthread_once'.  For this we need a once block.  */
+static pthread_once__t _once_block = pthread_once_init;
+
+/* This is the mutex which protects the global environment of simultaneous
+   modifications.  */
+static pthread_mutex_t _syslog_mutex;
+
+static void
+DEFUN_VOID(_init_syslog_mutex)
+{
+  pthread_mutex_init(&_syslog_mutex, pthread_mutexattr_default);
+}
+
+# define LOCK() \
+   do { pthread_once(&_once_block, _init_syslog_mutex);
+        pthread_mutex_lock(&_syslog_mutex); } while (0)
+# define UNLOCK() pthread_mutex_unlock(&_syslog_mutex)
+
+#else /* !_REENTRENT && !_THREAD_SAFE */
+
+# define LOCK()
+# define UNLOCK()
+
+#endif /* _REENTRENT || _THREAD_SAFE */
+
+
 static int	LogFile = -1;		/* fd for log */
 static int	connected;		/* have done connect */
 static int	LogStat = 0;		/* status bits, set by openlog() */
 static const char *LogTag = "syslog";	/* string to tag the entry with */
 static int	LogFacility = LOG_USER;	/* default facility code */
+static int	LogMask = 0xff;		/* mask of priorities to be logged */
+
+static void 
+closelog_intern(int to_default)
+{
+	LOCK();
+	(void) close(LogFile);
+	LogFile = -1;
+	connected = 0;
+	if (to_default)
+	{
+		LogStat = 0;
+		LogTag = "syslog";
+		LogFacility = LOG_USER;
+		LogMask = 0xff;
+	}
+	UNLOCK();
+}
 
 /*
  * syslog, vsyslog --
@@ -102,13 +151,18 @@ vsyslog(pri, fmt, ap)
 	register char *p;
 	time_t now;
 	int fd, saved_errno;
-	char tbuf[2048], fmt_cpy[1024], *stdp;
+	char tbuf[2048], fmt_cpy[1024],*stdp;
 
 	saved_errno = errno;
 
+	LOCK();
+
 	/* See if we should just throw out this message. */
-	if (!LOG_MASK(LOG_PRI(pri)) || (pri &~ (LOG_PRIMASK|LOG_FACMASK)))
+	if (!(LogMask & LOG_MASK(pri)) || (pri &~ (LOG_PRIMASK|LOG_FACMASK)))
+	{
+		UNLOCK();
 		return;
+	}
 	if (LogFile < 0 || !connected)
 		openlog(LogTag, LogStat | LOG_NDELAY, 0);
 
@@ -118,7 +172,7 @@ vsyslog(pri, fmt, ap)
 
 	/* Build the message. */
 	(void)time(&now);
-	(void)sprintf(tbuf, "<%d>%.15s ", pri, ctime(&now) + 4);
+	(void)snprintf(tbuf, sizeof(tbuf), "<%d>%.15s ", pri, ctime(&now) + 4);
 	for (p = tbuf; *p; ++p);
 	if (LogStat & LOG_PERROR)
 		stdp = p;
@@ -127,7 +181,7 @@ vsyslog(pri, fmt, ap)
 		for (; *p; ++p);
 	}
 	if (LogStat & LOG_PID) {
-		(void)sprintf(p, "[%d]", getpid());
+		(void)snprintf(p, sizeof(tbuf)-(p-tbuf), "[%d]", getpid());
 		for (; *p; ++p);
 	}
 	if (LogTag) {
@@ -137,20 +191,21 @@ vsyslog(pri, fmt, ap)
 
 	/* Substitute error message for %m. */
 	{
-		register char ch, *t1, *t2;
+		register char ch, *t1;
 		char *strerror();
 
-		for (t1 = fmt_cpy; ch = *fmt; ++fmt)
+		for (t1 = fmt_cpy; (ch = *fmt) != '\0'; ++fmt)
 			if (ch == '%' && fmt[1] == 'm') {
 				++fmt;
-				t1 += sprintf(t1, "%s", strerror(saved_errno));
+				t1 += snprintf(t1, sizeof(fmt_cpy)-(t1-fmt_cpy),
+					       "%s", strerror(saved_errno));
 			}
 			else
 				*t1++ = ch;
 		*t1 = '\0';
 	}
 
-	p += vsprintf(p, fmt_cpy, ap);
+	p += vsnprintf(p, sizeof(tbuf)-(p-tbuf), fmt_cpy, ap);
 	cnt = p - tbuf;
 
 	/* Output to stderr if requested. */
@@ -171,17 +226,20 @@ vsyslog(pri, fmt, ap)
 	/* Use NUL as a message delimiter. */
 	if (write(LogFile, tbuf, cnt + 1) >= 1)
 	{
+	        UNLOCK();
 		return;
 	}
 	else
 	{
-		/* If the write fails, we try to reconect it next
+		/* If the write fails, we try to reconnect it next
 		 * time. */
-		closelog ();
+		closelog_intern (0);
 	}
 #else
-	if (write(LogFile, tbuf, cnt) >= 0)
+	if (write(LogFile, tbuf, cnt) >= 0) {
+                UNLOCK();
 		return;
+	}
 #endif
 	/*
 	 * Output the message to the console; don't worry about blocking,
@@ -197,6 +255,8 @@ vsyslog(pri, fmt, ap)
 		(void)write(fd, p, cnt - (p - tbuf));
 		(void)close(fd);
 	}
+
+	UNLOCK();
 }
 
 static struct sockaddr SyslogAddr;	/* AF_UNIX address of local logger */
@@ -208,6 +268,8 @@ openlog(ident, logstat, logfac)
 	const char *ident;
 	int logstat, logfac;
 {
+        LOCK();
+
 	if (ident != NULL)
 		LogTag = ident;
 	LogStat = logstat;
@@ -218,8 +280,10 @@ openlog(ident, logstat, logfac)
 		(void)strncpy(SyslogAddr.sa_data, _PATH_LOG,
 		    sizeof(SyslogAddr.sa_data));
 		if (LogStat & LOG_NDELAY) {
-			if ((LogFile = socket(AF_UNIX, SOCK_STREAM, 0)) == -1)
+		        if ((LogFile = socket(AF_UNIX, SOCK_STREAM, 0)) == -1){
+			        UNLOCK();
 				return;
+			}
 /*			fcntl(LogFile, F_SETFD, 1); */
 		}
 	}
@@ -233,6 +297,8 @@ openlog(ident, logstat, logfac)
 			strlen(SyslogAddr.sa_data)) != -1)
 #endif
 		connected = 1;
+
+        UNLOCK();
 }
 
 /*
@@ -241,12 +307,9 @@ openlog(ident, logstat, logfac)
 void
 closelog()
 {
-	(void) close(LogFile);
-	LogFile = -1;
-	connected = 0;
+	closelog_intern(1);
 }
 
-static int	LogMask = 0xff;		/* mask of priorities to be logged */
 /*
  * SETLOGMASK -- set the log mask level
  */
@@ -257,7 +320,9 @@ setlogmask(pmask)
 	int omask;
 
 	omask = LogMask;
+	LOCK();
 	if (pmask != 0)
 		LogMask = pmask;
+	UNLOCK();
 	return (omask);
 }

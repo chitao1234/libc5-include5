@@ -42,10 +42,10 @@ extern inline void * _dl_memset(void * s,char c,size_t count);
 extern inline char * _dl_strcpy(char * dest,const char *src)
 {
 __asm__("cld\n"
-	".L1:\tlodsb\n\t"
+	"1:\tlodsb\n\t"
 	"stosb\n\t"
 	"testb %%al,%%al\n\t"
-	"jne .L1"
+	"jne 1b"
 	: /* no output */
 	:"S" (src),"D" (dest):"si","di","ax","memory");
 return dest;
@@ -54,15 +54,15 @@ return dest;
 extern inline char * _dl_strncpy(char * dest,const char *src,size_t count)
 {
 __asm__("cld\n"
-	".L1:\tdecl %2\n\t"
-	"js .L2\n\t"
+	"1:\tdecl %2\n\t"
+	"js 2f\n\t"
 	"lodsb\n\t"
 	"stosb\n\t"
 	"testb %%al,%%al\n\t"
-	"jne .L1\n\t"
+	"jne 1b\n\t"
 	"rep\n\t"
 	"stosb\n"
-	".L2:"
+	"2:"
 	: /* no output */
 	:"S" (src),"D" (dest),"c" (count):"si","di","ax","cx","memory");
 return dest;
@@ -74,10 +74,10 @@ __asm__("cld\n\t"
 	"repne\n\t"
 	"scasb\n\t"
 	"decl %1\n"
-	".L1:\tlodsb\n\t"
+	"1:\tlodsb\n\t"
 	"stosb\n\t"
 	"testb %%al,%%al\n\t"
-	"jne .L1"
+	"jne 1b"
 	: /* no output */
 	:"S" (src),"D" (dest),"a" (0),"c" (0xffffffff):"si","di","ax","cx");
 return dest;
@@ -90,13 +90,13 @@ __asm__("cld\n\t"
 	"scasb\n\t"
 	"decl %1\n\t"
 	"movl %4,%3\n"
-	".L1:\tdecl %3\n\t"
-	"js .L2\n\t"
+	"1:\tdecl %3\n\t"
+	"js 2f\n\t"
 	"lodsb\n\t"
 	"stosb\n\t"
 	"testb %%al,%%al\n\t"
-	"jne .L1\n"
-	".L2:\txorl %2,%2\n\t"
+	"jne 1b\n"
+	"2:\txorl %2,%2\n\t"
 	"stosb"
 	: /* no output */
 	:"S" (src),"D" (dest),"a" (0),"c" (0xffffffff),"g" (count)
@@ -127,19 +127,19 @@ extern inline int _dl_strncmp(const char * cs,const char * ct,size_t count)
 {
 register int __res;
 __asm__("cld\n"
-	".L1:\tdecl %3\n\t"
-	"js .L2\n\t"
+	"1:\tdecl %3\n\t"
+	"js 2f\n\t"
 	"lodsb\n\t"
 	"scasb\n\t"
-	"jne .L3\n\t"
+	"jne 3f\n\t"
 	"testb %%al,%%al\n\t"
-	"jne .L1\n"
-	".L2:\txorl %%eax,%%eax\n\t"
-	"jmp .L4\n"
-	".L3:\tmovl $1,%%eax\n\t"
-	"jb .L4\n\t"
+	"jne 1b\n"
+	"2:\txorl %%eax,%%eax\n\t"
+	"jmp 4f\n"
+	"3:\tmovl $1,%%eax\n\t"
+	"jb 4f\n\t"
 	"negl %%eax\n"
-	".L4:"
+	"4:"
 	:"=a" (__res):"D" (cs),"S" (ct),"c" (count):"si","di","cx");
 return __res;
 }
@@ -149,13 +149,13 @@ extern inline char * _dl_strchr(const char * s,char c)
 register char * __res;
 __asm__("cld\n\t"
 	"movb %%al,%%ah\n"
-	".L1:\tlodsb\n\t"
+	"1:\tlodsb\n\t"
 	"cmpb %%ah,%%al\n\t"
-	"je .L2\n\t"
+	"je 2f\n\t"
 	"testb %%al,%%al\n\t"
-	"jne .L1\n\t"
+	"jne 1b\n\t"
 	"movl $1,%1\n"
-	".L2:\tmovl %1,%0\n\t"
+	"2:\tmovl %1,%0\n\t"
 	"decl %0"
 	:"=a" (__res):"S" (s),"0" (c):"si");
 return __res;
@@ -166,13 +166,13 @@ extern inline char * _dl_strrchr(const char * s,char c)
 register char * __res;
 __asm__("cld\n\t"
 	"movb %%al,%%ah\n"
-	".L1:\tlodsb\n\t"
+	"1:\tlodsb\n\t"
 	"cmpb %%ah,%%al\n\t"
-	"jne .L2\n\t"
+	"jne 2f\n\t"
 	"movl %%esi,%0\n\t"
 	"decl %0\n"
-	".L2:\ttestb %%al,%%al\n\t"
-	"jne .L1"
+	"2:\ttestb %%al,%%al\n\t"
+	"jne 1b"
 	:"=d" (__res):"0" (0),"S" (s),"a" (c):"ax","si");
 return __res;
 }
@@ -187,15 +187,15 @@ __asm__("cld\n\t"
 	"notl %%ecx\n\t"
 	"decl %%ecx\n\t"
 	"movl %%ecx,%%edx\n"
-	".L1:\tlodsb\n\t"
+	"1:\tlodsb\n\t"
 	"testb %%al,%%al\n\t"
-	"je .L2\n\t"
+	"je 2f\n\t"
 	"movl %4,%%edi\n\t"
 	"movl %%edx,%%ecx\n\t"
 	"repne\n\t"
 	"scasb\n\t"
-	"je .L1\n"
-	".L2:\tdecl %0"
+	"je 1b\n"
+	"2:\tdecl %0"
 	:"=S" (__res):"a" (0),"c" (0xffffffff),"0" (cs),"g" (ct)
 	:"ax","cx","dx","di");
 return __res-cs;
@@ -211,15 +211,15 @@ __asm__("cld\n\t"
 	"notl %%ecx\n\t"
 	"decl %%ecx\n\t"
 	"movl %%ecx,%%edx\n"
-	".L1:\tlodsb\n\t"
+	"1:\tlodsb\n\t"
 	"testb %%al,%%al\n\t"
-	"je .L2\n\t"
+	"je 2f\n\t"
 	"movl %4,%%edi\n\t"
 	"movl %%edx,%%ecx\n\t"
 	"repne\n\t"
 	"scasb\n\t"
-	"jne .L1\n"
-	".L2:\tdecl %0"
+	"jne 1b\n"
+	"2:\tdecl %0"
 	:"=S" (__res):"a" (0),"c" (0xffffffff),"0" (cs),"g" (ct)
 	:"ax","cx","dx","di");
 return __res-cs;
@@ -235,18 +235,18 @@ __asm__("cld\n\t"
 	"notl %%ecx\n\t"
 	"decl %%ecx\n\t"
 	"movl %%ecx,%%edx\n"
-	".L1:\tlodsb\n\t"
+	"1:\tlodsb\n\t"
 	"testb %%al,%%al\n\t"
-	"je .L2\n\t"
+	"je 2f\n\t"
 	"movl %4,%%edi\n\t"
 	"movl %%edx,%%ecx\n\t"
 	"repne\n\t"
 	"scasb\n\t"
-	"jne .L1\n\t"
+	"jne 1b\n\t"
 	"decl %0\n\t"
-	"jmp .L3\n"
-	".L2:\txorl %0,%0\n"
-	".L3:"
+	"jmp 3f\n"
+	"2:\txorl %0,%0\n"
+	"3:"
 	:"=S" (__res):"a" (0),"c" (0xffffffff),"0" (cs),"g" (ct)
 	:"ax","cx","dx","di");
 return __res;
@@ -262,18 +262,18 @@ __asm__("cld\n\t" \
 	"notl %%ecx\n\t"
 	"decl %%ecx\n\t"	/* NOTE! This also sets Z if searchstring='' */
 	"movl %%ecx,%%edx\n"
-	".L1:\tmovl %4,%%edi\n\t"
+	"1:\tmovl %4,%%edi\n\t"
 	"movl %%esi,%%eax\n\t"
 	"movl %%edx,%%ecx\n\t"
 	"repe\n\t"
 	"cmpsb\n\t"
-	"je .L2\n\t"		/* also works for empty string, see above */
+	"je 2f\n\t"		/* also works for empty string, see above */
 	"xchgl %%eax,%%esi\n\t"
 	"incl %%esi\n\t"
 	"cmpb $0,-1(%%eax)\n\t"
-	"jne .L1\n\t"
+	"jne 1b\n\t"
 	"xorl %%eax,%%eax\n\t"
-	".L2:"
+	"2:"
 	:"=a" (__res):"0" (0),"c" (0xffffffff),"S" (cs),"g" (ct)
 	:"cx","dx","di","si");
 return __res;
@@ -297,11 +297,11 @@ extern inline char * _dl_strtok(char * s,const char * ct)
 {
 register char * __res;
 __asm__("testl %1,%1\n\t"
-	"jne .L1\n\t"
+	"jne 1f\n\t"
 	"testl %0,%0\n\t"
 	"je 8f\n\t"
 	"movl %0,%1\n"
-	".L1:\txorl %0,%0\n\t"
+	"1:\txorl %0,%0\n\t"
 	"movl $-1,%%ecx\n\t"
 	"xorl %%eax,%%eax\n\t"
 	"cld\n\t"
@@ -312,26 +312,26 @@ __asm__("testl %1,%1\n\t"
 	"decl %%ecx\n\t"
 	"je 7f\n\t"			/* empty delimeter-string */
 	"movl %%ecx,%%edx\n"
-	".L2:\tlodsb\n\t"
+	"2:\tlodsb\n\t"
 	"testb %%al,%%al\n\t"
 	"je 7f\n\t"
 	"movl %4,%%edi\n\t"
 	"movl %%edx,%%ecx\n\t"
 	"repne\n\t"
 	"scasb\n\t"
-	"je .L2\n\t"
+	"je 2b\n\t"
 	"decl %1\n\t"
 	"cmpb $0,(%1)\n\t"
 	"je 7f\n\t"
 	"movl %1,%0\n"
-	".L3:\tlodsb\n\t"
+	"3:\tlodsb\n\t"
 	"testb %%al,%%al\n\t"
 	"je 5f\n\t"
 	"movl %4,%%edi\n\t"
 	"movl %%edx,%%ecx\n\t"
 	"repne\n\t"
 	"scasb\n\t"
-	"jne .L3\n\t"
+	"jne 3b\n\t"
 	"decl %1\n\t"
 	"cmpb $0,(%1)\n\t"
 	"je 5f\n\t"
@@ -359,12 +359,12 @@ __asm__("cld\n\t"
 	"shrl $2,%%ecx\n\t"
 	"rep ; movsl\n\t"
 	"testb $1,%%dl\n\t"
-	"je .L1\n\t"
+	"je 1f\n\t"
 	"movsb\n"
-	".L1:\ttestb $2,%%dl\n\t"
-	"je .L2\n\t"
+	"1:\ttestb $2,%%dl\n\t"
+	"je 2f\n\t"
 	"movsw\n"
-	".L2:\n"
+	"2:\n"
 	: /* no output */
 	:"d" (n),"D" ((long) to),"S" ((long) from)
 	: "cx","di","si","memory");
@@ -399,11 +399,11 @@ register int __res;
 __asm__("cld\n\t"
 	"repe\n\t"
 	"cmpsb\n\t"
-	"je .L1\n\t"
+	"je 1f\n\t"
 	"movl $1,%%eax\n\t"
-	"jb .L1\n\t"
+	"jb 1f\n\t"
 	"negl %%eax\n"
-	".L1:"
+	"1:"
 	:"=a" (__res):"0" (0),"D" (cs),"S" (ct),"c" (count)
 	:"si","di","cx");
 return __res;
@@ -417,9 +417,9 @@ if (!count)
 __asm__("cld\n\t"
 	"repne\n\t"
 	"scasb\n\t"
-	"je .L1\n\t"
+	"je 1f\n\t"
 	"movl $1,%0\n"
-	".L1:\tdecl %0"
+	"1:\tdecl %0"
 	:"=D" (__res):"a" (c),"D" (cs),"c" (count)
 	:"cx");
 return __res;

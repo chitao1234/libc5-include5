@@ -19,7 +19,7 @@ lib all:
 else	# the math library
 
 ifneq ($(ELF),true)
-OPT_SRC1S=__load.c 
+OPT_SRC1S=__load.c nlist.c
 endif
 
 DIRS=$(TARGET_ARCH)
@@ -27,7 +27,7 @@ SRC1S= __bsd_sig.c __flock.c __fpathconf.c __getdtsz.c \
 	__gethstnm.c __getpgsz.c __isatty.c __pathconf.c \
 	__sigblock.c __siggtmsk.c __sigpause.c __sigstmsk.c \
 	__sysconf.c __tcgetatr.c __utimes.c _errlist.c _siglist.c \
-	getdnnm.c mkfifo.c morecore.c nlist.c setegid.c \
+	getdnnm.c mkfifo.c morecore.c setegid.c \
 	seteuid.c signal.c \
 	__adjtime.c __ntpgttm.c __wait.c __wait3.c \
 	__waitpid.c accept.c bind.c connect.c getpeernam.c \
@@ -55,7 +55,7 @@ SRC2S=	__access.S __chdir.S __chmod.S __chown.S __close.S __dup.S \
 	setprio.S setrlimit.S sigpending.S stime.S swapoff.S \
 	swapon.S sync.S time.S truncate.S umount.S uselib.S \
 	ustat.S utime.S vhangup.S vm86.S mprotect.S \
-	__adjtimex.S getpgid.S __ipc.S
+	__adjtimex.S getpgid.S __ipc.S __setfsgid.S __setfsuid.S
 SRC3S= fstatfs.c statfs.c uname.c __vfork.c vfork.c
 
 SRCS=$(SRC1S) $(SRC2S) $(SRC3S)

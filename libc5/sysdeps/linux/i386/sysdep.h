@@ -88,8 +88,6 @@ Cambridge, MA 02139, USA.  */
 
 #else
 
-/* This is not ELF compatible, but it does not matter, since ELF is
-   always PIC */
 #define	PSEUDO(name, syscall_name, args)				      \
   .text;								      \
   ENTRY (name)								      \
@@ -100,11 +98,11 @@ Cambridge, MA 02139, USA.  */
     MOVE_##args								      \
     int $0x80;								      \
     test %eax, %eax;							      \
-    jge	Lexit;								      \
+    jge	L(Lexit);							      \
     negl %eax;								      \
-    movl %eax,_errno;							      \
+    movl %eax,ERRNO;							      \
     movl $-1,%eax;							      \
-   Lexit:								      \
+   LL(Lexit)								      \
     POP_##args								      \
     movl %ebp,%esp;							      \
     popl %ebp;

@@ -186,7 +186,7 @@ __netgroup_getpwuid(const char *netgr, uid_t uid, void *info)
         }
       
       p = __nis_getpwnam(user, info);
-      if (p->pw_uid == uid)
+      if (p && p->pw_uid == uid)
         break;
       }
   endnetgrent();

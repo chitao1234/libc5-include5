@@ -106,6 +106,7 @@
 
 static char * _dl_malloc_addr, *_dl_mmap_zero;
 char * _dl_library_path = 0; /* Where we look for libraries */
+char *_dl_preload = 0; /* Things to be loaded before the libs. */
 static char * _dl_not_lazy = 0;
 static char * _dl_warn = 0; /* Used by ldd */
 static char * _dl_trace_loaded_objects = 0;
@@ -461,6 +462,8 @@ void _dl_boot(int args){
 	  brk_addr = ppnt->p_vaddr + ppnt->p_memsz;
       };
       if(ppnt->p_type == PT_DYNAMIC) {
+	/* make sure it's really there. */
+	if (app_tpnt->dynamic_info[DT_PLTGOT] == NULL) continue;
 	/* OK, we have what we need - slip this one into the list. */
 	app_tpnt = _dl_add_elf_hash_table("", 0, 
 			    app_tpnt->dynamic_info, ppnt->p_vaddr, ppnt->p_filesz);
@@ -502,14 +505,16 @@ void _dl_boot(int args){
 #endif
 
     if(uid == euid && gid == egid) {
+      _dl_preload = _dl_getenv("LD_PRELOAD", envp);
 #ifndef IBCS_COMPATIBLE
       _dl_library_path = _dl_getenv("ELF_LD_LIBRARY_PATH",envp);
       if (!_dl_library_path)
 #endif
         _dl_library_path = _dl_getenv("LD_LIBRARY_PATH",envp);
-    }
-    else
+    } else {
       _dl_library_path = 0;
+      _dl_preload = 0;
+    }
   }
 
   /* OK, we now have the application in the list, and we have some
@@ -523,6 +528,40 @@ void _dl_boot(int args){
     char * lpnt;
 
     tcurr = _dl_loaded_modules;
+    if (_dl_preload)  {
+      int i;
+      char *str;
+      char c=1;
+      SEND_STDERR("Attempting to preload: ");
+      SEND_STDERR(_dl_preload);
+      SEND_STDERR("\n");
+      str = _dl_preload; 
+      for (i = 0; c != 0; i++) {
+	if (_dl_preload[i] == ':' ||
+	    _dl_preload[i] == '\0') {
+	  c= _dl_preload[i];
+	  _dl_preload[i]=0;
+	  tpnt1 = _dl_load_shared_library(_dl_symbol_tables, str);
+	  if (!tpnt1) {
+	    SEND_STDERR("Unable to load shared library ");
+	    SEND_STDERR(str);
+	    SEND_STDERR("\n");
+	    _dl_exit(12);
+	  }
+	  
+	  rpnt->next = 
+	    (struct dyn_elf *) _dl_malloc(sizeof(struct dyn_elf));
+	  _dl_memset (rpnt->next, 0, sizeof (*(rpnt->next)));
+	  rpnt = rpnt->next;
+	  tpnt1->usage_count++;
+	  tpnt1->symbol_scope = _dl_symbol_tables;
+	  tpnt1->libtype = elf_lib;
+	  rpnt->dyn = tpnt1;
+	  str=_dl_preload+i+1;
+	  _dl_preload[i]=c;
+	}
+      }
+    }
     do{
       for(dpnt = (struct dynamic *) tcurr->dynamic_addr; dpnt->d_tag; dpnt++)
 	{
@@ -593,7 +632,7 @@ void _dl_boot(int args){
       _dl_warn = _dl_getenv("LD_WARN",envp);
       if(!_dl_warn) _dl_exit(0);
     };
-  
+
   /*
    * If the program interpreter is not in the module chain, add it.  This will
    * be required for dlopen to be able to access the internal functions in the 
@@ -603,15 +642,28 @@ void _dl_boot(int args){
     struct elf_resolve * tcurr;
 
     tcurr = _dl_loaded_modules;
-    while(tcurr->next) tcurr = tcurr->next;
+    if (tcurr)
+      while(tcurr->next) tcurr = tcurr->next;
     tpnt->next = NULL;
     tpnt->usage_count++;
-    tcurr->next = tpnt;
-    tpnt->prev = tcurr;
-    rpnt->next = 
-	   (struct dyn_elf *) _dl_malloc(sizeof(struct dyn_elf));
-    _dl_memset (rpnt->next, 0, sizeof (*(rpnt->next)));
-    rpnt = rpnt->next;
+
+    if (tcurr) {
+      tcurr->next = tpnt;
+      tpnt->prev = tcurr;
+    }
+    else {
+      _dl_loaded_modules = tpnt;
+      tpnt->prev = NULL;
+    }
+    if (rpnt) {
+      rpnt->next = 
+	(struct dyn_elf *) _dl_malloc(sizeof(struct dyn_elf));
+      _dl_memset (rpnt->next, 0, sizeof (*(rpnt->next)));
+      rpnt = rpnt->next;
+    } else {
+      rpnt = 	(struct dyn_elf *) _dl_malloc(sizeof(struct dyn_elf));
+      _dl_memset (rpnt, 0, sizeof (*(rpnt->next)));
+    }
     rpnt->dyn = tpnt;
     tpnt = NULL;
   }
@@ -622,13 +674,17 @@ void _dl_boot(int args){
    * to the GOT tables.  We need to do this in reverse order so that COPY
    * directives work correctly */
 
+
   goof = _dl_fixup(_dl_loaded_modules);
+
 
   /* Some flavors of SVr4 do not generate the R_386_COPY directive,
    and we have to manually search for entries that require fixups. 
    Solaris gets this one right, from what I understand.  */
 
+
   goof +=  _dl_copy_fixups(_dl_symbol_tables);
+
   if(goof || _dl_trace_loaded_objects) _dl_exit(0);
 
   /* OK, at this point things are pretty much ready to run.  Now we

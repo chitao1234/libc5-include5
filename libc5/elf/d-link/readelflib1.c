@@ -36,6 +36,95 @@
 #endif
 #include "syscall.h"
 #include "string.h"
+#ifdef USE_CACHE
+#include "ld_so_config.h"
+#endif
+
+#ifdef USE_CACHE
+
+#if 0
+/* If I use the assembler routines _dl_memcmp() or _dl_memcpy() then the 
+   compiler produces incorrect code ! A bug in gcc ?? - These are therefore
+   helper functions with no fancy error checking at all.
+
+   The bug may be from the .L? local symbols in i386/string.h. I
+   released them with digits. H.J.
+ */
+
+static inline int _dl_xmemcmp (char *a, char *b, int c) {
+  int i;
+
+  for (i = 0; a && b && i < c; i++)
+    if (a[i] != b[i])
+      return 1;
+  return 0;
+}
+
+static inline char * _dl_xmemcpy (char *a, char *b, int c) {
+  int i;
+
+  for (i = 0; a && b && i < c; i++)
+    a[i] = b[i];
+  return b;
+}
+#endif
+
+/* Look up a library in the cache /etc/ld.so.cache */
+static caddr_t  _dl_lookup_cache (char *libname) {
+  int i, fd;
+  struct stat st;
+  caddr_t cache_addr = NULL;
+  short libnamelen = _dl_strlen (libname);
+  header_t *header;
+  libentry_t *libent;
+
+  if (_dl_stat (LDSO_CACHE, &st) || (fd = _dl_open (LDSO_CACHE, O_RDONLY)) < 0)
+    return NULL;
+
+  if ((cache_addr = (caddr_t) _dl_mmap (0, st.st_size, PROT_READ, MAP_SHARED, fd, 0)) ==
+      (caddr_t) - 1) {
+    SEND_STDERR ("can't map cache\n");
+    _dl_close (fd);
+    return NULL;
+  }
+  _dl_close (fd);
+
+  if (_dl_xmemcmp (((header_t *) cache_addr)->magic, LDSO_CACHE_MAGIC,
+		   LDSO_CACHE_MAGIC_LEN)) {
+    SEND_STDERR ("cache is corrupt\n");
+    goto fail;
+  }
+  if (_dl_xmemcmp (((header_t *) cache_addr)->version, LDSO_CACHE_VER,
+		   LDSO_CACHE_VER_LEN)) {
+    SEND_STDERR ("cache has wrong version\n");
+    goto fail;
+  }
+  for (i = 0,
+       header = (header_t *) cache_addr,
+       libent = (libentry_t *) (cache_addr + sizeof (header_t));
+       cache_addr && i < header->nlibs; i++)
+    if (libent[i].flags == LIB_ELF &&
+	libnamelen == (libent[i].libnamelen >> 8) &&
+	!_dl_xmemcmp (libname, cache_addr + header->liboffset +
+		      libent[i].liboffset, libnamelen)) {
+      char *ret = _dl_malloc ((libent[i].libnamelen & 0xff) +
+			      libent[i].dirnamelen + 2);
+      _dl_xmemcpy (ret,
+		   cache_addr + header->diroffset +
+		   libent[i].diroffset, libent[i].dirnamelen);
+      *(ret + libent[i].dirnamelen) = '/';
+      _dl_xmemcpy (ret + libent[i].dirnamelen + 1,
+		   cache_addr + header->liboffset +
+		   libent[i].liboffset, libent[i].libnamelen);
+      _dl_munmap (cache_addr, st.st_size);
+      return ret;
+    }
+fail:
+  _dl_munmap (cache_addr, st.st_size);
+  return NULL;
+
+}
+#endif
 
 /*
  * Used to return error codes back to dlopen et. al.
@@ -58,27 +147,28 @@ struct elf_resolve * _dl_load_shared_library(struct dyn_elf * dpnt,
     pnt++;
   }
 
-  for(; dpnt; dpnt = dpnt->next) {
-    tpnt = dpnt->dyn;
-    pnt1 = (char *) tpnt->dynamic_info[DT_RPATH];
-    if(pnt1) {
-      pnt1 += (unsigned int) tpnt->loadaddr + tpnt->dynamic_info[DT_STRTAB];
-      while(*pnt1){
-	pnt2 = mylibname;
-	while(*pnt1 && *pnt1 != ':') *pnt2++ = *pnt1++;
-	if(pnt2[-1] != '/') *pnt2++ = '/';
-	pnt = libname;
-	while(*pnt) *pnt2++  = *pnt++;
-	*pnt2++ = 0;
-	tpnt1 = _dl_load_elf_shared_library(mylibname, 0);
-	if(tpnt1) return tpnt1;
-	if(*pnt1 == ':') pnt1++;
+  if(libname == full_libname)
+    for(; dpnt; dpnt = dpnt->next) {
+      tpnt = dpnt->dyn;
+      pnt1 = (char *) tpnt->dynamic_info[DT_RPATH];
+      if(pnt1) {
+	pnt1 += (unsigned int) tpnt->loadaddr + tpnt->dynamic_info[DT_STRTAB];
+	while(*pnt1){
+	  pnt2 = mylibname;
+	  while(*pnt1 && *pnt1 != ':') *pnt2++ = *pnt1++;
+	  if(pnt2[-1] != '/') *pnt2++ = '/';
+	  pnt = libname;
+	  while(*pnt) *pnt2++  = *pnt++;
+	  *pnt2++ = 0;
+	  tpnt1 = _dl_load_elf_shared_library(mylibname, 0);
+	  if(tpnt1) return tpnt1;
+	  if(*pnt1 == ':') pnt1++;
+	}
       }
     }
-  }
 
   pnt1 = _dl_library_path;
-  if(*pnt1) {
+  if(*pnt1 && libname == full_libname) {
     while(*pnt1){
       pnt2 = mylibname;
       while(*pnt1 && *pnt1 != ':' && *pnt1 != ';') *pnt2++ = *pnt1++;
@@ -108,6 +198,7 @@ struct elf_resolve * _dl_load_shared_library(struct dyn_elf * dpnt,
       while(*pnt1) *pnt++ = *pnt1++;
       pnt1 = full_libname + 9;
       while(*pnt1) *pnt++ = *pnt1++;
+      *pnt++ = 0;
       tpnt1 = _dl_load_elf_shared_library(mylibname, 0);
     }
 #else
@@ -117,8 +208,17 @@ struct elf_resolve * _dl_load_shared_library(struct dyn_elf * dpnt,
 	return tpnt1;
   }
 
-  /* try "/lib/" first. */
 #ifndef IBCS_COMPATIBLE
+
+#ifdef USE_CACHE
+  /* Check the cache. We don't know if IBCS should use it
+     yet. */
+  if ((pnt1 = _dl_lookup_cache(libname)))
+    if ((tpnt1 =  _dl_load_elf_shared_library(pnt1,0)))
+      return tpnt1;
+#endif
+
+  /* try "/lib/". */
   pnt1 = "/lib/";
   pnt = mylibname;
   while(*pnt1) *pnt++ = *pnt1++;
@@ -189,9 +289,15 @@ struct elf_resolve * _dl_load_elf_shared_library(char * libname, int flag){
   infile = _dl_open(libname, O_RDONLY);
   if(infile < 0)
   {
+#if 0
+    /*
+     * NO!  When we open shared libraries we may search several paths.
+     * it is inappropriate to generate an error here.
+     */
     SEND_STDERR("Unable to open ");
     SEND_STDERR(libname);
     SEND_STDERR(".\n");
+#endif
     _dl_internal_error_number = DL_ERROR_NONULL;
     return NULL;
   }

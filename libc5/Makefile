@@ -82,7 +82,11 @@ clean realclean:
 	   (cd $$i; $(MAKE) $@); \
 	done
 
+ifeq ($(ELF),true)
+install: install.elf
+else
 install: install.shared install.static install.debug install.profile
+endif
 
 install.lite:
 	(cd jump; $(MAKE) install LITE=true)

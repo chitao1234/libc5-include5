@@ -27,6 +27,8 @@ make install.lite	# install the light version of the shared a.out
 
 Any other switches are used at your own risk :-).
 
+The reentrent C library is built along with the static C library.
+
 Thanks.
 
 H.J.

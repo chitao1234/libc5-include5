@@ -1,8 +1,356 @@
+Sun Feb 19 23:30:52 1995  H.J. Lu (hjl@fudan)
+
+	* version 4.6.28 is released.
+
+	* <ld_so_config.h>: new, from ld.so 1.5.2. Used by the ELF
+	  d-linker.
+
+	* elf/d-link/i386/string.h: use the local label names
+	  for string functions since they will be inlined.
+
+	* <sys/syscall.h>: add
+
+		#define	SYS_setfsuid	138
+		#define	SYS_setfsgid	139
+		#define	SYS__llseek	140
+
+Fri Feb 17 16:33:28 1995  Per Bothner  <bothner@kalessin.cygnus.com>
+
+	* fileops.c (_IO_file_close_it):  Call _IO_file_sync, rather
+	than _IO_do_flush, because we want to adjust the file pointer
+	if reading and not at end (as in SVR4, and as in fflush).
+	Also, make sure to return error indication if sync fails.
+	(_IO_file_sync):  Ignore seek error if it is ESPIPE.
+	(_IO_file_seekoff):  If not readable, do dumb lseek.
+	* iofclose.c (_IO_fclose):  If closing a non-filebuf, return -1
+	if _IO_ERR_SEEN.
+
+	* libio/ChangeLog.new: add new entry.
+
+Sat Oct 15 19:10:43 1994  Mitch DSouza (Mitch.Dsouza@Dubai.Sun.COM)
+
+	* elf/d-link/Makefile (lib): add -x to remove the internal
+	  symbols.
+
+	* elf/d-link/i386/syscall.h (_dl_stat):
+	  (_dl_munmap): new.
+
+	* elf/d-link/readelflib1.c (_dl_lookup_cache): new.
+	  check cache.
+
+Tue Feb 14 21:50:02 1995  H.J. Lu (hjl@fudan)
+
+	* <stdlib.h>: don't include it for K&R C.
+	  RAND_MAX: check if defined.
+
+	* jump/libc/jump.funcs:
+	* jump/libc.lite/jump.funcs: add ___setfsgid ___setfsuid
+	  _asprintf  _vasprintf  _nl_langinfo _strtoq _strtouq.
+
+	* sysdeps/i386/__stpncpy.c:
+	* sysdeps/i386/memchr.c:
+	* sysdeps/i386/stpcpy.c:
+	* sysdeps/i386/strcat.c:
+	* sysdeps/i386/strchr.c:
+	* sysdeps/i386/strcspn.c:
+	* sysdeps/i386/strlen.c:
+	* sysdeps/i386/strpbrk.c:
+	* sysdeps/i386/strrchr.c:
+	* sysdeps/i386/strspn.c:
+	* sysdeps/i386/strstr.c: restore change made on Sun Dec  4
+	  03:25:21 1994 by Ulrich Drepper (drepper@ira.uka.de).
+	  Please test them.
+
+	* sysdeps/linux/i386/syscall.S: add .type and .size.
+
+	* sysdeps/linux/i386/sysdep.h:
+	* sysdeps/linux/i386/syscall.S: fix the static version for ELF.
+
+	* jump/libm/jump.params:
+	* jump/libc.lite/jump.params:
+	* jump/libc/jump.params: bump up to version 4.6.28.
+ 
+	* <_G_config.h>: change verion to 4.6.28.
+
+	* elf/libdl/jump.params: bump up to version 1.0.15.
+
+	* <signal.h>: define SA_RESETHAND as SA_ONESHOT, SA_NODEFER
+	  as SA_NOMASK for SVR4.
+
+	* <rx.h>:
+	* regex/rx.h: see regex/ChangeLog.new.
+
+	* regex/ChangeLog.new: new change.
+
+	* libio/stdio/Makefile (SRC1S): add asprintf.c vasprintf.c.
+
+	* locale/Makefile (SRCS): add nl_langinfo.c.
+
+	* locale/nl_langinfo.c: include <ansidecl.h> and <localeinfo.h>.
+	  coment out <localedef.h>.
+
+	* posix/Makefile (SRC2S): add setfsgid.c setfsuid.c.
+
+	* sysdeps/linux/Makefile (SRC2S): add __setfsgid.S and
+	  __setfsuid.S.
+
+	* stdlib/Makefile (SRC1S): strtoq.c strtouq.c.
+
+	* libio/stdio/ChangeLog.new: add new entries.
+
+	* Makeconfig (REENTRENT_OPT_CFLAGS): new, -D_REENTRENT.
+	  (REENTRENT_CFLAGS): new, as
+		$(REENTRENT_OPT_CFLAGS) $(BASE_CFLAGS)
+	  (REENTRENT_DIR): $(TOPDIR)/reentrent.
+	  (REENTRENT_LIB): new, $(REENTRENT_DIR)/libc_r.a.
+	  (OBJS_DIRS): add (REENTRENT_DIR) $(ELF_REENTRENT_DIR)
+	  $(CHECKER_DIR).
+
+	* Maketargets (lib): make $(REENTRENT_DIR)/$(SUBDIR). make
+	  $(REENTRENT_LIB).
+	  (depend): add $(REENTRENT_DIR)/$(SUBDIR)/\1.
+
+	* README: minor addition.
+
+Wed Feb  8 12:32:41 1995  Uwe Ohse (uwe@tirka.gun.de)
+
+	* misc/syslog.c: setlogmask sets LogMask, but vsyslog() doesn't
+	  check LogMask. Instead it uses LOG_MASK(LOG_PRI(pri)), which
+	  is wrong, since LOG_MASK(priority) is defined as
+	  (1<<priority).
+	 
+	  Another problem: closelog() should reset the mask and some
+	  other internal states. If it doesn't, a syslog() after
+	  closelog(), but before another openlog(), behaves
+	  surprisingly.
+
+Tue Feb  7 15:58:56 1995  Ulrich Drepper  (drepper@gnu.ai.mit.edu)
+
+	* <ctype.h>: isalpha, isxdigit, isgraph and isprint
+	  may be independent from any other entry.  Use own bit.
+	  check __USE_POSIX2 instead of __USE_GNU.
+
+	* locale/C-ctype_ct.c:
+	* locale/ISO88591_ct.c:
+	* locale/KOI8-ct.c: change using own bits for above isXXX
+	   values.
+
+Mon Feb  6 14:53:11 1995  Ulrich Drepper  (drepper@gnu.ai.mit.edu)
+
+	* <langinfo.h>:
+	* <mbstr.h>: 
+	* <printf.h>:
+	* <wcstr.h>: new.
+
+	* <confname.h>: define and check _CONFNAME_H.
+
+	* <ieee754.h>:
+	* <ieee854.h>: adding structure about NaNs.
+
+	* <math.h>: make some fuctions inline for MC 68000.
+
+	* <stdio.h>: add asprintf () and vasprintf ().
+
+	* <stdlib.h>: add 64 bit fuctions.
+
+	* <sys/syslog.h>: add __attribute__ () for syslog.
+
+	* <unistd.h>: add setfsuid (), setfsgid ().
+	  (_POSIX2_LOCALEDEF): defined as 1.
+
+	* bsd/setenv.c: use GNU version and make it reentrent.
+
+	* cvt/cvt_r.c: new file;  reentrent version of ecvt fcvt
+	  
+	* io/ftw.c (ftw_dir, ftw): minor changes to match GNU libc code.
+
+	* libbsd/cfsetspeed.c: make global variable xref 'static const'
+	  so that it can go into the .text section.
+
+	* libbsd/pty.c: make reentrent.
+
+	* libbsd/sgtty.c: make global variable trans 'const' so that it
+	  can go into the .text section.
+
+	* libio/stdio/asprintf.c:
+	* libio/stdio/vasprintf.c:
+	* libio/stdio/reg-printf.c:
+	* libio/stdio/printf-prs.c: new files.
+
+	* locale/nl_langinfo.c: new file; implements function
+	  nl_langfo ().
+
+	* misc/drand48_r.c:
+	* misc/hsearch_r.c: new, reentrent version.
+
+	* misc/hsearch.3: modification.
+
+	* misc/syslog.c: modified for reentrent.
+
+	* posix/setfsgid.c:
+	* posix/setfsuid.c: new syscalls.
+
+	* stdlib/__random_r.c:
+	* stdlib/random_r.c:
+	* stdlib/rand_r.c:
+	* stdlib/srand_r.c: new, reentrent versions.
+
+	* stdlib/strtol.c:
+	* stdlib/strtoul.c: enable 64-bit support if QUAD is defined.
+
+	* stdlib/strtoq.c:
+	* stdlib/strtouq.c: new, 64-bit versions. need gcc-950203 or
+	  later.
+
+	* sysdeps/ieee754/__isinf.c:
+	* sysdeps/ieee754/__isnan.c: needed in libc.
+
+	* sysdeps/ieee754/__isqnan.c:
+	* sysdeps/ieee754/__issnan.c:
+	* sysdeps/ieee754/dbl2mpn.c: new functions.
+
+	* sysdeps/ieee854/__isinfl.c:
+	* sysdeps/ieee854/__isnanl.c:
+	* sysdeps/ieee854/__isqnanl.c:
+	* sysdeps/ieee854/__issnanl.c:
+	* sysdeps/ieee854/ldbl2mpn.c:  new functions for long double
+	  match those in ieee754.
+
+	* sysdeps/linux/__setfsgid.S:
+	* sysdeps/linux/__setfsuid.S: new syscalls.
+
+	* sysdeps/linux/__sysconf.c: add _POSIX2_LOCALEDEF.
+
+	* xstring/mbsadvance.c:
+	* xstring/mbscat.c:
+	* xstring/mbschr.c:
+	* xstring/mbscmp.c:
+	* xstring/mbscpy.c:
+	* xstring/mbsdup.c:
+	* xstring/mbslen.c:
+	* xstring/mbsncat.c:
+	* xstring/mbsncmp.c:
+	* xstring/mbsncpy.c:
+	* xstring/mbsrchr.c:
+	* xstring/mbstomb.c:
+	* xstring/wcscat.c:
+	* xstring/wcschr.c:
+	* xstring/wcscmp.c:
+	* xstring/wcscpy.c:
+	* xstring/wcscspn.c:
+	* xstring/wcsdup.c:
+	* xstring/wcslen.c:
+	* xstring/wcsncat.c:
+	* xstring/wcsncmp.c:
+	* xstring/wcsncpy.c:
+	* xstring/wcspbrk.c:
+	* xstring/wcsrchr.c:
+	* xstring/wcsspn.c:
+	* xstring/wcstok.c:
+	* xstring/wcswcs.c: new functions.
+
+Sun Feb  5 19:48:23 1995  H.J. Lu (hjl@fudan)
+
+	* sysdeps/linux/Makefile (OPT_SRC1S): add nlist.c.
+	  (SRC1S): remove nlist.c.
+
+	* <libelf.h>: new for libelf.a.
+
+	* <elf.h> (struct nlist): new.
+
+	* <nlist.h>: include <elf.h> if __ELF__ is defined.
+
+	* <curses.h>: don't define OK, bool and reg.
+
+	* jump/libc.lite/jump.vars:
+	* jump/libc/jump.vars: add _rx_cache_bound.
+
+Sun Feb  5 10:38:23 1995  H.J. Lu (hjl@fudan)
+
+	* <sys/cdefs.h>: only the new g++ (> 2.6.x) can take
+
+		__attribute__ ((const));
+
+	* <rpc/xdr.h> (__pp, __op): changed due to ANSI C++.
+
+	* sysdeps/linux/i386/crt/crt0.S:
+	* sysdeps/linux/i386/crt/gcrt0.S: call setlocale (NULL) before
+	  call main ().
+
+	* Makefile (install): check ELF=true.
+
+	* <stdlib.h>: update from glibc 1.09 with some minor
+	  modifications/additions.
+
+	* <search.h>: don't include <stdlib.h>.
+	  (__compar_fn_t): define it.
+	  include <stddef.h> for size_t and NULL.
+
+	* misc/tsearch.c: include <stdlib.h>.
+
+	* elf/libtermcap/jump.params:
+	* termcap/version.c: bump up to 1.2.4
+
+Sun Feb  5 09:05:06 1995  Mitch DSouza (Mitch.Dsouza@Dubai.Sun.COM)
+
+	* inet/gethstnmad.c (init_services): call res_init () if
+	  RES_INIT is not set.
+
+Fri Feb  3 12:27:55 1995  Dominik Kubla (dominik.kubla@uni-mainz.de)
+
+	* pwd/getpwuid.c (__netgroup_getpwuid): check a valid passwd
+	  entry.
+
+Tue Jan 24 08:26:32 1995 Alan Cox (A.Cox@swansea.ac.uk)
+
+	* <sys/socketvar.h>:
+	* <net/route.h>:
+	* <netinet/ip_fw.h>:
+	* <netinet/igmp.h>: Some additional include files (relative to
+	  libc 4.6.20) for the newer features and stuff. It adds
+	  netinet/ip_fw.h as per BSD and netinet/igmp.h for the
+	  multicasting. It also inserts a few commonly used things
+	  that could do with include links (sys/socketvar.h,
+	  net/route.h ).
+
+Fri Jan 27 07:50:13 1995  Ross Biro (biro@yggdrasil.com)
+
+	* elf/d-link/i386/boot1.c (_dl_boot): load any shared libraries
+	listed in the environment variable LD_PRELOAD loaded before the
+	normal shared libraries if e[gu]id == [gu]id.
+
+Mon Jan 16 22:28:13 1995  Ross Biro (biro@yggdrasil.com)
+
+	* elf/d-link/i386/boot1.c (_dl_boot): don't load the shared
+	  library if it is not used by anyone.
+
+Fri Oct 21 04:33:10 1994  Miquel van Smoorenburg (miquels@drinkel.ow.org)
+
+	* termcap/termcap.c:  an octal number (\123) can never have
+	  more than three digits now.
+	  padding code to also behave OK for speeds > B38400.
+
+Sun Jan 22 10:36:13 1995  Eric Youngdale  (eric@andante)
+
+	* elf/d-link/readelflib1.c (_dl_load_elf_shared_library):  Do not
+	issue an error message if we fail to open a file.  In the case
+	where we are searching for a file in multiple paths, it results
+	in spurious error messages.
+
+	* elf/d-link/readelflib1.c (_dl_load_shared_library): If we
+	have an absolute path (i.e. contains a '/' character), do
+	not search RPATH or LD_LIBRARY_PATH for the file.
+
+	* elf/d-link/readelflib1.c (_dl_load_shared_library): IBCS only - 
+	when changing /usr/lib to /usr/i486-sysv/lib, remember to
+	NULL terminate string.
+
 Tue Dec 13 21:03:16 1994  H.J. Lu (hjl@fudan)
 
 	* version 4.6.27 is released.
 
 	* sysdeps/i386/__stpncpy.c:
+	* sysdeps/i386/memchr.c:
 	* sysdeps/i386/stpcpy.c:
 	* sysdeps/i386/strcat.c:
 	* sysdeps/i386/strchr.c:

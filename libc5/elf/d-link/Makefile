@@ -29,7 +29,7 @@ lib:: $(OBJS)
 	  echo making $@ in $$i; \
 	  ($(MAKE) -C $$i $@); \
 	done;
-	$(LD) -e _dl_boot $(ELF_LDFLAGS) -o $(DLINKER) *.o
+	$(LD) -x -e _dl_boot $(ELF_LDFLAGS) -o $(DLINKER) *.o
 
 obj: $(OBJS)
 

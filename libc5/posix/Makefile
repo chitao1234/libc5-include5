@@ -26,7 +26,8 @@ SRC1S= cfmakeraw.c cfsetget.c clock.c confstr.c ctermid.c cuserid.c \
 SRC2S= environ.c execve.c fork.c fpathconf.c getegid.c geteuid.c \
 	getgid.c getgrps.c getpid.c getppid.c getuid.c pathconf.c \
 	setgid.c setsid.c setuid.c sysconf.c \
-	tcgetattr.c times.c wait.c wait3.c wait4.c waitpid.c
+	tcgetattr.c times.c wait.c wait3.c wait4.c waitpid.c \
+	setfsgid.c setfsuid.c
 
 SRCS= $(SRC1S) $(SRC2S)
 ASMS= $(SRC1S:.c=.s) $(SRC2S:.c=.s)

@@ -159,8 +159,8 @@ init_syntax_once ()
 
 #ifdef RX_DEBUG
 
-int rx_debug_compile = 0;
-int rx_debug_trace = 0;
+int rx_debug_compile = 10;
+int rx_debug_trace = 10;
 static struct re_pattern_buffer * dbug_rxb = 0;
 
 #ifdef __STDC__
@@ -666,8 +666,13 @@ print_cset (rx, cset, fp)
   int x;
   fputc ('[', fp);
   for (x = 0; x < rx->local_cset_size; ++x)
-    if (isprint(x) && RX_bitset_member (cset, x))
-      fputc (x, fp);
+    if (RX_bitset_member (cset, x))
+      {
+	if (isprint(x))
+	  fputc (x, fp);
+	else
+	  fprintf (fp, "\\0%o ", x);
+      }
   fputc (']', fp);
 }
 
@@ -3847,7 +3852,7 @@ rx_handle_cache_miss (rx, super, chr, data)
 	if (!df)		/* We just computed the fail transition. */
 	  {
 	    static struct rx_inx
-	      shared_fail_frame = { (void *)rx_backtrack, 0, 0 };
+	      shared_fail_frame = { 0, 0, (void *)rx_backtrack, 0 };
 	    answer = &shared_fail_frame;
 	  }
 	else
@@ -4375,7 +4380,13 @@ is_anchored (rexp, se)
       {
 	int l = is_anchored (rexp->params.pair.left, se);
 	int r = l ? is_anchored (rexp->params.pair.right, se) : 0;
-	return MAX (l, r);
+
+	if (l == r)
+	  return l;
+	else if ((l == 0) || (r == 0))
+	  return 0;
+	else
+	  return 2;
       }
     case r_opt:
     case r_star:

@@ -53,6 +53,7 @@
 #define ATEXIT atexit
 #define EXIT exit
 #define LIBC_INIT __libc_init
+#define SETLOCALE setlocale
 #define SETFPUCW __setfpucw
 #define FPU_CONTROL __fpu_control
 #define ENVIRON __environ
@@ -72,6 +73,7 @@
 #define ATEXIT _atexit
 #define EXIT _exit
 #define LIBC_INIT ___libc_init
+#define SETLOCALE _setlocale
 #define SETFPUCW ___setfpucw
 #define FPU_CONTROL ___fpu_control
 #define ENVIRON ___environ
@@ -155,6 +157,10 @@ _start:
 	addl $4,%esp
 /* Some functions may be needed. */
 	call LIBC_INIT
+/* Set up the default locale */
+	pushl $0
+	call SETLOCALE
+	addl $4,%esp
 #ifdef ELF_INIT_FINI
 	pushl $_fini
 	call atexit

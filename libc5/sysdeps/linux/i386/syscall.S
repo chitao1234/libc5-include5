@@ -77,8 +77,6 @@
 
 #else
 
-/* This is not ELF compatible, but it does not matter, since ELF is
-   always PIC */
 #define	PSEUDO(name, args)						      \
   .text;								      \
   ENTRY (name)								      \
@@ -88,16 +86,17 @@
     MOVE_##args								      \
     int $0x80;								      \
     test %eax, %eax;							      \
-    jge	Lexit;								      \
+    jge	L(Lexit);							      \
     negl %eax;								      \
-    movl %eax,_errno;							      \
+    movl %eax,ERRNO;							      \
     movl $-1,%eax;							      \
-   Lexit:								      \
+   LL(Lexit)								      \
     POP_##args								      \
     movl %ebp,%esp;							      \
     popl %ebp;
  
 #endif
+
 
 /* Linux takes system call arguments in registers:
 	0: %eax	This is the system call number.
@@ -139,3 +138,8 @@
 
 PSEUDO (syscall, 5)
 	ret
+#ifdef __ELF__
+	.type syscall,@function
+.L_syscall_end:
+	.size syscall,.L_syscall_end - syscall
+#endif

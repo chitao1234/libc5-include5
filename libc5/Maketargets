@@ -6,6 +6,7 @@ STATIC_OBJS=
 SHARED_OBJS=
 DEBUG_OBJS=
 PROFILE_OBJS=
+REENTRENT_OBJS=
 
 #ifeq ($(SPEED),fast)
 #.PHONY: $(STATIC_LIB) $(SHARED_LIB) $(DEBUG_LIB) $(PROFILE_LIB) \
@@ -38,6 +39,13 @@ lib::
 	  $(RM) -f $(CHECKER_DIR)/$(SUBDIR); \
 	  $(MKDIR) $(CHECKER_DIR)/$(SUBDIR); \
 	fi
+ifeq ($(REENTRENT),true)
+	@if [ -d $(REENTRENT_DIR)/$(SUBDIR) ]; then \
+	  true; else \
+	  $(RM) -f $(REENTRENT_DIR)/$(SUBDIR); \
+	  $(MKDIR) $(REENTRENT_DIR)/$(SUBDIR); \
+	fi
+endif
 
 ifeq ($(STATIC),true)
 
@@ -115,6 +123,21 @@ lib:: $(CHECKER_LIB)($(CHECKER_OBJS))
 endif
 endif
 
+ifeq ($(REENTRENT),true)
+REENTRENT_OBJS:= $(addprefix $(REENTRENT_DIR)/$(SUBDIR)/, $(OBJS_R))
+
+ifeq ($(SPEED),fast)
+.PHONY: $(REENTRENT_LIB)
+
+lib:: $(REENTRENT_OBJS) $(REENTRENT_LIB)
+
+$(REENTRENT_LIB): $(REENTRENT_OBJS)
+	$(AR) $(ARFLAGS) $@ $^
+else
+lib:: $(REENTRENT_LIB)($(REENTRENT_OBJS))
+endif
+endif
+
 ifneq ($(ELF),true)
 ifneq ($(ALIASES),)
 ifeq ($(SPEED),fast)
@@ -144,7 +167,7 @@ clean::
 
 depend::
 	$(CC) $(CFLAGS) -M $(SRCS) | \
-		sed -e 's,^[ 	]*\(.*\.o\)[ 	]*:,$(STATIC_DIR)/$(SUBDIR)/\1 $(SHARED_DIR)/$(SUBDIR)/\1 $(SHARED_LITE_DIR)/$(SUBDIR)/\1 $(DEBUG_DIR)/$(SUBDIR)/\1 $(PROFILE_DIR)/$(SUBDIR)/\1 $(ELF_STATIC_DIR)/$(SUBDIR)/\1 $(ELF_SHARED_DIR)/$(SUBDIR)/\1 $(ELF_DEBUG_DIR)/$(SUBDIR)/\1 $(ELF_PROFILE_DIR)/$(SUBDIR)/\1 $(CHECKER_DIR)/$(SUBDIR)/\1:,' > .depend
+		sed -e 's,^[ 	]*\(.*\.o\)[ 	]*:,$(STATIC_DIR)/$(SUBDIR)/\1 $(SHARED_DIR)/$(SUBDIR)/\1 $(SHARED_LITE_DIR)/$(SUBDIR)/\1 $(DEBUG_DIR)/$(SUBDIR)/\1 $(PROFILE_DIR)/$(SUBDIR)/\1 $(ELF_STATIC_DIR)/$(SUBDIR)/\1 $(ELF_SHARED_DIR)/$(SUBDIR)/\1 $(ELF_DEBUG_DIR)/$(SUBDIR)/\1 $(ELF_PROFILE_DIR)/$(SUBDIR)/\1 $(CHECKER_DIR)/$(SUBDIR)/\1 $(REENTRENT_DIR)/$(SUBDIR)/\1:,' > .depend
 #	$(MAKE) subdir TARGET=depend
 
 ifneq ($(DIRS),)

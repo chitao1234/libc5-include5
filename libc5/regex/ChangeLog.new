@@ -1,6 +1,16 @@
+Fri Feb 10 19:28:36 1995  H.J. Lu (hjl@fudan)
+
+	* rx.c:
+	* rx.h: update from librx in libg++ 2.6.2.
+
+	* rx.h (rx_search): check if search_state.test_pos.pos <
+	  search_state.test_pos.end) to see if we need to call
+	  get_burst ().
+	  check if range > 0 after the fastmap search.
+
 Wed Dec  7 04:44:28 1994  Martin Pirker (pirker@eiunix.tuwien.ac.at)
  
-	* regex/rx.c: Fix RX_DEBUG.
+	* rx.c: Fix RX_DEBUG.
 	  the LETTER_P macro and modified the ..._fetch_char function
 	  to use the offset even if it is not zero.
 

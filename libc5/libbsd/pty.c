@@ -31,6 +31,10 @@
  * SUCH DAMAGE.
  */
 
+/* 95/01/14 - changed handling of string "/dev/ptyXX" for being reentrent
+ *	      Ulrich Drepper <drepper@ira.uka.de>
+ */
+
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)pty.c	5.6 (Berkeley) 5/10/91";
 #endif /* LIBC_SCCS and not lint */
@@ -46,6 +50,7 @@ static char sccsid[] = "@(#)pty.c	5.6 (Berkeley) 5/10/91";
 #include <stdio.h>
 #include <string.h>
 #include <grp.h>
+#include <alloca.h>
 
 openpty(amaster, aslave, name, termp, winp)
 	int *amaster, *aslave;
@@ -53,10 +58,17 @@ openpty(amaster, aslave, name, termp, winp)
 	struct termios *termp;
 	struct winsize *winp;
 {
-	static char line[] = "/dev/ptyXX";
+	static const char static_line[] = "/dev/ptyXX";
+	char *line = (char*)alloca(sizeof(static_line));
 	register const char *cp1, *cp2;
 	register int master, slave, ttygid;
 	struct group *gr;
+
+	if (line == NULL) {
+		errno = ENOMEM;
+		return (-1);
+	}
+	memcpy(line, static_line, sizeof(static_line));
 
 	if ((gr = getgrnam("tty")) != NULL)
 		ttygid = gr->gr_gid;

@@ -14,6 +14,9 @@ extern inline int _dl_open(char * addr, unsigned int flags);
 extern inline int _dl_write(int fd, const char * buf, int len);
 extern inline int _dl_read(int fd, const char * buf, int len);
 extern inline int _dl_mprotect(const char * addr, int size, int prot);
+#include <sys/stat.h>
+extern inline int _dl_stat(char * filename, struct stat *st);
+extern inline int _dl_munmap(char * addr, int size);
 
 /* Here are the definitions for a bunch of syscalls that are required
    by the dynamic linker.  The idea is that we want to be able
@@ -198,4 +201,54 @@ extern inline int _dl_mprotect(const char * addr, int size, int prot)
 		    : "0" (__NR_mprotect),"S" ((long)(addr)),"c" ((long)(size)),"d" ((long)(prot)));
 #endif
   return status;
+}
+
+extern inline int _dl_stat(char * filename, struct stat *st)
+{
+  int ret;
+#ifdef IBCS_COMPATIBLE
+  __asm__ volatile ("pushl %3\n\t" \
+            "pushl %2\n\t" \
+            "pushl $0\n\t" \
+            "movl %1,%%eax\n\t" \
+            "lcall $7,$0\n\t" \
+            "jnb .+7\n\t" \
+            "movl $-1, %%eax\n\t" \
+            "addl $12,%%esp\n\t" \
+            :"=a" (ret) : "i" (__IBCS_stat), "rm" (filename), "rm" (st));
+#else
+  __asm__ volatile ("pushl %%ebx\n"\
+                    "movl %%esi,%%ebx\n"\
+                    "int $0x80\n" \
+                    "popl %%ebx\n"\
+                    : "=a" (ret) \
+                    : "0" (__NR_stat),"S" (filename),"c" (st));
+#endif
+
+  return ret;
+}
+
+extern inline int _dl_munmap(char * addr, int size)
+{
+  int ret;
+#ifdef IBCS_COMPATIBLE
+  __asm__ volatile ("pushl %3\n\t" \
+	    "pushl %2\n\t" \
+	    "pushl $0\n\t" \
+	    "movl %1,%%eax\n\t" \
+	    "lcall $7,$0\n\t" \
+	    "jnb .+7\n\t" \
+	    "movl $-1, %%eax\n\t" \
+	    "addl $12,%%esp\n\t" \
+	    :"=a" (ret) : "i" (__IBCS_munmap), "rm" (addr), "rm" (size));
+#else
+  __asm__ volatile ("pushl %%ebx\n"\
+		    "movl %%esi,%%ebx\n"\
+		    "int $0x80\n" \
+		    "popl %%ebx\n"\
+		    : "=a" (ret) \
+		    : "0" (__NR_munmap),"S" ((long)(addr)),"c" ((long)(size)));
+#endif
+
+  return ret;
 }

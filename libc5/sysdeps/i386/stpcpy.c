@@ -29,13 +29,19 @@ char * stpcpy(char * dest, const char * src)
 {
 register char * __res;
 __asm__("subl %0,%1\n\t"
-	"subl $4,%0\n"
-	/* four times unfolded loop without loop index increment */
-	LL(1) "\taddl $4,%0\n\t"
-	"movb (%0,%1),%%dl\n\t"
-	"movb %%dl,(%0)\n\t"
-	"testb %%dl,%%dl\n\t"
-	"je " LF(2) "\n\t"
+	"subl $4,%0\n"		/* prepare loop counter */
+
+	/* Four times unfolded loop with only one loop counter.  This
+	 * is achieved by the use of index+base adressing mode.  As the
+	 * loop counter we use the destination address because this is
+	 * also the result.
+	 */
+LL(1)	"\taddl $4,%0\n\t"	/* increment loop counter */
+
+	"movb (%0,%1),%%dl\n\t"	/* load current char */
+	"movb %%dl,(%0)\n\t"	/* and store it */
+	"testb %%dl,%%dl\n\t"	/* was is NULL ? */
+	"je " LF(2) "\n\t"	/* yes, than exit */
 	"movb 1(%0,%1),%%dl\n\t"
 	"movb %%dl,1(%0)\n\t"
 	"testb %%dl,%%dl\n\t"
@@ -48,10 +54,11 @@ __asm__("subl %0,%1\n\t"
 	"movb %%dl,3(%0)\n\t"
 	"testb %%dl,%%dl\n\t"
 	"jne " LB(1) "\n\t"
-	"incl %0\n"
-	LL(4) "\tincl %0\n"
-	LL(3) "\tincl %0\n"
-	LL(2)
+
+	"incl %0\n"		/* correct loop counter */
+LL(4)	"\tincl %0\n"
+LL(3)	"\tincl %0\n"
+LL(2)
 	:"=a" (__res):"c" (src),"0" (dest):"cx","dx");
 return __res;
 }

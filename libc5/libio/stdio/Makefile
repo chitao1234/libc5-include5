@@ -15,7 +15,8 @@ SRC1S= clearerr.c feof.c ferror.c fgetc.c fileno.c \
 	fputc.c freopen.c fseek.c getc.c getchar.c pclose.c putc.c \
 	putchar.c rewind.c setbuf.c setfileno.c tempnam.c \
 	tmpfile.c tmpnam.c vfscanf.c vprintf.c vscanf.c getw.c \
-	putw.c stdio.c setlinebuf.c snprintf.c vsnprintf.c
+	putw.c stdio.c setlinebuf.c snprintf.c vsnprintf.c \
+	asprintf.c vasprintf.c
 #	getline.c
 # These are compiled from the corresponding ../ioFOO.c files.
 IOSRCS= fclose.c fflush.c fgetpos.c fgets.c fopen.c \

@@ -23,7 +23,7 @@ struct sf
    struct mask lflag;
 };
 
-static struct sf trans[] =
+static const struct sf trans[] =
 {
    /* order is important here. */
    /* iflag oflag cflag lflag */

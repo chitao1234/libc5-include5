@@ -31,10 +31,12 @@ int
 _IO_fclose(fp)
      register _IO_FILE *fp;
 {
-  int status = 0;
+  int status;
   CHECK_FILE(fp, EOF);
   if (fp->_IO_file_flags & _IO_IS_FILEBUF)
     status = _IO_file_close_it(fp);
+  else
+    status = fp->_flags & _IO_ERR_SEEN ? -1 : 0;
   fp->_jumps->__finish(fp);
   if (fp != _IO_stdin && fp != _IO_stdout && fp != _IO_stderr)
     {

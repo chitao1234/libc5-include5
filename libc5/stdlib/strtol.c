@@ -1,4 +1,5 @@
-/* Copyright (C) 1991, 1992 Free Software Foundation, Inc.
+/* Copyright (C) 1991, 1992, 1994, 1995 Free Software Foundation, Inc.
+
 This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -16,15 +17,36 @@ License along with the GNU C Library; see the file COPYING.LIB.  If
 not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
-#include <ansidecl.h>
 #include <ctype.h>
+#include <errno.h>
 #include <limits.h>
 #include <stddef.h>
 #include <stdlib.h>
 
 
+/* Nonzero if we are defining `strtoul' or `strtouq', operating on unsigned
+   integers.  */
 #ifndef	UNSIGNED
 #define	UNSIGNED	0
+#endif
+
+/* If QUAD is defined, we are defining `strtoq' or `strtouq',
+   operating on `long long int's.  */
+#ifdef QUAD
+#if UNSIGNED
+#define strtoul		strtouq
+#else
+#define strtol		strtoq
+#endif
+#define	LONG		long long
+#undef	LONG_MIN
+#define	LONG_MIN	LONG_LONG_MIN
+#undef	LONG_MAX
+#define LONG_MAX	LONG_LONG_MAX
+#undef	ULONG_MAX
+#define ULONG_MAX	ULONG_LONG_MAX
+#else
+#define	LONG	long
 #endif
 
 /* Convert NPTR to an `unsigned long int' or `long int' in base BASE.
@@ -34,21 +56,23 @@ Cambridge, MA 02139, USA.  */
    If ENDPTR is not NULL, a pointer to the character after the last
    one converted is stored in *ENDPTR.  */
 #if	UNSIGNED
-unsigned long int
+unsigned LONG int
 #define	strtol	strtoul
 #else
-long int
+LONG int
 #endif
-DEFUN(strtol, (nptr, endptr, base),
-      CONST char *nptr AND char **endptr AND int base)
+strtol (nptr, endptr, base)
+     const char *nptr;
+     char **endptr;
+     int base;
 {
   int negative;
-  register unsigned long int cutoff;
+  register unsigned LONG int cutoff;
   register unsigned int cutlim;
-  register unsigned long int i;
-  register CONST char *s;
+  register unsigned LONG int i;
+  register const char *s;
   register unsigned char c;
-  CONST char *save;
+  const char *save;
   int overflow;
 
   if (base < 0 || base == 1 || base > 36)
@@ -57,7 +81,7 @@ DEFUN(strtol, (nptr, endptr, base),
   s = nptr;
 
   /* Skip white space.  */
-  while (isspace(*s))
+  while (isspace (*s))
     ++s;
   if (*s == '\0')
     goto noconv;
@@ -76,14 +100,14 @@ DEFUN(strtol, (nptr, endptr, base),
   else
     negative = 0;
 
-  if (base == 16 && s[0] == '0' && toupper(s[1]) == 'X')
+  if (base == 16 && s[0] == '0' && toupper (s[1]) == 'X')
     s += 2;
 
   /* If BASE is zero, figure it out ourselves.  */
   if (base == 0)
     if (*s == '0')
       {
-	if (toupper(s[1]) == 'X')
+	if (toupper (s[1]) == 'X')
 	  {
 	    s += 2;
 	    base = 16;
@@ -97,17 +121,17 @@ DEFUN(strtol, (nptr, endptr, base),
   /* Save the pointer so we can check later if anything happened.  */
   save = s;
 
-  cutoff = ULONG_MAX / (unsigned long int) base;
-  cutlim = ULONG_MAX % (unsigned long int) base;
+  cutoff = ULONG_MAX / (unsigned LONG int) base;
+  cutlim = ULONG_MAX % (unsigned LONG int) base;
 
   overflow = 0;
   i = 0;
   for (c = *s; c != '\0'; c = *++s)
     {
-      if (isdigit(c))
+      if (isdigit (c))
 	c -= '0';
-      else if (isalpha(c))
-	c = toupper(c) - 'A' + 10;
+      else if (isalpha (c))
+	c = toupper (c) - 'A' + 10;
       else
 	break;
       if (c >= base)
@@ -117,7 +141,7 @@ DEFUN(strtol, (nptr, endptr, base),
 	overflow = 1;
       else
 	{
-	  i *= (unsigned long int) base;
+	  i *= (unsigned LONG int) base;
 	  i += c;
 	}
     }
@@ -133,9 +157,9 @@ DEFUN(strtol, (nptr, endptr, base),
 
 #if	!UNSIGNED
   /* Check for a value that is within the range of
-     `unsigned long int', but outside the range of `long int'.  */
+     `unsigned LONG int', but outside the range of `LONG int'.  */
   if (i > (negative ?
-	   - (unsigned long int) LONG_MIN : (unsigned long int) LONG_MAX))
+	   -(unsigned LONG int) LONG_MIN : (unsigned LONG int) LONG_MAX))
     overflow = 1;
 #endif
 
@@ -150,9 +174,9 @@ DEFUN(strtol, (nptr, endptr, base),
     }
 
   /* Return the result of the appropriate sign.  */
-  return (negative ? - i : i);
+  return (negative ? -i : i);
 
- noconv:
+noconv:
   /* There was no number to convert.  */
   if (endptr != NULL)
     *endptr = (char *) nptr;

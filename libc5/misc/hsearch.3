@@ -2,18 +2,25 @@
 .\" May be distributed under the GNU General Public License
 .\" References consulted:
 .\"     SunOS 4.1.1 man pages
-.TH HSEARCH 3 "August 28, 1993" "GNU" "Linux Programmer's Manual"
+.TH HSEARCH 3 "February 17, 1995" "GNU" "Linux Programmer's Manual"
 .SH NAME
 hcreate, hdestroy, hsearch \- hash table management
 .SH SYNOPSIS
 .nf
 .B #include <search.h>
 .sp
+.BI "int hcreate(unsigned " nel ");"
 .BI "ENTRY *hsearch(ENTRY " item ", ACTION " action ");
+.BI "void hdestroy(void);"
+.PP
+.BI "int hcreate_r(unsigned " nel ", struct hsearch_data *" htab ");
+.BI "int hsearch_r(ENTRY " item ", ACTION " action ", ENTRY **" retval ","
+.BI "              struct hsearch_data *" htab ");"
+.BI "void hdestroy_r(struct hsearch_data *" htab ");"
 .RE
 .fi
 .SH DESCRIPTION
-This three functions allow the user to create a hash table of type
+This functions allow the user to create a hash table of type
 \fIENTRY\fP (defined in \fB<search.h>\fP) which associates a key 
 with any data. The implementation uses \fBmalloc(3)\fP.
 .PP
@@ -36,7 +43,20 @@ return value \fINULL\fP.
 \fBhsearch()\fP return \fINULL\fP if either action is \fIENTER\fP and the
 hash table is full or action is \fIFIND\fP and the \fIitem\fP cannot be find
 in the hash table.
+.PP
+The other three functions are reentrent.  They carry all information about
+the used hashing table in their additional argument of type
+\fIstruct hsearch_data\fP.  Before using these function the element \fItable\fP of this struct has to be set to \fBNULL\fP.
+.PP
+\fIhcreate_r()\fP returns 0 if no table could be created.  Otherwise
+the given structure now describes a valid hash table.
+\fBhsearch_r()\fP returns its value in the third parameter
+\fIretval\fP.  The return value of the function indicates whether the
+execution was succesful or not.  \fIhdestroy_r()\fP makes the
+structure usabe for a new hashing table.
 .SH BUGS
-The implementation can manage only one hash table at a time.
+The functions \fIhcreate()\fP, \fIhsearch()\fP and \fIhdestroy()\fP can only
+handle only one hashing table at a time and are not reentrent.  To overcome
+this the other three function can be used.
 .SH "SEE ALSO"
 .BR bsearch (3), lsearch (3), malloc (3)

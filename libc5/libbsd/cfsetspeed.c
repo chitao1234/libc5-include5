@@ -2,7 +2,7 @@
 
 #include <termios.h>
 
-struct {
+static const struct {
 	int flag, val;
 } xref[] = {
 	B0,	0,
