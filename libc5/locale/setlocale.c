@@ -23,6 +23,14 @@ Cambridge, MA 02139, USA.  */
 #include <langinfo.h>
 #include "localeinfo.h"
 
+/*
+#define DEBUG
+*/
+
+#ifdef DEBUG
+#include <stdio.h>
+#endif
+
 #define weak_symbol(name) __asm__(".weak " #name);
 
 /* For each category declare two external variables (with weak references):
@@ -166,6 +174,7 @@ setlocale (int category, const char *name)
 	  {
 	    if (!strcmp (newnames[0], "C") || !strcmp (newnames[0], "POSIX"))
 	      return (char *) _nl_C_name;
+	    errno = EINVAL;
 	    return NULL;
 	  }
 	memcpy (new, newnames[0], lens[0] + 1);
@@ -325,7 +334,16 @@ setlocale (int category, const char *name)
 	    }
 	}
       }
-	
+
+#ifdef DEBUG
+
+for (category = 0; category < LC_ALL; ++category)
+{
+  printf ("%s\n", newnames[category]);
+}
+
+#endif
+
       /* Load the new data for each category.  */
       while (category-- > 0)
 	/* Only actually load the data if anything will use it.  */
@@ -334,8 +352,18 @@ setlocale (int category, const char *name)
 	    newdata[category] = _nl_load_locale (category,
 						 &newnames[category]);
 	    if (newdata[category])
+	    {
 	      newnames[category] = copy (newnames[category]);
-	    if (! newdata[category] || ! newnames[category])
+
+	      /* We failed to allocate the memory. */
+	      if (!newnames[category])
+	      {
+		/* We have to free newdata[category]. */
+		category--;
+		goto abort_composite;
+	      }
+	    }
+	    else
 	      {
 		if (!strcmp (newnames[category], "C") ||
 		    !strcmp (newnames[category], "POSIX"))
@@ -354,9 +382,14 @@ setlocale (int category, const char *name)
 		  abort_composite:
 		    while (++category < LC_ALL)
 		      {
+#ifdef DEBUG
+printf ("%d, 0x%x, 0x%x\n", category, newdata[category],
+	_nl_current[category]);
+#endif
 			if (_nl_current[category])
 			  _nl_free_locale (newdata[category]);
-			if (newnames[category] != _nl_C_name)
+			if (newnames[category] &&
+				newnames[category] != _nl_C_name)
 			  free (newnames[category]);
 		      }
 		    return NULL;
@@ -418,7 +451,10 @@ setlocale (int category, const char *name)
 	  if (!strcmp (name, "C") || !strcmp (name, "POSIX"))
 	    newname = (char *) _nl_C_name;
 	  else
+	  {
+	    errno = EINVAL;
 	    return NULL;
+	  }
 	}
 
       composite = new_composite_name (category, &newname);
@@ -426,6 +462,7 @@ setlocale (int category, const char *name)
 	{
 	  if (newname != _nl_C_name)
 	    free (newname);
+	  errno = EINVAL;
 	  return NULL;
 	}
 
@@ -439,7 +476,10 @@ setlocale (int category, const char *name)
 	      if (!strcmp (name, "C") || !strcmp (name, "POSIX"))
 		newdata = (struct locale_data *) _nl_C[category];
 	      else
+	      {
+		errno = EINVAL;
 		return NULL;
+	      }
 	    }
 	  setdata (category, newdata);
 	}
