@@ -29,6 +29,8 @@
 #include "nis_conf.h"
 #include "xalloc.h"
 
+extern char *__libc_secure_getenv(const char *);
+
 
 nis_name nis_local_directory(void)
 {
@@ -152,7 +154,7 @@ nis_name nis_local_group(void)
   static char default_group[NIS_MAXNAMELEN];
   char *cptr;
   
-  if ((cptr=getenv("NIS_GROUP"))==NULL)
+  if ((cptr=__libc_secure_getenv("NIS_GROUP"))==NULL)
     return "";
 
   if (strlen(cptr) >= sizeof(default_group))
@@ -317,7 +319,7 @@ nis_name *nis_getnames(const nis_name name)
 	return rnames;
     }
 
-    path = getenv("NIS_PATH");
+    path = __libc_secure_getenv("NIS_PATH");
     if (path == NULL)
 	path = "$";
     

@@ -35,6 +35,8 @@ void _nl_free_locale_file_list (int);
 const struct locale_data *_nl_find_locale (const char *, size_t,
 														 int, char **);
 
+extern char *__libc_secure_getenv(const char *);
+
 
 static inline char *
 copy (const char *string)
@@ -73,11 +75,11 @@ _nl_find_locale (const char *locale_path, size_t locale_path_len,
     {
       /* The user decides which locale to use by setting environment
 	 variables.  */
-      *name = getenv ("LC_ALL");
+      *name = __libc_secure_getenv ("LC_ALL");
       if (*name == NULL || (*name)[0] == '\0')
-	*name = getenv (_nl_category_names[category]);
+	*name = __libc_secure_getenv (_nl_category_names[category]);
       if (*name == NULL || (*name)[0] == '\0')
-	*name = getenv ("LANG");
+	*name = __libc_secure_getenv ("LANG");
       if (*name == NULL || (*name)[0] == '\0')
 	*name = (char *) _nl_C_name;
     }

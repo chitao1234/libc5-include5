@@ -1,3 +1,5 @@
+Sun Jun  7 19:13:05 1998  H.J. Lu  (hjl@gnu.org)
+
 	* version 5.4.45 is released.
 
 	* <_G_config.h>: change version to 5.4.45.
@@ -5,6 +7,47 @@
 	* elf/libc/jump.params: set version to 5.4.45.
 
 	* release.libc: update.
+
+Sun Jun  7 09:34:13 1998  H.J. Lu  (hjl@gnu.org)
+
+	* sunrpc/svc_tcp.c (svctcp_recv): Add FreeBSD DoS patch.
+	* sunrpc/xdr_rec.c (set_input_fragment): Likewise.
+
+Tue May 26 05:43:07 1998  Pavel Kankovsky <peak@kerberos.troja.mff.cuni.cz>
+
+	* dl-malloc/malloc.c (MALLOC_TRIM_THRESHOLD_, MALLOC_TOP_PAD_,
+	  MALLOC_MMAP_THRESHOLD_, MALLOC_MMAP_MAX_): Use
+	  __libc_secure_getenv instead of getenv.
+	* locale/findlocale.c (LC_ALL, _nl_category_names[category],
+	  LANG): Likewise.
+	* nls/msgcat.c (LANG, NLSPATH): Likewise.
+	* nys/nis/src/nis_names.c (NIS_GROUP, NIS_PATH): Likewise.
+	* time/bsdtime.c (TZ): Likewise.
+
+	* nls/msgcat.c (catopen): Fix a security bug.
+
+Mon May 25 15:00:24 1998  Richard.Gooch@atnf.csiro.au
+
+	* <sys/syscall.h> (SYS_lchown): Renamed from SYS_chown.
+	(SYS_rt_sigreturn, SYS_rt_sigaction, SYS_rt_sigprocmask,
+	SYS_rt_sigpending, SYS_rt_sigtimedwait, SYS_rt_sigqueueinfo,
+	SYS_rt_sigsuspend, SYS_pread, SYS_pwrite, SYS_chown,
+	SYS_syscall_chown): New.
+
+	* <unistd.h> (__chown): Removed:
+	(__lchown, lchown): New.
+
+	* sysdeps/linux/Makefile (SRC1S): Add chown.c.
+	(SRC2S): Rename __chown.S to __syscall_chown.S and add
+	__lchown.S.
+
+	* sysdeps/linux/__chown.S: Removed.
+
+	* sysdeps/linux/__lchown.S: New.
+
+	* sysdeps/linux/__syscall_chown.S: New.
+
+	* sysdeps/linux/chown.c: New.
 
 Mon May  4 16:48:25 1998  H.J. Lu  (hjl@gnu.org)
 
@@ -17,6 +60,10 @@ Mon May  4 08:02:12 1998  H.J. Lu  (hjl@gnu.org)
 Wed Apr 22 21:02:32 1998  H.J. Lu  (hjl@gnu.org)
 
 	* gcc/libgcc2.c: Make all global symbols weak.
+
+Sat Apr 11 20:34:23 1998  Alan Modra <alan@spri.levels.unisa.edu.au>
+
+	* sysdeps/linux/i386/math/tanl.S: Fix a typo.
 
 Fri Mar 13 14:36:49 1998  Marty Leisner <leisner@sdsp.mc.xerox.com>
 

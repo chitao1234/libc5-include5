@@ -17,7 +17,7 @@
 #define SYS_time		13
 #define SYS_prev_mknod		14
 #define SYS_chmod		15
-#define SYS_chown		16
+#define SYS_lchown		16
 #define SYS_break		17
 #define SYS_oldstat		18
 #define SYS_lseek		19
@@ -178,5 +178,16 @@
 #define SYS_setresgid		170
 #define SYS_getresgid		171
 #define SYS_prctl		172
+#define SYS_rt_sigreturn	173
+#define SYS_rt_sigaction	174
+#define SYS_rt_sigprocmask	175
+#define SYS_rt_sigpending	176
+#define SYS_rt_sigtimedwait	177
+#define SYS_rt_sigqueueinfo	178
+#define SYS_rt_sigsuspend	179
+#define SYS_pread		180
+#define SYS_pwrite		181
+#define SYS_chown               182
+#define SYS_syscall_chown       SYS_chown
 
 #endif	/* <sys/syscall.h> */

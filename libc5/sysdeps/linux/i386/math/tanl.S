@@ -38,7 +38,7 @@ L2:
 	fxch	%st(1)
 	fstp	%st(0)
 L3:
-	fptanl
+	fptan
 	fstsw	%ax
 	sahf
 	jp	L1

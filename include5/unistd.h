@@ -183,10 +183,12 @@ extern int pause __P ((void));
 
 
 /* Change the owner and group of FILE.  */
-extern int __chown __P ((__const char *__file,
-			 __uid_t __owner, __gid_t __group));
 extern int chown __P ((__const char *__file,
 		       __uid_t __owner, __gid_t __group));
+extern int __lchown __P ((__const char *__file,
+			  __uid_t __owner, __gid_t __group));
+extern int lchown __P ((__const char *__file,
+			__uid_t __owner, __gid_t __group));
 
 #ifdef	__USE_BSD
 /* Change the owner and group of the file that FD is open on.  */

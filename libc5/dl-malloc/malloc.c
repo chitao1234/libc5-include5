@@ -257,6 +257,8 @@ extern "C" {
 
 #include <stdio.h>    /* needed for malloc_stats */
 
+extern char *__libc_secure_getenv(const char *);
+
 
 /*
   Compile-time options
@@ -3365,15 +3367,15 @@ malloc_init ()
 
   if(__libc_malloc_initialized) return;
   __libc_malloc_initialized = 1;
-  if((s = getenv("MALLOC_TRIM_THRESHOLD_")))
+  if((s = __libc_secure_getenv("MALLOC_TRIM_THRESHOLD_")))
     mALLOPt(M_TRIM_THRESHOLD, atoi(s));
-  if((s = getenv("MALLOC_TOP_PAD_")))
+  if((s = __libc_secure_getenv("MALLOC_TOP_PAD_")))
     mALLOPt(M_TOP_PAD, atoi(s));
-  if((s = getenv("MALLOC_MMAP_THRESHOLD_")))
+  if((s = __libc_secure_getenv("MALLOC_MMAP_THRESHOLD_")))
     mALLOPt(M_MMAP_THRESHOLD, atoi(s));
-  if((s = getenv("MALLOC_MMAP_MAX_")))
+  if((s = __libc_secure_getenv("MALLOC_MMAP_MAX_")))
     mALLOPt(M_MMAP_MAX, atoi(s));
-  s = getenv("MALLOC_CHECK_");
+  s = __libc_secure_getenv("MALLOC_CHECK_");
   if(s) {
     if(s[0]) mALLOPt(M_CHECK_ACTION, (int)(s[0] - '0'));
     __malloc_check_init();

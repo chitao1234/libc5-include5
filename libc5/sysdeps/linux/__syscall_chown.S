@@ -18,5 +18,5 @@ Cambridge, MA 02139, USA.  */
 
 #include <sysdep.h>
 
-SYSCALL__ (chown, 3)
+SYSCALL__ (syscall_chown, 3)
 	ret
