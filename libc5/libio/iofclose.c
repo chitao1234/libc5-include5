@@ -40,8 +40,6 @@ DEFUN(_IO_fclose, (fp),
 #ifdef _LIBPTHREAD
   /* Wait for other threads to finish. */
   flockfile (fp);
-  /* Other threads which are waiting on it will get screwed. */
-  funlockfile (fp);
   __libc_lock_lock (__libc_libio_lock);
 #endif
   if (fp->_IO_file_flags & _IO_IS_FILEBUF)
@@ -51,6 +49,7 @@ DEFUN(_IO_fclose, (fp),
   _IO_FINISH (fp);
 #ifdef _LIBPTHREAD
   __libc_lock_unlock (__libc_libio_lock);
+  funlockfile (fp);
 #endif
   if (fp != _IO_stdin && fp != _IO_stdout && fp != _IO_stderr)
     {
