@@ -145,12 +145,12 @@
 #define SYS_getdents		141
 #define SYS__newselect		142
 #define SYS_flock		143
-#define SYS_syscall_flock	143
+#define SYS_syscall_flock	SYS_flock
 #define SYS_msync		144
 #define SYS_readv		145
-#define SYS_syscall_readv	145
+#define SYS_syscall_readv	SYS_readv
 #define SYS_writev		146
-#define SYS_syscall_writev	146
+#define SYS_syscall_writev	SYS_writev
 #define SYS_getsid		147
 #define SYS_fdatasync		148
 #define SYS__sysctl		149
@@ -172,5 +172,7 @@
 #define SYS_getresuid		165
 #define SYS_vm86		166
 #define SYS_query_module	167
+#define SYS_poll		168
+#define SYS_syscall_poll	SYS_poll
 
 #endif	/* <sys/syscall.h> */

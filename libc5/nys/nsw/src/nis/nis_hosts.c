@@ -140,19 +140,21 @@ _nis_gethostbyname(const char *name)
 {
   nis_result *res;
   char buf[81];
-  
+
   if (name == NULL || strlen(name) > 8)
     return NULL;
-  
+
   /*
   ** Search at first in the alias list, and use the correct name
   ** for the next search
   */
   sprintf(buf, "[name=%s],hosts.org_dir", name);
   res = nis_list(buf, EXPAND_NAME, NULL, NULL);
-  
+  if (res == NULL)
+    return NULL;
+
   /*
-  ** If we do not find it, try it as original name. But if the 
+  ** If we do not find it, try it as original name. But if the
   ** database is correct, we should find it in the first case, too
   */
   if ((res->status != NIS_SUCCESS &&
@@ -164,9 +166,9 @@ _nis_gethostbyname(const char *name)
     sprintf(buf, "[cname=%s],hosts.org_dir", name);
   else
     sprintf(buf, "[cname=%s],hosts.org_dir", NISENTRYCOL(0, 0, res));
-  
+
   res = nis_list(buf, EXPAND_NAME, NULL, NULL);
-  
+
   return parse_result(res);
 }
 
@@ -176,10 +178,11 @@ _nis_gethostbyaddr(const char *addr, int len, int type)
 {
   nis_result *res;
   char buf[81];
-  
+
   sprintf(buf, "[addr=%s],hosts.org_dir", addr);
-  
+
   res = nis_list(buf, EXPAND_NAME, NULL, NULL);
+
   return parse_result(res);
 }
 

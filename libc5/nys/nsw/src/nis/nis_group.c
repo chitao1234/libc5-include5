@@ -83,8 +83,7 @@ static int add_member(struct group *grp, char *name)
 static struct group *parse_result(nis_result *res)
 {
     static struct group grp;
-    static char *sp = NULL;
-    char *cp;
+    char *cp, *sp;
 
     
     if (res == NULL)
@@ -127,20 +126,17 @@ static struct group *parse_result(nis_result *res)
     grp.gr_passwd = xstrdup(NISENTRYCOL(0, 1, res));
     grp.gr_gid = atoi(NISENTRYCOL(0, 2, res));
 
-    if (sp)
-	free(sp);
-    
-    sp = xstrdup(NISENTRYCOL(0, 3, res));
+    sp = NISENTRYCOL(0, 3, res);
     while ((cp = strchr(sp, ',')) != NULL)
     {
 	*cp++ = '\0';
 
-	if (add_member(&grp, sp) < 0)
+	if (add_member(&grp, xstrdup (sp)) < 0)
 	    return NULL;
 	sp = cp;
     }
 
-    if (add_member(&grp, sp) < 0)
+    if (add_member(&grp, xstrdup (sp)) < 0)
 	return NULL;
 
     return &grp;

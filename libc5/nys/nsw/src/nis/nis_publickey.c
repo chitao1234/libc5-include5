@@ -43,6 +43,8 @@ int _nis_getpublickey (const char *netname, char *publickey)
 	char buf[NIS_MAXNAMELEN+1];
 	char *p;
 
+	publickey[0] = '\0';
+
 	domain = strchr(netname, '@');
 	if (!domain)
 		return (0);
@@ -58,6 +60,9 @@ int _nis_getpublickey (const char *netname, char *publickey)
 
 	res = nis_list(buf, EXPAND_NAME,
 			NULL, NULL);
+	if (res == NULL)
+	  return 0;
+
 	switch (res->status) {
 	case NIS_SUCCESS:
 	case NIS_S_SUCCESS:
@@ -94,6 +99,8 @@ int _nis_getsecretkey (const char *netname, char *secretkey, char *passwd)
 	int len;
 	char buf[NIS_MAXNAMELEN+1];
 
+	secretkey[0] = '\0';
+
 	domain = strchr(netname, '@');
 	if (!domain)
 		return (0);
@@ -109,6 +116,8 @@ int _nis_getsecretkey (const char *netname, char *secretkey, char *passwd)
 
 	res = nis_list(buf, USE_DGRAM+NO_AUTHINFO+FOLLOW_LINKS+FOLLOW_PATH,
 			NULL, NULL);
+	if (res == NULL)
+	  return 0;
 	switch (res->status) {
 	case NIS_SUCCESS:
 	case NIS_S_SUCCESS:
