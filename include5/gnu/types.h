@@ -42,7 +42,9 @@ typedef unsigned short __uid_t;	/* Type of user identifications.  */
 typedef unsigned short __mode_t;/* Type of file attribute bitmasks.  */
 typedef long	__daddr_t;	/* The type of a disk address.  */
 typedef long	__off_t;	/* Type of file sizes and offsets.  */
+#ifndef __STRICT_ANSI__
 typedef long long __loff_t;	/* Type of long file sizes and offsets.  */
+#endif
 typedef unsigned long __ino_t;	/* Type of file serial numbers.  */
 typedef unsigned short __nlink_t;	/* Type of file link counts.  */
 typedef long	__time_t;

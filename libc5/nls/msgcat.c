@@ -1,5 +1,5 @@
 #if 0
-static char rcsid[] = "@(#)$Id: msgcat.c,v 1.4 1996/09/13 08:44:24 hjl Exp $";
+static char rcsid[] = "@(#)$Id: msgcat.c,v 1.5 1996/09/19 21:23:02 hjl Exp $";
 #endif
 
 /* -*- c++ -*- */
@@ -173,6 +173,7 @@ int type;
 			    char * tmp = pathP + strlen(lang);
 			    if (tmp > path + sizeof (path))
 			    {
+			      /* overflow */
 			      goto error;
 			    }
 			    ++nlspath;
@@ -182,6 +183,7 @@ int type;
 			    char * tmp = pathP + strlen(name);
 			    if (tmp > path + sizeof (path))
 			    {
+			      /* overflow */
 			      goto error;
 			    }
 			    ++nlspath;

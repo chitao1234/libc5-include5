@@ -30,6 +30,8 @@ Cambridge, MA 02139, USA.  */
 #include "libioP.h"
 #include "stdio.h"
 
+extern char *__libc_secure_getenv(const char *);
+
 #ifndef _IO_open
 #define _IO_open open
 #endif
@@ -137,7 +139,12 @@ DEFUN(_IO_gen_tempname, (dir, pfx, dir_search, lenptr, streamptr),
 
   if (dir_search)
     {
-      register CONST char *d = getenv("TMPDIR");
+      /* 
+       * If this is not __libc_secure_getenv you can probably clobber any
+       * file on the system if you can find a setuid program calling 
+       * this code. N.B., also: diraccess() isn't very safe.
+       */
+      register CONST char *d = __libc_secure_getenv("TMPDIR");
       if (d != NULL && !diraccess(d))
 	d = NULL;
       if (d == NULL && dir != NULL && diraccess(dir))

@@ -254,7 +254,9 @@ struct hostent *h;
 		endp = ifs.ifc_len / sizeof(struct ifreq);
 		itp = itab;
 		for (p = ifs.ifc_req; endp; p++, endp--) {
-			strcpy( itp->iname , p->ifr_name); /* copy interface name */
+			/* copy interface name */
+			strncpy(itp->iname, p->ifr_name, sizeof(itp->iname));
+			itp->iname[sizeof(itp->iname)-1] = 0;
 
 			err = ioctl(fd, SIOCGIFNETMASK, p); /* get netmask */
             if (err == -1) continue;	/* error? skip this interface */
@@ -311,7 +313,7 @@ init_services()
 #if NLS
 	libc_nls_init();
 #endif
-	if(NULL==(hostconf=getenv(ENV_HOSTCONF))){
+	if(NULL==(hostconf=__libc_secure_getenv(ENV_HOSTCONF))){
 		hostconf=_PATH_HOSTCONF;
 	}
 
@@ -547,7 +549,7 @@ init_services()
 		fclose(fd);
 	}
 	/* override service_order if environment variable */
-	if(NULL!=(cp=getenv(ENV_SERVORDER))){
+	if(NULL!=(cp=__libc_secure_getenv(ENV_SERVORDER))){
 		cc=0;
 		if(NULL!=(cp=strtok(cp, TOKEN_SEPARATORS))){
 			do{
@@ -564,7 +566,7 @@ init_services()
 		}
 	}
 	/* override spoof if environment variable */
-	if(NULL!=(cp=getenv(ENV_SPOOF))){
+	if(NULL!=(cp=__libc_secure_getenv(ENV_SPOOF))){
 		if(checkbuf(cp, CMD_WARN)){
 			spoof=1;
 			spoofalert=1;
@@ -580,21 +582,21 @@ init_services()
 	}
 
 	/* override hma if environment variable */
-	if(NULL!=(cp=getenv(ENV_HMA)))
+	if(NULL!=(cp=__libc_secure_getenv(ENV_HMA)))
 		if(checkbuf(cp, CMD_ON))
 			hosts_multiple_addrs=1;
 		else
 			hosts_multiple_addrs=0;
 
 	/* override reorder if environment variable */
-	if ((cp = getenv(ENV_REORDER)) != NULL)
+	if ((cp = __libc_secure_getenv(ENV_REORDER)) != NULL)
 		if (checkbuf(cp, CMD_ON))
 			reorder = 1;
 		else
 			reorder = 0;
 
 	/* add trimdomains from environment variable */
-	if(NULL!=(cp=getenv(ENV_TRIM_ADD))){
+	if(NULL!=(cp=__libc_secure_getenv(ENV_TRIM_ADD))){
 		if(NULL!=(cp=strtok(cp, TOKEN_SEPARATORS))){
 			do{
 				if(numtrimdomains<MAXTRIMDOMAINS){
@@ -610,7 +612,7 @@ init_services()
 	}
 
 	/* override trimdomains from environment variable */
-	if(NULL!=(cp=getenv(ENV_TRIM_OVERR))){
+	if(NULL!=(cp=__libc_secure_getenv(ENV_TRIM_OVERR))){
 		numtrimdomains=0;
 		tdp=trimdomainbuf;
 		if(NULL!=(cp=strtok(cp, TOKEN_SEPARATORS))){
@@ -744,7 +746,7 @@ getanswer(answer, anslen, qname, qclass, qtype)
 				had_error++;
 				continue;
 			}
-			strcpy(bp, tbuf);
+			strcpy(bp, tbuf);	/* cannot overflow */
 			host.h_name = bp;
 			bp += n;
 			buflen -= n;
@@ -763,7 +765,7 @@ getanswer(answer, anslen, qname, qclass, qtype)
 				had_error++;
                                 continue;
                         }
-                        strcpy(bp, tbuf);
+                        strcpy(bp, tbuf);	/* cannot overflow */
                         tname = bp;
                         bp += n;
                         buflen -= n;
@@ -894,6 +896,7 @@ getanswer(answer, anslen, qname, qclass, qtype)
 #endif /*BSD*/
 		if (!host.h_name) {
 			n = strlen(qname) + 1;	/* for the \0 */
+			/* I'm not sure about this one. */
 			strcpy(bp, qname);
 			host.h_name = bp;
 		}
@@ -1097,6 +1100,7 @@ gethostbyaddr(const char *addr, int len, int type)
 	while (service_order[cc] != SERVICE_NONE) {
 	        switch (service_order[cc]) {
 		case SERVICE_BIND:
+			/* will not overflow */
 			(void)sprintf(qbuf, "%u.%u.%u.%u.in-addr.arpa",
 				      ((unsigned)addr[3] & 0xff),
 				      ((unsigned)addr[2] & 0xff),
@@ -1214,6 +1218,7 @@ gethostbyaddr(const char *addr, int len, int type)
 			break;
 #ifdef NIS
 		case SERVICE_NIS:
+			/* won't overflow */
 			(void)sprintf(qbuf, "%u.%u.%u.%u",
 				      ((unsigned)addr[0] & 0xff),
 				      ((unsigned)addr[1] & 0xff),
@@ -1356,7 +1361,8 @@ _gethtbyname(const char *name)
 
 	aliases[0]=NULL;
 	aliases[1]=NULL;
-	(void) strcpy(namebuf, name);
+	(void) strncpy(namebuf, name, sizeof(namebuf));
+	namebuf[sizeof(namebuf)-1] = 0;
 
 	(void)gethostname(localname, sizeof(localname));
 
@@ -1369,7 +1375,13 @@ _gethtbyname(const char *name)
 				if (strcasecmp(*cp, name) == 0){
 					found++;
 					aliases[0]=name;
-					(void) strcpy(namebuf, p->h_name);
+					/*
+					 * This should not overflow, but it is
+					 * better to be safe than sorry.
+					 */
+					(void) strncpy(namebuf, p->h_name,
+						       sizeof(namebuf));
+					namebuf[sizeof(namebuf)-1] = 0;
 				}
 		if (strcasecmp(p->h_name, localname) == 0)
 			localfound++;

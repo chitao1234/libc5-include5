@@ -295,6 +295,53 @@ settzname()
 }
 
 static int
+openFile (const char *name, char *buf, int size)
+{
+  char *prev, *cur;
+  int len = strlen (name) + 2;
+  int fd, l;
+
+  for (prev = TZDIR; cur = strchr (prev, ':'); prev = cur + 1)
+  {
+    l = cur - prev;
+
+    /* Check the buffer size */
+    if (l + len > size)
+    {
+      return -1;
+    }
+
+    strncpy (buf, prev, l);
+    buf [l++] = '/';
+    strcpy (&buf [l], name);
+
+    fd = __open (buf, OPEN_MODE);
+    if (fd >= 0 || errno != ENOENT)
+    {
+      /* Return if we open the file or error other than the file
+       * doesn't exist.
+       */
+      return fd;
+    }
+  }
+
+  l = strlen (prev);
+  /* Check the buffer size */
+  if (l + len > size)
+  {
+    return -1;
+  }
+
+  strcpy (buf, prev);
+  buf [l++] = '/';
+  strcpy (&buf [l], name);
+
+  fd = __open (buf, OPEN_MODE);
+
+  return fd;
+}
+
+static int
 tzload(name, sp)
 register const char *		name;
 register struct state * const	sp;
@@ -313,14 +360,14 @@ register struct state * const	sp;
 		if (name[0] != '/') {
 			if ((p = TZDIR) == NULL)
 				return -1;
-			if ((strlen(p) + strlen(name) + 1) >= sizeof fullname)
-				return -1;
-			(void) strcpy(fullname, p);
-			(void) strcat(fullname, "/");
-			(void) strcat(fullname, name);
-			name = fullname;
+			fid = openFile (name, fullname,
+				sizeof (fullname));
 		}
-		if ((fid = __open(name, OPEN_MODE)) == -1)
+		else
+		{
+			fid = __open(name, OPEN_MODE);
+		}
+		if (fid < 0)
 			return -1;
 	}
 	{

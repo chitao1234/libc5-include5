@@ -84,7 +84,7 @@
 	typedef int                       int32_t;
 	typedef unsigned int            u_int32_t;
 
-# if __GNUC__ >= 2
+# if __GNUC__ >= 2 && !defined(__STRICT_ANSI__)
 	typedef long long                 int64_t;
 	typedef unsigned long long      u_int64_t;
 # endif

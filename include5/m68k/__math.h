@@ -137,9 +137,17 @@ extern __inline double
 __m81_u(frexp)(double __value, int *__expptr)
 {
   double __mantissa, __exponent;
+  int __iexponent;
+  if (__value == 0.0)
+    {
+      *__expptr = 0;
+      return __value;
+    }
   __asm("fgetexp%.x %1, %0" : "=f" (__exponent) : "f" (__value));
-  __asm("fgetman%.x %1, %0" : "=f" (__mantissa) : "f" (__value));
-  *__expptr = (int) __exponent;
+  __iexponent = (int) __exponent + 1;
+  *__expptr = __iexponent;
+  __asm("fscale%.l %2, %0" : "=f" (__mantissa)
+	: "0" (__value), "dmi" (-__iexponent));
   return __mantissa;
 }
 
@@ -227,7 +235,8 @@ __m81_u(modf)(double __value, double *__iptr);
 extern __inline double
 __m81_u(modf)(double __value, double *__iptr)
 {
-  double __modf_int = __m81_u(floor)(__value);
+  double __modf_int;
+  __asm ("fintrz%.x %1, %0" : "=f" (__modf_int) : "f" (__value));
   *__iptr = __modf_int;
   return __value - __modf_int;
 }
@@ -295,9 +304,17 @@ extern __inline long double
 __m81_u(frexpl)(long double __value, int *__expptr)
 {
   long double __mantissa, __exponent;
+  int __iexponent;
+  if (__value == 0.0l)
+    {
+      *__expptr = 0;
+      return __value;
+    }
   __asm("fgetexp%.x %1, %0" : "=f" (__exponent) : "f" (__value));
-  __asm("fgetman%.x %1, %0" : "=f" (__mantissa) : "f" (__value));
-  *__expptr = (int) __exponent;
+  __iexponent = (int) __exponent + 1;
+  *__expptr = __iexponent;
+  __asm("fscale%.l %2, %0" : "=f" (__mantissa)
+	: "0" (__value), "dmi" (-__iexponent));
   return __mantissa;
 }
 
@@ -387,7 +404,8 @@ __m81_u(modfl)(long double __value, long double *__iptr);
 extern __inline long double
 __m81_u(modfl)(long double __value, long double *__iptr)
 {
-  long double __modf_int = __m81_u(floorl)(__value);
+  long double __modf_int;
+  __asm ("fintrz%.x %1, %0" : "=f" (__modf_int) : "f" (__value));
   *__iptr = __modf_int;
   return __value - __modf_int;
 }

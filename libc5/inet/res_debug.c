@@ -55,7 +55,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)res_debug.c	8.1 (Berkeley) 6/4/93";
-static char rcsid[] = "$Id: res_debug.c,v 1.4 1996/02/14 07:39:42 hjl Exp $";
+static char rcsid[] = "$Id: res_debug.c,v 1.5 1996/09/19 21:22:59 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/param.h>
@@ -766,7 +766,7 @@ char *
 __p_time(value)
 	u_int32_t value;
 {
-	static char nbuf[40];
+	static char nbuf[120];
 	int secs, mins, hours, days;
 	register char *p;
 

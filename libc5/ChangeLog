@@ -1,3 +1,73 @@
+Thu Sep 19 12:08:36 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.6 is released.
+
+	* <_G_config.h>: change version to 5.4.6.
+
+	* elf/libc/jump.params: set version to 5.4.6.
+
+	* release.libc: update.
+
+Thu Sep 19 11:08:07 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* time/strftime.c: define HAVE_TZNAME.
+
+	* time/Makefile (TZDIR): change to
+	  /usr/lib/zoneinfo:/usr/share/zoneinfo.
+
+	* time/bsdtime.c (openFile): new, tzload uses it.
+
+Wed Sep 18 12:15:22 1996  Thorsten Kukuk <kukuk@weber.uni-paderborn.de>
+
+	* rpc/svc_tcp.c:
+	* rpc/svc_udp.c: undo the change on Mon Jun  3
+	  19:53:56 1996 by Matthias Urlichs <smurf@smurf.noris.de>.
+
+Mon Sep 16 21:28:03 1996  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
+
+	* <m68k/__math.h> (modf, modfl): Use round-to-zero when
+	  computing integer value.  Reported by Chris Lawrence.
+
+Sun Sep 15 00:16:55 1996  David Holland <dholland@hcs.harvard.edu>
+
+	* inet/gethstnmad.c: 
+	* inet/res_debug.c:
+	* inet/res_init.c:
+	* inet/res_query.c:
+	* inet/rexec.c:
+	* inet/ruserpass.c:
+	* libio/iotempname.c:
+	* locale/setlocale.c:
+	* malloc/mtrace.c:
+	* nls/msgcat.c:
+	* nys/nsw/src/nsswitch.c:
+	* nys/yp/src/yp_if.c:
+	* posix/Makefile:
+
+ - fix some places where it looks like there might be buffer overruns.
+ - add some comments in places where there aren't and it isn't entirely
+   obvious to a casual observer.
+ - add __libc_secure_getenv() that always returns NULL in setuid programs,
+   which is in a new file (posix/getenvsec.c) with initializer stuff you
+   should check to make sure I did right.
+ - use __libc_secure_getenv instead of ordinary getenv in most (but
+   not all) places. I didn't change most of the NLS stuff, because I
+   wasn't sure it was the right thing to do; same for the use of TZ in
+   time/bsdtime.c.
+
+	* posix/getenvsec.c: new.
+
+Thu Sep 12 20:26:08 1996  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
+
+	* <m68k/__math.h> (frexp, frexpl): Return value must be in [0.5,
+	  1), not [1, 2).  Reported by Chris Lawrence.
+
+Fri Sep 13 15:46:29 1996  "Marty Leisner" <leisner@sdsp.mc.xerox.com>
+
+	* <stdlib.h>:
+	* <gnu/types.h>:
+	* <sys/bitypes.h>: no long long for __STRICT_ANSI__.
+
 Thu Sep 13 02:10:26 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.5 is released.

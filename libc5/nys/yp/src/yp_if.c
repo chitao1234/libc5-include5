@@ -252,7 +252,12 @@ int yp_get_default_domain(char **outdomain)
     if (code!= 0)
 	return code;
 
-    cp = getenv("YPDOMAIN");
+    /*
+     * If you could set this for a setuid program, you could potentially
+     * cause /bin/su to read a hacker-supplied password file with lots of 
+     * extra uid 0 accounts. That would be bad.
+     */
+    cp = __libc_secure_getenv("YPDOMAIN");
     if (cp)
     {
 	*outdomain = strdup(cp);

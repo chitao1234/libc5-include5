@@ -18,7 +18,7 @@ DIRS:=
 
 SRC1S= cfmakeraw.c cfsetget.c clock.c confstr.c ctermid.c cuserid.c \
 	execl.c execle.c execlp.c execv.c execvp.c \
-	fnmatch.c getenv.c \
+	fnmatch.c getenv.c getenvsec.c \
 	getopt.c getopt1.c killpg.c mktemp.c \
 	putenv.c raise.c sleep.c system.c tcdrain.c \
 	tcflow.c tcflush.c tcgetpgrp.c tcsendbrk.c \

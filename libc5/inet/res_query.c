@@ -55,7 +55,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)res_query.c	8.1 (Berkeley) 6/4/93";
-static char rcsid[] = "$Id: res_query.c,v 1.5 1996/02/14 07:39:42 hjl Exp $";
+static char rcsid[] = "$Id: res_query.c,v 1.6 1996/09/19 21:22:59 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/param.h>
@@ -70,6 +70,8 @@ static char rcsid[] = "$Id: res_query.c,v 1.5 1996/02/14 07:39:42 hjl Exp $";
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
+
+extern char *__libc_secure_getenv(const char *);
 
 #include "res_options.h"
 
@@ -342,8 +344,10 @@ res_querydomain(name, domain, class, type, answer, anslen)
 			nbuf[n] = '\0';
 		} else
 			longname = name;
-	} else
+	} else {
+		/* won't overflow */
 		sprintf(nbuf, "%.*s.%.*s", MAXDNAME, name, MAXDNAME, domain);
+	}
 
 	return (res_query(longname, class, type, answer, anslen));
 }
@@ -360,7 +364,7 @@ __hostalias(name)
 
 	if (_res.options & RES_NOALIASES)
 		return (NULL);
-	file = getenv("HOSTALIASES");
+	file = __libc_secure_getenv("HOSTALIASES");
 	if (file == NULL || (fp = fopen(file, "r")) == NULL)
 		return (NULL);
 	setbuf(fp, NULL);

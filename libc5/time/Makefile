@@ -7,7 +7,7 @@ TOPDIR=..
 include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules
 
-TIME_FLAGS=-DTZDIR='"/usr/lib/zoneinfo"' -DALTZONE
+TIME_FLAGS=-DTZDIR='"/usr/lib/zoneinfo:/usr/share/zoneinfo"' -DALTZONE
 
 INC_CFLAGS=-I.
 BASE_CFLAGS := $(BASE_CFLAGS) $(TIME_FLAGS)

@@ -130,7 +130,7 @@ mtrace ()
 {
   char *mallfile;
 
-  mallfile = getenv (mallenv);
+  mallfile = __libc_secure_getenv (mallenv);
   if (mallfile != NULL || mallwatch != NULL)
     {
       mallstream = fopen (mallfile != NULL ? mallfile : "/dev/null", "w");

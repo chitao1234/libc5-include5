@@ -43,8 +43,8 @@ int setnswent(void)
 	fclose(nswfp);
 
 #ifdef DEBUG
-    if (getenv("NSWCONF"))
-	nswfp = fopen(getenv("NSWCONF"), "r");
+    if (__libc_secure_getenv("NSWCONF"))
+	nswfp = fopen(__libc_secure_getenv("NSWCONF"), "r");
     else
 #endif
 

@@ -243,13 +243,13 @@ setlocale (int category, const char *locale)
   /* We perhaps really have to load some data.  So we determine the
      path in which to look for the data now.  But this environment
      variable must only be used when the binary has no SUID or SGID
-     bit set.  */
+     bit set.  Use __libc_secure_getenv for this to avoid being 
+     hosed by the saved uid. */
   locale_path = NULL;
   locale_path_len = 0;
 
-  locpath_var = getenv ("LOCPATH");
-  if (locpath_var != NULL && locpath_var[0] != '\0'
-      && __getuid () == __geteuid () && __getgid () == __getegid ())
+  locpath_var = __libc_secure_getenv ("LOCPATH");
+  if (locpath_var != NULL && locpath_var[0] != '\0')
     if (__argz_create_sep (locpath_var, ':',
 			   &locale_path, &locale_path_len) != 0)
       return NULL;
