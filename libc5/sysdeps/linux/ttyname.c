@@ -57,12 +57,12 @@ DEFUN(ttyname, (fd), int fd)
   while ((d = readdir (dirstream)) != NULL)
     if (d->d_ino == myino)
       {
-	d_namlen = strlen (d->d_name); + 1;
+	d_namlen = strlen (d->d_name) + 1;
 	if (sizeof (dev) + d_namlen > namelen)
 	  {
 	    if (name)
 	      free (name);
-	    namelen = 2 * (sizeof (dev) + d_namlen); /* Big enough.  */
+	    namelen = (sizeof (dev) + d_namlen) << 1; /* Big enough.  */
 	    name = malloc (namelen);
 	    if (! name)
 	      return NULL;
