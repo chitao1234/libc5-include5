@@ -19,7 +19,7 @@ srcdir=.
 ifeq ($(CHECKER),true)
 LIBGCC=$(CHECKER_DIR)/libgcc/libgcc3.a
 else
-LIBGCC=$(SHARED_DIR)/libgcc/libgcc3.a
+LIBGCCDIR=$(SHARED_DIR)/libgcc
 endif
 
 LIBGCC1=#libgcc1.a
@@ -47,7 +47,10 @@ include $(TOPDIR)/Maketargets
 
 ifeq ($(ELF),true)
 
-LIB2FUNCS = _udivdi3 _umoddi3 _udivmoddi4
+LIB2FUNCS = _udivdi3 _umoddi3 _udivmoddi4 \
+	_op_new _op_vnew _new_handler _op_delete _op_vdel \
+	_eh __gcc_bcmp _varargs _shtab _clear_cache \
+	_trampoline _pure
 
 LIBGCC2_CFLAGS=$(BASE_OPTFLAGS) $(PIC_OPT_CFLAGS)
 else
@@ -105,6 +108,8 @@ endif
 
 libgcc:: config.h  hconfig.h tconfig.h tm.h
 
+ifeq ($(TARGET_MACHINE),i486-linux)
+
 config.h: config/i386/xm-linux.h
 	ln -s $? $@
 
@@ -116,6 +121,8 @@ tconfig.h: config/i386/xm-linux.h
 
 tm.h: config/i386/linux.h
 	ln -s $? $@
+
+endif
 
 libgcc1.a: libgcc1.c
 	-$(RM) -fr tmplibgcc1.a tmpcopy
@@ -237,4 +244,8 @@ libgcc:: $(LIBGCC1) $(LIBGCC2) $(LIBGCCALIASES)
 # so that libgcc.a itself remains nonexistent if compilation is aborted.
 	$(AR) $(AR_FLAGS) tmplibgcc.a $(LIBGCCALIASES)
 	$(REALRANLIB) tmplibgcc.a
-	mv tmplibgcc.a $(LIBGCC)
+	mv tmplibgcc.a $(LIBGCCDIR)/libgcc.a
+	(cd $(LIBGCCDIR); $(AR) -x libgcc.a)
+
+clean::
+	-rm -f config.h  hconfig.h tconfig.h tm.h

@@ -28,6 +28,9 @@ SPEED=fast
 BAD_GCCVERSION="Invalid gcc version"
 LIBGCC=`gcc --print-libgcc-file-name`
 
+# We have to do that to make sure we have the right configuration.
+(cd gcc; rm -f config.h  hconfig.h tconfig.h tm.h)
+
 # Get the latest nys directory
 NYSDIR="`echo nys* | awk '{print $NF}'`"
 

@@ -1,3 +1,50 @@
+Tue Apr 18 21:48:28 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <_G_config.h>: change verion to 5.0.2.
+
+	* elf/libc/jump.params: set version to 5.0.2.
+
+	* gcc/config/i386/bsd.h:
+	* gcc/config/i386/gas.h:
+	* gcc/config/i386/gstabs.h:
+	* gcc/config/xm-svr3.h:
+	* gcc/glimits.h:
+	* gcc/libgcc2.c.2.6.0:
+	* gcc/libgcc2.c.2.5.8: removed.
+
+	* gcc/Makefile (lIBGCC): removed for ELF.
+	  (LIBGCCDIR): new for ELF.
+	  (LIB2FUNCS): add _op_new _op_vnew _new_handler _op_delete
+	   _op_vdel _eh __gcc_bcmp _varargs _shtab _clear_cache 
+	   _trampoline _pure.
+	  (libgcc): symlink config.h  hconfig.h tconfig.h tm.h to
+	  the right target configuration.
+	  unpack libgcc.a in $(LIBGCCDIR).
+
+	* elf/Makefile (libc.so): add $(LF_SHARED_DIR)/libgcc/*.o.
+
+	* gcc/config/i386/att.h:
+	* gcc/config/i386/perform.h:
+	* gcc/config/linux.h:
+	* gcc/config/xm-linux.h:
+	* gcc/config/svr4.h: new, copied from gcc 2.6.4 950414.
+
+	* gcc/config/i386/unix.h:
+	* gcc/config/linux.h:
+	* gcc/config/xm-linux.h:
+	* gcc/gbl-ctors.h:
+	* gcc/machmode.def:
+	* gcc/machmode.h:
+	* gcc/libgcc1.c:
+	* gcc/libgcc2.c: copied from gcc 2.6.4 950414.
+
+	* configure: cd gcc and remove config.h  hconfig.h tconfig.h
+	  tm.h.
+
+Tue Apr 18 07:20:55 1995  Thomas Pundt <pundtt@GOEDEL.UNI-MUENSTER.DE>
+
+	* <libelf.h>: fix typos.
+
 Mon Apr 17 21:15:44 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.0.1 is released.
