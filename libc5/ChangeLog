@@ -26,6 +26,10 @@ Thu Feb 27 08:07:07 1997  David van Leeuwen <vanleeuwen@tm.tno.nl>
 
 	* sysdeps/linux/_errlist.c (ENOMEDIUM, EMEDIUMTYPE): new.
 
+Mon Feb 24 07:25:58 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/m68k/hton.c: updated from sysdeps/i386/hton.c.
+
 Fri Feb 21 13:28:23 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* <assert.h>: undefine assert_perror first.
