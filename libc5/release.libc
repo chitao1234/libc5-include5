@@ -1,5 +1,7 @@
 Hi, Gals and Guys,
 
+Binaries of locale and localedef are included in the binary release.
+
 I added the support for larger PATH_MAX in linux 2.1.x. The old binaries
 should run fine with the new shared library compiled with the new
 PATH_MAX in linux 2.1.x. Let me know if you find any problems.
@@ -22,6 +24,10 @@ compatible with libc 5.3.12 but not vice versa. The binaries
 compiled/linked with libc.so.5.4.16 may not run with libc.so.5.3.12.
 You may need to regenerate locale files for the new locale in libc
 5.4.16 if you use locales other tha C/POSIX which are the defaults.
+
+The locale sources are at
+
+ftp://dkuug.dk/i18n/WG15-collection/locales
 
 There are many security bug fixes. Please consult ChangeLog for
 details. Please let me know if there are more security bugs remains.

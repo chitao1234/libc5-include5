@@ -98,7 +98,7 @@ erf(double arg)
 		}
 		return positive ? (torp*arg*n/d) : -(torp*arg*n/d);
 	}
-	if(arg >= 20.)
+	if(arg > 6.5264785168442263075) /* Point where erf == 1 */
 		return positive ? 1 : -1;
 	d = 1. - erfc(arg);
 	return positive ? d : -d;
@@ -116,7 +116,7 @@ erfc(double arg)
 	if(arg < 0.5)
 		return(1. - erf(arg));
 */
-	if(arg >= 20.)
+	if(arg >  27.226017111108365976) /* Point where erfc underflows */
 		return(0.);
 
 	for(n=0,d=0,i=N-1; i>=0; i--){
