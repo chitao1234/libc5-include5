@@ -102,7 +102,7 @@ static char *trimdomain[MAXTRIMDOMAINS];
 static char trimdomainbuf[BUFSIZ];
 static int numtrimdomains = 0;
 #ifdef NIS
-static struct hostent *_getnishost();
+static struct hostent *_getnishost __P((char *, char*));
 #endif
 
 #ifdef RESOLVSORT
