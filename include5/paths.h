@@ -64,6 +64,7 @@
 #define	_PATH_TTY	"/dev/tty"
 #define	_PATH_UNIX	"/vmlinux"
 #define	_PATH_VI	"/usr/bin/vi"
+#define	_PATH_PRESERVE	"/var/preserve"
 
 /* Provide trailing slash, since mostly used for building pathnames. */
 #define	_PATH_DEV	"/dev/"
@@ -91,7 +92,7 @@
 #define _PATH_LASTLOG	"/var/log/lastlog"
 #endif
 
-#define _PATH_LOCALE	"/usr/lib/locale"
+#define _PATH_LOCALE	"/usr/share/locale"
 
 #define _PATH_RWHODIR	"/var/spool/rwho"
 

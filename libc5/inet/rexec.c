@@ -60,7 +60,7 @@ rexec( char **ahost, int rport, const char *name, const char *pass,
 	libc_nls_init();
 #endif
 	hp = gethostbyname(*ahost);
-	if (hp == 0) {
+	if (hp == 0 || sizeof (sin.sin_addr) < hp->h_length) {
 #if NLS
 		fprintf(stderr, "%s: %s\n", *ahost,
                               catgets(_libc_cat, HerrorListSet,

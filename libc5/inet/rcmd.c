@@ -68,7 +68,7 @@ rcmd(ahost, rport, locuser, remuser, cmd, fd2p)
 	pid = getpid();
 #endif
 	hp = gethostbyname(*ahost);
-	if (hp == 0) {
+	if (hp == 0 || sizeof (sin.sin_addr) < hp->h_length) {
 #if NLS
 		fprintf(stderr, "%s: %s\n", *ahost,
                               catgets(_libc_cat, HerrorListSet,

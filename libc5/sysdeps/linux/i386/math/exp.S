@@ -120,5 +120,5 @@ _exp:
 	ret
 
 #ifdef __ELF__
-	.type	exp,@function
+	.type	_exp,@function
 #endif

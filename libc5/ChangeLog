@@ -1,3 +1,37 @@
+Tue Dec 17 08:16:37 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.18 is released.
+
+	* <_G_config.h>: change version to 5.4.18.
+
+	* elf/libc/jump.params: set version to 5.4.18.
+
+	* release.libc: update.
+
+Mon Dec 16 18:17:37 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/linux/i386/math/exp.S: fix a typo.
+
+	* inet/rcmd.c, inet/rexec.c: check the size of the IP address
+	  from gethosybyname () against sizeof (sin_addr).
+
+Sat Dec  7 21:41:48 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <paths.h> (_PATH_LOCALE): changed to /usr/share/locale.
+
+Mon Dec  9 20:30:59 1996  Ed Doolittle <dolittle@weniac.math.toronto.edu>
+
+	* <paths.h> (_PATH_PRESERVE): new, defined as
+	  "/var/preserve".
+
+Mon Dec  9 21:59:52 1996  Ruediger Helsch <rh@unifix.de>
+
+	* libio/printf_fp.c: fix locale.
+
+Sat Dec  7 21:41:48 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <netinet/ip.h>: include <netinet/in.h>.
+
 Fri Dec  6 13:35:05 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.17 is released.
