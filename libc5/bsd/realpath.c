@@ -111,7 +111,7 @@ char resolved_path [];
 				if (path[2] == '\0' || path[2] == '/') {
 					path += 2;
 					/* Ignore ".." at root. */
-					if (new_path == resolved_path + 1)
+					if (new_path == got_path + 1)
 						continue;
 					/* Handle ".." by backing up. */
 					while ((--new_path)[-1] != '/')
@@ -136,7 +136,7 @@ char resolved_path [];
 		}
 		/* See if latest pathname component is a symlink. */
 		*new_path = '\0';
-		n = readlink(resolved_path, link_path, PATH_MAX - 1);
+		n = readlink(got_path, link_path, PATH_MAX - 1);
 		if (n < 0) {
 			/* EINVAL means the file exists but isn't a symlink. */
 			if (errno != EINVAL)
@@ -147,7 +147,7 @@ char resolved_path [];
 			link_path[n] = '\0';
 			if (*link_path == '/')
 				/* Start over for an absolute symlink. */
-				new_path = resolved_path;
+				new_path = got_path;
 			else
 				/* Otherwise back up over this component. */
 				while (*(--new_path) != '/')
@@ -166,7 +166,7 @@ char resolved_path [];
 		*new_path++ = '/';
 	}
 	/* Delete trailing slash but don't whomp a lone slash. */
-	if (new_path != resolved_path + 1 && new_path[-1] == '/')
+	if (new_path != got_path + 1 && new_path[-1] == '/')
 		new_path--;
 	/* Make sure it's null terminated. */
 	*new_path = '\0';
