@@ -65,7 +65,7 @@ int _IO_str_underflow( register _IO_FILE * );
 _IO_ssize_t _IO_str_count( register _IO_FILE * );
 _IO_pos_t _IO_str_seekoff( register _IO_FILE *, _IO_off_t, int, int );
 int _IO_str_pbackfail( register _IO_FILE *, int );
-void _IO_str_finish( register _IO_FILE * );
+void _IO_str_finish( register _IO_FILE *, int);
 
 void
 DEFUN(_IO_str_init_static, (fp, ptr, size, pstart),
@@ -267,14 +267,14 @@ DEFUN(_IO_str_pbackfail, (fp, c),
 }
 
 void
-DEFUN (_IO_str_finish, (fp),
-      register _IO_FILE* fp)
+DEFUN (_IO_str_finish, (fp, dummy),
+      register _IO_FILE* fp AND int dummy)
 {
   if (fp->_IO_buf_base && !(fp->_flags & _IO_USER_BUF))
     (((_IO_strfile*)fp)->_s._free_buffer)(fp->_IO_buf_base);
   fp->_IO_buf_base = NULL;
 
-  _IO_default_finish(fp);
+  _IO_default_finish(fp, 0);
 }
 
 struct _IO_jump_t _IO_str_jumps = {

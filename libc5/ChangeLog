@@ -1,3 +1,32 @@
+Fri Jun 27 07:31:27 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.34 is released.
+
+	* <_G_config.h>: change version to 5.4.34.
+
+	* elf/libc/jump.params: set version to 5.4.34.
+
+	* release.libc: update.
+
+Wed Jun 25 08:00:46 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* nls/msgcat-libc.c (libc_nls_init): save errno.
+
+	* libio/genops.c:
+	* libio/strops.c:
+	* libio/libioP.h:
+	* libio/fileops.c: update from glibc 2.
+
+Thu Jun 12 02:10:32 1997  Helmut Geyer <Helmut.Geyer@IWR.Uni-Heidelberg.De>
+
+	* grp/getgrnam.c: don't segfault if a /etc/groups entry for a
+	  NIS group lacks the ':' or does not contain any members,
+
+Sun Jun  8 09:25:41 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <arpa/tftp.h> (tftphdr): change "tu_block" to unsigned
+	short.
+
 Fri May 30 21:06:03 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.33 is released.

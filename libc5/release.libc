@@ -1,28 +1,5 @@
 Hi, Gals and Guys,
 
-I would like to release libc 5.4.33 to public in a day or 2. But
-I was told libc 5.4.26 doesn't work with shadow-970211. I couldn't
-reproduce the problem. I'd like to hear the results of libc 5.4.33
-and shadow-970211 before I release 5.4.33 to public. Thanks.
-
-I added the glibc stat support so that I can run netscape with
-XFree86 compiled for glibc 2. Please check it out.
-
-I modified sysdeps/linux/i386/crt/gcrt0.S to call sbrk () before any
-calls to malloc () which may be used by atexit () since not all malloc
-implemenation allow the outside sbrk () calls. Please check if profile
-still works fine.
-
-The NYS bug is suppposed to be fixed. If a service is not available,
-the some NIS/NIS+ routines will give back a NULL pointer, but the
-other functions expect a struct with the error code. Please check
-it out.
-
-glibc's putenv () was used in libc 5.4.23 which breaks many TeX
-binaries. You have to re-compile them with -DSMART_PUTENV. Otherwise
-they won't work. Please see kpathsea/xputenv.c in those packages for
-details. I backed this change out in libc 5.4.33.
-
 I have modified the NIS support in libc, which is not compatible
 with the previous version, but is compatible with SunOS, Solaris, ...
 except for those brain dead xxxBSD. Please make sure you have the
@@ -42,20 +19,20 @@ I added some libc 6.x/glibc 2.x compatibility codes for libc 5.4.14
 so that the old XFree86 binaries will run fine with the new XFree86
 shared librraries compiled with libc 6.x/glibc 2.x.
 
-If you use linux 2.1.x, you need libc 5.4.33 or above to compile libc
+If you use linux 2.1.x, you need libc 5.4.34 or above to compile libc
 yourself. The pre-compiled libc should run fine under linux 2.1.x.
 Also this library is compiled with -D_REENTRANT so that errno is MT
 safe.
 
 The shared libraries are now compiled with -g1 which can provide
 minimum information when core dump happens. You can strip
-libc.so.5.4.33 if you want.
+libc.so.5.4.34 if you want.
 
-Due to the new, improved locale, the Linux C library 5.4.33 is binary
+Due to the new, improved locale, the Linux C library 5.4.34 is binary
 compatible with libc 5.3.12 but not vice versa. The binaries
-compiled/linked with libc.so.5.4.33 may not run with libc.so.5.3.12.
+compiled/linked with libc.so.5.4.34 may not run with libc.so.5.3.12.
 You may need to regenerate locale files for the new locale in libc
-5.4.33 if you use locales other tha C/POSIX which are the defaults.
+5.4.34 if you use locales other tha C/POSIX which are the defaults.
 
 The locale sources are at
 
@@ -64,7 +41,7 @@ ftp://dkuug.dk/i18n/WG15-collection/locales
 There are many security bug fixes. Please consult ChangeLog for
 details. Please let me know if there are more security bugs remains.
 
-This is the beta release of the Linux C library 5.4.33. Please read
+This is the beta release of the Linux C library 5.4.34. Please read
 the ChangeLog for details regarding changes/bug fixes.
 
 DISTRIBUTION SITES:
@@ -85,11 +62,11 @@ as the primaries.
 
 DISTRIBUTION FILES:
 
-1.	libc-5.4.33.bin.tar.gz
+1.	libc-5.4.34.bin.tar.gz
 
 REQUIRED. This package contains the header files for libc, shared and
 static ELF libraries libc and libm, and the static ELF library libbsd.a. 
-The header files in libc-5.4.33.bin.tar.gz are not complete. You need to
+The header files in libc-5.4.34.bin.tar.gz are not complete. You need to
 install the kernel source tree for the system-dependent header files.
 
 The header files are in lib-x.y.z.bin.tar.gz and libc-x.y.z.tar.gz. You
@@ -100,11 +77,11 @@ can do
 to extract the header files without the binaries files. A separate
 tar file for the header files may cause unnecessary confusion.
 
-2.	libc-5.4.33.tar.gz
+2.	libc-5.4.34.tar.gz
  
 Source tree for libc and header files.
 
-3.	libc-5.4.32-5.4.33.diff.gz
+3.	libc-5.4.33-5.4.34.diff.gz
 
 Context diffs against the source tree from the previous libc release.
 Please make sure the empty libc/regex/rx.h is deleted.
@@ -175,7 +152,7 @@ rm -f /usr/include/iolibio.h /usr/include/iostdio.h
 rm -f /usr/include/wcstr.h /usr/include/mbstr.h
 rm -f /usr/include/ld_so_config.h /usr/include/localeinfo.h
 rm -rf /usr/include/netinet /usr/include/net /usr/include/pthread
-gzip -dc libc-5.4.33.bin.tar.gz | tar xvf -
+gzip -dc libc-5.4.34.bin.tar.gz | tar xvf -
 
 SOURCE INSTALLATION:
 

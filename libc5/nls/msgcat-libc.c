@@ -7,12 +7,14 @@
 #ifdef __linux__
 #include <stdio.h>
 #include <locale.h>
+#include <errno.h>
 #include "nl_types.h"
 #define CATALOGUE "libc"
 nl_catd _libc_cat = 0;
 
 void libc_nls_init(void) {
     extern nl_catd _libc_cat;
+    int saved_errno = errno;
 
     if (_libc_cat != 0)		/* 
 				 * Either a previous catopen() failed
@@ -24,6 +26,7 @@ void libc_nls_init(void) {
 	/* Get the environment setting for LC_MESSAGES */
 	setlocale(LC_MESSAGES,"");
 	_libc_cat=catopen(CATALOGUE,0);
+	errno = saved_errno;
 }
 
 #endif

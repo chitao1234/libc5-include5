@@ -53,7 +53,7 @@ _IO_pos_t _IO_default_seekpos( _IO_FILE *, _IO_pos_t, int );
 int _IO_default_doallocate( _IO_FILE * );
 void _IO_init( register _IO_FILE *, int );
 int _IO_default_sync( _IO_FILE * );
-void _IO_default_finish( _IO_FILE * );
+void _IO_default_finish( _IO_FILE * , int);
 _IO_pos_t _IO_default_seekoff( register _IO_FILE *, _IO_off_t, int, int );
 int _IO_sputbackc( register _IO_FILE *, int );
 int _IO_sungetc( register _IO_FILE * );
@@ -326,11 +326,7 @@ DEFUN(_IO_setb, (f, b, eb, a),
       _IO_FILE *f AND char *b AND char *eb AND int a)
 {
   if (f->_IO_buf_base && !(f->_flags & _IO_USER_BUF))
-#ifdef __linux__
     FREE_BUF(f->_IO_buf_base, _IO_blen(f));
-#else
-    FREE_BUF(f->_IO_buf_base);
-#endif
   f->_IO_buf_base = b;
   f->_IO_buf_end = eb;
   if (a)
@@ -517,7 +513,6 @@ DEFUN(_IO_init, (fp, flags),
   fp->_IO_save_end = NULL;
   fp->_markers = NULL;
   fp->_cur_column = 0;
-  fp->_fileno = -1;
 }
 
 int
@@ -531,17 +526,13 @@ DEFUN(_IO_default_sync, (fp),
    current implementation, this function can get called twice! */
 
 void
-DEFUN(_IO_default_finish, (fp),
-      _IO_FILE *fp)
+DEFUN(_IO_default_finish, (fp, dummy),
+      _IO_FILE *fp AND int dummy)
 {
   struct _IO_marker *mark;
   if (fp->_IO_buf_base && !(fp->_flags & _IO_USER_BUF))
     {
-#ifdef __linux__
       FREE_BUF(fp->_IO_buf_base, _IO_blen(fp));
-#else
-      FREE_BUF(fp->_IO_buf_base);
-#endif
       fp->_IO_buf_base = fp->_IO_buf_end = NULL;
     }
 
