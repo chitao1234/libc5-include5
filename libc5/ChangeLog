@@ -2,6 +2,9 @@ Fri Jun  2 02:04:01 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 4.7.3 is released.
 
+	* libio/ldouble/Makefile (lib): make symlinks for iolibio.h
+	  if it does not exist.
+
 	* <iostdio.h>:
 	* <iolibio.h>: removed.
 
