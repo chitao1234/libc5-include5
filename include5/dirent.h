@@ -38,7 +38,9 @@ __BEGIN_DECLS
 
 #if defined(__USE_GNU)
 #define	d_fileno	d_ino		/* glibc compatibility.  */
+#if 0
 #define	d_namlen	d_reclen	/* glibc compatibility.  */
+#endif
 #endif
 
 /* The internal is hidden from the user. */

@@ -1,3 +1,7 @@
+Sun Jun 25 00:17:02 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.1.4 is released.
+
 	* <dirent.h> (d_namlen): removed.
 
 	* elf/libc/jump.params: set version to 5.1.4.
