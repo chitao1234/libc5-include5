@@ -21,6 +21,7 @@ static char sccsid[] = "@(#)gethostnamadr.c	6.39 (Berkeley) 1/4/90";
 
 #include "inetprivate.h"
 #include <syslog.h>
+#include <errno.h>
 
 #if defined(USE_OPTIONS_H)
 # include "res_options.h"
@@ -120,13 +121,6 @@ typedef union {
     long al;
     char ac;
 } align;
-
-#ifdef SHLIB
-extern int h_errno;
-#else
-extern int h_errno;
-#endif
-extern int errno;
 
 #if NLS
 #include "nl_types.h"

@@ -45,11 +45,9 @@ static char sccsid[] = "@(#)svc.c 1.41 87/10/13 Copyr 1984 Sun Micro";
 #include <rpc/rpc.h>
 #include <rpc/pmap_clnt.h>
 #include <strings.h>
-#ifdef linux
+#ifdef __linux__
 #include <errno.h>
 #include <sys/types.h>
-#else
-extern int errno;
 #endif
 
 #ifdef __STDC__

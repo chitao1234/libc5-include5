@@ -1,3 +1,125 @@
+	* db/hash/ndbm.c:
+	* db/hash/hash.c:
+	* db/hash/hash.h (htab): change errno to htab_errno.
+
+	* misc/Makefile (SRC2S): remove errno.S.
+
+	* /usr/include/pthread: new.
+
+	* sysdeps/Makefile (DIRS): add pthreads.
+
+	* sysdeps/linux/i386/sysdep.h: call __errno_location () to
+	  get errno.
+
+	* sysdeps/linux/m68k/sysdep.h: please fix it.
+
+	* inet/herror.c (h_errno): define it if it is defined.
+
+	* inet/gethstnmad.c:
+	* inet/ruserpass.c: include <errno.h>.
+
+	* inet/bindresvport.c (errno):
+	* inet/gethstnmad.c (errno), (h_errno):
+	* inet/res_query.c (h_errno):
+	* inet/ruserpass.c (errno):
+	* nys/nsw/src/dns/dns_hosts.c (h_errno):
+	* nys/nsw/src/dns/dns_networks.c (h_errno):
+	* nys/nsw/src/files/hosts.c (h_errno):
+	* posix/glob.c (errno):
+	* rpc/clnt_tcp.c (errno):
+	* rpc/clnt_udp.c (errno):
+	* rpc/pmap_getmaps.c (errno):
+	* rpc/rtime.c (errno):
+	* rpc/svc.c (errno):
+	* rpc/svc_tcp.c (errno):
+	* rpc/svc_udp.c (errno): removed.
+
+	* sysdeps/pthreads: new dir.
+
+	* sysdeps/linux/Makefile (SRC1S): add pthread_stubs.c.
+
+	* sysdeps/pthreads/__pthread_init.c:
+	* linux/pthread_stubs.c: new.
+
+Wed May 24 02:24:41 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <i386/syscall.h>: undo the change of Mon May 22 01:55:06
+	  1995 by alan@spri.levels.unisa.edu.au (Alan Modra). It breaks
+	  ranlib.
+
+	* sysdeps/linux/__errno_loc.c: new.
+
+	* sysdeps/linux/Makefile (SRC1S): add __errno_loc.c.
+
+	* <errno.h> (__errno_location): new function.
+	  (errrno): defined as  (* __errno_location()).
+
+	* sysdeps/linux/i386/crt/crt0.S:
+	* sysdeps/linux/i386/crt/gcrt0.S: don't call brk (0);
+
+	* sysdeps/linux/i386/crt/gcrt0.S: call setlocale () only if
+	  CALL_DEFAULT_LOCALE is defined.
+
+	* malloc-930716/malloc.h (__morecore): changed from _morecore.
+	  (__default_morecore): changed from _default_morecore.
+	  (__default_morecore_init): new.
+
+	  extern void *__default_morecore_init(long);
+
+	* <malloc.h> (__default_morecore_init):
+	* malloc/malloc.h (__default_morecore_init): new.
+
+	  extern __ptr_t __default_morecore_init __P ((ptrdiff_t __size));
+
+	* malloc-930716/free.c (__morecore): changed from _morecore.
+
+	* malloc-930716/malloc.c (__morecore): changed from _morecore.
+	  set to __default_morecore_init.
+
+	* malloc/malloc.c (__morecore): set to __default_morecore_init.
+
+	* malloc-930716/Makefile (VSCFLAGS): set to
+
+		-D__MALLOC_0_RETURNS_NULL
+
+	* sysdeps/linux/Makefile (SRC1S): remove morecore.c.
+
+	* sysdeps/linux/i386/Makefile (SRC1S):
+	* sysdeps/linux/m68k/Makefile (SRC1S): add morecore.c.
+
+	* sysdeps/linux/i386/morecore.c: new copied from sysdeps/linux.
+	  (__default_morecore_init): new.
+
+	* sysdeps/linux/m68k/morecore.c: new copied from sysdeps/linux.
+	  (__default_morecore_init): new. is that right?
+
+Mon May 22 01:55:06 1995   alan@spri.levels.unisa.edu.au (Alan Modra)
+
+	* <i386/syscall.h>: do a little more register optimisations
+	  (saves one reg->reg move).
+
+Mon May 22 01:04:43 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <gnu-stabs.h> (link_warning): new from glibc.
+
+	* Makeconfig (CANONICAL_TARGET_MACHINE): check and set to
+	  ix86-linux.
+
+	* gcc/Makefile (config.h), (hconfig.h), (tconfig.h),
+	  (tm.h): check CANONICAL_TARGET_MACHINE instead TARGET_MACHINE.
+
+	* elf/d-link/libdl/Makefile (ELF_LDFLAGS): add -nostartfiles.
+
+	* <_G_config.h>: change verion to 5.0.10.
+
+	* elf/libc/jump.params: set version to 5.0.10.
+
+	* <dlfcn.h> (RTLD_NEXT), (RTLD_GLOBAL): new macros.
+	
+Fri May 19 06:52:27 1995  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
+
+	* <m68k/gmp-mparam.h>: new.
+
 Thu May 18 23:32:11 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.0.9 is released.

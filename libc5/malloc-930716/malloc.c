@@ -15,7 +15,7 @@
 #include "malloc.h"
 
 /* How to really get more memory. */
-void *(*_morecore)(long) = _default_morecore;
+void *(*__morecore)(long) = __default_morecore_init;
 
 /* Pointer to the base of the first block. */
 char *_heapbase;
@@ -48,10 +48,10 @@ align(size_t size)
     void *result;
     unsigned int adj;
 
-    result = (*_morecore)(size);
+    result = (*__morecore)(size);
     adj = (unsigned int) ((char *) result - (char *) NULL) % BLOCKSIZE;
     if (adj != 0) {
-	(*_morecore)(adj = BLOCKSIZE - adj);
+	(*__morecore)(adj = BLOCKSIZE - adj);
 	result = (char *) result + adj;
     }
     return result;
@@ -94,7 +94,7 @@ morecore(size_t size)
 	    newsize *= 2;
 	newinfo = align(newsize * sizeof (union info));
 	if (!newinfo) {
-	    (*_morecore)(-size);
+	    (*__morecore)(-size);
 	    return NULL;
 	}
 	memset(newinfo, 0, newsize * sizeof (union info));
@@ -203,7 +203,7 @@ malloc(size_t size)
 		block = _heapinfo[0].free.prev;
 		lastblocks = _heapinfo[block].free.size;
 		if (_heaplimit && block + lastblocks == _heaplimit
-		    && (*_morecore)(0) == ADDRESS(block + lastblocks)
+		    && (*__morecore)(0) == ADDRESS(block + lastblocks)
 		    && morecore((blocks - lastblocks) * BLOCKSIZE)) {
 		    /* Note that morecore() can change the location of
 		       the final block if it moves the info table and the

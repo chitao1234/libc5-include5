@@ -70,8 +70,6 @@ static struct xp_ops svcudp_op = {
 	svcudp_destroy
 };
 
-extern int errno;
-
 #if NLS
 #include "nl_types.h"
 #endif

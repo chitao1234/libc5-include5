@@ -92,7 +92,7 @@
 
 	.file "gcrt0.S"
 
-#ifdef __ELF__
+#if defined(__ELF__) && defined(CALL_DEFAULT_LOCALE)
 	.section .rodata
 	ALIGN_DATA
 	.type ___null_string,@object
@@ -140,6 +140,7 @@ _start:
 
 #endif
 
+#if 0
 /*
  *	This is important, and was missing from the new version...
  */
@@ -147,6 +148,7 @@ _start:
 	movl $0,%ebx
 	int  $0x80
 	movl %eax,BRK_ADDR
+#endif
 /*
  *	Setup profiling
  */
@@ -168,12 +170,14 @@ _start:
 	addl $4,%esp
 /* Some functions may be needed. */
 	call LIBC_INIT
+#ifdef CALL_DEFAULT_LOCALE 
 /* Set up the default locale */
 	movl ___null_string,%eax
 	pushl %eax
 	pushl $DEFAULT_LOCALE
 	call SETLOCALE
 	addl $8,%esp
+#endif
 #ifdef ELF_INIT_FINI
 	pushl $_fini
 	call atexit
@@ -207,8 +211,10 @@ __environ:
 	environ = __environ
 #else
 	ALIGN_TEXT
+#ifdef CALL_DEFAULT_LOCALE
 ___null_string:
 	.long ___shared_dummy__
+#endif
 ___shared_dummy__:
 	.asciz ""
 	.stabs "___SHARED_LIBRARIES__",25,0,0,___shared_dummy__

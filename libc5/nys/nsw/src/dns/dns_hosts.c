@@ -116,8 +116,6 @@ typedef union {
     char ac;
 } align;
 
-extern int h_errno;
-
 #ifdef DEBUG
 static void
 dprintf(msg, num)

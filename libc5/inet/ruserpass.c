@@ -23,6 +23,7 @@ static char sccsid[] = "@(#)ruserpass.c	5.5 (Berkeley) 6/27/88";
 #include <sys/stat.h>
 #include <utmp.h>
 #include <pwd.h>
+#include <errno.h>
 #include <netdb.h>
 
 static void renv(const char *host, char **aname, char **apass);
@@ -179,7 +180,6 @@ rnetrc(const char *host, char **aname, char **apass)
 	char *hdir, buf[BUFSIZ];
 	int t;
 	struct stat stb;
-	extern int errno;
 	struct hostent *hp;
 
 #if NLS

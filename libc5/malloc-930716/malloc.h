@@ -12,10 +12,11 @@
 
 /* Underlying allocation function; successive calls should return
    contiguous pieces of memory. */
-extern void *(*_morecore)(long);
+extern void *(*__morecore)(long);
 
 /* Default value of previous. */
-extern void *_default_morecore(long);
+extern void *__default_morecore_init(long);
+extern void *__default_morecore(long);
 
 /* The allocator divides the heap into blocks of fixed size; large
    requests receive one or more whole blocks, and small requests

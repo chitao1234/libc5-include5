@@ -130,6 +130,7 @@ _start:
 
 #endif
 
+#if 0
 /*
  *	This is important, and was missing from the new version...
  */
@@ -137,6 +138,7 @@ _start:
 	movl $0,%ebx
 	int  $0x80
 	movl %eax,BRK_ADDR
+#endif
 /*
  *	ok, set up the  ___environ and call _main
  */	

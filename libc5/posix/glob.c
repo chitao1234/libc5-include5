@@ -53,10 +53,6 @@ Cambridge, MA 02139, USA.  */
 #endif
 #endif
 
-#if !defined(__GNU_LIBRARY__) && !defined(STDC_HEADERS)
-extern int errno;
-#endif
-
 #ifndef	NULL
 #define	NULL	0
 #endif

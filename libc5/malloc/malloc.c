@@ -26,7 +26,8 @@ Cambridge, MA 02139, USA.
 #endif
 
 /* How to really get more memory.  */
-__ptr_t (*__morecore) __P ((ptrdiff_t __size)) = __default_morecore;
+__ptr_t (*__morecore) __P ((ptrdiff_t __size))
+	= __default_morecore_init;
 
 /* Debugging hook for `malloc'.  */
 __ptr_t (*__malloc_hook) __P ((size_t __size));

@@ -27,7 +27,7 @@ SRC1S= __bsd_sig.c __flock.c __fpathconf.c __getdtsz.c \
 	__gethstnm.c __getpgsz.c __isatty.c __pathconf.c \
 	__sigblock.c __siggtmsk.c __sigpause.c __sigstmsk.c \
 	__sysconf.c __tcgetatr.c __utimes.c _errlist.c _siglist.c \
-	getdnnm.c mkfifo.c morecore.c setegid.c \
+	getdnnm.c mkfifo.c setegid.c \
 	seteuid.c signal.c \
 	__adjtime.c __ntpgttm.c __wait.c __wait3.c \
 	__waitpid.c accept.c bind.c connect.c getpeernam.c \
@@ -38,7 +38,8 @@ SRC1S= __bsd_sig.c __flock.c __fpathconf.c __getdtsz.c \
 	recv.c revcfrom.c send.c sendto.c setpgrp.c setsockopt.c \
 	shutdown.c socket.c socketpair.c tell.c ulimit.c \
 	_xustat.c _xstat.c _lxstat.c _fxstat.c _xmknod.c \
-	set-init.c __llseek.c _strerror.c $(OPT_SRC1S)
+	set-init.c __llseek.c _strerror.c $(OPT_SRC1S) \
+	__errno_loc.c pthread_stubs.c
 SRC2S=	__access.S __chdir.S __chmod.S __chown.S __close.S __dup.S \
 	__dup2.S __execve.S __fchmod.S __fchdir.S __fchown.S __fcntl.S \
 	__fork.S __fstatfs.S __getegid.S __geteuid.S \

@@ -36,7 +36,9 @@ const char *const h_errlist[] = {
 };
 int	h_nerr = { sizeof(h_errlist)/sizeof(h_errlist[0]) };
 
+#ifndef h_errno
 int	h_errno;
+#endif
 
 /*
  * herror --

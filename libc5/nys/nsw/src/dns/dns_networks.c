@@ -80,8 +80,6 @@
 #include <errno.h>
 #include <string.h>
 
-extern int h_errno;
-
 #define BYADDR 0
 #define BYNAME 1
 #define	MAXALIASES	35

@@ -108,7 +108,7 @@ endif
 
 libgcc:: config.h  hconfig.h tconfig.h tm.h
 
-ifeq ($(TARGET_MACHINE),i486-linux)
+ifeq ($(CANONICAL_TARGET_MACHINE),ix86-linux)
 
 config.h: config/i386/xm-linux.h
 	ln -s $? $@

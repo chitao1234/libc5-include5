@@ -53,7 +53,6 @@ static char sccsid[] = 	"@(#)rtime.c	2.2 88/08/10 4.0 RPCSRC; from 1.8 88/02/08 
 
 #define NYEARS	(1970 - 1900)
 #define TOFFSET (60*60*24*(365*NYEARS + (NYEARS/4)))
-extern errno;
 
 static void do_close();
 

@@ -93,8 +93,6 @@ static  struct in_addr host_addr;
 static FILE *hostf = NULL;
 static int stayopen = 0;
 
-extern int h_errno;
-
 void _sethostent(int f)
 {
     if (hostf == NULL)

@@ -26,7 +26,7 @@ DL_MAJOR:=$(shell awk -F= ' { \
 
 LIBDL=$(ELF_SHARED_DIR)/libdl.so.$(DL_VERSION)
 
-ELF_LDFLAGS=--shared -nostdlib # using GNU ld
+ELF_LDFLAGS=--shared -nostdlib -nostartfiles # using GNU ld
 #ELF_LDFLAGS=-G  # with SVr4 ld
 
 lib:: $(OBJS)

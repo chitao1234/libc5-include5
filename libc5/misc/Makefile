@@ -19,8 +19,8 @@ SRC1S= drand48.c getusersh.c insremque.c \
 SRC2S = brk.c getdtsz.c gethstnm.c getpgsz.c getrusage.c ioctl.c \
 	mknod.c sbrk.c select.c setregid.c setreuid.c \
 	utimes.c stdiocompat.c dtoa.c
-SRC3S= __environ.S errno.S
-SRC3S= errno.S
+#SRC3S= __environ.S errno.S
+#SRC3S= errno.S
 SRCS= $(SRC1S) $(SRC2S) $(SRC3S)
 ASMS= $(SRC1S:.c=.s) $(SRC2S:.c=.s) $(SRC3S:.S=.s)
 OBJS= $(SRC1S:.c=.o) $(SRC3S:.S=.o)

@@ -10,7 +10,7 @@ include $(TOPDIR)/Makerules
 DIRS=$(TARGET_OS)
 
 ifneq ($(MATH),true)
-DIRS := $(DIRS) $(TARGET_ARCH)
+DIRS := $(DIRS) $(TARGET_ARCH) pthreads
 endif
 
 lib depend realclean clean:

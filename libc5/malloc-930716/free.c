@@ -69,9 +69,9 @@ _free_internal (void *ptr)
 	/* Now see if we can return stuff to the system. */
 	blocks = _heapinfo[block].free.size;
 	if (blocks >= FINAL_FREE_BLOCKS && block + blocks == _heaplimit
-	    && (*_morecore)(0) == ADDRESS(block + blocks)) {
+	    && (*__morecore)(0) == ADDRESS(block + blocks)) {
 	    _heaplimit -= blocks;
-	    (*_morecore)(-blocks * BLOCKSIZE);
+	    (*__morecore)(-blocks * BLOCKSIZE);
 	    _heapinfo[_heapinfo[block].free.prev].free.next
 		= _heapinfo[block].free.next;
 	    _heapinfo[_heapinfo[block].free.next].free.prev

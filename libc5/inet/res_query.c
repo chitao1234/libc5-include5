@@ -55,7 +55,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)res_query.c	8.1 (Berkeley) 6/4/93";
-static char rcsid[] = "$Id: res_query.c,v 1.2 1995/05/06 14:12:43 hjl Exp $";
+static char rcsid[] = "$Id: res_query.c,v 1.3 1995/05/25 05:22:46 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/param.h>
@@ -80,7 +80,6 @@ static char rcsid[] = "$Id: res_query.c,v 1.2 1995/05/06 14:12:43 hjl Exp $";
 #endif
 
 char *__hostalias __P((const char *));
-int h_errno;
 
 /*
  * Formulate a normal query, send, and await answer.
