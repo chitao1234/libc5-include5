@@ -236,7 +236,7 @@ extern __CONSTVALUE double j1  __P ((double __x)) __CONSTVALUE2;
 extern __CONSTVALUE double jn  __P ((int __n, double __x)) __CONSTVALUE2;
 
 /* Return the log of the absolute value of the Gamma function of X.  */
-extern __CONSTVALUE double lgamma  __P ((double __x)) __CONSTVALUE2;
+extern __CONSTVALUE double lgamma  __P ((double __x));
 
 /* Return the Bessel function of X of the second kind of order 0.  */
 extern __CONSTVALUE double y0  __P ((double __x)) __CONSTVALUE2;
@@ -316,6 +316,7 @@ extern __CONSTVALUE int __isnanl __P ((__long_double_t __value)) __CONSTVALUE2;
 __END_DECLS
 
 extern int signgam;
+extern int signgaml;
 
 /* Get machine-dependent HUGE_VAL value (returned on overflow).  */
 #include <huge_val.h>

@@ -165,7 +165,7 @@ program RUSERSPROG {
 %	struct ru_utmp **objpp;
 %{
 %	if (!xdr_reference(xdrs, (char **) objpp, sizeof (struct ru_utmp), 
-%			   xdr_utmp)) {
+%			   (xdrproc_t) xdr_utmp)) {
 %		return (FALSE);
 %	}
 %	return (TRUE);
@@ -177,7 +177,8 @@ program RUSERSPROG {
 %	struct utmparr *objp;
 %{
 %	if (!xdr_array(xdrs, (char **)&objp->uta_arr, (u_int *)&objp->uta_cnt,
-%		       MAXUSERS, sizeof(struct ru_utmp *), xdr_utmpptr)) {
+%		       MAXUSERS, sizeof(struct ru_utmp *), 
+%		       (xdrproc_t) xdr_utmpptr)) {
 %		return (FALSE);
 %	}
 %	return (TRUE);
@@ -203,7 +204,7 @@ program RUSERSPROG {
 %	struct utmpidle **objpp;
 %{
 %	if (!xdr_reference(xdrs, (char **) objpp, sizeof (struct utmpidle), 
-%			   xdr_utmpidle)) {
+%			   (xdrproc_t) xdr_utmpidle)) {
 %		return (FALSE);
 %	}
 %	return (TRUE);
@@ -215,7 +216,8 @@ program RUSERSPROG {
 %	struct utmpidlearr *objp;
 %{
 %	if (!xdr_array(xdrs, (char **)&objp->uia_arr, (u_int *)&objp->uia_cnt,
-%		       MAXUSERS, sizeof(struct utmpidle *), xdr_utmpidleptr)) {
+%		       MAXUSERS, sizeof(struct utmpidle *), 
+%		       (xdrproc_t) xdr_utmpidleptr)) {
 %		return (FALSE);
 %	}
 %	return (TRUE);

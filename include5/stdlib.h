@@ -263,7 +263,7 @@ extern __NORETURN void exit __P ((int __status));
 /* Return the value of envariable NAME, or NULL if it doesn't exist.  */
 extern char *getenv __P ((__const char *__name));
 
-#ifdef	__USE_SVID
+#if defined(__USE_SVID) || defined(__USE_BSD)
 /* The SVID says this is in <stdio.h>, but this seems a better place.	*/
 /* Put STRING, which is of the form "NAME=VALUE", in the environment.
    If there is no `=', remove NAME from the environment.  */

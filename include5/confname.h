@@ -134,4 +134,9 @@ enum
   };
 #endif
 
+/* HP-UX wants it. */
+#ifndef _SC_PAGE_SIZE
+#define _SC_PAGE_SIZE	_SC_PAGESIZE
+#endif
+
 #endif	/* confname.h */

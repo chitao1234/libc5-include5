@@ -30,7 +30,7 @@ Cambridge, MA 02139, USA.  */
 __BEGIN_DECLS
 
 extern int utime __P ((__const char *__filename,
-		struct utimbuf *__utimebuf));
+		__const struct utimbuf *__utimebuf));
 
 __END_DECLS
 
