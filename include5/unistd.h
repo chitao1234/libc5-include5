@@ -562,6 +562,9 @@ extern size_t getpagesize __P ((void));
 extern int __getdtablesize __P ((void));
 extern int getdtablesize __P ((void));
 
+/* Make all changes done to FD actually appear on disk, except changes
+ * to the access times in the inode.  */
+extern int fdatasync __P ((int __fd));
 
 /* Make all changes done to FD actually appear on disk.  */
 extern int fsync __P ((int __fd));

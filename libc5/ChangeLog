@@ -1,9 +1,53 @@
+	* version 5.3.11 is released.
+
+	* <_G_config.h>: change verion to 5.3.11.
+
+	* elf/libc/jump.params: set version to 5.3.11.
+
+Mon Apr 15 00:13:31 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <time.h>: include <sys/time.h>.
+
+	* README: fix my address.
+
+	* sysdeps/linux/Makefile (SRC2S): add sched_setparam.S
+	  sched_getparam.S sched_setscheduler.S sched_getscheduler.S
+	  sched_yield.S sched_get_priority_max.S
+	  sched_get_priority_min.S sched_rr_get_interval.S
+	  fdatasync.S nanosleep.S.
+
+	* sysdeps/linux/fdatasync.S:
+	* sysdeps/linux/nanosleep.S:
+	* sysdeps/linux/sched_get_priority_max.S:
+	* sysdeps/linux/sched_get_priority_min.S:
+	* sysdeps/linux/sched_getparam.S:
+	* sysdeps/linux/sched_getscheduler.S:
+	* sysdeps/linux/sched_rr_get_interval.S:
+	* sysdeps/linux/sched_setparam.S:
+	* sysdeps/linux/sched_setscheduler.S:
+	* sysdeps/linux/sched_yield.S: new.
+
+Sat Apr 13 11:27:26 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+        * inet/res_send.c (res_send): check EINTR from select () and
+	  restart.  
+
+Sat Apr 13 06:51:47 1996  Markus Kuhn <mskuhn@cip.informatik.uni-erlangen.de>
+
+	* <sched.h>: new header file for IEEE Std 1003.1b-1993.
+
+	* <posix_opt.h> (_POSIX_PRIORITY_SCHEDULING): new.
+
+	* <unistd.h> (fdatasync): new.
+
+	* <time.h> (nanosleep): new.
+
 Fri Apr 12 23:36:46 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.10 is released.
 
 	* <_G_config.h>: change verion to 5.3.10.
-				   6
+
 	* elf/libc/jump.params: set version to 5.3.10.
 
 	* elf/libm/jump.params: set version to 5.0.6.

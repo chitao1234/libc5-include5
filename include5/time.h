@@ -24,6 +24,7 @@ Cambridge, MA 02139, USA.  */
 #define _TIME_H
 
 #include <features.h>
+#include <sys/time.h>
 
 #ifndef _TIME_T
 #define _TIME_T
@@ -115,6 +116,10 @@ extern struct tm* gmtime_r	__P((__const time_t *, struct tm *));
 extern struct tm* localtime_r	__P((__const time_t *, struct tm *));
 
 #endif
+
+/* IEEE Std 1003.1b-1993. */
+extern int nanosleep __P((const struct timespec *__rqtp,
+		struct timespec *__rmtp));
 
 __END_DECLS
 
