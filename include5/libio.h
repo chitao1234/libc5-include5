@@ -25,8 +25,8 @@ the executable file might be covered by the GNU General Public License. */
 /* This is part of the iostream library.
    Copyright (C) 1991, 1992 Per Bothner. */
 
-#ifndef _IO_STDIO_H
-#define _IO_STDIO_H
+#ifndef _LIBIO_H
+#define _LIBIO_H
 
 #if 1
 #include <_G_config.h>
@@ -264,4 +264,4 @@ extern void _IO_free_backup_area __P((_IO_FILE*));
 }
 #endif
 
-#endif /* _IO_STDIO_H */
+#endif /* _LIBIO_H */

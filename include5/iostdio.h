@@ -29,7 +29,10 @@ the executable file might be covered by the GNU General Public License. */
    It is not predantically correct - e.g. some macros are used
    that may evaluate a stream argument more than once.  */
 
-#include "iolibio.h"
+#ifndef _IOSTDIO_H
+#define _IOSTDIO_H
+
+#include <iolibio.h>
 
 typedef _IO_FILE FILE;
 #ifndef EOF
@@ -103,3 +106,5 @@ typedef _IO_FILE FILE;
 #define setbuf _IO_setbuf
 #define setlinebuf _IO_setlinebuf
 #endif
+
+#endif /* _IOSTDIO_H */
