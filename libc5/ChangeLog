@@ -14,6 +14,13 @@ Sun Feb 19 23:30:52 1995  H.J. Lu (hjl@fudan)
 		#define	SYS_setfsgid	139
 		#define	SYS__llseek	140
 
+	* <ctype.h>: 
+	* locale/C-ctype_ct.c:
+	* locale/ISO88591_ct.c:
+	* locale/KOI8-ct.c: undo change made on Tue Feb  7 
+	  15:58:56 1995 by Ulrich Drepper (drepper@gnu.ai.mit.edu).
+	  They break all the old binaries.
+
 Fri Feb 17 16:33:28 1995  Per Bothner  <bothner@kalessin.cygnus.com>
 
 	* libio/fileops.c (_IO_file_close_it):  Call _IO_file_sync, rather
