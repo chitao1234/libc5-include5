@@ -7,7 +7,7 @@
 /* This is a list of all known signal numbers.  */
 
 CONST char *CONST _sys_errlist[] = {
-	"Unknown error",			/* 0 */
+	"Success",				/* 0 */
 	"Operation not permitted", 		/* EPERM */
 	"No such file or directory", 		/* ENOENT */
 	"No such process", 			/* ESRCH */

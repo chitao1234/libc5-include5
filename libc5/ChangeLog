@@ -1,3 +1,23 @@
+Sat May 24 16:08:09 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.31 is released.
+
+	* <_G_config.h>: change version to 5.4.31.
+
+	* elf/libc/jump.params: set version to 5.4.31.
+
+	* release.libc: update.
+
+Tue May 20 14:42:44 1997  Martin Mares <mj@mj.gts.cz>
+
+	* misc/syslog.c: fix a typo which causes strange console
+	message.
+
+Mon May 19 07:11:52 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/linux/_errlist.c (_sys_errlist): change errno == 0
+	  from "Unknown error" to "Success".
+
 Sun May 18 20:11:52 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.30 is released.

@@ -258,7 +258,7 @@ vsyslog( int pri, const char *fmt, va_list ap )
 		}
 		p+=rc;
 	} while (p <= last_chr);
-	if (rc < 0) 
+	if (rc >= 0) 
 		goto getout;
 
 	/*
