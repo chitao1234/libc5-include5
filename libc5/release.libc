@@ -1,8 +1,16 @@
 Hi, Gals and Guys,
 
-Due to the new, improved locale, the Linux C library 5.4.0 is binary
-compatible with libc 5.3.12, but not vice versa. The binaries
-compiled/linked with libc.so.5.4.0 may not run with libc.so.5.3.12. 
+The Linux C library 5.4.1 is almost the same as 5.4.1, except
+for the new malloc. include/wchar.h and include/wctype.h are
+missing from libc-5.4.0.tar.gz. But you can copy them
+from /usr/include. libc-5.3.12-5.4.0.diff.gz has both.
+If you got libc-5.4.0.tar.gz, you should also get
+libc-5.4.1.tar.gz since libc-5.4.0-5.4.1.diff.gz doesn't
+have the two missing header files. Sorry for that.
+
+Due to the new, improved locale, the Linux C library 5.4.1 is binary
+compatible with libc 5.4.0, but not vice versa. The binaries
+compiled/linked with libc.so.5.4.1 may not run with libc.so.5.4.0. 
 
 0. The .rhosts bug is fixed.
 1. A bunch of IEEE Std 1003.1b-1993 functions are added.
@@ -28,7 +36,7 @@ I put some of my patches for other packages at:
 
 	ftp://ftp.cviog.uga.edu/fixes
 
-This is the beta release of the Linux C library 5.4.0. Please read
+This is the beta release of the Linux C library 5.4.1. Please read
 the ChangeLog for details regarding changes/bug fixes.
 
 DISTRIBUTION SITES:
@@ -49,11 +57,11 @@ as the primaries.
  
 DISTRIBUTION FILES:
 
-1.	libc-5.4.0.bin.tar.gz
+1.	libc-5.4.1.bin.tar.gz
 
 REQUIRED. This package contains the header files for libc, shared and
 static ELF libraries libc and libm, and the static ELF library libbsd.a. 
-The header files in libc-5.4.0.bin.tar.gz are not complete. You need to
+The header files in libc-5.4.1.bin.tar.gz are not complete. You need to
 install the kernel source tree for the system-dependent header files.
 
 The header files are in lib-x.y.z.bin.tar.gz and libc-x.y.z.tar.gz. You
@@ -64,11 +72,11 @@ can do
 to extract the header files without the binaries files. A separate
 tar file for the header files may cause unnecessary confusion.
 
-2.	libc-5.4.0.tar.gz
+2.	libc-5.4.1.tar.gz
  
 Source tree for libc and header files.
 
-3.	libc-5.3.12-5.4.0.diff.gz
+3.	libc-5.4.0-5.4.1.diff.gz
 
 Context diffs against the source tree from the previous libc release.
 Please make sure the empty libc/regex/rx.h is deleted.
@@ -139,7 +147,7 @@ rm -f /usr/include/iolibio.h /usr/include/iostdio.h
 rm -f /usr/include/wcstr.h /usr/include/mbstr.h
 rm -f /usr/include/ld_so_config.h /usr/include/localeinfo.h
 rm -rf /usr/include/netinet /usr/include/net /usr/include/pthread
-gzip -dc libc-5.4.0.bin.tar.gz | tar xvf -
+gzip -dc libc-5.4.1.bin.tar.gz | tar xvf -
 
 SOURCE INSTALLATION:
 
@@ -216,7 +224,7 @@ ELF documentation:
 
 H.J.
 hjl@gnu.ai.mit.edu
-05/24/96
+05/29/96
 ----
 RCS file: /home/cvs/gnu/make/dir.c,v
 retrieving revision 1.1.1.1
