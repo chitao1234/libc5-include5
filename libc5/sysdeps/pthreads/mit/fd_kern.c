@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: fd_kern.c,v 1.3 1995/08/06 06:19:04 hjl Exp $";
+static const char rcsid[] = "$Id: fd_kern.c,v 1.4 1995/08/24 02:03:43 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -826,14 +826,14 @@ ttyname_r_basic (int fd, char *name, int namelen)
   mydev = st.st_dev;
   myino = st.st_ino;
 
-  dirstream = opendir (dev);
+  dirstream = __libc_opendir (dev);
   if (dirstream == NULL)
     return NULL;
 
   (void) memcpy (name, dev, sizeof (dev) - 1);
   name[sizeof (dev) - 1] = '/';
   
-  while ((d = readdir (dirstream)) != NULL)
+  while ((d = __libc_readdir (dirstream)) != NULL)
     if (d->d_ino == myino)
       {
 	d_namlen = strlen (d->d_name) + 1;
@@ -846,12 +846,12 @@ ttyname_r_basic (int fd, char *name, int namelen)
 	(void) memcpy (&name[sizeof (dev)], d->d_name, d_namlen);
 	if (stat (name, &st) == 0 && st.st_dev == mydev)
 	  {
-	    (void) closedir (dirstream);
+	    (void) __libc_closedir (dirstream);
 	    return name;
 	  }
       }
 
-  (void) closedir (dirstream);
+  (void) __libc_closedir (dirstream);
   return NULL;
 }
 #endif

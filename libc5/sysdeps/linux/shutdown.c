@@ -18,3 +18,7 @@ shutdown (int sockfd, int how)
   args[1] = how;
   return (socketcall (SYS_SHUTDOWN, args));
 }
+
+#ifdef __ELF__
+#pragma weak shutdown
+#endif

@@ -1,3 +1,58 @@
+Wed Aug 23 21:34:36 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.2.8 is released.
+
+	* <_G_config.h>: change verion to 5.2.8.
+
+	* elf/libc/jump.params: set version to 5.2.8.
+
+	* <sys/bitypes.h> (__USE_BSD): no checking.
+
+Tue Aug 22 07:41:18 1995  Ulrich Drepper  <drepper@gnu.ai.mit.edu>
+
+	* libio/iovfscanf.c: check the leading zero only for base == 0.
+
+Wed Aug 23 21:31:44 1995  H.J. Lu (hjl@nynexst.com)
+
+	* sysdeps/linux/accept.c:
+	* sysdeps/linux/bind.c:
+	* sysdeps/linux/connect.c:
+	* sysdeps/linux/getpeernam.c:
+	* sysdeps/linux/getsocknam.c:
+	* sysdeps/linux/getsockopt.c:
+	* sysdeps/linux/listen.c:
+	* sysdeps/linux/recv.c:
+	* sysdeps/linux/recvfrom.c:
+	* sysdeps/linux/send.c:
+	* sysdeps/linux/sendto.c:
+	* sysdeps/linux/setsockopt.c:
+	* sysdeps/linux/shutdown.c:
+	* sysdeps/linux/socket.c:
+	* sysdeps/linux/socketpair.c: make them weak. They are used for
+	  the static library. For the static pthread library, you
+	  have include a full libc.a:
+
+		# cd /tmp
+		# mkdir libp
+		# cd libp
+		# ar -x /usr/lib/libpthread.a
+		# for f in *.o; do mv $f xxx$f; done
+		# ar -x /usr/lib/libc.a
+		# rm /usr/lib/libpthread.a
+		# ar ucr /usr/lib/libpthread.a *.o
+		# ranlib /usr/lib/libpthread.a
+
+	* sysdeps/pthread/mit/Makefile (SRC1S): add pthread_init.c.
+
+	* sysdeps/pthread/mit/pthread_init.c: new. dummy.
+
+	* sysdeps/pthread/mit/fd_kefd_kern.c (ttyname_r_basic): use
+	  __libc_xxxxdir ().
+
+	* inet/rcmd (_validuser): remove comments in /etc/hosts.
+
+	* libio/iotempname.c: reset len.
+
 Mon Aug 14 20:59:49 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.7 is released.

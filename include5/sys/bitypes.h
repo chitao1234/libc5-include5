@@ -1,5 +1,5 @@
 /*
- * $Id: bitypes.h,v 1.3 1995/08/15 03:22:16 hjl Exp $
+ * $Id: bitypes.h,v 1.4 1995/08/24 01:58:54 hjl Exp $
  */
 
 /*
@@ -89,6 +89,4 @@
 
 #endif	/* __BIT_TYPES_DEFINED__ */
 
-/*
-#endif  /* __USE_BSD */
-*/
+/* #endif  __USE_BSD */

@@ -24,3 +24,7 @@ sendto (int sockfd, const void *buffer, size_t len, unsigned flags,
   args[5] = tolen;
   return (socketcall (SYS_SENDTO, args));
 }
+
+#ifdef __ELF__
+#pragma weak sendto
+#endif

@@ -132,7 +132,7 @@ DEFUN(_IO_gen_tempname, (dir, pfx, dir_search, lenptr, streamptr),
   static char buf[FILENAME_MAX];
   static _IO_pid_t oldpid = (pid_t) 0;
   _IO_pid_t pid = _IO_getpid();
-  register _IO_size_t len, plen, dlen;
+  register _IO_size_t len, plen, dlen, flen;
   int i, carry;
 
   if (dir_search)
@@ -182,7 +182,7 @@ DEFUN(_IO_gen_tempname, (dir, pfx, dir_search, lenptr, streamptr),
 	infos[0].digits[i] = infos[1].digits[i] = 0;
     }
 
-  len = dlen + 1 + plen + 5;
+  flen = dlen + 1 + plen + 5;
   for (;;)
     {
       if (info->digits [sizeof (info->digits) - 1])
@@ -191,6 +191,7 @@ DEFUN(_IO_gen_tempname, (dir, pfx, dir_search, lenptr, streamptr),
 	  return NULL;
 	}
 
+      len = flen;
       if ((sizeof (buf) - sizeof (info->digits)) < len ||
 		sprintf(buf, "%.*s/%.*s%.5d", (int) dlen, dir,
 		(int) plen, pfx, pid % 100000) != (int) len)

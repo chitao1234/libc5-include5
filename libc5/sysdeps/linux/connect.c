@@ -19,3 +19,7 @@ connect(int sockfd, const struct sockaddr *saddr, int addrlen)
 	args[2] = addrlen;
 	return socketcall(SYS_CONNECT, args);
 }
+
+#ifdef __ELF__
+#pragma weak connect
+#endif

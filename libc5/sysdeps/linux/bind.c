@@ -19,3 +19,7 @@ bind(int sockfd, const struct sockaddr *myaddr, int addrlen)
 	args[2] = addrlen;
 	return socketcall(SYS_BIND, args);
 }
+
+#ifdef __ELF__
+#pragma weak bind
+#endif

@@ -19,3 +19,7 @@ accept(int sockfd, const struct sockaddr *peer, int *paddrlen)
 	args[2] = (unsigned long)paddrlen;
 	return socketcall(SYS_ACCEPT, args);
 }
+
+#ifdef __ELF__
+#pragma weak accept
+#endif

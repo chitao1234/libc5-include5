@@ -20,3 +20,7 @@ socketpair(int family, int type, int protocol, int sockvec[2])
 	args[3] = (unsigned long)sockvec;
 	return socketcall(SYS_SOCKETPAIR, args);
 }
+
+#ifdef __ELF__
+#pragma weak socketpair
+#endif

@@ -19,3 +19,7 @@ getpeername(int sockfd, struct sockaddr *addr, int *paddrlen)
 	args[2] = (unsigned long)paddrlen;
 	return socketcall(SYS_GETPEERNAME, args);
 }
+
+#ifdef __ELF__
+#pragma weak getpeername
+#endif

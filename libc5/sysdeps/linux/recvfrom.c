@@ -24,3 +24,7 @@ recvfrom (int sockfd, void *buffer, size_t len, unsigned flags,
   args[5] = (unsigned long) tolen;
   return (socketcall (SYS_RECVFROM, args));
 }
+
+#ifdef __ELF__
+#pragma weak recvfrom
+#endif

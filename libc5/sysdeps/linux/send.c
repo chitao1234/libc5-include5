@@ -21,3 +21,7 @@ send (int sockfd, const void *buffer, size_t len, unsigned flags)
   args[3] = flags;
   return (socketcall (SYS_SEND, args));
 }
+
+#ifdef __ELF__
+#pragma weak send
+#endif

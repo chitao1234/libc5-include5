@@ -19,3 +19,7 @@ socket(int family, int type, int protocol)
 	args[2] = protocol;
 	return socketcall(SYS_SOCKET, args);
 }
+
+#ifdef __ELF__
+#pragma weak socket
+#endif

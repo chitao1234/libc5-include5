@@ -21,3 +21,7 @@ recv (int sockfd, void *buffer, size_t len, unsigned flags)
   args[3] = flags;
   return (socketcall (SYS_RECV, args));
 }
+
+#ifdef __ELF__
+#pragma weak recv
+#endif

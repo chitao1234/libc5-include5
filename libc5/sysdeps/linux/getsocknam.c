@@ -19,3 +19,7 @@ getsockname(int sockfd, struct sockaddr *addr, int *paddrlen)
 	args[2] = (unsigned long)paddrlen;
 	return socketcall(SYS_GETSOCKNAME, args);
 }
+
+#ifdef __ELF__
+#pragma weak getsockname
+#endif

@@ -18,3 +18,7 @@ listen(int sockfd, int backlog)
 	args[1] = backlog;
 	return socketcall(SYS_LISTEN, args);
 }
+
+#ifdef __ELF__
+#pragma weak listen
+#endif

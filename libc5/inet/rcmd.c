@@ -371,6 +371,9 @@ _validuser(FILE *hostf, const char *rhost, const char *luser,
 #endif
 
 	while (fgets(ahost, sizeof (ahost), hostf)) {
+		/* We need to get rid of all comments. */
+		p = strchr (ahost, '#');
+		if (p) *p = '\0';
 		p = ahost;
 		while (*p != '\n' && *p != ' ' && *p != '\t' && *p != '\0') {
 			*p = isupper(*p) ? tolower(*p) : *p;

@@ -22,3 +22,7 @@ setsockopt (int fd, int level, int optname, const void *optval,
 	args[4]=optlen;
 	return (socketcall (SYS_SETSOCKOPT, args));
 }
+
+#ifdef __ELF__
+#pragma weak setsockopt
+#endif

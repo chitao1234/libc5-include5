@@ -481,7 +481,7 @@ __vfscanf (s, format, arg)
 	    }
 
 	  /* Look for a leading indication of base.  */
-	  if (c == '0')
+	  if (base == 0 && c == '0')
 	    {
 	      if (width > 0)
 		--width;
