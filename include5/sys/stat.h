@@ -80,6 +80,11 @@ extern int _xstat __P ((int __ver, __const char *__filename,
 extern int _lxstat __P ((int __ver, __const char *__filename,
 			struct stat *__stat_buf));
 
+#ifdef _POSIX_THREADS
+extern int __machdep_sys__fxstat __P ((int __ver, int __fd,
+			struct stat *__stat_buf));
+#endif
+
 extern int _xmknod __P ((int __ver, __const char *__path,
 			mode_t __mode, dev_t *__dev));
 

@@ -1,3 +1,27 @@
+Wed Apr 24 22:05:14 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.3.12 is released.
+
+	* <_G_config.h>: change verion to 5.3.12.
+
+	* elf/libc/jump.params: set version to 5.3.12.
+
+Wed Apr 24 19:20:58 1996  Michael Riepe <riepe@ifwsn4.ifw.uni-hannover.de>
+
+	* inet/rcmd.c:
+
+	  > So, according to this just adding a host name should
+	  > act exactly as it currently is, so I really don't
+	  > see it as a security hole if it is acting properly.
+
+	  No! If there is only a hostname in /etc/hosts.equiv or
+	  ~/.rhosts, the local and remote user names *must* match.
+	  Libc 5.3.9+ doesn't get this right when YP is #defined.
+
+Wed Apr 17 14:39:12 1996  Juergen.Pfeifer@T-Online.de (Juergen Pfeifer)
+
+	* <sys/stat.h> (__machdep_sys__fxstat): new.
+
 Mon Apr 15 00:35:02 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.11 is released.

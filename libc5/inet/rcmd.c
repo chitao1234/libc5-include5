@@ -417,18 +417,14 @@ _validuser(FILE *hostf, const char *rhost, const char *luser,
           hostvalid = _checkhost(rhost, ahost, baselen);
             /* enable user from +@netgroup entry for user */
 	/* -@netgroup entry already gave uservalid=1 */
-        if ('\0' != *user) {
-	  if (user[0] == '+')
-	    if (user[1] == '@' && user[2] != '\0')
-	      uservalid = _checknetgroupuser(ruser, &user[2]);
-	    else uservalid = !strcmp(&user[1], ruser);
-	  else if (user[0] == '-')
-	    uservalid = -uservalid;
-	  else if (user[0] != '+')
-	    uservalid = !strcmp(ruser, *user ? user : luser);
-	}
+	if (user[0] == '+')
+	  if (user[1] == '@' && user[2] != '\0')
+	    uservalid = _checknetgroupuser(ruser, &user[2]);
+	  else uservalid = !strcmp(&user[1], ruser);
+	else if (user[0] == '-')
+	  uservalid = -uservalid;
 	else
-          uservalid = 1;	/* no user means all users */
+	  uservalid = !strcmp(ruser, *user ? user : luser);
         
         if (hostvalid)
 	  if (uservalid == 1)
