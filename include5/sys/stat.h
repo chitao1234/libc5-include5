@@ -90,22 +90,22 @@ extern mode_t	umask __P ((mode_t __mask));
 
 __END_DECLS
 
-static __inline__ int __stat(const char * __path, struct stat * __statbuf)
+static __inline__ int __stat(__const char * __path, struct stat * __statbuf)
 {
   return _xstat(LINUX_STAT_VERSION, __path, __statbuf);
 }
 
-static __inline__ int stat(const char * __path, struct stat * __statbuf)
+static __inline__ int stat(__const char * __path, struct stat * __statbuf)
 {
   return _xstat(LINUX_STAT_VERSION, __path, __statbuf);
 }
 
-static __inline__ int __lstat(const char * __path, struct stat * __statbuf)
+static __inline__ int __lstat(__const char * __path, struct stat * __statbuf)
 {
   return _lxstat(LINUX_STAT_VERSION, __path, __statbuf);
 }
 
-static __inline__ int lstat(const char * __path, struct stat * __statbuf)
+static __inline__ int lstat(__const char * __path, struct stat * __statbuf)
 {
   return _lxstat(LINUX_STAT_VERSION, __path, __statbuf);
 }
@@ -120,12 +120,12 @@ static __inline__ int fstat(int __fd, struct stat * __statbuf)
   return _fxstat(LINUX_STAT_VERSION, __fd, __statbuf);
 }
 
-static __inline__ int __mknod(const char * __path, mode_t __mode, dev_t __dev)
+static __inline__ int __mknod(__const char * __path, mode_t __mode, dev_t __dev)
 {
   return _xmknod(LINUX_MKNOD_VERSION, __path, __mode, &__dev);
 }
 
-static __inline__ int mknod(const char * __path, mode_t __mode, dev_t __dev)
+static __inline__ int mknod(__const char * __path, mode_t __mode, dev_t __dev)
 {
   return _xmknod(LINUX_MKNOD_VERSION, __path, __mode, &__dev);
 }
