@@ -1,4 +1,7 @@
-#include "libio.h"
+#ifndef _IOLIBIO_H
+#define _IOLIBIO_H
+
+#include <libio.h>
 
 /* These emulate stdio functionality, but with a different name
    (_IO_ungetc instead of ungetc), and using _IO_FILE instead of FILE. */
@@ -50,3 +53,5 @@ extern _IO_FILE* _IO_popen __P((const char*, const char*));
 #ifdef __cplusplus
 }
 #endif
+
+#endif /* _IOLIBIO_H */
