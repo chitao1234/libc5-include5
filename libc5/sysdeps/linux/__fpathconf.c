@@ -24,7 +24,6 @@ Cambridge, MA 02139, USA.  */
 #include <limits.h>
 #ifdef __linux__
 #include <sys/vfs.h>
-#include <sys/param.h>
 #endif
 
 
@@ -86,13 +85,7 @@ DEFUN(__fpathconf, (fd, name), int fd AND int name)
 
     case _PC_PATH_MAX:
 #ifdef	PATH_MAX
-# if PATH_MAX > 1024
-      return (__get_linux_kernel_version () <
-	(GET_LINUX_KERNEL_VERSION (2) |
-	GET_LINUX_KERNEL_PATCHLEVEL (1))) ? 1024 : PATH_MAX;
-# else
       return PATH_MAX;
-# endif
 #else
       errno = ENOSYS;
       return -1;

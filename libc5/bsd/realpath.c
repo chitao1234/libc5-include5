@@ -38,7 +38,6 @@ extern int errno;
 #endif
 
 #include <sys/stat.h>			/* for S_IFLNK */
-#include <sys/param.h>
 
 #ifndef PATH_MAX
 #ifdef _POSIX_VERSION
@@ -64,7 +63,8 @@ char resolved_path [];
 {
 	char copy_path[PATH_MAX];
 	char link_path[PATH_MAX];
-	char *new_path = resolved_path;
+	char got_path [PATH_MAX];
+	char *new_path = got_path;
 	char *max_path;
 	int readlinks = 0;
 	int n;
@@ -82,20 +82,7 @@ char resolved_path [];
 		/* Ohoo... */
 #define HAVE_GETCWD
 #ifdef HAVE_GETCWD
-# if PATH_MAX > 1024
-#  if 0
-		int size = (__get_linux_kernel_version () <
-			(GET_LINUX_KERNEL_VERSION (2) |
-			GET_LINUX_KERNEL_PATCHLEVEL (1))) ?
-			1023 : PATH_MAX - 1;
-#  else
-		/* It doesn't work since we may be called with
-		   PATH_MAX = 1024. */
-		getcwd(new_path, 1024 -1);
-#  endif
-# else
 		getcwd(new_path, PATH_MAX - 1);
-# endif
 #else
 		getwd(new_path);
 #endif
@@ -183,5 +170,6 @@ char resolved_path [];
 		new_path--;
 	/* Make sure it's null terminated. */
 	*new_path = '\0';
+	strcpy (resolved_path, got_path);
 	return resolved_path;
 }

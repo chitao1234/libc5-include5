@@ -21,7 +21,6 @@ Cambridge, MA 02139, USA.  */
 #include <limits.h>
 #include <string.h>
 #include <unistd.h>
-#include <sys/param.h>
 
 /* Put the absolute pathname of the current working direction in BUF.
    If successful, return BUF.  If not, put an error message in
@@ -29,7 +28,10 @@ Cambridge, MA 02139, USA.  */
 char *
 DEFUN(getwd, (buf), char *buf)
 {
-  int size;
+#ifndef	PATH_MAX
+#define	PATH_MAX	1024	/* Arbitrary; this function is unreliable.  */
+#endif
+  char path [PATH_MAX];
 
   if (buf == NULL)
     {
@@ -37,29 +39,13 @@ DEFUN(getwd, (buf), char *buf)
       return NULL;
     }
 
-#ifndef	PATH_MAX
-#define	PATH_MAX	1024	/* Arbitrary; this function is unreliable.  */
-#endif
-
-  /* This is very tricky. People may use a larger PATH_MAX compiled
-     on a newer kernel under an older kernel. H.J. */
-#if PATH_MAX > 1024
-# if 0
-  size = (__get_linux_kernel_version () <
-	(GET_LINUX_KERNEL_VERSION (2) |
-	GET_LINUX_KERNEL_PATCHLEVEL (1))) ? 1024 : PATH_MAX;
-# else
-   /* It doesn't work since we may be called with PATH_MAX = 1024. */
-  size = 1024;
-# endif
-#else
-  size = PATH_MAX;
-#endif
-  if (getcwd (buf, size) == NULL)
+  if (getcwd (path, PATH_MAX) == NULL)
     {
-      (void) strncpy (buf, strerror (errno), PATH_MAX);
+      /* buf may be smaller than PATH_MAX used in libc. */
+      (void) strcpy (buf, strerror (errno));
       return NULL;
     }
 
+  strcpy (buf, path);
   return buf;
 }
