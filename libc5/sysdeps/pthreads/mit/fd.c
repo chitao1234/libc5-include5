@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: fd.c,v 1.1 1995/06/11 00:21:36 hjl Exp $";
+static const char rcsid[] = "$Id: fd.c,v 1.2 1995/08/06 06:19:03 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -849,3 +849,18 @@ ioctl(int fd, unsigned long request, caddr_t arg)
 	return ret;
 }
 
+#if defined(__ELF__) || defined(__GNU_LIBRARY__)
+#include <gnu-stabs.h>
+#ifdef elf_alias
+elf_alias (close, __close);
+elf_alias (dup, __dup);
+elf_alias (dup2, __dup2);
+elf_alias (fcntl, __fcntl);
+elf_alias (ioctl, __ioctl);
+elf_alias (lseek, __lseek);
+elf_alias (read, __read);
+elf_alias (readv, __readv);
+elf_alias (write, __write);
+elf_alias (writev, __writev);
+#endif
+#endif

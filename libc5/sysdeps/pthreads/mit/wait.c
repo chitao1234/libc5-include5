@@ -37,7 +37,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: wait.c,v 1.1 1995/06/11 00:21:42 hjl Exp $";
+static const char rcsid[] = "$Id: wait.c,v 1.2 1995/08/06 06:19:06 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -145,3 +145,12 @@ pid_t wait(__WAIT_STATUS status)
 {
 	return(waitpid((pid_t)-1, (int *)status, 0));
 }
+
+#if defined(__ELF__) || defined(__GNU_LIBRARY__)
+#include <gnu-stabs.h>
+#ifdef elf_alias
+elf_alias (wait, __wait);
+elf_alias (wait3, __wait3);
+elf_alias (waitpid, __waitpid);
+#endif
+#endif

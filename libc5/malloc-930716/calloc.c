@@ -8,17 +8,21 @@
    WARRANTY OF ANY KIND CONCERNING THE MERCHANTABILITY OF THIS
    SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE. */
 
-#include <stdlib.h>
 #include <string.h>
+#include "malloc.h"
+
+#ifdef __ELF__
+#pragma weak calloc = __libc_calloc
+#endif
 
 /* Allocate space for the given number of elements of the given
    size, initializing the whole region to binary zeroes. */
 void *
-calloc(size_t nelem, size_t size)
+__libc_calloc(size_t nelem, size_t size)
 {
     void *result;
 
-    result = malloc(size * nelem);
+    result = __libc_malloc(size * nelem);
     if (result)
 	memset(result, 0, nelem * size);
     return result;

@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: fd_kern.c,v 1.2 1995/06/24 04:31:39 hjl Exp $";
+static const char rcsid[] = "$Id: fd_kern.c,v 1.3 1995/08/06 06:19:04 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -1847,3 +1847,12 @@ int getpeername(int fd, struct sockaddr * peer, int * paddrlen)
 
 #endif
 
+#if defined(__ELF__) || defined(__GNU_LIBRARY__)
+#include <gnu-stabs.h>
+#ifdef elf_alias
+elf_alias (fchmod, __fchmod);
+elf_alias (fchown, __fchown);
+elf_alias (open, __open);
+elf_alias (pipe, __pipe);
+#endif
+#endif

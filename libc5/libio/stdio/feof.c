@@ -29,10 +29,6 @@ int
 feof(fp)
      _IO_FILE* fp;
 {
-  int ret;
   CHECK_FILE(fp, EOF);
-  flockfile (fp);
-  ret = _IO_feof(fp);
-  funlockfile (fp);
-  return ret;
+  return _IO_feof(fp);
 }

@@ -25,8 +25,9 @@ Cambridge, MA 02139, USA.
 #include <malloc.h>
 #endif
 
-#include <libc-lock.h>
-__libc_lock_define (extern, __libc_malloc_lock);
+#ifdef __ELF__
+#pragma weak realloc = __libc_realloc
+#endif
 
 #define min(A, B) ((A) < (B) ? (A) : (B))
 
@@ -40,7 +41,7 @@ __ptr_t (*__realloc_hook) __P ((__ptr_t __ptr, size_t __size));
    new region.  This module has incestuous knowledge of the
    internals of both free and malloc. */
 __ptr_t
-realloc (ptr, size)
+__libc_realloc (ptr, size)
      __ptr_t ptr;
      size_t size;
 {
@@ -49,21 +50,15 @@ realloc (ptr, size)
   size_t block, blocks, oldlimit;
 
   if (ptr == NULL)
-    return malloc (size);
+    return __libc_malloc (size);
   else if (size == 0)
     {
-      free (ptr);
-      return malloc (0);
+      __libc_free (ptr);
+      return __libc_malloc (0);
     }
 
-  __libc_lock_lock (__libc_malloc_lock);
-
   if (__realloc_hook != NULL)
-  {
-    result = (*__realloc_hook) (ptr, size);
-    __libc_lock_unlock (__libc_malloc_lock);
-    return result;
-  }
+    return (*__realloc_hook) (ptr, size);
 
   block = BLOCK (ptr);
 
@@ -74,12 +69,11 @@ realloc (ptr, size)
       /* Maybe reallocate a large block to a small fragment.  */
       if (size <= BLOCKSIZE / 2)
 	{
-	  result = malloc (size);
+	  result = __libc_malloc (size);
 	  if (result != NULL)
 	    {
 	      memcpy (result, ptr, size);
-	      free (ptr);
-	      __libc_lock_unlock (__libc_malloc_lock);
+	      __libc_free (ptr);
 	      return result;
 	    }
 	}
@@ -95,7 +89,7 @@ realloc (ptr, size)
 	  _heapinfo[block + blocks].busy.info.size
 	    = _heapinfo[block].busy.info.size - blocks;
 	  _heapinfo[block].busy.info.size = blocks;
-	  free (ADDRESS (block + blocks));
+	  __libc_free (ADDRESS (block + blocks));
 	  result = ptr;
 	}
       else if (blocks == _heapinfo[block].busy.info.size)
@@ -110,23 +104,22 @@ realloc (ptr, size)
 	  /* Prevent free from actually returning memory to the system.  */
 	  oldlimit = _heaplimit;
 	  _heaplimit = 0;
-	  free (ptr);
+	  __libc_free (ptr);
 	  _heaplimit = oldlimit;
-	  result = malloc (size);
+	  result = __libc_malloc (size);
 	  if (result == NULL)
 	    {
 	      /* Now we're really in trouble.  We have to unfree
 		 the thing we just freed.  Unfortunately it might
 		 have been coalesced with its neighbors.  */
 	      if (_heapindex == block)
-	        (void) malloc (blocks * BLOCKSIZE);
+	        (void) __libc_malloc (blocks * BLOCKSIZE);
 	      else
 		{
 		  __ptr_t previous = malloc ((block - _heapindex) * BLOCKSIZE);
-		  (void) malloc (blocks * BLOCKSIZE);
-		  free (previous);
+		  (void) __libc_malloc (blocks * BLOCKSIZE);
+		  __libc_free (previous);
 		}
-	      __libc_lock_unlock (__libc_malloc_lock);
 	      return NULL;
 	    }
 	  if (ptr != result)
@@ -144,18 +137,14 @@ realloc (ptr, size)
 	{
 	  /* The new size is different; allocate a new space,
 	     and copy the lesser of the new size and the old. */
-	  result = malloc (size);
+	  result = __libc_malloc (size);
 	  if (result == NULL)
-	  {
-	    __libc_lock_unlock (__libc_malloc_lock);
 	    return NULL;
-	  }
 	  memcpy (result, ptr, min (size, (size_t) 1 << type));
-	  free (ptr);
+	  __libc_free (ptr);
 	}
       break;
     }
 
-  __libc_lock_unlock (__libc_malloc_lock);
   return result;
 }

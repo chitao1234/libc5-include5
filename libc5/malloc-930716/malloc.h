@@ -98,3 +98,19 @@ struct alignlist
 extern struct alignlist *_aligned_blocks;
 
 extern void _free_internal __P ((__ptr_t __ptr));
+
+#ifdef __ELF__
+extern void __libc_free (void *);
+extern void * __libc_malloc (size_t);
+extern void * __libc_calloc (size_t, size_t);
+extern void * __libc_valloc (size_t);
+extern void * __libc_memalign (size_t, size_t);
+extern void * __libc_realloc (void *, size_t);
+#else
+#define __libc_free	free
+#define __libc_malloc	malloc
+#define __libc_calloc	calloc
+#define __libc_valloc	valloc
+#define __libc_memalign	memalign
+#define __libc_realloc	realloc
+#endif

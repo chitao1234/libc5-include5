@@ -95,7 +95,9 @@ DEFUN(_IO_file_init, (fp),
   fp->_IO_file_flags |= CLOSED_FILEBUF_FLAGS;
 
   _IO_link_in(fp);
+#if 0
   fp->_fileno = -1;
+#endif
 }
 
 int

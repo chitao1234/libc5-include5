@@ -20,11 +20,12 @@ Cambridge, MA 02139, USA.  */
 #include <malloc.h>
 #endif
 
-#include <libc-lock.h>
-__libc_lock_define (extern, __libc_malloc_lock);
+#ifdef __ELF__
+#pragma weak memalign = __libc_memalign
+#endif
 
 __ptr_t
-memalign (alignment, size)
+__libc_memalign (alignment, size)
      size_t alignment;
      size_t size;
 {
@@ -33,7 +34,7 @@ memalign (alignment, size)
 
   size = ((size + alignment - 1) / alignment) * alignment;
 
-  result = malloc (size);
+  result = __libc_malloc (size);
   if (result == NULL)
     return NULL;
   adj = (unsigned long int) ((unsigned long int) ((char *) result -
@@ -41,18 +42,17 @@ memalign (alignment, size)
   if (adj != 0)
     {
       struct alignlist *l;
-      __libc_lock_lock(__libc_malloc_lock);
       for (l = _aligned_blocks; l != NULL; l = l->next)
 	if (l->aligned == NULL)
 	  /* This slot is free.  Use it.  */
 	  break;
       if (l == NULL)
 	{
-	  l = (struct alignlist *) malloc (sizeof (struct alignlist));
+	  l = (struct alignlist *)
+		__libc_malloc (sizeof (struct alignlist));
 	  if (l == NULL)
 	    {
-	      free (result);
-	      __libc_lock_unlock(__libc_malloc_lock);
+	      __libc_free (result);
 	      return NULL;
 	    }
 	  l->next = _aligned_blocks;
@@ -60,7 +60,6 @@ memalign (alignment, size)
 	}
       l->exact = result;
       result = l->aligned = (char *) result + alignment - adj;
-      __libc_lock_unlock(__libc_malloc_lock);
     }
 
   return result;

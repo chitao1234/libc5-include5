@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: sig.c,v 1.1 1995/06/11 00:21:41 hjl Exp $";
+static const char rcsid[] = "$Id: sig.c,v 1.2 1995/08/06 06:19:05 hjl Exp $";
 #endif
 
 #include <errno.h>
@@ -382,3 +382,9 @@ int sigismember(const sigset_t *set, int signo)
 	return(__SIGISMEMBER(set, signo));
 }
 
+#if defined(__ELF__) || defined(__GNU_LIBRARY__)
+#include <gnu-stabs.h>
+#ifdef elf_alias
+elf_alias (sigprocmask, __sigprocmask);
+#endif
+#endif

@@ -23,14 +23,18 @@ Cambridge, MA 02139, USA.
 #include <malloc.h>
 #endif
 
+#ifdef __ELF__
+#pragma weak calloc = __libc_calloc
+#endif
+
 /* Allocate an array of NMEMB elements each SIZE bytes long.
    The entire array is initialized to zeros.  */
 __ptr_t
-calloc (nmemb, size)
+__libc_calloc (nmemb, size)
      register size_t nmemb;
      register size_t size;
 {
-  register __ptr_t result = malloc (nmemb * size);
+  register __ptr_t result = __libc_malloc (nmemb * size);
 
   if (result != NULL)
     (void) memset (result, 0, nmemb * size);

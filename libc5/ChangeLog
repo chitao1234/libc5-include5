@@ -1,5 +1,59 @@
+	* sysdeps/linux/pthreads.c (__pthreaded):
+	* internal/libc-lock.h (__libc_lock_define_initialized): move
+	  "#pragma weak" after the definition.
+
+	* sysdeps/pthreads/mit/fd.c:
+	* sysdeps/pthreads/mit/fd_kern.c:
+	* sysdeps/pthreads/mit/process.c:
+	* sysdeps/pthreads/mit/select.c:
+	* sysdeps/pthreads/mit/sig.c: make aliases for __xxx.
+
+	* libio/iovfprintf.c (outchar): use PUTC instead of putc.
+
+	* libio/fileops.c (_IO_file_init): comment out
+	  "set _fileno to -1.".
+
+	* libio/genops.c (_IO_init): set _fileno to -1.
+
+	* sysdeps/pthreads/linux/Makefile (SRC1S): add malloc.c.
+
+	* sysdeps/pthreads/linux/malloc.c: new.
+
+	* malloc-930716/malloc.h:
+	* malloc/malloc.h (free, malloc, memalign, realloc): define
+	  __libc_xxx as xxx if __ELF__ is not define..
+
+	* malloc-930716/calloc.c:
+	* malloc-930716/valloc.c:
+	* malloc/calloc.c: 
+	* malloc/mcheck.c:
+	* malloc/mtrace.c:
+	* malloc/valloc.c: use __libc_xxx.
+
+	* malloc-930716/free.c:
+	* malloc-930716/malloc.c:
+	* malloc-930716/memalign.c:
+	* malloc-930716/realloc.c:
+	* malloc/free.c:
+	* malloc/malloc.c:
+	* malloc/memalign.c:
+	* malloc/realloc.c: remove lock.
+	  make xxx weak.
+	  define it as __libc_xxx.
+	  use __libc_xxx.
+
 	* sysdeps/pthread/mit/linux/Makefile (SRC2S): add
 	  __socketcall.S.
+
+	* sysdeps/pthread/mit/Makefile (DIRS): set to linux.
+
+	* sysdeps/pthread/mit/Makefile:
+	* sysdeps/pthread/mit/linux/i386/Makefile:
+	* sysdeps/pthread/linux/Makefile:
+	* sysdeps/pthread/linux/i386/Makefile: add
+
+		OPT_CFLAGS:= -g
+		PIC_OPT_CFLAGS:= -fPIC -g
 
 	* sysdeps/pthread/mit/linux/Makefile: new.
 
@@ -33,10 +87,7 @@
 	* libio/stdio/fseek.c (fseek):
 	* libio/stdio/freopen.c (freopen):
 	* libio/stdio/fputc.c (fputc):
-	* libio/stdio/fileno.c (fileno):
 	* libio/stdio/fgetc.c (fgetc):
-	* libio/stdio/ferror.c (ferror):
-	* libio/stdio/eof.c (eof):
 	* libio/stdio/clearerr.c (clearerr):
 	* libio/iovfprintf.c (_IO_vfprintf):
 	* libio/ioungetc.c (_IO_puts):

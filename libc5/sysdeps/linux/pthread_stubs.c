@@ -24,10 +24,10 @@ __pthread_void ()
   return;
 }
 
-#pragma weak __pthreaded
-
 /* It should never be changed. */
 const int __pthreaded = 0;
+
+#pragma weak __pthreaded
 
 /* libio lock. */
 __libc_lock_define_initialized(, __libc_libio_lock);

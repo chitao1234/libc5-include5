@@ -94,7 +94,7 @@ ssize_t __printf_pad __P ((FILE *, char pad, int n));
   do									      \
     {									      \
       register const int outc = (x);					      \
-      if (putc (outc, s) == EOF)						      \
+      if (PUTC (outc, s) == EOF)						      \
 	goto error;							      \
       else								      \
 	++done;								      \

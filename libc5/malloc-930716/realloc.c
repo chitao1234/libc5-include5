@@ -14,8 +14,9 @@
 #include <string.h>
 #include "malloc.h"
 
-#include <libc-lock.h>
-__libc_lock_define (extern, __libc_malloc_lock);
+#ifdef __ELF__
+#pragma weak realloc = __libc_realloc
+#endif
 
 #define MIN(A, B) ((A) < (B) ? (A) : (B))
 
@@ -25,20 +26,18 @@ __libc_lock_define (extern, __libc_malloc_lock);
    achieved by unconditionally allocating and copying to a
    new region. */
 void *
-realloc(void *ptr, size_t size)
+__libc_realloc (void *ptr, size_t size)
 {
     void *result, *previous;
     int block, blocks, type;
     int oldlimit;
 
     if (!ptr)
-	return malloc(size);
+	return __libc_malloc(size);
     if (!size) {
-	free(ptr);
-	return malloc(0);
+	__libc_free(ptr);
+	return __libc_malloc(0);
     }
-
-    __libc_lock_lock(__libc_malloc_lock);
 
     block = BLOCK(ptr);
 
@@ -46,16 +45,15 @@ realloc(void *ptr, size_t size)
     case 0:
 	/* Maybe reallocate a large block to a small fragment. */
 	if (size <= BLOCKSIZE / 2) {
-	    if ((result = malloc(size)) != NULL) {
+	    if ((result = __libc_malloc(size)) != NULL) {
 	    	memcpy(result, ptr, size);
-#if 0
-	    	free(ptr);
+#if 1
+	    	__libc_free(ptr);
 #else
 	    	_free_internal(ptr);
 #endif
 
 	    }
-	    __libc_lock_unlock(__libc_malloc_lock);
 	    return result;
 	}
 
@@ -69,19 +67,15 @@ realloc(void *ptr, size_t size)
 	    _heapinfo[block + blocks].busy.info.size
 		= _heapinfo[block].busy.info.size - blocks;
 	    _heapinfo[block].busy.info.size = blocks;
-#if 0
-	    free(ADDRESS(block + blocks));
+#if 1
+	    __libc_free(ADDRESS(block + blocks));
 #else
 	    _free_internal(ADDRESS(block + blocks));
 #endif
-	    __libc_lock_unlock(__libc_malloc_lock);
 	    return ptr;
 	} else if (blocks == _heapinfo[block].busy.info.size)
-	{
 	    /* No size change necessary. */
-	    __libc_lock_unlock(__libc_malloc_lock);
 	    return ptr;
-	}
 	else {
 	    /* Won't fit, so allocate a new region that will.  Free
 	       the old region first in case there is sufficient adjacent
@@ -90,24 +84,24 @@ realloc(void *ptr, size_t size)
 	    /* Prevent free from actually returning memory to the system. */
 	    oldlimit = _heaplimit;
 	    _heaplimit = 0;
-#if 0
-	    free(ptr);
+#if 1
+	    __libc_free(ptr);
 #else
 	    _free_internal(ptr);
 #endif
 	    _heaplimit = oldlimit;
-	    result = malloc(size);
+	    result = __libc_malloc(size);
 	    if (!result) {
 		/* Now we're really in trouble.  We have to unfree
 		   the thing we just freed.  Unfortunately it might
 		   have been coalesced with its neighbors. */
 		if (_heapindex == block)
-		    malloc(blocks * BLOCKSIZE);
+		    __libc_malloc(blocks * BLOCKSIZE);
 		else {
 		    previous = malloc((block - _heapindex) * BLOCKSIZE);
-		    malloc(blocks * BLOCKSIZE);
-#if 0
-		    free(previous);
+		    __libc_malloc(blocks * BLOCKSIZE);
+#if 1
+		    __libc_free(previous);
 #else
 		    _free_internal(previous);
 #endif
@@ -116,7 +110,6 @@ realloc(void *ptr, size_t size)
 	    }
 	    if (ptr != result)
 		memmove(result, ptr, blocks * BLOCKSIZE);
-	    __libc_lock_unlock(__libc_malloc_lock);
 	    return result;
 	}
 	break;
@@ -125,23 +118,16 @@ realloc(void *ptr, size_t size)
 	/* Old size is a fragment; type is logarithm to base two of
 	   the fragment size. */
 	if ((size > 1 << (type - 1)) && (size <= 1 << type))
-	{
 	    /* New size is the same kind of fragment. */
-	    __libc_lock_unlock(__libc_malloc_lock);
 	    return ptr;
-	}
 	else {
 	    /* New size is different; allocate a new space, and copy
 	       the lesser of the new size and the old. */
-	    result = malloc(size);
+	    result = __libc_malloc(size);
 	    if (!result)
-	    {
-		__libc_lock_unlock(__libc_malloc_lock);
 		return NULL;
-	    }
 	    memcpy(result, ptr, MIN(size, 1 << type));
-	    free(ptr);
-	    __libc_lock_unlock(__libc_malloc_lock);
+	    __libc_free(ptr);
 	    return result;
 	}
 	break;

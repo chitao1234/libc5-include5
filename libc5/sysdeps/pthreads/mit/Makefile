@@ -14,6 +14,8 @@ include $(TOPDIR)/Makerules
 INC_CFLAGS= -I../$(TARGET_OS) -I$(TOPDIR)
 BASE_CFLAGS:= $(BASE_CFLAGS) -DTARGET_MACHINE=\"$(TARGET_MACHINE)\" \
 	-DPTHREAD_KERNEL
+OPT_CFLAGS:= -g
+PIC_OPT_CFLAGS:= -fPIC -g
 
 override STATIC_LIB=$(STATIC_DIR)/libpthread.a
 override SHARED_LIB=$(SHARED_DIR)/libpthread.a

@@ -465,6 +465,7 @@ DEFUN(_IO_init, (fp, flags),
   fp->_IO_save_end = NULL;
   fp->_markers = NULL;
   fp->_cur_column = 0;
+  fp->_fileno = -1;
 }
 
 int

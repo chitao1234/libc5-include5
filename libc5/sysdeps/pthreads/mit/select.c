@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: select.c,v 1.1 1995/06/11 00:21:40 hjl Exp $";
+static const char rcsid[] = "$Id: select.c,v 1.2 1995/08/06 06:19:05 hjl Exp $";
 #endif
 
 #include <string.h>
@@ -222,3 +222,10 @@ int select(int numfds, fd_set *readfds, fd_set *writefds,
 
 	return(ret);
 }
+
+#if defined(__ELF__) || defined(__GNU_LIBRARY__)
+#include <gnu-stabs.h>
+#ifdef elf_alias
+elf_alias (select, __select);
+#endif
+#endif

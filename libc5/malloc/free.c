@@ -25,8 +25,9 @@ Cambridge, MA 02139, USA.
 #include <malloc.h>
 #endif
 
-#include <libc-lock.h>
-__libc_lock_define (extern, __libc_malloc_lock);
+#ifdef __ELF__
+#pragma weak free = __libc_free
+#endif
 
 /* Debugging hook for free.  */
 void (*__free_hook) __P ((__ptr_t __ptr));
@@ -161,7 +162,7 @@ _free_internal (ptr)
 	  _chunks_free -= BLOCKSIZE >> type;
 	  _bytes_free -= BLOCKSIZE;
 
-	  free (ADDRESS (block));
+	  __libc_free (ADDRESS (block));
 	}
       else if (_heapinfo[block].busy.info.frag.nfree != 0)
 	{
@@ -198,15 +199,13 @@ _free_internal (ptr)
 
 /* Return memory to the heap.  */
 void
-free (ptr)
+__libc_free (ptr)
      __ptr_t ptr;
 {
   register struct alignlist *l;
 
   if (ptr == NULL)
     return;
-
-  __libc_lock_lock (__libc_malloc_lock);
 
   for (l = _aligned_blocks; l != NULL; l = l->next)
     if (l->aligned == ptr)
@@ -220,6 +219,9 @@ free (ptr)
     (*__free_hook) (ptr);
   else
     _free_internal (ptr);
-
-  __libc_lock_unlock (__libc_malloc_lock);
 }
+
+#include <gnu-stabs.h>
+#ifdef elf_alias
+elf_alias (free, cfree);
+#endif

@@ -40,7 +40,7 @@
 #include <unistd.h>
 
 #ifndef lint
-static const char rcsid[] = "$Id: process.c,v 1.1 1995/06/11 00:21:38 hjl Exp $";
+static const char rcsid[] = "$Id: process.c,v 1.2 1995/08/06 06:19:04 hjl Exp $";
 #endif
 
 /* ==========================================================================
@@ -88,3 +88,11 @@ int execve(const char *name, char * const *argv, char * const *envp)
 	}
 	return(ret);
 }
+
+#if defined(__ELF__) || defined(__GNU_LIBRARY__)
+#include <gnu-stabs.h>
+#ifdef elf_alias
+elf_alias (fork, __fork);
+elf_alias (execve, __execve);
+#endif
+#endif

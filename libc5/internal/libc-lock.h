@@ -17,8 +17,8 @@
 	CLASS pthread_mutex_t *NAME = &libc_##NAME
 #else
 #define __libc_lock_define_initialized(CLASS, NAME) \
-	weak_symbol (NAME); \
-	CLASS void *NAME = 0
+	CLASS void *NAME = 0; \
+	weak_symbol (NAME)
 #endif
 #endif
 

@@ -25,6 +25,10 @@ Cambridge, MA 02139, USA.
 #include <malloc.h>
 #endif
 
+#ifdef __ELF__
+#pragma weak valloc = __libc_valloc
+#endif
+
 #ifdef	 emacs
 #include "config.h"
 #endif
@@ -55,11 +59,11 @@ extern size_t getpagesize __P ((void));
 static size_t pagesize;
 
 __ptr_t
-valloc (size)
+__libc_valloc (size)
      size_t size;
 {
   if (pagesize == 0)
     pagesize = __getpagesize ();
 
-  return memalign (pagesize, size);
+  return __libc_memalign (pagesize, size);
 }
