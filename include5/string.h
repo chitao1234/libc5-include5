@@ -52,9 +52,6 @@ extern __ptr_t __memccpy __P ((__ptr_t __dest, __const __ptr_t __src,
 #if defined (__USE_SVID) || defined (__USE_BSD)
 extern __ptr_t memccpy __P ((__ptr_t __dest, __const __ptr_t __src,
 			     int __c, size_t __n));
-#ifdef	__OPTIMIZE__
-#define	memccpy(dest, src, c, n) __memccpy((dest), (src), (c), (n))
-#endif /* Optimizing.  */
 #endif /* SVID.  */
 
 

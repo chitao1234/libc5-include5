@@ -39,10 +39,6 @@ __BEGIN_DECLS
    what `mode_t' will be widened to.  */
 extern int creat __P ((__const char * __filename, mode_t __mode));
 
-#ifdef  __OPTIMIZE__
-#define creat(file, m)  __open((file), O_WRONLY|O_CREAT|O_TRUNC, (m))
-#endif /* Optimizing.  */
-
 /* Do the file control operation described by CMD on FD.
    The remaining arguments are interpreted depending on CMD.  */
 extern int fcntl __P ((int __fildes,int __cmd, ...));
