@@ -65,58 +65,10 @@ union ieee754_double
 
 #define _IEEE754_DOUBLE_BIAS            0x3ff   /* added to exp of ieee754_double */
 
-#ifdef __i386__
-
-union i387_float
-  {
-    float f;
-    
-    /* This is the i387 single-precision format.  */
-    struct
-      {
-	unsigned int mantissa:23;
-	unsigned int exponent:8;
-	unsigned int negative:1;
-      } i387;
-    /* This is for extracting information about NaNs.  */
-    struct
-      {
-	unsigned int mantissa:22;
-	unsigned int quiet_nan:1;
-	unsigned int exponent:8;
-	unsigned int negative:1;
-      } i387_nan;
-  };
-
-#define _I387_FLOAT_BIAS            0x7f   /* added to exp of i387_float */
-
-#endif /* __i387__ */
-
-#ifdef __mc68000__
-
-union m68881_float
-{
-  float f;
-
-  /* This is the m68881 single-precision format.  */
-  struct
-    {
-      unsigned int negative:1;
-      unsigned int exponent:8;
-      unsigned int mantissa:23;
-    } m68881;
-  /* This is for extracting information about NaNs.  */
-  struct
-    {
-      unsigned int negative:1;
-      unsigned int exponent:8;
-      unsigned int quiet_nan:1;
-      unsigned int mantissa:22;
-    } m68881_nan;
-};
-
-#define _M68881_FLOAT_BIAS            0x7f   /* added to exp of m68881_float */
-
-#endif /* __mc68000__ */
+#if defined(__i386__)
+# include <i386/ieeefp.h>
+#elif defined(__mc68000__)
+# include <m68k/ieeefp.h>
+#endif
 
 #endif	/* _IEEE754_H */

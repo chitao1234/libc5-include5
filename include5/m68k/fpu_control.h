@@ -80,8 +80,9 @@ Library General Public License for more details.  */
      - exceptions on overflow, zero divide and NaN */
 #define _FPU_DEFAULT  0x00005400
 
-/* IEEE:  same as above, but exceptions */
-#define _FPU_IEEE     0x00000000
+/* IEEE:  same as above, but exceptions.  We must make it non-zero so
+   that __setfpucw works.  This bit will be ignored.  */
+#define _FPU_IEEE     0x00000001
 
 /* private namespace. It should only be used by crt0.o. */
 extern unsigned long __fpu_control;
