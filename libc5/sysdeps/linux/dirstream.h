@@ -43,13 +43,13 @@ struct DIR {
   /* file descriptor */
   int dd_fd;
 
-#if 0
-  /* kernel version, 11 (1.1), 12 (1.2), 13 (> 1.2) */
-  int dd_version;
-#endif
+  enum {unknown, have_getdents, no_getdents} dd_getdents;
 
   /* offset of the next dir entry in buffer */
   off_t dd_nextloc;
+
+  /* offset of the next dir entry in directory. */
+  off_t dd_nextoff;
 
   /* bytes of valid entries in buffer */
   size_t dd_size;

@@ -99,7 +99,8 @@ DIR * opendir(const char * name)
     return NULL;
   }
   ptr->dd_fd = fd;
-  ptr->dd_nextloc = ptr->dd_size = 0;
+  ptr->dd_nextoff = ptr->dd_nextloc = ptr->dd_size = 0;
   ptr->dd_buf = buf;
+  ptr->dd_getdents = unknown;
   return ptr;
 }

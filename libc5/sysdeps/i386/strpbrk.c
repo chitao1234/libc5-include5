@@ -3,6 +3,9 @@
    For Intel 80x86, x>=3.
    Copyright (C) 1994 Free Software Foundation, Inc.
    Contributed by Ulrich Drepper <drepper@ira.uka.de>
+   Rewritten by Alan Modra <Alan@SPRI.Levels.UniSA.Edu.Au>
+     - there was a horrible bug with the stop-char table being stored
+       at -256(esp).  (interrupt => trashed table)
 
 The GNU C Library is free software; you can redistribute it and/or
 modify it under the terms of the GNU Library General Public License as
@@ -35,164 +38,132 @@ __asm__(
 	 * Before inserting marks for the stop characters we clear the whole
 	 * table.  The unrolled form is much faster than a loop.
 	 */
-	"xorl %%ecx,%%ecx\n\t"		/* Put 0 in a register because the */
-	"movl %%ecx,-4(%%esp)\n\t"	/* resulting code for all the moves */
-	"movl %%ecx,-8(%%esp)\n\t"	/* is a lot shorter.  */
-	"movl %%ecx,-12(%%esp)\n\t"
-	"movl %%ecx,-16(%%esp)\n\t"
-	"movl %%ecx,-20(%%esp)\n\t"
-	"movl %%ecx,-24(%%esp)\n\t"
-	"movl %%ecx,-28(%%esp)\n\t"
-	"movl %%ecx,-32(%%esp)\n\t"
-	"movl %%ecx,-36(%%esp)\n\t"
-	"movl %%ecx,-40(%%esp)\n\t"
-	"movl %%ecx,-44(%%esp)\n\t"
-	"movl %%ecx,-48(%%esp)\n\t"
-	"movl %%ecx,-52(%%esp)\n\t"
-	"movl %%ecx,-56(%%esp)\n\t"
-	"movl %%ecx,-60(%%esp)\n\t"
-	"movl %%ecx,-64(%%esp)\n\t"
-	"movl %%ecx,-68(%%esp)\n\t"
-	"movl %%ecx,-72(%%esp)\n\t"
-	"movl %%ecx,-76(%%esp)\n\t"
-	"movl %%ecx,-80(%%esp)\n\t"
-	"movl %%ecx,-84(%%esp)\n\t"
-	"movl %%ecx,-88(%%esp)\n\t"
-	"movl %%ecx,-92(%%esp)\n\t"
-	"movl %%ecx,-96(%%esp)\n\t"
-	"movl %%ecx,-100(%%esp)\n\t"
-	"movl %%ecx,-104(%%esp)\n\t"
-	"movl %%ecx,-108(%%esp)\n\t"
-	"movl %%ecx,-112(%%esp)\n\t"
-	"movl %%ecx,-116(%%esp)\n\t"
-	"movl %%ecx,-120(%%esp)\n\t"
-	"movl %%ecx,-124(%%esp)\n\t"
-	"movl %%ecx,-128(%%esp)\n\t"
-	"movl %%ecx,-132(%%esp)\n\t"
-	"movl %%ecx,-136(%%esp)\n\t"
-	"movl %%ecx,-140(%%esp)\n\t"
-	"movl %%ecx,-144(%%esp)\n\t"
-	"movl %%ecx,-148(%%esp)\n\t"
-	"movl %%ecx,-152(%%esp)\n\t"
-	"movl %%ecx,-156(%%esp)\n\t"
-	"movl %%ecx,-160(%%esp)\n\t"
-	"movl %%ecx,-164(%%esp)\n\t"
-	"movl %%ecx,-168(%%esp)\n\t"
-	"movl %%ecx,-172(%%esp)\n\t"
-	"movl %%ecx,-176(%%esp)\n\t"
-	"movl %%ecx,-180(%%esp)\n\t"
-	"movl %%ecx,-184(%%esp)\n\t"
-	"movl %%ecx,-188(%%esp)\n\t"
-	"movl %%ecx,-192(%%esp)\n\t"
-	"movl %%ecx,-196(%%esp)\n\t"
-	"movl %%ecx,-200(%%esp)\n\t"
-	"movl %%ecx,-204(%%esp)\n\t"
-	"movl %%ecx,-208(%%esp)\n\t"
-	"movl %%ecx,-212(%%esp)\n\t"
-	"movl %%ecx,-216(%%esp)\n\t"
-	"movl %%ecx,-220(%%esp)\n\t"
-	"movl %%ecx,-224(%%esp)\n\t"
-	"movl %%ecx,-228(%%esp)\n\t"
-	"movl %%ecx,-232(%%esp)\n\t"
-	"movl %%ecx,-236(%%esp)\n\t"
-	"movl %%ecx,-240(%%esp)\n\t"
-	"movl %%ecx,-244(%%esp)\n\t"
-	"movl %%ecx,-248(%%esp)\n\t"
-	"movl %%ecx,-252(%%esp)\n\t"
-	"movl %%ecx,-256(%%esp)\n\t"
+	"xorl %%ecx,%%ecx\n\t"		/* Put 0 in a register because the  */
+	"pushl %%ecx\n\t"		/* resulting code for all the moves */
+	"pushl %%ecx\n\t"		/* is a lot shorter.  We need ecx   */
+	"pushl %%ecx\n\t"		/* zero later anyway.		    */
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
+	"pushl %%ecx\n\t"
 
-	ALIGN "\n"
+	ALIGN
+/*
+ * Don't change the "testb $0xff,%%cl" to "testb %%cl,%%cl".  We want a
+ * longer instruction so that the next loop aligns without adding nops
+ */
+LL(2)	"\tmovb (%2),%%cl\n\t"		/* get char from stopset */
+	"movb %%cl,(%%esp,%%ecx)\n\t"	/* mark as stop character in table */
+	"testb %%cl,%%cl\n\t"		/* was NULL char */
+	"jz " LF(1) "\n\t"		/* yes, then stop */
 
-LL(2)	"\tmovb (%0),%%cl\n\t"		/* get char from stopset */
-	"movb %%cl,-256(%%esp,%%ecx)\n\t" /* mark as stop character in table */
-	"testl %%ecx,%%ecx\n\t"		/* was NULL char */
-	"jz " LF(1) "\n\t"		/* yes, than stop */
-
-	"movb 1(%0),%%cl\n\t"
-	"movb %%cl,-256(%%esp,%%ecx)\n\t"
-	"test %%ecx,%%ecx\n\t"
+	"movb 1(%2),%%cl\n\t"
+	"movb %%cl,(%%esp,%%ecx)\n\t"
+	"testb $0xff,%%cl\n\t"
 	"jz " LF(1) "\n\t"
 
-	"movb 2(%0),%%cl\n\t"
-	"movb %%cl,-256(%%esp,%%ecx)\n\t"
-	"test %%ecx,%%ecx\n\t"
+	"movb 2(%2),%%cl\n\t"
+	"movb %%cl,(%%esp,%%ecx)\n\t"
+	"testb $0xff,%%cl\n\t"
 	"jz " LF(1) "\n\t"
 
-	"movb 3(%0),%%cl\n\t"
-	"addl $4,%0\n\t"		/* add loop increment */
-	"movb %%cl,-256(%%esp,%%ecx)\n\t"
-	"test %%ecx,%%ecx\n\t"
-	"jnz " LB(2) "\n"
+	"movb 3(%2),%%cl\n\t"
+	"addl $4,%2\n\t"		/* add loop increment */
+	"movb %%cl,(%%esp,%%ecx)\n\t"
+	"testb $0xff,%%cl\n\t"
+	"jnz " LB(2) "\n\t"
 
-	/* We use two asm statements because we don't want to do the
-	 * argument in the asm code.  In the first part we need the stopset
-	 * and in the second the string.  By this splitting we don't need
-	 * another register.
+	"subl $4,%0\n"
+
+	/* We use the base+index adressing mode because this means we only
+	 * have to increment one counter in the loop.
 	 */
 
-	/* If you cannot guess what this is for look through the resulting
-	 * code.  The dumb version has an .align at the beginning of the
-	 * following asm statement.  This is quite long.  If we could
-	 * make the jump to the label '1' behind the NOPs we could save
-	 * the time in 75% of the cases.  Exactly this is done here.
-	 * If anything in the prepending code changes the number of NOPs
-	 * may have to change, too.  */
+LL(3)	"\taddl $4,%0\n"
 
-#if (!defined(__i486__) && !defined(__i586__)) || \
-    defined(I_DONT_KNOW_WHAT_THIS_MEANS)
-LL(1)	"incl -256(%%esp)\n\t"		/* This is another trick.  We mark the
-					 * NULL character as a stop char.
-					 */
-	: :"d" (stopset):"cx","ax");
-
-__asm__("subl $4,%0\n\t"
-	ALIGN "\n"
-#else
-	"\tnop; nop; nop; nop; nop; nop; nop; nop\n"
-LL(1)	"\tincl -256(%%esp)\n\t"	/* This is another trick.  We mark the
-					 * NULL character as a stop char.
-					 */
-	: :"d" (stopset):"ax");
-
-__asm__("subl $4,%0\n"
-#endif
-
-	/* At this point of the execution %eax contains the value -4
-	 * (see above).
-	 */
-
-	/* We use the base+index adressing mode because by this mean we only
-	 * have to increment one counter in the loop which can also serve
-	 * as the string length counter which is the result.
-	 */
-
-LL(3)	"\taddl $4,%0\n\t"
-
-	"movb (%0),%%cl\n\t"	/* get current string character */
-	"testb $0xff,-256(%%esp,%%ecx)\n\t" /* is char set in table ? */
-	"jnz " LF(4) "\n\t"		/* yes, than exit */
+LL(1)	"\tmovb (%0),%%cl\n\t"		/* get current string character */
+	"cmpb %%cl,(%%esp,%%ecx)\n\t"	/* is char in table ? */
+	"je " LF(4) "\n\t"		/* yes, then exit */
 
 	"movb 1(%0),%%cl\n\t"
-	"testb $0xff,-256(%%esp,%%ecx)\n\t"
-	"jnz " LF(5) "\n\t"
+	"cmpb %%cl,(%%esp,%%ecx)\n\t"
+	"je " LF(5) "\n\t"
 
 	"movb 2(%0),%%cl\n\t"
-	"testb $0xff,-256(%%esp,%%ecx)\n\t"
-	"jnz " LF(6) "\n\t"
+	"cmpb %%cl,(%%esp,%%ecx)\n\t"
+	"je " LF(6) "\n\t"
 
 	"movb 3(%0),%%cl\n\t"
-	"testb $0xff,-256(%%esp,%%ecx)\n\t"
-	"jz " LB(3) "\n\t"
+	"cmpb %%cl,(%%esp,%%ecx)\n\t"
+	"jne " LB(3) "\n\t"
 
 	"incl %0\n"			/* correct result length counter */
 LL(6)	"\tincl %0\n"
 LL(5)	"\tincl %0\n"
 
-LL(4)	"\torb %%cl,%%cl\n\t"		/* If the loop ended because of the */
+LL(4)	"\taddl $256,%%esp\n\t"
+	"orb %%cl,%%cl\n\t"		/* If the loop ended because of the */
 	"jnz " LF(7) "\n\t"		/* end of the string */
 	"xorl %0,%0\n"			/* return NULL */
 
 LL(7)
-	:"=a" (__res):"0" (str):"cx");
+	: "=a" (__res) : "0" (str), "d" (stopset) : "cx","dx");
 return __res;
 }

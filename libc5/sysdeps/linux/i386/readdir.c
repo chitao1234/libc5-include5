@@ -1,45 +1,29 @@
+#include <dirent.h>
 #include <errno.h>
 #include <sys/syscall.h>
+
 #include "../dirstream.h"
 
-#define NAME_OFFSET(de) ((int) ((de)->d_name - (char *) (de)))
-#define ROUND_UP(x) (((x)+3) & ~3)
-
 /*
- * readdir fills up the buffer with the readdir system call. 
+ * readdir fills up the buffer with the readdir system call. it also
+ * gives a third parameter (currently ignored, but should be 1) that
+ * can with a future kernel be enhanced to be the number of entries
+ * to be gotten.
  *
- * The old-style kernel readdir interface accepted, but ignored, a
- * third parameter which was set to one by the library and which was
- * reserved to allow future libraries to read more than one dirent at
- * a time.  The return value in this case was simply the length of the
- * name of the dirent returned.
- *
- * Right now the readdir system call accepts a buffer size as its
- * third argument, and returns the number of bytes written into this
- * buffer.  The dirents returned are of variable length, and the
- * d_reclen member gives the length, in bytes, of each entry in the
- * buffer.  Currently only the ext2fs filesystem ever returns more
- * than one dirent, but all filesystems return the number of bytes
- * written.
- *
- * For compatibility with older kernels, the library must still accept
- * return values less than the length of a dirent.
+ * Right now the readdir system call return the number of characters
+ * in the name - in the future it will probably return the number of
+ * entries gotten. No matter - right now we just check for positive:
+ * that will always work (as we know that it cannot be bigger than 1
+ * in the future: we just asked for one entry).
  */
-struct dirent *readdir(DIR * dir)
+static struct dirent *
+old_readdir(DIR * dir)
 {
   int result;
-  int count;
-  struct dirent *de;
-  char *p;
+  int count = NUMENT;
 
-  if (!dir) {
-    errno = EBADF;
-    return NULL; 
-  }
-
-repeat:
-  if (dir->dd_max == 1 || dir->dd_size <= dir->dd_nextloc) {
-  	count = dir->dd_max;
+  if (dir->dd_size <= dir->dd_nextloc) {
+    /* read count of directory entries. For now it should be one. */
 #if defined(__PIC__) || defined (__pic__)
 	__asm__ volatile ("pushl %%ebx\n\t"
 			  "movl %%esi,%%ebx\n\t"
@@ -60,36 +44,90 @@ repeat:
       return NULL;
     }
 
-    if (result > dir->dd_max) {
-	/* This should never happen on modern multi-dirent kernels.
-           If it does occur, resort to old-style one-at-a-time dirent
-           access, and assume the kernel has returned only one dirent
-           this time. */
-	result = 1;
-	dir->dd_max = 1;
+    /*
+     * Right now the readdir system call return the number of
+     * characters in the name - in the future it will probably return
+     * the number of entries gotten. No matter - right now we just
+     * check for positive:
+     */
+#if 0
+    dir->dd_size = result;
+#else
+    dir->dd_size = 1;
+#endif
+
+    dir->dd_nextloc = 0;
+  }
+
+  return &(dir->dd_buf [(dir->dd_nextloc)++]);
+}
+
+struct dirent *
+readdir(DIR * dir)
+{
+  int result;
+  struct dirent *de;
+
+  if (!dir) {
+    errno = EBADF;
+    return NULL; 
+  }
+
+  /* Are we running an old kernel? */
+  if (dir->dd_getdents == no_getdents)
+  {
+    return old_readdir (dir);
+  }
+
+  if (dir->dd_size <= dir->dd_nextloc)
+  {
+    /* read dir->dd_max bytes of directory entries. */
+#if defined(__PIC__) || defined (__pic__)
+	__asm__ volatile ("pushl %%ebx\n\t"
+			  "movl %%esi,%%ebx\n\t"
+			  "int $0x80\n\t"
+			  "popl %%ebx"
+	:"=a" (result)
+	:"0" (SYS_getdents),"S" (dir->dd_fd),
+	"c" ((long) dir->dd_buf),"d" (dir->dd_max));
+#else
+    __asm__("int $0x80"
+	:"=a" (result)
+	:"0" (SYS_getdents),"b" (dir->dd_fd),
+	"c" ((long) dir->dd_buf),"d" (dir->dd_max));
+#endif
+
+    /* We assume we have getdents (). */
+    dir->dd_getdents = have_getdents;
+    if (result <= 0)
+    {
+      result = -result;
+      if (result > 0)
+      {
+	errno = result;
+
+	/* Are we right? */
+	if (result == ENOSYS)
+	{
+	  dir->dd_getdents = no_getdents;
+	  return old_readdir (dir);
+	}
+      }
+
+      return NULL;
     }
+
     dir->dd_size = result;
     dir->dd_nextloc = 0;
   }
 
   de = (struct dirent *) (((char *)dir->dd_buf) + dir->dd_nextloc);
 
-  /* Do some sanity checks to getting confused by old kernels */
-  p = (char *) de;
-  p += de->d_off;
-  if (dir->dd_max > 1 && 
-      (p > (((char *) dir->dd_buf) + dir->dd_size) ||
-       de->d_reclen < 1 ||
-       de->d_off < (NAME_OFFSET(de) + de->d_reclen))) {
-    /* If the kernel doesn't appear to adhere to modern readdir()
-       semantics, only rely on it to return one dirent at a time. */
-    dir->dd_max = 1;
-    dir->dd_size = 0;
-    if (dir->dd_nextloc) {
-      goto repeat;
-    }
-  }
+  /* Am I right? H.J. */
+  dir->dd_nextloc += de->d_reclen;
 
-  dir->dd_nextloc += de->d_off;
+  /* We have to save the next offset here. */
+  dir->dd_nextoff = de->d_off;
+
   return de;
 }

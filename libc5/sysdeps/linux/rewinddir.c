@@ -20,4 +20,5 @@ rewinddir(DIR * dir)
     return;
   }
   lseek(dir->dd_fd,0,SEEK_SET);
+  dir->dd_nextoff = dir->dd_nextloc = dir->dd_size = 0;
 }

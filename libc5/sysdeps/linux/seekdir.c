@@ -11,45 +11,25 @@ _syscall3(off_t,lseek,int,fildes,off_t,offset,int,origin)
 
 void seekdir(DIR * dir, off_t offset)
 {
-  off_t next_offset;
-
   if (!dir) {
     errno = EBADF;
     return;
   }
 
-#if 0
-  switch (dir->dd_version)
+  switch (dir->dd_getdents)
   {
-  case SINGLE_READDIR:
-#else
-  switch (dir->dd_max)
-  {
-  case 1:
-#endif
-    lseek(dir->dd_fd, offset, SEEK_SET);
+  case no_getdents:
+  case have_getdents:
+    dir->dd_nextloc = lseek(dir->dd_fd, offset, SEEK_SET);
+    dir->dd_size = dir->dd_nextloc = 0;
+    break;
+
+  /* We don't have to do anything since no readdir () is called yet. */
+  case unknown:
     break;
 
   default:
-    dir->dd_size = 0;
-    dir->dd_nextloc = 0;
-    lseek(dir->dd_fd, 0, SEEK_SET);
-
-    /* The simple case. */
-    if (offset == 0) return;
-
-    /* We keep reading until we get where we want. */
-    while (readdir (dir))
-    {
-      next_offset = lseek(dir->dd_fd, 0, SEEK_CUR);
-      if (next_offset - dir->dd_size <= offset &&
-	offset < next_offset)
-      {
-	/* We are in the buffer. */
-	dir->dd_nextloc = offset - next_offset + dir->dd_size;
-	break;
-      }
-    }
+    errno = EBADF;
     break;
   }
 }

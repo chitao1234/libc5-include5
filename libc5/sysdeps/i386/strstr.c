@@ -1,7 +1,10 @@
-/* 
+/*
    Copyright (C) 1994 Free Software Foundation, Inc.
    Contributed by Ulrich Drepper <drepper@ira.uka.de>.
-
+   Optimised by Alan Modra <Alan@SPRI.Levels.UniSA.Edu.Au>
+     - also removed code for case where first two chars of needle are
+       different.  The small gain isn't worth the extra code.
+     
 The GNU C Library is free software; you can redistribute it and/or
 modify it under the terms of the GNU Library General Public License as
 published by the Free Software Foundation; either version 2 of the
@@ -26,140 +29,135 @@ strstr(const char *haystack, const char *needle)
 {
 register char *__res;
 __asm__(
-#if defined(__PIC__) || defined(__pic__)
-        /*
-	 * As with gcc-2.6.2 it has problems with the %ebx handling.  It
-	 * should know that %ebx is a special register and must be saved
-	 * but it don't.  So we have to do it by hand...
-	 */
-        "pushl %%ebx\n\t"
-#endif
-
 	"movl %1,%0\n\t"	/* we keep the possible result in %0 */
-	
-	"testb $0xff,(%2)\n\t"	/* is needle == "" ? */
-	"je " LF(1) "\n\t"	/* yes, return haystack */
+
+	"xorl %%ecx,%%ecx\n\t"
+	"xorl %%edx,%%edx\n\t"
+	"orb (%2),%%cl\n\t"	/* is needle == "" ? */
+	"jz " LF(1) "\n\t"	/* yes, return haystack */
 
 	/* Because the first two characters are the ones that are
 	 * compared more often than all others we keep them in %cx
 	 * all the time.
-	 */	
-	"movw (%2),%%cx\n\t"
-	"addl $2,%2\n\t"
+	 */
+	"orb 1(%2),%%ch\n\t"
 
 	/* But we have to handle the special case of an one-char string */
-	"orb %%ch,%%ch\n\t"	/* seconf character NULL? */
-	"jne " LF(5) "\n"	/* no, than branch */
-
-	
-/* handle special case of a one-character-needle */
-LL(6)	"\tmovb (%1),%%al\n\t"	/* load char */
-	"orb %%al,%%al\n\t"	/* is NULL? */
-	"je " LF(2) "\n\t"	/* yes, than exit */
-	"incl %1\n\t"		/* increment string pointer */
-	"xorb %%cl,%%al\n\t"	/* equal to string character ? */
-	"jne " LB(6) "\n\t"	/* no, than search again */
-	"leal -1(%1),%0\n\t"	/* load result pointer to %0 */
-	"jmp " LF(1) "\n"	/* the END */
+	"jz " LF(6) "\n\t"
 
 	/* Handle normal case: length needle >= 2 */
-LL(5)	"\ttestb $0xff,(%1)\n\t"
-	"je " LF(2) "\n\t"
+	"cmpb (%1),%%dh\n\t"
+	"jz " LF(2) "\n\t"
+	"addl $2,%2\n"
 
-	"cmpb %%cl,%%ch\n\t"
-	"jne " LF(8) "\n"
-
-LL(4)	"\tmovw (%1),%%dx\n\t"
-	"cmpw %%dx,%%cx\n\t"
-	"je " LF(30) "\n\t"
-	"orb %%dh,%%dh\n\t"
-	"je " LF(2) "\n\t"
-	"movw 1(%1),%%dx\n\t"
-	"cmpw %%dx,%%cx\n\t"
-	"je " LF(31) "\n\t"
-	"orb %%dh,%%dh\n\t"
-	"je " LF(2) "\n\t"
-	"movw 2(%1),%%dx\n\t"
-	"cmpw %%dx,%%cx\n\t"
-	"je " LF(32) "\n\t"
-	"orb %%dh,%%dh\n\t"
-	"je " LF(2) "\n\t"
-	"movw 3(%1),%%dx\n\t"
-	"cmpw %%dx,%%cx\n\t"
-	"je " LF(33) "\n\t"
-	"orb %%dh,%%dh\n\t"
-	"je " LF(2) "\n\t"
-	"addl $4,%1\n\t"
-	"jmp " LB(4) "\n"
-
-LL(33)	"\tincl %1\n"
-LL(32)	"\tincl %1\n"
-LL(31)	"\tincl %1\n"
-LL(30)	"\tmovl %1,%0\n\t"
-	"addl $2,%1\n\t"
-	"movl %2,%%ebx\n"
-LL(7)	"\tmovb (%%ebx),%%dh\n\t"
-	"incl %%ebx\n\t"
-	"orb %%dh,%%dh\n\t"
-	"je " LF(1) "\n\t"
-	"movb (%1),%%dl\n\t"
-	"incl %1\n\t"
-	"xorb %%dl,%%dh\n\t"
-	"je " LB(7) "\n\t"
-	"orb %%dl,%%dl\n\t"
-	"je " LF(2) "\n\t"
-	"leal 1(%0),%1\n\t"
-	"jmp " LB(4) "\n"
+#if 0
+	"\tcmpb %%cl,%%ch\n\t"
+	"je " LF(4) "\n"
 
 LL(8)	"\tmovw (%1),%%dx\n\t"
-	"cmpw %%dx,%%cx\n\t"
+	"testb %%dh,%%dh\n\t"
+	"je " LF(2) "\n\t"
+	"cmpl %%edx,%%ecx\n\t"
 	"je " LF(90) "\n\t"
-	"orb %%dh,%%dh\n\t"
-	"je " LF(2) "\n\t"
+
 	"movw 1(%1),%%dx\n\t"
-	"cmpw %%dx,%%cx\n\t"
+	"testb %%dh,%%dh\n\t"
+	"je " LF(2) "\n\t"
+	"cmpl %%edx,%%ecx\n\t"
 	"je " LF(91) "\n\t"
-	"orb %%dh,%%dh\n\t"
-	"je " LF(2) "\n\t"
+
 	"movw 2(%1),%%dx\n\t"
-	"cmpw %%dx,%%cx\n\t"
-	"je " LF(92) "\n\t"
-	"orb %%dh,%%dh\n\t"
+	"testb %%dh,%%dh\n\t"
 	"je " LF(2) "\n\t"
+	"cmpl %%edx,%%ecx\n\t"
+	"je " LF(92) "\n\t"
+
 	"movw 3(%1),%%dx\n\t"
-	"cmpw %%dx,%%cx\n\t"
-	"je " LF(93) "\n\t"
-	"orb %%dh,%%dh\n\t"
+	"testb %%dh,%%dh\n\t"
 	"je " LF(2) "\n\t"
 	"addl $4,%1\n\t"
-	"jmp " LB(8) "\n"
+	"cmpl %%edx,%%ecx\n\t"
+	"jne " LB(8) "\n\t"
 
-LL(93)	"\tincl %1\n"
+	"subl $3,%1\n"
 LL(92)	"\tincl %1\n"
 LL(91)	"\tincl %1\n"
-LL(90)	"\tmovl %1,%0\n\t"
-	"addl $2,%1\n\t"
-	"movl %2,%%ebx\n"
-LL(10)	"\tmovb (%%ebx),%%dh\n\t"
-	"incl %%ebx\n\t"
-	"orb %%dh,%%dh\n\t"
+LL(90)	"\tmovl %1,%0\n"
+
+LL(10)	"\tmovb (%2),%%dl\n\t"
+	"incl %2\n\t"
+	"testb %%dl,%%dl\n\t"
 	"je " LF(1) "\n\t"
-	"movb (%1),%%dl\n\t"
+	"movb 2(%1),%%dh\n\t"
 	"incl %1\n\t"
-	"xorb %%dl,%%dh\n\t"
+	"xorb %%dh,%%dl\n\t"
 	"je " LB(10) "\n\t"
-	"orb %%dl,%%dl\n\t"
+	"testb %%dh,%%dh\n\t"
 	"je " LF(2) "\n\t"
+
+	"subl %1,%2\n\t"
 	"leal 2(%0),%1\n\t"
-	"jmp " LB(8) "\n"
+	"addl %0,%2\n\t"
+	"jmp " LB(8) "\n\t"
+#endif
+
+LL(4)	"\tmovw (%1),%%dx\n\t"
+	"testb %%dh,%%dh\n\t"
+	"je " LF(2) "\n\t"
+	"cmpl %%edx,%%ecx\n\t"
+	"je " LF(30) "\n\t"
+
+	"movw 1(%1),%%dx\n\t"
+	"testb %%dh,%%dh\n\t"
+	"je " LF(2) "\n\t"
+	"cmpl %%edx,%%ecx\n\t"
+	"je " LF(31) "\n\t"
+
+	"movw 2(%1),%%dx\n\t"
+	"testb %%dh,%%dh\n\t"
+	"je " LF(2) "\n\t"
+	"cmpl %%edx,%%ecx\n\t"
+	"je " LF(32) "\n\t"
+
+	"movw 3(%1),%%dx\n\t"
+	"testb %%dh,%%dh\n\t"
+	"je " LF(2) "\n\t"
+	"addl $4,%1\n\t"
+	"cmpl %%edx,%%ecx\n\t"
+	"jne " LB(4) "\n\t"
+
+	"subl $3,%1\n"
+LL(32)	"\tincl %1\n"
+LL(31)	"\tincl %1\n"
+LL(30)	"\tmovl %1,%0\n"
+
+LL(7)	"\tmovb (%2),%%dl\n\t"
+	"incl %2\n\t"
+	"testb %%dl,%%dl\n\t"
+	"je " LF(1) "\n\t"
+	"movb 2(%1),%%dh\n\t"
+	"incl %1\n\t"
+	"xorb %%dh,%%dl\n\t"
+	"je " LB(7) "\n\t"
+	"testb %%dh,%%dh\n\t"
+	"je " LF(2) "\n\t"
+
+	"subl %1,%2\n\t"
+	"leal 1(%0),%1\n\t"
+	"addl %0,%2\n\t"
+	"jmp " LB(4) "\n\t"
+
+	ALIGN
+/* handle special case of a one-character-needle */
+LL(6)	"\tmovb (%0),%%ch\n\t"	/* load char */
+	"cmpb %%cl,%%ch\n\t"	/* equal to string character ? */
+	"je " LF(1) "\n\t"	/* yes, then finished */
+	"incl %0\n\t"		/* increment string pointer */
+	"testb %%ch,%%ch\n\t"	/* is NULL? */
+	"jne " LB(6) "\n"	/* no, then loop */
 
 LL(2)	"\txorl %0,%0\n"
 LL(1)
-#if defined(__PIC__) || defined(__pic__)
-	"\tpopl %%ebx\n"
-        :"=a" (__res):"S" (haystack),"D" (needle):"si","di","cx","dx");
-#else
-        :"=a" (__res):"S" (haystack),"D" (needle):"si","di","bx","cx","dx");
-#endif
+	: "=a" (__res) : "S" (haystack), "D" (needle) : "si","di","cx","dx");
   return __res;
 }

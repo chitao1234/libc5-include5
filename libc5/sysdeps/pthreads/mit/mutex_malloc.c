@@ -17,6 +17,6 @@ __pthread_mutex_malloc (const pthread_mutexattr_t *attr)
 void
 __pthread_mutex_free (pthread_mutex_t *mutex)
 {
-  pthread_mutex_destroy(*mutex);
+  pthread_mutex_destroy(mutex);
   free (mutex);
 }

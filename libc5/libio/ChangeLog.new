@@ -56,6 +56,9 @@ Thu Jun  1 20:50:37 1995  H.J. Lu (hjl@fudan)
 	  return NULL if errno == ESPIPE when seek failse.
 	  (_IO_file_underflow): set the EOF flag if errno from read
 	  is EAGAIN or EWOULDBLOCK.
+	  (_IO_file_overflow): while preparing fp for write,
+	  set _IO_write_base before _IO_write_ptr if
+	  f->_IO_read_ptr == f->_IO_buf_end.
 
 	* iofclose.c: don't clear fp->_IO_file_flags. malloc/free will
 	  modify it anyway.

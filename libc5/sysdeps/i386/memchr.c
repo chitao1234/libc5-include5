@@ -3,6 +3,7 @@
    For Intel 80x86, x>=3.
    Copyright (C) 1994 Free Software Foundation, Inc.
    Contributed by Ulrich Drepper <drepper@ira.uka.de>
+   Optimised a little by Alan Modra <Alan@SPRI.Levels.UniSA.Edu.Au>
 
    This version is developed using the same algorithm as the fast C
    version which carries the following introduction:
@@ -41,53 +42,46 @@ memchr(CONST PTR str, int c, size_t len)
 {
 PTR __res;
 __asm__(
-#if defined(__PIC__) || defined(__pic__)	
-        /*
-	 * As with gcc-2.6.2 it has problems with the %ebx handling.  It
-	 * should know that %ebx is a special register and must be saved
-	 * but it don't.  So we have to do it by hand...
-	 */
-	"pushl %%ebx\n\t"
-#endif
-	"testl %3,%3\n\t"
-	"je " LF(7) "\n\t"	/* if len==0, not found => return NULL */
+	"cmpl $4,%3\n\t"
+	"jb " LF(3) "\n\t"	/* if len < 4, check byte by byte */
 
 	"movb %%dl,%%dh\n\t"	/* now %dx is c|c */
-	"movw %%dx,%%di\n\t"
+	"movl %%edx,%%edi\n\t"
 	"shll $16,%%edx\n\t"	/*     %edx is c|c|0|0 */
 	"movw %%di,%%dx\n\t"	/*     %edx is c|c|c|c */
 
-	/* A better performance can be achieved if the word (32 bit) memory
+	/* Better performance can be achieved if the word (32 bit) memory
 	 * access is aligned on a four-byte-boundary.  So process first
-	 * bytes one by one until boundary is reached.  Don't use a loop
+	 * bytes one by one until boundary is reached.	Don't use a loop
 	 * for better performance.  */
 
-        "testb $3,%0\n\t"       /* correct aligned ? */
-        "je " LF(1) "\n\t"      /* yes => begin loop */
-        "cmpb %%dl,(%0)\n\t"    /* compare byte */
-        "je " LF(9) "\n\t"      /* target found => return */
-        "incl %0\n\t"           /* increment source ptr */
-        "decl %3\n\t"           /* decrement len counter */
-        "je " LF(7) "\n\t"      /* len==0 => return NULL */
+	"testb $3,%0\n\t"	/* correctly aligned ? */
+	"je " LF(2) "\n\t"	/* yes => begin loop */
+	"cmpb %%dl,(%0)\n\t"	/* compare byte */
+	"je " LF(9) "\n\t"	/* target found => return */
+	"incl %0\n\t"		/* increment source ptr */
+	"decl %3\n\t"		/* decrement len counter */
+	"je " LF(4) "\n\t"	/* len==0 => return NULL */
 
-	"testb $3,%0\n\t"	/* dito */
-	"je " LF(1) "\n\t"
+	"testb $3,%0\n\t"	/* ditto */
+	"je " LF(2) "\n\t"
 	"cmpb %%dl,(%0)\n\t"
 	"je " LF(9) "\n\t"
 	"incl %0\n\t"
 	"decl %3\n\t"
-	"je " LF(7) "\n\t"
+	"je " LF(4) "\n\t"
 
-	"testb $3,%0\n\t"	/* dito */
-	"je " LF(1) "\n\t"
+	"testb $3,%0\n\t"	/* ditto */
+	"je " LF(2) "\n\t"
 	"cmpb %%dl,(%0)\n\t"
 	"je " LF(9) "\n\t"
 	"incl %0\n\t"
-	"decl %3\n"
-        /* no test for %3==0 here, because this is done in the loop head */
+	"decl %3\n\t"
+	/* no test for %3==0 here, because this is done in the loop head */
+	"jmp " LF(2) "\n\t"
 
-      /* We tentatively exit the loop if adding MAGIC_BITS to
-	 LONGWORD fails to change any of the hole bits of LONGWORD.
+      /* We exit the loop if adding MAGIC_BITS to LONGWORD fails to
+	 change any of the hole bits of LONGWORD.
 
 	 1) Is this safe?  Will it catch all the zero bytes?
 	 Suppose there is a byte with all zeros.  Any carry bits
@@ -99,7 +93,7 @@ __asm__(
 
 	 2) Is this worthwhile?  Will it ignore everything except
 	 zero bytes?  Suppose every byte of LONGWORD has a bit set
-	 somewhere.  There will be a carry into bit 8.  If bit 8
+	 somewhere.  There will be a carry into bit 8.	If bit 8
 	 is set, this will carry into bit 16.  If bit 8 is clear,
 	 one of bits 9-15 must be set, so there will be a carry
 	 into bit 16.  Similarly, there will be a carry into bit
@@ -112,203 +106,168 @@ __asm__(
 	 each of whose bytes is C.  This turns each byte that is C
 	 into a zero.  */
 
-        /* each round the main loop processes 16 bytes.  Because the correction
-         * of the counters happens as the first loop we have to correct
-	 * them here.  */
 
-	/* If you cannot guess what this is for look through the resulting
-	 * code.  The dumb version has an .align at the beginning of the
-	 * following asm statement.  This is quite long.  If we could
-	 * make the jump to the label '1' behind the NOPs we could save
-	 * the time in 75% of the cases.  Exactly this is done here.
-	 * If anything in the prepending code changes the number of NOPs
-	 * may have to change, too.  */
-
-#if (!defined(__i486__) && !defined(__i586__)) || \
-    defined(I_DONT_KNOW_WHAT_THIS_MEANS)
-	
-LL(1)	"\tsubl $16,%0\n\t"
-	"addl $16,%3\n\t"
+	/* each time round the main loop processes 16 bytes. */
 
 	ALIGN
-#else
-	"\tnop; nop; nop\n"
-LL(1)	"\tsubl $16,%0\n\t"
-	"addl $16,%3\n"
-#endif
-
-        /* Decrement both counters for a full round, i.e. 16 bytes.  */
-LL(2)	"\taddl $16,%0\n\t"
-	"subl $16,%3\n\t"
-
-        /* If less than 16 bytes remain to test do them outside the loop.  */
-        "cmpl $16,%3\n\t"
-	"jb " LF(8) "\n\t"
-
 	/* Get word (= 4 bytes) in question) */
-	"movl (%0),%%edi\n\t"
+LL(1)	"\tmovl (%0),%%ecx\n\t"
+
+	/* magic value */
+	"movl $0xfefefeff,%%edi\n\t"
 
 	/* XOR with word c|c|c|c => bytes of str == c, are now 0 */
-	"xorl %%edx,%%edi\n\t"
-
-	/* We need the inverted of this value for the last step => %ebx.
-	   inverting follows below.  */
-	"movl %%edi,%%ebx\n\t"
+	"xorl %%edx,%%ecx\n\t"
 
 	/* Add the magic value to the word.  We get carry bits reported
 	   for each byte which != 0  */
-	"addl $0xfefefeff,%%edi\n\t"
+	"addl %%ecx,%%edi\n\t"
 
 	/* According to the algorithm we had to reverse the effect of the
 	 * XOR first and then test the overflow bits.  But because the
 	 * following XOR would destroy the carry flag and it would (in a
 	 * representation with more than 32 bits) not alter then last
-	 * overflow, we can now test this condition.  If now carry is signaled
-	 * no overflow must have occured in the last byte => it was 0.  */
-	"jnc " LF(6) "\n\t"
+	 * overflow, we can now test this condition.  If no carry is signaled
+	 * no overflow must have occured in the last byte => it was 0.	*/
+	"jnc " LF(8) "\n\t"
 
-	/* Reverse the effect of the first XOR because we look for c and not
-	   for zero.  */
-	"xorl %%ebx,%%edi\n\t"	/* ((word^charmask)+magic)&~(word^charmask) */
+	/* We are only interested in carry bits that change due to the
+	   previous add, so remove original bits */
+	"xorl %%ecx,%%edi\n\t"	/* ((word^charmask)+magic)^(word^charmask) */
 
-         /* invert  */
-	"notl %%edi\n\t"
+	/* Now test for the other three overflow bits.	*/
+	"orl $0xfefefeff,%%edi\n\t"
+	"incl %%edi\n\t"
 
-	/* Now test for the other three overflow bits.  */
-	"andl $0x01010100,%%edi\n\t" /* and examine overflow bits */
+	/* If at least one bit is set a matching byte was detected.  */
+	"jne " LF(8) "\n\t"
 
-	/* If at least one bit is set an matching byte was detected.  */
-	"jne " LF(6) "\n\t"
-
-	/* this process is here four times unfolded for better performance.
+	/* this process is unfolded four times for better performance.
 	 * we don't increment the source pointer each time.  Instead we
 	 * use offsets and increment by 16 in each run of the loop.  But
-	 * before probing for the matching by we need some extra code
+	 * before probing for the matching byte we need some extra code
 	 * (following LL(13) below).  Even the len can be compared with
 	 * constants instead of decrementing each time.  */
 
-	"movl 4(%0),%%edi\n\t"
-	"xorl %%edx,%%edi\n\t"
-	"movl %%edi,%%ebx\n\t"
-	"addl $0xfefefeff,%%edi\n\t"
+	"movl 4(%0),%%ecx\n\t"
+	"movl $0xfefefeff,%%edi\n\t"
+	"xorl %%edx,%%ecx\n\t"
+	"addl %%ecx,%%edi\n\t"
+	"jnc " LF(7) "\n\t"
+	"xorl %%ecx,%%edi\n\t"
+	"orl $0xfefefeff,%%edi\n\t"
+	"incl %%edi\n\t"
+	"jne " LF(7) "\n\t"
+
+	"movl 8(%0),%%ecx\n\t"
+	"movl $0xfefefeff,%%edi\n\t"
+	"xorl %%edx,%%ecx\n\t"
+	"addl %%ecx,%%edi\n\t"
+	"jnc " LF(6) "\n\t"
+	"xorl %%ecx,%%edi\n\t"
+	"orl $0xfefefeff,%%edi\n\t"
+	"incl %%edi\n\t"
+	"jne " LF(6) "\n\t"
+
+	"movl 12(%0),%%ecx\n\t"
+	"movl $0xfefefeff,%%edi\n\t"
+	"xorl %%edx,%%ecx\n\t"
+	"addl %%ecx,%%edi\n\t"
 	"jnc " LF(5) "\n\t"
-	"xorl %%ebx,%%edi\n\t"
-	"notl %%edi\n\t"
-	"andl $0x01010100,%%edi\n\t"
+	"xorl %%ecx,%%edi\n\t"
+	"orl $0xfefefeff,%%edi\n\t"
+	"incl %%edi\n\t"
 	"jne " LF(5) "\n\t"
 
-	"movl 8(%0),%%edi\n\t"
-	"xorl %%edx,%%edi\n\t"
-	"movl %%edi,%%ebx\n\t"
-	"addl $0xfefefeff,%%edi\n\t"
-	"jnc " LF(4) "\n\t"
-	"xorl %%ebx,%%edi\n\t"
-	"notl %%edi\n\t"
-	"andl $0x01010100,%%edi\n\t"
-	"jne " LF(4) "\n\t"
+	/* Decrement both counters for a full round, i.e. 16 bytes.  */
+	"addl $16,%0\n"
+LL(2)	"\tsubl $16,%3\n\t"
+	/* If less than 16 bytes remain to test do them outside the loop.  */
+	"jae " LB(1) "\n\t"
 
-	"movl 12(%0),%%edi\n\t"
-	"xorl %%edx,%%edi\n\t"
-	"movl %%edi,%%ebx\n\t"
-	"addl $0xfefefeff,%%edi\n\t"
-	"jnc " LF(3) "\n\t"
-	"xorl %%ebx,%%edi\n\t"
-	"notl %%edi\n\t"
-	"andl $0x01010100,%%edi\n\t"
-	"je " LB(2) "\n"
+
+	"cmpl $4-16,%3\n\t"		/* rest < 4 bytes ? */
+	"jb " LF(3) "\n\t"		/* yes, than test byte by byte */
+
+	"movl (%0),%%ecx\n\t"
+	"movl $0xfefefeff,%%edi\n\t"
+	"xorl %%edx,%%ecx\n\t"
+	"addl %%ecx,%%edi\n\t"
+	"jnc " LF(8) "\n\t"
+	"xorl %%ecx,%%edi\n\t"
+	"orl $0xfefefeff,%%edi\n\t"
+	"incl %%edi\n\t"
+	"jne " LF(8) "\n\t"
+	"addl $4,%0\n\t"
+
+	"cmpl $8-16,%3\n\t"		/* rest < 8 bytes ? */
+	"jb " LF(3) "\n\t"		/* yes, than test byte by byte */
+
+	"movl (%0),%%ecx\n\t"
+	"movl $0xfefefeff,%%edi\n\t"
+	"xorl %%edx,%%ecx\n\t"
+	"addl %%ecx,%%edi\n\t"
+	"jnc " LF(8) "\n\t"
+	"xorl %%ecx,%%edi\n\t"
+	"orl $0xfefefeff,%%edi\n\t"
+	"incl %%edi\n\t"
+	"jne " LF(8) "\n\t"
+	"addl $4,%0\n\t"
+
+	"cmpl $12-16,%3\n\t"		/* rest < 12 bytes ? */
+	"jb " LF(3) "\n\t"		/* yes, than test byte by byte */
+
+	"movl (%0),%%ecx\n\t"
+	"movl $0xfefefeff,%%edi\n\t"
+	"xorl %%edx,%%ecx\n\t"
+	"addl %%ecx,%%edi\n\t"
+	"jnc " LF(8) "\n\t"
+	"xorl %%ecx,%%edi\n\t"
+	"orl $0xfefefeff,%%edi\n\t"
+	"incl %%edi\n\t"
+	"jne " LF(8) "\n\t"
+	"addl $4,%0\n"
+
+	/* Check the remaining bytes one by one.  */
+LL(3)	"\tandl $3,%3\n\t"
+	"jz " LF(4) "\n\t"
+	"cmpb %%dl,(%0)\n\t"
+	"je " LF(9) "\n\t"
+	"incl %0\n\t"
+	"decl %3\n\t"
+	"je " LF(4) "\n\t"
+	"cmpb %%dl,(%0)\n\t"
+	"je " LF(9) "\n\t"
+	"incl %0\n\t"
+	"decl %3\n\t"
+	"je " LF(4) "\n\t"
+	"cmpb %%dl,(%0)\n\t"
+	"je " LF(9) "\n"
+LL(4)	"\txorl %0,%0\n\t"
+	"jmp " LF(9) "\n"
+
 
 	/* add missing source pointer increments */
-LL(3)	"\taddl $4,%0\n"
-LL(4)	"\taddl $4,%0\n"
 LL(5)	"\taddl $4,%0\n"
+LL(6)	"\taddl $4,%0\n"
+LL(7)	"\taddl $4,%0\n"
 
-	/* Test for the matching byte.  %ebx contains a NULL char in that
-	 * bytes which contain the searched character.  */
-	
-LL(6)	"\ttestb $0xff,%%bl\n\t"
+	/* Test for the matching byte.	%ecx contains a NULL char in that
+	 * byte which contains the searched character.	*/
+
+LL(8)	"\ttestb %%cl,%%cl\n\t"
 	"jz " LF(9) "\n\t"
 	"incl %0\n\t"
-	"testb $0xff,%%bh\n\t"
+	"testb %%ch,%%ch\n\t"
 	"jz " LF(9) "\n\t"
 	"incl %0\n\t"
-	"testl $0xff0000,%%ebx\n\t"
+	"testl $0xff0000,%%ecx\n\t"
 	"jz " LF(9) "\n\t"
-	"incl %0\n\t"
-	
-	/* No further test needed because we know one of them matches.  */
-	"jmp " LF(9) "\n"
+	"incl %0\n"
+	/* No further test needed because we know one of them matches.	*/
 
-LL(7)	"\txorl %0,%0\n\t"
-	"jmp " LF(9) "\n"
-
-LL(83)	"\taddl $4,%0\n"		/* correct counter */
-LL(82)	"\taddl $4,%0\n"
-LL(81)	"\taddl $4,%0\n"
-	
-LL(8)	"\tcmpl $4,%3\n\t"		/* rest < 4 bytes ? */
-	"jb " LF(89) "\n\t"		/* yes, than test byte by byte */
-
-	"movl (%0),%%edi\n\t"
-	"xorl %%edx,%%edi\n\t"
-	"movl %%edi,%%ebx\n\t"
-	"addl $0xfefefeff,%%edi\n\t"
-	"jnc " LB(6) "\n\t"
-	"xorl %%ebx,%%edi\n\t"
-	"notl %%edi\n\t"
-	"andl $0x01010100,%%edi\n\t"
-	"jne " LB(6) "\n\t"
-	"addl $4,%0\n\t"
-
-        "cmpl $8,%3\n\t"		/* rest < 8 bytes ? */
-        "jb " LF(89) "\n\t"		/* yes, than test byte by byte */
-
-	"movl (%0),%%edi\n\t"
-	"xorl %%edx,%%edi\n\t"
-	"movl %%edi,%%ebx\n\t"
-	"addl $0xfefefeff,%%edi\n\t"
-	"jnc " LB(6) "\n\t"
-	"xorl %%ebx,%%edi\n\t"
-	"notl %%edi\n\t"
-	"andl $0x01010100,%%edi\n\t"
-	"jne " LB(6) "\n\t"
-	"addl $4,%0\n\t"
-
-        "cmpl $12,%3\n\t"		/* rest < 12 bytes ? */
-        "jb " LF(89) "\n\t"		/* yes, than test byte by byte */
-
-	"movl (%0),%%edi\n\t"
-	"xorl %%edx,%%edi\n\t"
-	"movl %%edi,%%ebx\n\t"
-	"addl $0xfefefeff,%%edi\n\t"
-	"jnc " LB(6) "\n\t"
-	"xorl %%ebx,%%edi\n\t"
-	"notl %%edi\n\t"
-	"andl $0x01010100,%%edi\n\t"
-	"jne " LB(6) "\n\t"
-	"addl $4,%0\n"
-			
-	/* Check the remaining bytes (less the four) one by one.  */
-LL(89)	"\tandl $3,%3\n\t"
-        "jz " LB(7) "\n\t"
-	"cmpb %%dl,(%0)\n\t"
-	"je " LF(9) "\n\t"
-	"incl %0\n\t"
-	"decl %3\n\t"
-	"je " LB(7) "\n\t"
-	"cmpb %%dl,(%0)\n\t"
-	"je " LF(9) "\n\t"
-	"incl %0\n\t"
-	"decl %3\n\t"
-	"je " LB(7) "\n\t"
-	"cmpb %%dl,(%0)\n\t"
-	"jne " LB(7) "\n"
 LL(9)
-#if defined(__PIC__) || defined(__pic__)
-	"\tpopl %%ebx"
-	:"=a" (__res):"d" (c),"0" (str),"c" (len):"di");
-#else
-	:"=a" (__res):"d" (c),"0" (str),"c" (len):"bx","di"); 
-#endif
+	: "=a" (__res) : "d" (c), "0" (str), "S" (len) : "cx","di","dx","si");
 return __res;
 }
 

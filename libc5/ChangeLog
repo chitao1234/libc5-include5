@@ -1,3 +1,79 @@
+	* sysdeps/linux/dirstream.h (DIR): add dd_getdents.
+
+	* sysdeps/linux/i386/readdir.c: restore the old one and use
+	  getdents () if possible.
+
+	* sysdeps/linux/opendir.c: set dd_getdents to unknown.
+
+	* sysdeps/linux/seekdir.c:
+	* sysdeps/linux/telldir.c: use getdents () if possible.
+
+	* sysdeps/linux/rewindir.c: reset dd_nextloc and dd_size.
+
+	* sysdeps/pthreads/linux/config.h: new from the MIT pthreads
+	  package 1.60 beta2.
+
+	* /sysdeps/linux/msgctl.c:
+	* /sysdeps/linux/msgctl.c:
+	* /sysdeps/linux/msgget.c:
+	* /sysdeps/linux/msgget.c:
+	* /sysdeps/linux/msgrcv.c:
+	* /sysdeps/linux/msgrcv.c:
+	* /sysdeps/linux/msgsnd.c:
+	* /sysdeps/linux/msgsnd.c:
+	* /sysdeps/linux/shmat.c:
+	* /sysdeps/linux/shmctl.c:
+	* /sysdeps/linux/shmdt.c:
+	* /sysdeps/linux/shmget.c: add
+
+		#undef asmlinkage
+		#define asmlinkage
+
+	* /sysdeps/linux/phony.c: define phony lstat, fstat, stat and
+	  mknod.
+
+Tue Jun 20 01:41:19 1995  alan@spri.levels.unisa.edu.au (Alan Modra)
+
+	* sysdeps/i386/__stpncpy.c:
+	* sysdeps/i386/asm-ops.h:
+	* sysdeps/i386/memchr.c:
+	* sysdeps/i386/stpcpy.c:
+	* sysdeps/i386/strcat.c:
+	* sysdeps/i386/strchr.c:
+	* sysdeps/i386/strcspn.c:
+	* sysdeps/i386/strlen.c:
+	* sysdeps/i386/strpbrk.c:
+	* sysdeps/i386/strrchr.c:
+	* sysdeps/i386/strspn.c:
+	* sysdeps/i386/strstr.c:
+
+1) strspn(), strcspn() and strpbrk() used to store a table at a
+   negative offset to the stack pointer.  interrupt --> trashed table
+
+2) stpncpy() wrote too many bytes in some cases.
+
+3) reorganised loops to minimise jumps.  In most cases this meant that
+   the nops inside of "#ifdef I_DONT_KNOW_WHAT_THIS_MEANS" could be
+   removed.  In strrchr(), you still need some nops, but I've let the
+   assembler calculate the number of nops.  (Note: at the moment, gas
+   gets the number wrong - it is a gas bug due to evaluating `.'
+   wrongly - leave the expression as it is, I'll fix gas.)
+
+4) reduced the number of registers used in a few places, and made a
+   new fix for strcat() to stop gcc-2.7.0 putting dest into a reg
+
+5) chose smaller/faster instructions where possible
+
+6) reordered instructions where possible to increase execution on a
+   pentium (where such reordering makes no difference on 486,386)
+
+7) fixed typos in comments
+
+Thu Jun 22 20:30:31 1995  H.J. Lu (hjl@nynexst.com)
+
+	* inet/getsrvbypt.c (getservbyport): use htons instead of
+	  htonl for port.
+
 	* sysdeps/pthread/Makefile (SRC1S): add mutex_malloc.c.
 
 	* <pthread/mit/mutex.h> (__pthread_mutex_malloc,
@@ -54,13 +130,21 @@ Mon Jun 12 20:38:13 1995  H.J. Lu (hjl@nynexst.com)
 	* sysdeps/linux/m68k/__brk.c (__brk_addr): call __init_brk ()
 	  first. are they ok?
 
+	* <sys/dirent.h> (getdents): new prototype.
+
 	* <sys/file.h>: check before define L_XXX and LOCK_XX.
 
 	* <sys/syscall.h> (SYS_syscall_flock): new as 143.
+	  (SYS_getdents): 141.
+	  (SYS__newselect): 142.
+
+	* sysdeps/linux/__getdents.S: new.
 
 	* sysdeps/linux/__flock.c: call __syscall_flock () first.
 
-	* sysdeps/linux/Makefile (SRC2S): add __syscall_flock.S.
+	* sysdeps/pthreads/linux/Makefile (SRC2S):
+	* sysdeps/linux/Makefile (SRC2S): add __syscall_flock.S and
+	  __getdents.S.
 
 Sun Jun 11 05:00:09 1995  andy@keo.kvaerner.no (Andrew Walker)
 

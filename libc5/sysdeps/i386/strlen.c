@@ -37,101 +37,87 @@ __asm__(
  * (aka Pentium) in the gcc changes (I assume __i586__) or the next
  * generation (i686) is available.
  */
-        "cld\n\t"
+	"cld\n\t"
 	"repne\n\t"
 	"scasb\n\t"
 	"notl %3\n\t"
 	"leal -1(%3),%0"
-	:"=a" (__res):"D" (str),"0" (0),"c" (0xffffffff):"cx","di");
+	: "=a" (__res) : "D" (str), "0" (0), "c" (0xffffffff) : "cx","di");
 #else
-        /* test the first bytes seperately until aligned */
+	/* test the first bytes separately until aligned */
 	"movl %1,%%ecx\n\t"
 	"andl $3,%%ecx\n\t"
 	"jz " LF(1) "\n\t"
-	"testb $0xff,(%1)\n\t"
-	"jz " LF(2) "\n\t"
+	"cmpb %%ch,(%1)\n\t"
+	"je " LF(2) "\n\t"
 	"incl %0\n\t"
 	"xorl $3,%%ecx\n\t"
 	"jz " LF(1) "\n\t"
-	"testb $0xff,(%1,%0)\n\t"
-	"jz " LF(2) "\n\t"
+	"cmpb %%ch,1(%1)\n\t"
+	"je " LF(2) "\n\t"
 	"incl %0\n\t"
 	"decl %%ecx\n\t"
 	"jz " LF(1) "\n\t"
-	"testb $0xff,(%1,%0)\n\t"
-	"jz " LF(2) "\n\t"
-	"incl %0\n"
+	"cmpb %%ch,2(%1)\n\t"
+	"je " LF(2) "\n\t"
+	"incl %0\n\t"
+	"jmp " LF(1) "\n\t"
 
-	/* If you cannot guess what this is for look through the resulting
-	 * code.  The dumb version has an .align at the end of the conditional
-	 * region.  This is quite long.  If we could make the jump to the
-	 * label '1' behind the NOPs we could save the time in 75% of the
-	 * cases without any costs.  Exactly this is done here. if anything
-	 * in the prepending code changes the number of NOPs may have to
-	 * change, too.  */
+	ALIGN
 
-#if defined(I_DONT_KNOW_WHAT_THIS_MEANS)
-LL(1)	"\tsubl $16,%0\n\t"
+LL(4)	"\taddl $16,%0\n"
 
-	ALIGN "\n"
-#else
-	"\tnop; nop; nop; nop\n"
-LL(1)   "\tsubl $16,%0\n"
-#endif
-
-LL(4)	"\taddl $16,%0\n\t"
-
-	"movl (%1,%0),%%ecx\n\t"
-	"movl %%ecx,%%edi\n\t"
-	"addl $0xfefefeff,%%edi\n\t"
+LL(1)	"\tmovl (%1,%0),%%ecx\n\t"
+	"movl $0xfefefeff,%%edi\n\t"
+	"addl %%ecx,%%edi\n\t"
 	"jnc " LF(3) "\n\t"
 	"xorl %%ecx,%%edi\n\t"
-	"notl %%edi\n\t"
-	"andl $0x01010100,%%edi\n\t"
+	"orl $0xfefefeff,%%edi\n\t"
+	"incl %%edi\n\t"
 	"jnz " LF(3) "\n\t"
-	
+
 	"movl 4(%1,%0),%%ecx\n\t"
-	"movl %%ecx,%%edi\n\t"
-	"addl $0xfefefeff,%%edi\n\t"
+	"movl $0xfefefeff,%%edi\n\t"
+	"addl %%ecx,%%edi\n\t"
 	"jnc " LF(5) "\n\t"
 	"xorl %%ecx,%%edi\n\t"
-	"notl %%edi\n\t"
-	"andl $0x01010100,%%edi\n\t"
+	"orl $0xfefefeff,%%edi\n\t"
+	"incl %%edi\n\t"
 	"jnz " LF(5) "\n\t"
-	
+
 	"movl 8(%1,%0),%%ecx\n\t"
-	"movl %%ecx,%%edi\n\t"
-	"addl $0xfefefeff,%%edi\n\t"
+	"movl $0xfefefeff,%%edi\n\t"
+	"addl %%ecx,%%edi\n\t"
 	"jnc " LF(6) "\n\t"
 	"xorl %%ecx,%%edi\n\t"
-	"notl %%edi\n\t"
-	"andl $0x01010100,%%edi\n\t"
+	"orl $0xfefefeff,%%edi\n\t"
+	"incl %%edi\n\t"
 	"jnz " LF(6) "\n\t"
-	
+
 	"movl 12(%1,%0),%%ecx\n\t"
-	"movl %%ecx,%%edi\n\t"
-	"addl $0xfefefeff,%%edi\n\t"
+	"movl $0xfefefeff,%%edi\n\t"
+	"addl %%ecx,%%edi\n\t"
 	"jnc " LF(7) "\n\t"
 	"xorl %%ecx,%%edi\n\t"
-	"notl %%edi\n\t"
-	"andl $0x01010100,%%edi\n\t"
+	"orl $0xfefefeff,%%edi\n\t"
+	"incl %%edi\n\t"
 	"jz " LB(4) "\n"
 
 LL(7)	"\taddl $4,%0\n"
 LL(6)	"\taddl $4,%0\n"
 LL(5)	"\taddl $4,%0\n"
 
-LL(3)	"\ttestb $0xff,%%cl\n\t"
+LL(3)	"\ttestb %%cl,%%cl\n\t"
 	"jz " LF(2) "\n\t"
 	"incl %0\n\t"
-	"testb $0xff,%%ch\n\t"
+	"testb %%ch,%%ch\n\t"
 	"jz " LF(2) "\n\t"
 	"incl %0\n\t"
 	"testl $0xff0000,%%ecx\n\t"
 	"jz " LF(2) "\n\t"
 	"incl %0\n"
-LL(2)	
-	:"=a" (__res):"d" (str),"0" (0):"cx","dx","di");
+LL(2)
+	: "=a" (__res) : "d" (str), "0" (0) : "cx","di");
 #endif
 
 return __res;

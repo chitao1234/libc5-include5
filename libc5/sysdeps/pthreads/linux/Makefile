@@ -30,7 +30,7 @@ VPATH=../../linux
 SRC2S=__open.S __write.S __read.S creat.S __close.S __fcntl.S \
 	__lseek.S __dup2.S __dup.S __pipe.S __fchmod.S __fchown.S \
 	__execve.S __ioctl.S ftruncate.S __sigproc.S __wait4.S \
-	getpgrp.S __fork.S
+	getpgrp.S __fork.S __syscall_flock.S __getdents.S
 
 SRCS=$(SRC1S) $(SRC2S)
 ASMS= $(SRC1S:.c=.s) $(SRC2S:.S=.s)

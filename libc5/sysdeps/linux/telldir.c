@@ -17,22 +17,27 @@ off_t telldir(DIR * dir)
     return -1;
   }
 
-  offset = lseek(dir->dd_fd, 0, SEEK_CUR);
+  switch (dir->dd_getdents)
+  {
+  case unknown:
+    /* readdir () is not called yet. */
+    offset = 0;
+    break;
 
-#if 0
-  switch (dir->dd_version)
-  {
-  case SINGLE_READDIR:
-#else
-  switch (dir->dd_max)
-  {
-  case 1:
-#endif
+  case no_getdents:
+    /* We are running the old kernel. This is the starting offset
+       of the next readdir(). */
+    offset = lseek(dir->dd_fd, 0, SEEK_CUR);
+    break;
+
+  case have_getdents:
+    /* The next entry. */
+    offset = dir->dd_nextoff;
     break;
 
   default:
-    offset += dir->dd_nextloc - dir->dd_size;
-    break;
+    errno = EBADF;
+    offset = -1;
   }
 
   return offset;
