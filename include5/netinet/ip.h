@@ -2,6 +2,7 @@
 #define _NETINET_IP_H
 
 #include <features.h>
+#include <netinet/in.h>
 #include <linux/ip.h>
 
 #ifdef _BSD_SOURCE
