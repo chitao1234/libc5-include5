@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: pthread.h,v 1.2 1995/05/26 04:19:25 hjl Exp $
+ * $Id: pthread.h,v 1.3 1995/06/04 04:39:09 hjl Exp $
  *
  * Description : Basic pthread header.
  *
@@ -39,6 +39,9 @@
  
 #ifndef _PTHREAD_H_
 #define	_PTHREAD_H_
+
+/* Make sure we get right errno. */
+#include <errno.h>
 
 #include <pthread/types.h>
 
