@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: fd_kern.c,v 1.4 1995/08/24 02:03:43 hjl Exp $";
+static const char rcsid[] = "$Id: fd_kern.c,v 1.5 1995/09/10 19:30:53 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -1504,7 +1504,7 @@ ssize_t sendmsg_timedwait(int fd, const struct msghdr *msg, int flags,
 /* ==========================================================================
  * sendmsg()
  */
-ssize_t sendmsg(int fd, const struct msghdr *msg, int flags)
+ssize_t sendmsg(int fd, const struct msghdr *msg, unsigned int flags)
 {
 	return(sendmsg_timedwait(fd, msg, flags, NULL));
 }
@@ -1730,7 +1730,7 @@ ssize_t recvmsg_timedwait(int fd, struct msghdr *msg, int flags,
 /* ==========================================================================
  * recvmsg()
  */
-ssize_t recvmsg(int fd, struct msghdr *msg, int flags) 
+ssize_t recvmsg(int fd, struct msghdr *msg, unsigned int flags) 
 {
 	return(recvmsg_timedwait(fd, msg, flags, NULL));
 }

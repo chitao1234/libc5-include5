@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: schedparam.c,v 1.1 1995/06/11 00:21:40 hjl Exp $";
+static const char rcsid[] = "$Id: schedparam.c,v 1.2 1995/09/10 19:30:54 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -124,6 +124,7 @@ int pthread_setschedparam(pthread_t pthread, int policy,
 			} else {
 				pthread->attr.schedparam_policy = new_policy;
 				pthread->pthread_priority 		= prio;
+				pthread_sched_resume();
 			}
 			return(OK);
 			break;

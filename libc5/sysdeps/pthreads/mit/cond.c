@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: cond.c,v 1.1 1995/06/11 00:21:35 hjl Exp $";
+static const char rcsid[] = "$Id: cond.c,v 1.2 1995/09/10 19:30:51 hjl Exp $";
 #endif
 
 #include <sys/time.h>
@@ -173,6 +173,7 @@ int pthread_cond_wait(pthread_cond_t *cond, pthread_mutex_t *mutex)
 		pthread_mutex_lock(&pthread_cond_debug_mutex);
 		if (pthread_cond_is_debug(cond) == NOTOK) {
 			pthread_mutex_lock(&pthread_cond_debug_mutex);
+			pthread_sched_resume();
 			return(EINVAL);
 		}
 		pthread_mutex_lock(&pthread_cond_debug_mutex);
@@ -217,6 +218,7 @@ int pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex,
 		pthread_mutex_lock(&pthread_cond_debug_mutex);
 		if (pthread_cond_is_debug(cond) == NOTOK) {
 			pthread_mutex_lock(&pthread_cond_debug_mutex);
+			pthread_sched_resume();
 			return(EINVAL);
 		}
 		pthread_mutex_lock(&pthread_cond_debug_mutex);
@@ -273,6 +275,7 @@ int pthread_cond_signal(pthread_cond_t *cond)
 		pthread_mutex_lock(&pthread_cond_debug_mutex);
 		if (pthread_cond_is_debug(cond) == NOTOK) {
 			pthread_mutex_lock(&pthread_cond_debug_mutex);
+			pthread_sched_resume();
 			return(EINVAL);
 		}
 		pthread_mutex_lock(&pthread_cond_debug_mutex);
@@ -313,6 +316,7 @@ int pthread_cond_broadcast(pthread_cond_t *cond)
 		pthread_mutex_lock(&pthread_cond_debug_mutex);
 		if (pthread_cond_is_debug(cond) == NOTOK) {
 			pthread_mutex_lock(&pthread_cond_debug_mutex);
+			pthread_sched_resume();
 			return(EINVAL);
 		}
 		pthread_mutex_lock(&pthread_cond_debug_mutex);

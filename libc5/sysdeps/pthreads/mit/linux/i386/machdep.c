@@ -8,7 +8,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: machdep.c,v 1.1 1995/08/09 02:59:24 hjl Exp $";
+static const char rcsid[] = "$Id: machdep.c,v 1.2 1995/09/10 19:30:59 hjl Exp $";
 #endif
 
 #include <errno.h>
@@ -334,7 +334,39 @@ int machdep_sys_recvfrom(int a, char *b, int c, int d,
  */
 int machdep_sys_readv(int a, struct iovec * b, int c)
 {
-	return(-ENOSYS);
+  char *buffer;
+  size_t bytes;
+  int bytes_read;
+  register size_t i;
+
+  /* Find the total number of bytes to be read.  */
+  bytes = 0;
+  for (i = 0; i < c; ++i)
+    bytes += b[i].iov_len;
+
+  /* Allocate a temporary buffer to hold the data.  */
+  buffer = (char *) __builtin_alloca(bytes);
+
+  /* Read the data.  */
+  bytes_read = machdep_sys_read(a, buffer, bytes);
+  if (bytes_read <= 0)
+    return bytes_read;
+
+  /* Copy the data from BUFFER into the memory specified by VECTOR.  */
+  bytes = bytes_read;
+  for (i = 0; i < c; ++i)
+    {
+      size_t copy = min(b[i].iov_len, bytes);
+
+      (void) memcpy((void *) b[i].iov_base, (void *) buffer, copy);
+
+      buffer += copy;
+      bytes -= copy;
+      if (bytes == 0)
+	break;
+    }
+
+  return bytes_read;
 }
 
 /* ==========================================================================
@@ -342,7 +374,13 @@ int machdep_sys_readv(int a, struct iovec * b, int c)
  */
 int machdep_sys_sendmsg(int a, char * b, int c)
 {
-	return(-ENOSYS);
+	int array[3];
+
+	array[0] = (int)a;
+	array[1] = (int)b;
+	array[2] = (int)c;
+
+	return(machdep_sys_socketcall(SYS_SENDMSG, array));
 }
 
 /* ==========================================================================
@@ -350,15 +388,51 @@ int machdep_sys_sendmsg(int a, char * b, int c)
  */
 int machdep_sys_writev(int a, struct iovec * b, int c)
 {
-	return(-ENOSYS);
-}
+  char *buffer;
+  register char *bp;
+  size_t bytes, to_copy;
+  register size_t i;
 
+  /* Find the total number of bytes to be written.  */
+  bytes = 0;
+  for (i = 0; i < c; ++i)
+    bytes += b[i].iov_len;
+
+  if (bytes == 0)
+    return 0;
+
+  /* Allocate a temporary buffer to hold the data.  */
+  buffer = (char *) __builtin_alloca(bytes);
+
+  /* Copy the data into BUFFER.  */
+  to_copy = bytes;
+  bp = buffer;
+  for (i = 0; i < c; ++i)
+    {
+      size_t copy = min(b[i].iov_len, to_copy);
+
+      (void) memcpy((void *) bp, (void *) b[i].iov_base, copy);
+
+      bp += copy;
+      to_copy -= copy;
+      if (bytes == 0)
+	break;
+    }
+
+  return machdep_sys_write(a, buffer, bytes);
+}
 /* ==========================================================================
  * machdep_sys_recvmsg()
  */
 int machdep_sys_recvmsg(int a, char * b, int c)
 {
-	return(-ENOSYS);
+	int array[3];
+
+	array[0] = (int)a;
+	array[1] = (int)b;
+	array[2] = (int)c;
+
+	return(machdep_sys_socketcall(SYS_RECVMSG, array));
 }
 
 #if 0

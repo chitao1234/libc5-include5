@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: sig.c,v 1.2 1995/08/06 06:19:05 hjl Exp $";
+static const char rcsid[] = "$Id: sig.c,v 1.3 1995/09/10 19:30:55 hjl Exp $";
 #endif
 
 #include <errno.h>
@@ -334,6 +334,7 @@ int pthread_signal(int sig, void (*dispatch)(int))
 #undef sigaddset
 #undef sigdelset
 #undef sigismember
+#undef sigaction
 
 int sigemptyset(sigset_t *set)
 {
@@ -380,6 +381,20 @@ int sigismember(const sigset_t *set, int signo)
 		return -1;
 	}
 	return(__SIGISMEMBER(set, signo));
+}
+
+int sigaction(int __sig, struct sigaction *__act, struct sigaction *__oldact)
+{
+  if ((__sig > 0) && (__sig < SIGMAX)) {
+
+    if (__oldact) __oldact->sa_handler = pthread_sigvec[__sig].vector;
+
+    pthread_sigvec[__sig].flags = PTHREAD_SIG_SIGNAL;
+    pthread_sigvec[__sig].vector = __act->sa_handler;
+
+    return OK;
+  }
+  return NOTOK;
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)

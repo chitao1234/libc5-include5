@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: signal.c,v 1.1 1995/06/11 00:21:41 hjl Exp $";
+static const char rcsid[] = "$Id: signal.c,v 1.2 1995/09/10 19:30:55 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -369,7 +369,7 @@ void sig_handler_real(int sig)
 {
 	/* Get around systems with BROKEN signal handlers */
 #if defined(SA_RESETHAND)
-	sigaction(sig, &act, NULL);
+	__sigaction(sig, &act, NULL);
 #endif /* SA_RESETHAND */
 
 	if (pthread_kernel_lock) {
@@ -434,7 +434,9 @@ pthread_sched_other_resume(struct pthread * pthread)
 			sig_handler(0);
 		} else {
 			if (pthread_run && pthread_run->sigcount) {
+				pthread_kernel_lock++;
 				pthread_sig_process();
+				pthread_kernel_lock--;
 			}
 			break;
 		}
@@ -459,7 +461,9 @@ void pthread_resched_resume(enum pthread_state state)
 			sig_handler(0);
 		} else {
 			if (pthread_run && pthread_run->sigcount) {
+				pthread_kernel_lock++;
 				pthread_sig_process();
+				pthread_kernel_lock--;
 			}
 			break;
 		}
@@ -478,7 +482,9 @@ void pthread_sched_resume()
 			sig_handler(0);
 		} else {
 			if (pthread_run && pthread_run->sigcount) {
+				pthread_kernel_lock++;
 				pthread_sig_process();
+				pthread_kernel_lock--;
 			}
 			break;
 		}
@@ -525,7 +531,7 @@ void sig_init(void)
 	for (i = 0; sig_init[i]; i++) {
 
 #if defined(SA_RESTART) || defined(SA_RESETHAND)
-		if (sigaction(sig_init[i], &act, NULL)) {
+		if (__sigaction(sig_init[i], &act, NULL)) {
 #else
 		if (signal(sig_init[i], sig_handler_real)) { 
 #endif
@@ -543,7 +549,7 @@ void sig_init(void)
 		pthread_signal(j, SIG_DFL);
 		
 #if defined(SA_RESTART) || defined(SA_RESETHAND)
-		sigaction(j, &act, NULL);
+		__sigaction(j, &act, NULL);
 #else
 		signal(j, sig_handler_real);
 #endif

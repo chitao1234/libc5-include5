@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: select.c,v 1.2 1995/08/06 06:19:05 hjl Exp $";
+static const char rcsid[] = "$Id: select.c,v 1.3 1995/09/10 19:30:54 hjl Exp $";
 #endif
 
 #include <string.h>
@@ -148,7 +148,7 @@ int select(int numfds, fd_set *readfds, fd_set *writefds,
   		real_exceptfds_p = (exceptfds == NULL) ? NULL : &real_exceptfds;
 
 		if ((ret = machdep_sys_select(data.nfds, real_readfds_p, 
-		  real_writefds_p, real_exceptfds_p, &zero_timeout)) <= OK) {
+		  real_writefds_p, real_exceptfds_p, &zero_timeout)) == OK) {
 
   			real_exceptfds_p = (exceptfds == NULL) ? NULL : &data.exceptfds;
   			real_writefds_p = (writefds == NULL) ? NULL : &data.writefds;
@@ -169,20 +169,23 @@ int select(int numfds, fd_set *readfds, fd_set *writefds,
 				CLEAR_PF_DONE_EVENT(pthread_run);
 
 				if (sleep_cancel(pthread_run) == NOTOK) {
-					pthread_sched_resume();
 					SET_ERRNO(ETIMEDOUT);
-					ret = -ETIMEDOUT;
+					ret = 0;
 				} else {
-					pthread_sched_resume();
 					ret = data.nfds;
 				}
+				pthread_sched_resume();
 			} else {
 				pthread_resched_resume(PS_SELECT_WAIT);
 				CLEAR_PF_DONE_EVENT(pthread_run);
 				ret = data.nfds; /* XXX ??? snl */
 			}
-		} else {
+		} else if (ret < 0) {
+			pthread_sched_resume();
 			SET_ERRNO(-ret);
+			ret = NOTOK;
+		} else {
+			pthread_sched_resume();
 		}
 	}
 
