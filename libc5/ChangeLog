@@ -1,3 +1,41 @@
+Mon May  1 02:06:06 1995  Charles Lopes  <tjarls@infm.ulst.ac.uk>
+
+	* nys/dns/include/res_opts.h:
+	* nys/dns/src/res_opts.h:
+	* nys/dns/include/inetprivate.h: removed.
+
+	* nys/config/res_options.h (was res_opts.h):
+	* nys/dns/include/arpa/nameser.h:
+	* nys/dns/include/resolv.h:
+	* nys/dns/src/res_comp.c:
+	* nys/dns/src/res_debug.c:
+	* nys/dns/src/res_init.c:
+	* nys/dns/src/res_mkquery.c (renamed from res_mkqry.c):
+	* nys/dns/src/res_query.c:
+	* nys/dns/src/res_send.c: updated from bind-4.9.3BETA17
+
+	* nys/dns/src/nsap_addr.c: updated from bind-4.9.3BETA17
+
+	* nys/dns/src/Makefile: change res_mkqry.c to res_mkquery.o.
+
+	* nys/nsw/include/netdb/hosts.h:
+	* nys/nsw/src/dns/dns_hosts.c:
+	* nys/nsw/src/dns/dns_networks.c:
+	* nys/nsw/src/files/hosts.c: 
+	* nys/nsw/src/files/networks.c: merged with code from
+	  bind-4.9.3BETA17. In particular _dns_getnetbyaddr() and
+	  _dns_getnetbyname() aren't dummy functions anymore.
+
+Mon May  1 00:51:35 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <_G_config.h>: change verion to 5.0.4.
+
+	* elf/libc/jump.params: set version to 5.0.4.
+
+Sat Apr 29 17:31:07 1995  Ulrich Drepper  <drepper@gnu.ai.mit.edu>
+
+	* sysdeps/ieee854/ldbl2mpn.c: fix a typo.
+
 Sat Apr 29 10:31:24 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.0.3 is released.

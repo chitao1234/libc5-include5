@@ -70,43 +70,47 @@
 ** Author: Peter Eriksson <pen@signum.se>
 */
 
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 #include <netdb.h>
-#include <sys/socket.h>
-#include <netinet/in.h>
-#include <arpa/inet.h>
-
+#include <resolv.h>
 
 #define MAXALIASES 35
 #define MAXADDRS   35
 
-static FILE *hfp = NULL;
+static char *h_addr_ptrs[MAXADDRS+1];
+
 static struct hostent host;
 static char *host_aliases[MAXALIASES];
 static char hostbuf[BUFSIZ+1];
-static char hostaddr[MAXADDRS];
-static char *host_addrs[2];
+static  struct in_addr host_addr;
+static FILE *hostf = NULL;
 static int stayopen = 0;
 
+extern int h_errno;
 
 void _sethostent(int f)
 {
-    if (hfp == NULL)
-	hfp = fopen(_PATH_HOSTS, "r");
+    if (hostf == NULL)
+	hostf = fopen(_PATH_HOSTS, "r");
     else
-	rewind(hfp);
+	rewind(hostf);
 
     stayopen |= f;
 }
 
 void _endhostent(void)
 {
-    if (hfp && !stayopen)
+    if (hostf && !stayopen)
     {
-	fclose(hfp);
-	hfp = NULL;
+	fclose(hostf);
+	hostf = NULL;
     }
 }
 
@@ -118,94 +122,118 @@ struct hostent *_gethostent(void)
     register char *cp, **q;
 
     
-    if (hfp == NULL)
+    if (hostf == NULL)
 	_sethostent(0);
     
-    if (hfp == NULL)
-	return NULL;
-
-  Again:
-    if ((p = fgets(hostbuf, BUFSIZ, hfp)) == NULL)
+    if (hostf == NULL) {
+	h_errno = NETDB_INTERNAL;
 	return (NULL);
-    
-    if (*p == '#')
-	goto Again;
-    
-    cp = strpbrk(p, "#\n");
-    if (cp == NULL)
-	goto Again;
-    
-    *cp = '\0';
-    
-    cp = strpbrk(p, " \t");
-    if (cp == NULL)
-	goto Again;
-    
-    *cp++ = '\0';
-    
-    /* THIS STUFF IS INTERNET SPECIFIC */
-#if BSD >= 43 || defined(h_addr)	/* new-style hostent structure */
-    host.h_addr_list = host_addrs;
-#endif
-    host.h_addr = hostaddr;
-    *((unsigned long *)host.h_addr) = inet_addr(p);
-    host.h_length = sizeof (unsigned long);
-    host.h_addrtype = AF_INET;
-    
-    while (*cp == ' ' || *cp == '\t')
-	cp++;
-    
-    host.h_name = cp;
-    q = host.h_aliases = host_aliases;
-    
-    cp = strpbrk(cp, " \t");
-    if (cp != NULL) 
-	*cp++ = '\0';
-    
-    while (cp && *cp)
-    {
-	if (*cp == ' ' || *cp == '\t')
-	{
-	    cp++;
-	    continue;
-	}
-	
-	if (q < &host_aliases[MAXALIASES - 1])
-	    *q++ = cp;
-	
-	cp = strpbrk(cp, " \t");
-	if (cp != NULL)
-	    *cp++ = '\0';
     }
-    
-    *q = NULL;
-    
-    return (&host);
+
+again:
+	if (!(p = fgets(hostbuf, sizeof hostbuf, hostf))) {
+		h_errno = HOST_NOT_FOUND;
+		return (NULL);
+	}
+	if (*p == '#')
+		goto again;
+	if (!(cp = strpbrk(p, "#\n")))
+		goto again;
+	*cp = '\0';
+	if (!(cp = strpbrk(p, " \t")))
+		goto again;
+	*cp++ = '\0';
+	/* THIS STUFF IS INTERNET SPECIFIC */
+	if (!inet_aton(p, &host_addr))
+		goto again;
+	h_addr_ptrs[0] = (char *)&host_addr;
+	h_addr_ptrs[1] = NULL;
+#if BSD >= 43 || defined(h_addr)	/* new-style hostent structure */
+	host.h_addr_list = h_addr_ptrs;
+#else
+	host.h_addr = h_addr_ptrs[0];
+#endif
+	host.h_length = INT32SZ;
+	host.h_addrtype = AF_INET;
+	while (*cp == ' ' || *cp == '\t')
+		cp++;
+	host.h_name = cp;
+	q = host.h_aliases = host_aliases;
+	if (cp = strpbrk(cp, " \t"))
+		*cp++ = '\0';
+	while (cp && *cp) {
+		if (*cp == ' ' || *cp == '\t') {
+			cp++;
+			continue;
+		}
+		if (q < &host_aliases[MAXALIASES - 1])
+			*q++ = cp;
+		if (cp = strpbrk(cp, " \t"))
+			*cp++ = '\0';
+	}
+	*q = NULL;
+	h_errno = NETDB_SUCCESS;
+	return (&host);
 }
 
 struct hostent *_gethostbyname(const char *name)
 {
     struct hostent *hp;
-    char **cp;
+    register char *cp, **acp;
 
-    if (name && isdigit(*name)) {
-	host.h_name = name;
-	host.h_aliases = host_aliases;
-	host.h_addrtype = AF_INET;
-	host.h_length = sizeof(u_long);
-	host.h_addr_list = host_addrs;
-	host.h_addr = hostaddr;
-	*((unsigned long *)host.h_addr) = inet_addr(name);
-	return(&host);
-    }
+	/*
+	 * if there aren't any dots, it could be a user-level alias.
+	 * this is also done in res_query() since we are not the only
+	 * function that looks up host names.
+	 */
+	if (!strchr(name, '.') && (cp = __hostalias(name)))
+		name = cp;
+
+	/*
+	 * disallow names consisting only of digits/dots, unless
+	 * they end in a dot.
+	 */
+	if (isdigit(name[0]))
+		for (cp = name;; ++cp) {
+			if (!*cp) {
+				if (*--cp == '.')
+					break;
+				/*
+				 * All-numeric, no dot at the end.
+				 * Fake up a hostent as if we'd actually
+				 * done a lookup.
+				 */
+				if (!inet_aton(name, &host_addr)) {
+					h_errno = HOST_NOT_FOUND;
+					return (NULL);
+				}
+				host.h_name = (char *)name;
+				host.h_aliases = host_aliases;
+				host_aliases[0] = NULL;
+				host.h_addrtype = AF_INET;
+				host.h_length = INT32SZ;
+				h_addr_ptrs[0] = (char *)&host_addr;
+				h_addr_ptrs[1] = NULL;
+#if BSD >= 43 || defined(h_addr)	/* new-style hostent structure */
+				host.h_addr_list = h_addr_ptrs;
+#else
+				host.h_addr = h_addr_ptrs[0];
+#endif
+				h_errno = NETDB_SUCCESS;
+				return (&host);
+			}
+			if (!isdigit(*cp) && *cp != '.') 
+				break;
+		}
+
     _sethostent(0);
     while ((hp = _gethostent()) != NULL)
     {
 	if (strcasecmp(hp->h_name, name) == 0)
 	    break;
 
-	for (cp = hp->h_aliases; cp && *cp; cp++)
-	    if (strcasecmp(*cp, name) == 0)
+	for (acp = hp->h_aliases; acp && *acp; acp++)
+	    if (strcasecmp(*acp, name) == 0)
 		goto End;
     }
 

@@ -77,7 +77,7 @@ __mpn_extract_long_double (mp_ptr res_ptr, mp_size_t size,
 	          res_ptr[N - 1] <<= cnt;
 #endif
 		}
-	      *expt = LDBL_MIN_EXP - 2 - cnt;
+	      *expt = LDBL_MIN_EXP - 1 - cnt;
 	    }
 	  else
 	    {

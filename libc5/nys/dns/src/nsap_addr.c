@@ -1,8 +1,13 @@
 #if defined(LIBC_SCCS) && !defined(lint)
-static char rcsid[] = "$Id: nsap_addr.c,v 1.1 1995/03/16 03:03:41 hjl Exp $";
+static char rcsid[] = "$Id: nsap_addr.c,v 1.2 1995/05/01 05:06:45 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
-#include "inetprivate.h"
+#include <sys/param.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/nameser.h>
+#include <ctype.h>
+#include <resolv.h>
 
 #if !defined(isxdigit)	/* XXX - could be a function */
 static int

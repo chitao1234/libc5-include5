@@ -21,7 +21,7 @@
 # Cambridge, MA 02139, USA.
 #
 
-OBJS=res_comp.o res_debug.o res_init.o res_mkqry.o res_send.o res_query.o \
+OBJS=res_comp.o res_debug.o res_init.o res_mkquery.o res_send.o res_query.o \
 	nsap_addr.o
 
 ifdef NYS_LIBC
