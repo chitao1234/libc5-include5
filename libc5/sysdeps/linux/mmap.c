@@ -8,8 +8,10 @@
 static inline
 _syscall1(long,_mmap,unsigned long *,buffer);
 
+#pragma weak mmap = __mmap
+
 __ptr_t
-mmap(__ptr_t addr, size_t len, int prot, int flags, int fd, off_t off)
+__mmap(__ptr_t addr, size_t len, int prot, int flags, int fd, off_t off)
 {
 	unsigned long buffer[6];
 

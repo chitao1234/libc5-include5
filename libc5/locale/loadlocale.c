@@ -1,5 +1,5 @@
 /* Functions to read locale data files.
-Copyright (C) 1995 Free Software Foundation, Inc.
+Copyright (C) 1995, 1996 Free Software Foundation, Inc.
 This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -28,12 +28,31 @@ Cambridge, MA 02139, USA.  */
 #include "localeinfo.h"
 
 const size_t _nl_category_num_items[] =
-  {
+{
 #define DEFINE_CATEGORY(category, category_name, items, a, b, c, d) \
-    [category] = _NL_ITEM_INDEX (_NL_NUM_##category),
+  [category] = _NL_ITEM_INDEX (_NL_NUM_##category),
 #include "categories.def"
 #undef	DEFINE_CATEGORY
-  };
+};
+
+
+#define NO_PAREN(arg, rest...) arg, ##rest
+
+#define DEFINE_CATEGORY(category, category_name, items, a, b, c, d) \
+static const enum value_type _nl_value_type_##category[] = { NO_PAREN items };
+#define DEFINE_ELEMENT(element, element_name, optstd, type, rest...) \
+  [_NL_ITEM_INDEX (element)] = type,
+#include "categories.def"
+#undef DEFINE_CATEGORY
+
+static const enum value_type *_nl_value_types[] =
+{
+#define DEFINE_CATEGORY(category, category_name, items, a, b, c, d) \
+  [category] = _nl_value_type_##category,
+#include "categories.def"
+#undef DEFINE_CATEGORY
+};
+
 
 struct locale_data *
 _nl_load_locale (int category, char **name)
@@ -72,7 +91,7 @@ _nl_load_locale (int category, char **name)
     const char *catname = _nl_category_names[category];
     size_t namelen = strlen (*name);
     size_t catlen = strlen (catname);
-    char file[sizeof LOCALE_PATH + 1 + namelen + 1 + catlen * 2 + 5];
+    char file[sizeof LOCALE_PATH + 1 + namelen + catlen * 2 + 4];
     if (strchr (*name, '/') != NULL)
       sprintf (file, "%s/%s", *name, catname);
     else
@@ -87,7 +106,7 @@ _nl_load_locale (int category, char **name)
 	/* LOCALE/LC_foo is a directory; open LOCALE/LC_foo/SYS_LC_foo
            instead.  */
 	__close (fd);
-	memcpy (stpcpy (strchr (file, '\0'), "/SYS_"), catname, catlen + 1);
+	memcpy (stpcpy (strchr (file, '\0'), "SYS_"), catname, catlen);
 	fd = __open (file, O_RDONLY);
 	if (fd < 0)
 	  return NULL;
@@ -111,7 +130,7 @@ _nl_load_locale (int category, char **name)
     /* Some systems might lack this; they lose.  */
 #define MAP_INHERIT 0
 #endif
-    filedata = (void *) mmap ((caddr_t) 0, st.st_size,
+    filedata = (void *) __mmap ((caddr_t) 0, st.st_size,
 				PROT_READ, MAP_FILE|MAP_COPY|MAP_INHERIT,
 				fd, 0);
     if (filedata == (void *) -1)
@@ -159,7 +178,7 @@ _nl_load_locale (int category, char **name)
 	/* Bad data file in either byte order.  */
 	{
 	puntmap:
-	  munmap ((caddr_t) filedata, st.st_size);
+	  __munmap ((caddr_t) filedata, st.st_size);
 	puntfd:
 	  __close (fd);
 	  return NULL;
@@ -169,8 +188,7 @@ _nl_load_locale (int category, char **name)
 #define W(word)	SWAP (&(word))
 
   if (W (filedata->nstrings) < _nl_category_num_items[category] ||
-      ((off_t) (sizeof *filedata
-		+ W (filedata->nstrings) * sizeof (unsigned int))
+      (sizeof *filedata + W (filedata->nstrings) * sizeof (unsigned int)
        >= st.st_size))
     {
       /* Insufficient data.  */
@@ -179,7 +197,7 @@ _nl_load_locale (int category, char **name)
     }
 
   newdata = malloc (sizeof *newdata +
-		    W (filedata->nstrings) * sizeof (char *));
+		    W (filedata->nstrings) * sizeof (union locale_data_value));
   if (! newdata)
     goto puntmap;
 
@@ -189,13 +207,16 @@ _nl_load_locale (int category, char **name)
   for (i = 0; i < newdata->nstrings; ++i)
     {
       unsigned int idx = W (filedata->strindex[i]);
-      if ((off_t) idx >= newdata->filesize)
+      if (idx >= newdata->filesize)
 	{
 	  free (newdata);
 	  errno = EINVAL;
 	  goto puntmap;
 	}
-      newdata->strings[i] = newdata->filedata + idx;
+      if (_nl_value_types[category][i] == word)
+	newdata->values[i].word = W (*((u32_t *) (newdata->filedata + idx)));
+      else
+	newdata->values[i].string = newdata->filedata + idx;
     }
 
   __close (fd);
@@ -206,10 +227,10 @@ void
 _nl_free_locale (struct locale_data *data)
 {
   int save = errno;
-  if (! data || !data->filedata)
+  if (! data)
     /* Ignore a null pointer, like free does.  */
     return;
-  if (munmap ((caddr_t) data->filedata, data->filesize) < 0)
+  if (__munmap ((caddr_t) data->filedata, data->filesize) < 0)
     {
       if (errno == ENOSYS)
 	free ((void *) data->filedata);

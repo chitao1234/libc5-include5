@@ -1,40 +1,42 @@
 #
-# Makefile for locale functions
+#	Makefile for locale
 #
-
 TOPDIR=..
 
 include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules
 
-BASE_CFLAGS:= $(BASE_CFLAGS) -DLOCALE_PATH='"$(HOST_ROOTDIR)/share/locale"' \
--DCHARMAP_PATH='"$(HOST_ROOTDIR)/share/nls/charmap"' -I.
+BASE_CFLAGS := -I. -DLOCALE_PATH='"$(localedir)"' \
+	    -DCHARMAP_PATH='"$(i18ndir)/charmap"' \
+	    -DLOCSRCDIR='"$(i18ndir)/locales"' -DHAVE_CONFIG_H \
+	    -Iprograms $(BASE_CFLAGS)
 
-INC_CLAGS= -I.
+SRCS	= setlocale.c loadlocale.c localeconv.c nl_langinfo.c \
+	  $(categories:%=lc-%.c) $(categories:%=C-%.c)
+categories	= ctype messages monetary numeric time collate
 
-DIRS:=
-SRCS = C-collate.c C-ctype.c C-monetary.c C-numeric.c C-messages.c \
-	C-time.c \
-	lc-collate.c lc-ctype.c lc-messages.c lc-monetary.c \
-	lc-numeric.c lc-time.c \
-	loadlocale.c localeconv.c nl_langinfo.c setlocale.c
+vpath %.c programs
+vpath %.h programs
 
-LDEFSRCS = charmap.c collate.c ctype.c localedef.c locfile-lex.c \
-	locfile-parse.c messages.c monetary.c numeric.c
-LOCSRCS = ctypedump.c locale.c
-PROGLIBS=error.c hash.c xmalloc.c
+LDEFSRCS	:= localedef.c $(categories:%=ld-%.c) charmap.c charset.c linereader.c \
+		   locfile.c stringtrans.c
+PROGLIBS	:= simple-hash.c xmalloc.c xstrdup.c error.c euidaccess.c \
+		   group_member.c
+LOCSRCS		:= locale.c
 
-GPERF=gperf
-GPERFFLAGS=-acCgopt -k1,2,5,$$
+
+GPERF = gperf
+GPERFFLAGS = -acCgopt -k1,2,5,$$
 
 ASMS= $(SRCS:.c=.s)
 OBJS= $(SRCS:.c=.o)
 ALIASES=
 
+
 include $(TOPDIR)/Maketargets
 
-keyword.h: keyword.gperf
-	$(GPERF) $(GPERFFLAGS) $< > $@.new
+programs/%-kw.h: programs/%-kw.gperf
+	$(GPERF) $(GPERFFLAGS) -N $(@F:-kw.h=_hash) $< > $@.new
 	mv -f $@.new $@
 
 programs: localedef locale
@@ -44,10 +46,3 @@ localedef: $(LDEFSRCS:.c=.o) $(PROGLIBS:.c=.o)
 
 locale: $(LOCSRCS:.c=.o) $(PROGLIBS:.c=.o)
 	$(CC) -o $@ $^
-
-monetary.o: iso-4217.def
-locfile-lex.o: keyword.h hash.h
-collate.o ctype.o locfile-lex.o locfile-parse.o monetary.o: token.h
-locale.o locfile-parse.o: categories.def
-$(LDEFSRCS) $(LOCSRCS) $(PROGLIBS): localedef.h config.h
-ctype.o ctypedump.o locale.o locfile-parse.o:

@@ -18,24 +18,25 @@ endif
 DEPEND_DIRS= assert bsd cvt ctype des dirent \
 	grp inet io libio locale login malloc math misc \
 	mntent netgroup posix pwd regex rpc setjmp signal stdlib \
-	string sysdeps time ufc libbsd \
+	string sysdeps time ufc libbsd xstring wctype \
 	$(LIBGCC) $(MALLOC) $(YPDIR) $(NLSDIR)
 
 CLEAN_DIRS= assert bsd cvt ctype des dirent \
 	grp inet io libio locale login malloc math misc \
 	mntent netgroup posix pwd regex rpc setjmp signal stdlib \
-	string sysdeps time ufc libbsd \
+	string sysdeps time ufc libbsd xstring wctype \
 	$(LIBGCC) $(MALLOC) $(YPDIR) $(NLSDIR) sbin
 
 ifeq ($(CHECKER),true)
 DIRS= assert bsd cvt ctype des dirent grp inet io \
 	libio locale login math misc mntent netgroup posix pwd regex \
 	rpc setjmp signal stdlib string sysdeps termcap time ufc \
-	libbsd $(LIBGCC) $(MALLOC) $(YPDIR) $(NLSDIR)
+	xstring wctype \
+ 	libbsd $(LIBGCC) $(MALLOC) $(YPDIR) $(NLSDIR)
 else
 ifeq ($(ELF),true)
 DIRS= assert bsd cvt ctype des dirent grp inet io libbsd libio \
-	locale login \
+	locale login xstring wctype \
 	math misc mntent netgroup posix pwd regex rpc setjmp signal \
 	stdlib string sysdeps time ufc malloc $(LIBGCC) $(MALLOC) \
 	$(YPDIR) $(NLSDIR) elf
@@ -46,6 +47,7 @@ else
 DIRS= assert bsd cvt ctype des dirent grp inet io \
 	libio locale login malloc math misc mntent netgroup posix \
 	pwd regex rpc setjmp signal stdlib string sysdeps \
+	xstring wctype \
 	time ufc libbsd $(LIBGCC) $(MALLOC)  $(YPDIR) $(NLSDIR)
 endif
 endif

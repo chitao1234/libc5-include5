@@ -1,4 +1,4 @@
-/* Copyright (C) 1995 Free Software Foundation, Inc.
+/* Copyright (C) 1995, 1996 Free Software Foundation, Inc.
 This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -27,12 +27,12 @@ Cambridge, MA 02139, USA.  */
  *
  * Stephen R. van den Berg, berg@pool.informatik.rwth-aachen.de */
 
-#include <wcstr.h>
+#include <wchar.h>
 
 wchar_t *
-wcswcs (haystack, needle)
-    const wchar_t *haystack;
-    const wchar_t *needle;
+wcsstr (haystack, needle)
+     const wchar_t *haystack;
+     const wchar_t *needle;
 {
   register wchar_t b, c;
 
@@ -50,7 +50,7 @@ wcswcs (haystack, needle)
       goto jin;
 
       for (;;)
-	{ 
+	{
 	  register wchar_t a;
 	  register const wchar_t *rhaystack, *rneedle;
 
@@ -84,14 +84,14 @@ jin:	  if (!(a = *++haystack))
 	      }
 	    while (*++rhaystack == (a = *++needle));
 
-	  needle=rneedle;		  /* took the register-poor approach */
+	  needle = rneedle;		  /* took the register-poor approach */
 
 	  if (a == L'\0')
 	    break;
 	}
     }
 foundneedle:
-  return (wchar_t*)haystack;
+  return (wchar_t*) haystack;
 ret0:
   return NULL;
 }

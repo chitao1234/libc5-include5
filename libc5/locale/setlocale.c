@@ -1,4 +1,4 @@
-/* Copyright (C) 1991, 1992, 1995 Free Software Foundation, Inc.
+/* Copyright (C) 1991, 1992, 1995, 1996 Free Software Foundation, Inc.
 This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -23,16 +23,6 @@ Cambridge, MA 02139, USA.  */
 #include <langinfo.h>
 #include "localeinfo.h"
 
-/*
-#define DEBUG
-*/
-
-#ifdef DEBUG
-#include <stdio.h>
-#endif
-
-#define weak_symbol(name) __asm__(".weak " #name);
-
 /* For each category declare two external variables (with weak references):
      extern const struct locale_data *_nl_current_CATEGORY;
    This points to the current locale's in-core data for CATEGORY.
@@ -40,16 +30,11 @@ Cambridge, MA 02139, USA.  */
    This contains the built-in "C"/"POSIX" locale's data for CATEGORY.
    Both are weak references; if &_nl_current_CATEGORY is zero,
    then nothing is using the locale data.  */
-#if 0
 #define DEFINE_CATEGORY(category, category_name, items, a, b, c, d) \
 extern const struct locale_data *_nl_current_##category;		      \
 extern const struct locale_data _nl_C_##category;			      \
-weak_symbol (_nl_current_##category) weak_symbol (_nl_C_##category)
-#else
-#define DEFINE_CATEGORY(category, category_name, items, a, b, c, d) \
-extern const struct locale_data *_nl_current_##category;		      \
-extern const struct locale_data _nl_C_##category;
-#endif
+/* XXX The linker is broken so we cannot do the weak symbols right just now. */
+/* weak_symbol (_nl_current_##category) weak_symbol (_nl_C_##category) */
 #include "categories.def"
 #undef	DEFINE_CATEGORY
 
@@ -174,7 +159,6 @@ setlocale (int category, const char *name)
 	  {
 	    if (!strcmp (newnames[0], "C") || !strcmp (newnames[0], "POSIX"))
 	      return (char *) _nl_C_name;
-	    errno = EINVAL;
 	    return NULL;
 	  }
 	memcpy (new, newnames[0], lens[0] + 1);
@@ -255,41 +239,17 @@ setlocale (int category, const char *name)
 
   if (category == LC_ALL)
     {
+      const size_t len = strlen (name) + 1;
       char *newnames[LC_ALL];
+      char *p;
       struct locale_data *newdata[LC_ALL];
 
-      if (*name == '\0')
-      {
-	/* First try LC_ALL. */
-	name = getenv ("LC_ALL");
-      }      
+      /* Set all name pointers to the argument name.  */
+      for (category = 0; category < LC_ALL; ++category)
+	newnames[category] = (char *) name;
 
-      if (!name || name[0] == '\0')
-      {
-	/* name is "" and LC_ALL is not set. We set all name pointers
-	   to the native environment. */
-	for (category = 0; category < LC_ALL; ++category)
-	{
-	  name = getenv (_nl_category_names[category]);
-	  if (!name || name[0] == '\0')
-	     name = getenv ("LANG");
-	  if (!name || name[0] == '\0')
-	    name = _nl_current_names[category];
-
-	  newnames[category] = (char *) name;
-	}
-      }
-      else
-      {
-	char *p;
-        const size_t len = strlen (name) + 1;
-
-	/* Set all name pointers to the argument name.  */
-	for (category = 0; category < LC_ALL; ++category)
-	  newnames[category] = (char *) name;
-
-        p = strchr (name, ';');
-        if (p)
+      p = strchr (name, ';');
+      if (p)
 	{
 	  /* This is a composite name.  Make a local copy and split it up.  */
 	  int i;
@@ -327,22 +287,9 @@ setlocale (int category, const char *name)
 
 	  for (i = 0; i < LC_ALL; ++i)
 	    if (newnames[i] == name)
-	    {
 	      /* The composite name did not specify all categories.  */
-	      errno = EINVAL;
 	      return NULL;
-	    }
 	}
-      }
-
-#ifdef DEBUG
-
-for (category = 0; category < LC_ALL; ++category)
-{
-  printf ("%s\n", newnames[category]);
-}
-
-#endif
 
       /* Load the new data for each category.  */
       while (category-- > 0)
@@ -352,18 +299,8 @@ for (category = 0; category < LC_ALL; ++category)
 	    newdata[category] = _nl_load_locale (category,
 						 &newnames[category]);
 	    if (newdata[category])
-	    {
 	      newnames[category] = copy (newnames[category]);
-
-	      /* We failed to allocate the memory. */
-	      if (!newnames[category])
-	      {
-		/* We have to free newdata[category]. */
-		category--;
-		goto abort_composite;
-	      }
-	    }
-	    else
+	    if (! newdata[category] || ! newnames[category])
 	      {
 		if (!strcmp (newnames[category], "C") ||
 		    !strcmp (newnames[category], "POSIX"))
@@ -382,14 +319,9 @@ for (category = 0; category < LC_ALL; ++category)
 		  abort_composite:
 		    while (++category < LC_ALL)
 		      {
-#ifdef DEBUG
-printf ("%d, 0x%x, 0x%x\n", category, newdata[category],
-	_nl_current[category]);
-#endif
 			if (_nl_current[category])
 			  _nl_free_locale (newdata[category]);
-			if (newnames[category] &&
-				newnames[category] != _nl_C_name)
+			if (newnames[category] != _nl_C_name)
 			  free (newnames[category]);
 		      }
 		    return NULL;
@@ -433,28 +365,13 @@ printf ("%d, 0x%x, 0x%x\n", category, newdata[category],
     }
   else
     {
-      char *newname;
-
-      if (name[0] == '\0')
-      {
-	/* Get the native environment. */
-	name = getenv (_nl_category_names[category]);
-	if (!name || name[0] == '\0')
-	  name = getenv ("LANG");
-	if (!name || name[0] == '\0')
-	  name = _nl_current_names[category];
-      }
-
-      newname = copy (name);
+      char *newname = copy (name);
       if (! newname)
 	{
 	  if (!strcmp (name, "C") || !strcmp (name, "POSIX"))
 	    newname = (char *) _nl_C_name;
 	  else
-	  {
-	    errno = EINVAL;
 	    return NULL;
-	  }
 	}
 
       composite = new_composite_name (category, &newname);
@@ -462,7 +379,6 @@ printf ("%d, 0x%x, 0x%x\n", category, newdata[category],
 	{
 	  if (newname != _nl_C_name)
 	    free (newname);
-	  errno = EINVAL;
 	  return NULL;
 	}
 
@@ -476,10 +392,7 @@ printf ("%d, 0x%x, 0x%x\n", category, newdata[category],
 	      if (!strcmp (name, "C") || !strcmp (name, "POSIX"))
 		newdata = (struct locale_data *) _nl_C[category];
 	      else
-	      {
-		errno = EINVAL;
 		return NULL;
-	      }
 	    }
 	  setdata (category, newdata);
 	}

@@ -1,3 +1,78 @@
+Fri Apr 26 00:47:30 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.0 is released.
+
+	* <_G_config.h>: change verion to 5.4.0.
+
+	* elf/libc/jump.params: set version to 5.4.0.
+
+	* sysdeps/linux/mmap.c (__mmap): renamed from mmap.
+	  (mmap): make it as a weak alias for __mmap ().
+
+Fri Apr  19 01:25:17  Ulrich Drepper  <drepper@cygnus.com>
+
+	* Makefile (DEPEND_DIRS, CLEAN_DIRS, DIRS): add xstring
+	  and wctype.
+
+	* <ctype.h> (_ISalnum): modified.
+
+	* <wchar.h>:
+	* <wctype.h>: new.
+
+	* ctype/Makefile, ctype/ctype-extn.c, ctype/ctype-info.c,
+	ctype/ctype.c, ctype/test_ctype.c, locale/C-collate.c,
+	locale/C-ctype.c, locale/C-messages.c, locale/C-monetary.c,
+	locale/C-numeric.c, locale/C-time.c, locale/Makefile,
+	locale/categories.def, locale/locale.h, locale/iso-4217.def,
+	locale/langinfo.h, locale/lc-collate.c, locale/lc-ctype.c,
+	locale/loadlocale.c, locale/weight.h, locale/lc-messages.c,
+	locale/lc-monetary.c, locale/lc-numeric.c, locale/lc-time.c,
+	locale/localeconv.c, locale/localeinfo.h, locale/nl_langinfo.c,
+	locale/setlocale.c, locale/programs/charmap-kw.gperf,
+	locale/programs/charmap-kw.h, locale/programs/config.h,
+	locale/programs/charmap.c, locale/programs/charset.c,
+	locale/programs/charset.h, locale/programs/locale.c,
+	locale/programs/ld-collate.c, locale/programs/ld-ctype.c,
+	locale/programs/ld-messages.c, locale/programs/ld-monetary.c,
+	locale/programs/ld-numeric.c, locale/programs/ld-time.c,
+	locale/programs/linereader.c, locale/programs/linereader.h,
+	locale/programs/localedef.c, locale/programs/locales.h,
+	locale/programs/locfile-kw.gperf, locale/programs/locfile-kw.h,
+	locale/programs/locfile-token.h, locale/programs/locfile.c,
+	locale/programs/locfile.h, locale/programs/simple-hash.c,
+	locale/programs/simple-hash.h, locale/programs/stringtrans.c,
+	locale/programs/stringtrans.h, locale/programs/xmalloc.c,
+	locale/programs/xstrdup.c, locale/programs/error.c,
+	locale/programs/error.h, locale/programs/euidaccess.c,
+	locale/programs/group_member.c, locale/libintl.h: Update
+	to latest locale code which is part of GNU libc.
+
+	* wctype/Makefile, wctype/cname-lookup.h, wctype/iswctype.c,
+	wctype/wctrans.c, wctype/test_wctype.c, wctype/towctrans.c,
+	wctype/wctype.c, wctype/wcfuncs.c, xstring/Makefile,
+	xstring/mbscmp.c, xstring/mbsinit.c, xstring/mbsrtowcs.c,
+	xstring/wcscat.c, xstring/wcschr.c, xstring/wcscmp.c,
+	xstring/wcscpy.c, xstring/wcscspn.c, xstring/wcsdup.c,
+	xstring/wcslen.c, xstring/wcsspn.c, xstring/wctob.c,
+	xstring/wcsncat.c, xstring/wcsncmp.c, xstring/wcsncpy.c,
+	xstring/wcspbrk.c, xstring/wcsrchr.c, xstring/wcsstr.c,
+	xstring/wcstok.c, xstring/btowc.c, xstring/mbrlen.c,
+	xstring/mbrtowc.c, xstring/wcrtomb.c, xstring/wcsrtombs.c,
+	xstring/wmemchr.c, xstring/wmemcmp.c, xstring/wmemcpy.c,
+	xstring/wmemmove.c, xstring/wmemset.c: Implement extensions
+	of ISO amendment 1.
+
+	* xstring/mbsadvance.c, xstring/mbscat.c, xstring/mbschr.c,
+	xstring/mbscpy.c, xstring/mbsdup.c, xstring/mbslen.c,
+	xstring/mbsncat.c, xstring/mbsncmp.c, xstring/mbsncpy.c,
+	xstring/mbsrchr.c, xstring/mbstomb.c, xstring/wcswcs.c:
+	Remove implementation of function not part of final ISO C
+	standard.
+
+	* <wcstr.h>:
+	* <mbstr.h>: Remove header files not part of final ISO C
+	  standard.
+
 Wed Apr 24 22:05:14 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.12 is released.
