@@ -1,5 +1,5 @@
 /*
- * $Id: bitypes.h,v 1.2 1995/07/04 23:07:01 hjl Exp $
+ * $Id: bitypes.h,v 1.3 1995/08/15 03:22:16 hjl Exp $
  */
 
 /*
@@ -57,7 +57,9 @@
  * --Copyright--
  */
 
+/*
 #ifdef __USE_BSD
+*/
 
 #ifndef __BIT_TYPES_DEFINED__
 # if (defined(BSD) && (BSD >= 199306)) || \
@@ -87,4 +89,6 @@
 
 #endif	/* __BIT_TYPES_DEFINED__ */
 
+/*
 #endif  /* __USE_BSD */
+*/
