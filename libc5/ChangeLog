@@ -1,3 +1,312 @@
+Wed Mar 29 19:17:45 1995  H.J. Lu (hjl@fudan)
+
+	* version 5.0.0 is released.
+
+Tue Mar 28 19:14:17 1995  H.J. Lu (hjl@fudan)
+
+	* <ld_so_config.h>: removed.
+
+	* Maketargets (depend): a minor change.
+
+	* elf/Makefile (lib): don't go to d-link. add -ltermcap for
+	  building libcurses.so.
+	  (install): don't install libdl. Need ld.so 1.6.1 or above.
+
+	* libio/iovfprintf.c: 
+	* libio/stdio/printf-prs.c: clear the memory allocated
+	  by alloca () before use.
+
+	* string/tester.c (errno): save it before using.
+
+	* elf/libc/jump.params: new, set version to 5.0.0.
+	* elf/libcurses/jump.params: new, set version to 1.0.0.
+	* elf/libdb/jump.params: new, set version to 2.0.0.
+	* elf/libgdbm/jump.params: new, set version to 2.0.0.
+	* elf/libm/jump.params: new, set version to 5.0.0.
+	* elf/libtermcap/jump.params: new, set version to 2.0.0.
+
+	* Makefile (install): do ranlib on the installed libraries.
+
+	* elf/Makefile (install): check "/lib" instead of "/lib/elf",
+	  don't make the *.so links to /usr/lib since they are
+	  installed in /lib or /usr/lib now. ld knows them.
+
+	* locale/lc-collate.c: new.
+
+	* locale/Makefile (SRCS): add lc-collate.c.
+
+	* locale/C-collate.c:
+	* locale/C-numeric.c:
+	* locale/C-ctype.c:
+	* locale/C-monetary.c:
+	* locale/C-time.c:
+	* locale/C-messages.c:
+	* locale/lc-ctype.c:
+	* locale/lc-messages.c:
+	* locale/lc-monetary.c:
+	* locale/lc-numeric.c:
+	* locale/lc-time.c:
+	* locale/setlocale.c: only make a smybol weak in the file
+	  where it is defined.
+
+	* time/strftime.c: updated for the new locale.
+
+	* time/strptime.c: updated for the new locale.
+	  change
+
+		sscanf (..., "%.2d, ...)
+
+	  to
+		sscanf (..., "%2d, ...)
+
+	* string/strcoll.c:
+	* string/strrxfrm.c: make dummy version until collate is
+	  workable with new locale.
+	  include "../locale/localinfo.h" instead of <localinfo.h>.
+	  include <limits.h>.
+
+	* <langinfo.h> (nl_langinfo): change __const.
+
+	* locale/C-ctype.c: change
+
+		#ifdef  BYTE_ORDER == LITTLE_ENDIAN 
+
+	  to
+		#if  BYTE_ORDER == LITTLE_ENDIAN 
+
+	* libio/print_fp.c: change ../stdlib/gmp.h to gmp.h.
+	  change ../stdlib/gmp-impl.h to gmp-impl.h.
+	  change ../stdlib/longlong.h to longlong.h.
+
+	* libio/iovfscanf.c (_IO_vfscanf): change "arg" to "argptr"
+	  in function definition.
+	  enforce the sequence of the conversion specifications: make
+	  "%lhd" an error.
+
+	* libio/iovfprintf.c(vfprintf): change L '\0' to L'\0'.
+	  added the aliase.
+
+	* sysdeps/generic/_strerror.c: new. copied from glibc 1.09.5.
+
+	* sysdeps/linux/Makefile (SRC1S): add _strerror.c.
+
+	* sysdeps/linux/_strerror.c: new. copied from glibc 1.09.5
+	  and modified for Linux.
+
+	* string/strerror.c: modified. copied from glibc 1.09.5.
+
+	* libio/libio.h: copied from libio.h.
+
+	* <libio.h> (_IO_LDOUBLE): removed.
+
+	* <localeinfo.h>: removed.
+
+	* stdlib/Makefile (SRC1): change __strtof.c to strtof.c.
+	  change __strtold.c to strtold.c.
+	  (SRC2S): remove strtof.c strtold.c.
+
+	* stdlib/__strtof.c:
+	* stdlib/__strtold.c: removed.
+
+	* stdlib/strtof.c:
+	* stdlib/strtold.c: remove the weak symbol stuff.
+
+Sat Mar 25 17:32:09 1995  Ulrich Drepper  <drepper@gnu.ai.mit.edu>
+
+	* <stdlib.h>: remove __strtof __strtof.
+	  add __strtod_internal, __strtof_internal, __strtol_internal,
+	  __strtoul_internal, __strtoq_internal and __strtouq_internal.
+	  (strtod):
+	  (strtol):
+	  (strtoul):
+	  (strtof):
+	  (strtold):
+	  (strtoq): inlined and use __strxxx_internal.
+
+	* <nl_types.h> (nl_item): removed.
+
+	* <wcstr.h> (uwchar_t): new, defined as
+	  " unsigned __WCHAR_TYPE__".
+
+	* <printf.h>: 
+	* <mbstr.h>: minor fix.
+
+	* <libio.h>: add data structure in libio.
+
+	* <gnu-stabs.h>: add weak_symbol.
+
+	* <locale.h>:
+	* <langinfo.h>:
+	* <ctype.h>: rewritten.
+
+	* ctype/ctype-info.c, ctype/ctype.c:
+	Complete rewrite for new locale handling.
+
+	* elf/Makefile: Handle libc-nys correct.
+
+	* libio/iovfprintf.c, libio/iovfscanf.c: Handle number grouping
+	and positional parameters.
+	libio/printf-parse.h: New, internal header that contains code to
+	parse format string, shared by iovfprintf. and printf-prs.c.
+	libio/printf_fp.c: changed interface due to positional paramters.
+	libio/stdio/printf-prs.c: Use libio/printf-parse.h.
+	stdlib/grouping.h: new, Internal header for checking grouping.
+	stdlib/strtod.c, stdlib/strtof.c, stdlib/strtol.c,
+	stdlib/strtold.c: convert to internal function with grouping checks.
+	Defines alias for normal interface.
+
+	* locale/Makefile (SRCS): add C-messages.c lc-ctype.c 
+	  lc-messages.c lc-monetary.c lc-numeric.c lc-time.c 
+	  loadlocale.c.
+	  remove ISO88591-ctype.c ISO88591_ct.c ISO88591_mb.c KOI8-ct.c
+	  KOI8-ctype.c KOI8-mb.c C-response.c.
+
+	* locale/C-collate.c:
+	* locale/C-ctype.c:
+	* locale/C-monetary.c:
+	* locale/C-numeric.c:
+	* locale/C-time.c:
+	* locale/localeconv.c:
+	* locale/nl_langinfo.c:
+	* locale/setlocale.c: Complete rewrite of locale handling.
+
+	* locale/C-messages.c:
+	* locale/categories.def:
+	* locale/lc-ctype.c:
+	* locale/lc-messages.c:
+	* locale/lc-monetary.c:
+	* locale/lc-numeric.c:
+	* locale/lc-time.c:
+	* locale/loadlocale.c:
+	* locale/localeinfo.h: new.
+
+	stdlib/mbtowc.c, stdlib/wcstombs.c, stdlib/wctomb.c: make dummy
+	version until collate is workable with new locale.
+
+	* stdlib/fpioconst.c, stdlib/fpioconst.h: remove *_MAX_10_EXP_LOG
+	macros.
+	
+	* sysdeps/i386/strcat.c: correct bug when handling strings at end
+	of valid address spaces.
+
+	* sysdeps/ieee854/ldbl2mpn.c: correct handling of 80-bit
+	denormalized numbers.
+
+Thu Mar 23 19:53:42 1995  H.J. Lu (hjl@fudan)
+
+	* <sys/ioctl.h>: include <sys/socketio.h>.
+
+Thu Mar 23 04:43:33 1995  Vadim V. Vlasov <vvv@ms3.inr.ac.ru>
+
+	* <rx.h>:
+	* regex/rx.h: don't put more than regs->num_regs items in
+	  regs.
+	  fix the "rx_test_internal_..." stuff.
+
+Wed Mar 22 23:20:15 1995  H.J. Lu (hjl@fudan)
+
+	* sysdeps/i386/strcat.c: undo change made on Sun Dec  4
+	  03:25:21 1994 by Ulrich Drepper (drepper@ira.uka.de).
+
+	  From Mike Meissner <meissner@cygnus.com>:
+
+	    The strcat function generates a segmentation violation
+	    if the second pointer points to a string that is within
+	    8 bytes of the end of mapped memor.
+
+	* Makeconfig (TARGET_ELF_SO_DIR): set to $(TARGET_ROOTDIR)/lib.
+
+	* elf/Makefile(install): install libtermcap.so and
+	  libcurses.so in $(TARGET_ELF_SO_DIR).
+
+	* sysdeps/linux/Makefile (SRC1S): add _xmknod.c,_xustat.c,
+	  _xstat.c, _lxstat.c and _fxstat.c.
+	  (SRC2S): remove  __mknod.S, ustat.S, __fstat.S, __lstat.S
+	  and __stat.S.
+
+	* sysdeps/linux/_xmknod.c:
+	* sysdeps/linux/_xustat.c:
+	* sysdeps/linux/_xstat.c:
+	* sysdeps/linux/_lxstat.c:
+	* sysdeps/linux/_fxstat.c: new.
+
+	* <sys/syscall.h> (SYS_prev_mknod): changed from SYS_mknod.
+	  (SYS_prev_ustat): changed from SYS_ustat.
+	  (SYS_prev_stat): changed from SYS_stat.
+	  (SYS_prev_fstat): changed from SYS_fstat.
+	  (SYS_prev_lstat): changed from SYS_lstat.
+
+	* <sys/stat.h> (mknod/__mknod):
+	  (stat/__stat):
+	  (lstat/__lstat):
+	  (fstat/__fstat): make them to static and use the prefix __
+	  for arguments.
+	  (_xmknod): use dev_t * since dev_t may change.
+
+	* <unistd.h> (_xustat): new.
+	  (ustat): change it to inlines and use _xustat ().
+	  
+Mon Mar 13 13:32:53 1995  Eric Youngdale <eric@aib.com>
+
+	* <sys/stat.h> (mknod/__mknod):
+	  (stat/__stat):
+	  (lstat/__lstat):
+	  (fstat/__fstat): change them to inlines and use _xfoo ().
+	  (_xmkmod):
+	  (_xstat):
+	  (_xfstat):
+	  (_xlstat): new.
+
+Mon Mar  6 14:30:36 1995  Daniel Quinlan <quinlan@best.com>
+
+	* <paths.h> (_PATH_UTMP); changed from /var/adm/utmp to
+	  /var/run/utmp.
+	  (_PATH_WTMP): changed from /var/adm/wtmp to /var/log/wtmp.
+	  (_PATH_LASTLOG): changed from /var/adm/lastlog to
+	  /var/log/lastlog.
+
+	  The transition procedure is like this:
+
+	    1. If /var/log doesn't exist,
+
+		cd /var; mv adm log; ln -s /var/log adm
+		cd /var/log; mv utmp /var/run; ln -s /var/run/utmp .
+
+	    2. If /var/log exists,
+
+		cd /var; mv adm/* log; rm -rf adm; ln -s /var/log adm
+		cd /var/log; mv utmp /var/run; ln -s /var/run/utmp .
+
+	  You have to modify the rc scripts and re-symlink
+	  /etc/utmp and /etc/wtmp accordingly.
+
+Wed Mar 22 21:22:05 1995  H.J. Lu (hjl@fudan)
+
+	* <_G_config.h>: change verion to 5.0.0.
+
+	* <time.h> (struct tm): add two fields, __tm_gmtoff__ and
+	  __tm_zone__, for future use.
+
+	* elf/libdl/jump.params: bump up to version 1.0.18.
+
+	* elf/d-link/readelflib1.c (_dl_lookup_cache): check the
+	  length of libname <= the length of found libnames.
+
+Fri Mar 17 21:55:58 1995  H.J. Lu (hjl@fudan)
+
+	* inet/getsrvbypt.c: convert the port number to network
+	  order first. reported by Damian Hamill
+	  <damian@landscap.demon.co.uk>.
+
+Fri Mar 17 13:41:28 1995  Gerhard Koerting <G.Koerting@koerting.techem.ruhr-uni-bochum.de>
+
+	* nys/nsw/src/files/hosts.c: Calling gethostbyname with a
+	  IP-number doesn't work because h_addr_list isn't initialized.
+
+	* nys/nsw/src/yp/yp_ethers.c: Calling endXXent() and then
+	  setXXent() doens't work because this savekey variable
+	  is freed in both functions.
+
 Wed Mar 15 21:23:05 1995  H.J. Lu (hjl@fudan)
 
 	* version 4.8.0 is released.

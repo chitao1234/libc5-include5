@@ -75,10 +75,6 @@ install.elf:
 	$(MAKE) install.elf.real ELF=true
 
 install.elf.real:
-	for l in $(ELF_DEBUG_DIR)/lib*.a $(ELF_PROFILE_DIR)/lib*.a \
-		$(ELF_STATIC_DIR)/lib*.a; do \
-	   $(REALRANLIB) $$l; \
-	done
 	if [ ! -d  $(TARGET_ELF_LIB_DIR) ]; then \
 		$(RM) -f $(TARGET_ELF_LIB_DIR); \
 		$(MKDIR) $(TARGET_ELF_LIB_DIR); \
@@ -88,8 +84,14 @@ install.elf.real:
 		$(MKDIR) $(TARGET_ELF_LIBEXTRA_DIR); \
 	else true; fi
 	cp $(ELF_STATIC_DIR)/lib*.a $(TARGET_ELF_LIB_DIR)
+	for l in $(ELF_STATIC_DIR)/lib*.a; do \
+	   $(REALRANLIB) $(TARGET_ELF_LIB_DIR)/`basename $$l`; \
+	done
 	cp $(ELF_DEBUG_DIR)/lib*.a $(ELF_PROFILE_DIR)/lib*.a \
 		$(ELF_PROFILE_DIR)/*.o $(TARGET_ELF_LIBEXTRA_DIR)
+	for l in $(ELF_DEBUG_DIR)/lib*.a $(ELF_PROFILE_DIR)/lib*.a; do \
+	   $(REALRANLIB) $(TARGET_ELF_LIBEXTRA_DIR)/`basename $$l`; \
+	done
 	$(AR) $(AR_FLAGS) $(TARGET_ELF_LIBEXTRA_DIR)/libmcheck.a \
 		$(ELF_DEBUG_DIR)/libc/mcheck-init.o
 	$(REALRANLIB) $(TARGET_ELF_LIBEXTRA_DIR)/libmcheck.a

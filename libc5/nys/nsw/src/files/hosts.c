@@ -193,6 +193,7 @@ struct hostent *_gethostbyname(const char *name)
 	host.h_aliases = host_aliases;
 	host.h_addrtype = AF_INET;
 	host.h_length = sizeof(u_long);
+	host.h_addr_list = host_addrs;
 	host.h_addr = hostaddr;
 	*((unsigned long *)host.h_addr) = inet_addr(name);
 	return(&host);

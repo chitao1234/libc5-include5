@@ -73,7 +73,6 @@ typedef _IO_fpos_t _IO_pos_t;
 #ifndef __STDC__
 #define const
 #endif
-#define _IO_USE_DTOA
 
 #if 0
 #ifdef _IO_NEED_STDARG_H
@@ -143,6 +142,15 @@ typedef _IO_fpos_t _IO_pos_t;
 #define _IO_STDIO 040000
 #define _IO_DONT_CLOSE 0100000
 
+/* The reentrent version of the libio implementation needs a semaphore for
+   each _IO_FILE struture.  Because we don't know how the semaphore
+   will be implemented we try to be very general.  */
+struct _IO_lock_t {
+  void *ptr;
+  short int field1;
+  short int field2;
+};
+
 /* A streammarker remembers a position in a buffer. */
 
 struct _IO_jump_t;  struct _IO_FILE;
@@ -201,6 +209,8 @@ struct _IO_FILE {
   char _shortbuf[1];
   
   /*  char* _save_gptr;  char* _save_egptr; */
+
+  struct _IO_lock_t _IO_lock;
 };
 
 #ifndef __cplusplus

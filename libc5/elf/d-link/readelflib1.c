@@ -78,7 +78,7 @@ static caddr_t  _dl_lookup_cache (char *libname) {
        libent = (libentry_t *) (cache_addr + sizeof (header_t));
        cache_addr && i < header->nlibs; i++)
     if (libent[i].flags == LIB_ELF &&
-	libnamelen == (libent[i].libnamelen >> 8) &&
+	libnamelen <= (libent[i].libnamelen & 0xff) &&
 	!_dl_memcmp (libname, cache_addr + header->liboffset +
 		      libent[i].liboffset, libnamelen)) {
       char *ret = _dl_malloc ((libent[i].libnamelen & 0xff) +

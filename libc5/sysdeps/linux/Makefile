@@ -37,16 +37,17 @@ SRC1S= __bsd_sig.c __flock.c __fpathconf.c __getdtsz.c \
 	semctl.c semget.c semop.c \
 	recv.c revcfrom.c send.c sendto.c setpgrp.c setsockopt.c \
 	shutdown.c socket.c socketpair.c tell.c ulimit.c \
-	set-init.c __llseek.c $(OPT_SRC1S)
+	_xustat.c _xstat.c _lxstat.c _fxstat.c _xmknod.c \
+	set-init.c __llseek.c _strerror.c $(OPT_SRC1S)
 SRC2S=	__access.S __chdir.S __chmod.S __chown.S __close.S __dup.S \
 	__dup2.S __execve.S __fchmod.S __fchdir.S __fchown.S __fcntl.S \
-	__fork.S __fstat.S __fstatfs.S __getegid.S __geteuid.S \
+	__fork.S __fstatfs.S __getegid.S __geteuid.S \
 	__getgid.S __getgrps.S __getitmr.S __getpid.S __getppid.S \
 	__getrusag.S __gettod.S __getuid.S __ioctl.S __kill.S \
-	__link.S __lseek.S __lstat.S __mkdir.S __mknod.S __open.S \
+	__link.S __lseek.S __mkdir.S __open.S \
 	__pipe.S __read.S __readlink.S __rmdir.S __setgid.S \
 	__setitmr.S __setregid.S __setreuid.S __setsid.S __settod.S \
-	__setuid.S __sigproc.S __stat.S __statfs.S \
+	__setuid.S __sigproc.S __statfs.S \
 	__symlink.S __times.S __umask.S __uname.S __unlink.S \
 	__wait4.S __write.S acct.S alarm.S chroot.S creat.S \
 	fsync.S ftruncate.S getpgrp.S getrlimit.S idle.S ioperm.S \
@@ -54,7 +55,7 @@ SRC2S=	__access.S __chdir.S __chmod.S __chown.S __close.S __dup.S \
 	rename.S setdnnm.S setgroups.S sethstnm.S setpgid.S \
 	setprio.S setrlimit.S sigpending.S stime.S swapoff.S \
 	swapon.S sync.S time.S truncate.S umount.S uselib.S \
-	ustat.S utime.S vhangup.S vm86.S mprotect.S \
+	utime.S vhangup.S vm86.S mprotect.S \
 	__adjtimex.S getpgid.S __ipc.S __setfsgid.S __setfsuid.S
 SRC3S= fstatfs.c statfs.c uname.c __vfork.c vfork.c
 

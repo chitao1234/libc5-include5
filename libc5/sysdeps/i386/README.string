@@ -1,9 +1,9 @@
   String functions that meet the needs of i[45]86 
   November, 1994
-  Ulrich Drepper <drepper@ira.uka.de>
+  Ulrich Drepper <drepper@ipd.info.uni-karlsruhe.de>
 
 
-Torbjorn Granlund made in 1991 a great job while he wrote the
+Torbj<o:>rn Granlund made in 1991 a great job while he wrote the
 assembler versions of nearly all the essential strings functions in
 the GNU libc.  Most are written in assembler for speed in the features
 of the processor are used for better speed.
@@ -81,7 +81,12 @@ re-invent the wheel.
     Most those functions are tail-functions.  I.e. they won't call any
     other functions.  Therefor the base register is not needed.  This
     way one has another register available.  (Caution: you won't be
-    able to use a debugger anymore if you use this technique.)
+    able to use a debugger anymore if you use this technique.)  I
+    would not suggest to use this trick if you have to access the
+    parameter and locale variables of the function frequently because
+    the addressing mode relative to %ESP is expensive: because it was
+    introduced late, first in i386, it always has a prefix.  This prefix
+    needs (at kleast upto i486) one extra cycle to process.
 
 3.  Exploit the adressing modes of the i386 CPUs
 
@@ -117,7 +122,7 @@ re-invent the wheel.
 
            jmp L                             jmp L
 
-    The CPU is able to compute the adrress (most of the time) in one
+    The CPU is able to compute the address (most of the time) in one
     cycle.
 
 
@@ -130,7 +135,7 @@ re-invent the wheel.
 
     But this not true.  Basing on an algorithm I found in the C
     version of 'memchr' by Roland McGrath based on a work of (again)
-    Torbjorn Granlund one has an efficient possiblity of matching a
+    Torbj<o:>rn Granlund one has an efficient possiblity of matching a
     specific character out of a 32-bit word.  I don't describe it here
     (look into the source code of the assembler version of 'memchr').
     The only thing to say here is that it can be implemented with very
@@ -144,7 +149,7 @@ re-invent the wheel.
     comparison not of similar or greater speed?
 
     With a simple word: no.  An extreme example: 'strlen'.  One could
-    think of a naive implementation, perhaps with an unfolded loop.
+    think of a na<i:>ve implementation, perhaps with an unfolded loop.
     But we have one comparison and one conditional jump for each byte.
     With this nice little trick we have some arithmetic and two
     conditionals for each 32-bit word.  That's worth it.
@@ -174,7 +179,7 @@ re-invent the wheel.
 
     You might say that this sounds nice but if you have two strings to
     process you cannot assure to align them both simultaneously.  And
-    you are right.  This was one of the biggest problems I come over
+    you are right.  This was one of the biggest problems I came over
     but if you look through the code of 'strcmp' you will note that
     there is a solution.
 

@@ -8,7 +8,7 @@ include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules
 
 #INC_CFLAGS=-I./ldouble -I./ldouble -I./ldouble -I./ldouble
-INC_CFLAGS=-I../sysdeps/generic -I../stdlib
+INC_CFLAGS=-I../sysdeps/generic -I../stdlib -I../locale
 
 XCFLAGS += -DUSE_IN_LIBIO
 

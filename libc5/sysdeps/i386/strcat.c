@@ -1,7 +1,7 @@
 /* strcat(dest, src) -- Append SRC on the end of DEST.
    For Intel 80x86, x>=3.
-   Copyright (C) 1994 Free Software Foundation, Inc.
-   Contributed by Ulrich Drepper <drepper@ira.uka.de>.
+   Copyright (C) 1994, 1995 Free Software Foundation, Inc.
+   Contributed by Ulrich Drepper <drepper@ipd.info.uni-karlsruhe.de>.
 
 The GNU C Library is free software; you can redistribute it and/or
 modify it under the terms of the GNU Library General Public License as
@@ -46,7 +46,7 @@ __asm__(
 	
 	"testl $0x3,%0\n\t"
 	"jz " LF(1) "\n\t"
-	"movw (%3,%0),%%ax\n\t"
+	"movb (%3,%0),%%ax\n\t"
 	"movb %%al,(%0)\n\t"
 	"orb %%al,%%al\n\t"
 	"jz " LF(8) "\n\t"
@@ -54,8 +54,9 @@ __asm__(
 	
 	"testl $0x3,%0\n\t"
 	"jz " LF(1) "\n\t"
-	"movb %%ah,(%0)\n\t"
-	"orb %%ah,%%ah\n\t"
+	"movb (%3,%0),%%al\n\t"
+	"movb %%al,(%0)\n\t"
+	"orb %%al,%%al\n\t"
 	"jz " LF(8) "\n\t"
 	"incl %0\n\t"
 	
@@ -155,7 +156,7 @@ __asm__(
 	 * code.  The dumb version has an .align at the end of the conditional
 	 * region.  This is quite long.  If we could make the jump to the
 	 * label '1' behind the NOPs we could save the time in 75% of the
-	 * cases without any costs.  Exactly this is done here. if anything
+	 * cases without any costs.  Exactly this is done here. If anything
 	 * in the prepending code changes the number of NOPs may have to
 	 * change, too.  */
 
@@ -219,41 +220,40 @@ __asm__(
 	"jz " LF(2) "\n\t"
 	"incl %%edx\n\t"
 	"testb $0xff,%%ah\n\t"
-	"jz " LF(23) "\n\t"
+	"jz " LF(2) "\n\t"
 	"incl %%edx\n\t"
         "shrl $8,%%eax\n\t"
 	"testb $0xff,%%ah\n\t"
-	"jz " LF(22) "\n\t"
-	"incl %%edx\n\t"
-	
-        "movb (%0),%%al\n\t"
-	"movb %%al,(%%edx)\n\t"
-	"incl %%edx\n\t"
+	"jz " LF(2) "\n\t"
+	"incl %%edx\n"
+
+LL(2)	"\tsubl %0,%%edx\n\t"
+
+	"testb $3,%0\n\t"
+	"jz " LF(29) "\n\t"
+	"movb (%0),%%al\n\t"
+	"movb %%al,(%%edx,%0)\n\t"
+	"testb $0xff,%%al\n\t"
+	"jz " LF(8) "\n\t"
 	"incl %0\n\t"
-	"jmp " LF(2) "\n"
 
-LL(22)	"\tmovw (%0),%%ax\n\t"
-	"movw %%ax,(%%edx)\n\t"
-	"orb %%ah,%%ah\n\t"
+	"testb $3,%0\n\t"
+	"jz " LF(29) "\n\t"
+	"movb (%0),%%al\n\t"
+	"movb %%al,(%%edx,%0)\n\t"
+	"testb $0xff,%%al\n\t"
 	"jz " LF(8) "\n\t"
-	"addl $2,%%edx\n\t"
-	"addl $2,%0\n\t"
-	"jmp " LF(2) "\n"
+	"incl %0\n\t"
 
-LL(23)	"\tmovw (%0),%%ax\n\t"
-	"movw %%ax,(%%edx)\n\t"
-	"orb %%ah,%%ah\n\t"
+	"testb $3,%0\n\t"
+	"jz " LF(29) "\n\t"
+	"movb (%0),%%al\n\t"
+	"movb %%al,(%%edx,%0)\n\t"
+	"testb $0xff,%%al\n\t"
 	"jz " LF(8) "\n\t"
-	"movb 2(%0),%%al\n\t"
-	"movb %%al,2(%%edx)\n\t"
-	"orb %%al,%%al\n\t"
-	"jz " LF(8) "\n\t"
-	"addl $3,%%edx\n\t"
-	"addl $3,%0\n"
-	
-LL(2)	"\tsubl %%edx,%0\n"
-	
-LL(29)	"\tmovl (%0,%%edx),%%eax\n\t"
+	"incl %0\n\t"
+
+LL(29)	"\tmovl (%0),%%eax\n\t"
 	"movl %%eax,%%edi\n\t"
 	"addl $0xfefefeff,%%edi\n\t"
 	"jnc " LF(9) "\n\t"
@@ -261,9 +261,9 @@ LL(29)	"\tmovl (%0,%%edx),%%eax\n\t"
 	"notl %%edi\n\t"
 	"andl $0x01010100,%%edi\n\t"
 	"jnz " LF(9) "\n\t"
-	"movl %%eax,(%%edx)\n\t"
+	"movl %%eax,(%%edx,%0)\n\t"
 
-	"movl 4(%0,%%edx),%%eax\n\t"
+	"movl 4(%0),%%eax\n\t"
 	"movl %%eax,%%edi\n\t"
 	"addl $0xfefefeff,%%edi\n\t"
 	"jnc " LF(91) "\n\t"
@@ -271,9 +271,9 @@ LL(29)	"\tmovl (%0,%%edx),%%eax\n\t"
 	"notl %%edi\n\t"
 	"andl $0x01010100,%%edi\n\t"
 	"jnz " LF(91) "\n\t"
-	"movl %%eax,4(%%edx)\n\t"
+	"movl %%eax,4(%%edx,%0)\n\t"
 
-	"movl 8(%0,%%edx),%%eax\n\t"
+	"movl 8(%0),%%eax\n\t"
 	"movl %%eax,%%edi\n\t"
 	"addl $0xfefefeff,%%edi\n\t"
 	"jnc " LF(92) "\n\t"
@@ -281,9 +281,9 @@ LL(29)	"\tmovl (%0,%%edx),%%eax\n\t"
 	"notl %%edi\n\t"
 	"andl $0x01010100,%%edi\n\t"
 	"jnz " LF(92) "\n\t"
-	"movl %%eax,8(%%edx)\n\t"
+	"movl %%eax,8(%%edx,%0)\n\t"
 
-	"movl 12(%0,%%edx),%%eax\n\t"
+	"movl 12(%0),%%eax\n\t"
 	"movl %%eax,%%edi\n\t"
 	"addl $0xfefefeff,%%edi\n\t"
 	"jnc " LF(93) "\n\t"
@@ -291,25 +291,25 @@ LL(29)	"\tmovl (%0,%%edx),%%eax\n\t"
 	"notl %%edi\n\t"
 	"andl $0x01010100,%%edi\n\t"
 	"jnz " LF(93) "\n\t"
-	"movl %%eax,12(%%edx)\n\t"
-	"addl $16,%%edx\n\t"
+	"movl %%eax,12(%%edx,%0)\n\t"
+	"addl $16,%0\n\t"
 	"jmp " LB(29) "\n"
 
-LL(93)	"\taddl $4,%%edx\n"
-LL(92)	"\taddl $4,%%edx\n"
-LL(91)	"\taddl $4,%%edx\n"
+LL(93)	"\taddl $4,%0\n"
+LL(92)	"\taddl $4,%0\n"
+LL(91)	"\taddl $4,%0\n"
 
-LL(9)	"\tmovb %%al,(%%edx)\n\t"
+LL(9)	"\tmovb %%al,(%%edx,%0)\n\t"
 	"orb %%al,%%al\n\t"
 	"jz " LF(8) "\n\t"
-	"movb %%ah,1(%%edx)\n\t"
+	"movb %%ah,1(%%edx,%0)\n\t"
 	"orb %%ah,%%ah\n\t"
 	"jz " LF(8) "\n\t"
 	"shrl $16,%%eax\n\t"
-	"movb %%al,2(%%edx)\n\t"
+	"movb %%al,2(%%edx,%0)\n\t"
 	"orb %%al,%%al\n\t"
 	"jz " LF(8) "\n\t"
-	"movb %%ah,3(%%edx)\n"
+	"movb %%ah,3(%%edx,%0)\n"
 	
 LL(8)
         : :"c" (src):"dx","ax","di");

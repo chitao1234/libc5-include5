@@ -16,8 +16,7 @@ License along with the GNU C Library; see the file COPYING.LIB.  If
 not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
-#include <ansidecl.h>
-#include <localeinfo.h>
+#include "../locale/localeinfo.h"
 #include <ctype.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -29,10 +28,14 @@ Cambridge, MA 02139, USA.  */
    in S, writing no more than N characters.  Return the number of bytes
    written, or (size_t) -1 if an invalid `wchar_t' was found.  */
 size_t
-DEFUN(wcstombs, (s, pwcs, n),
-      register char *s AND register CONST wchar_t *pwcs AND register size_t n)
+wcstombs (s, pwcs, n)
+     register char *s;
+     register const wchar_t *pwcs;
+     register size_t n;
 {
-  register CONST mb_char *mb;
+#if 0
+  register const mb_char *mb;
+#endif
   register int shift = 0;
 
   register size_t written = 0;
@@ -40,6 +43,12 @@ DEFUN(wcstombs, (s, pwcs, n),
 
   while ((w = *pwcs++) != (wchar_t) '\0')
     {
+#if 1
+      /* A normal character.  */
+      *s++ = (unsigned char) w;
+      --n;
+      ++written;
+#else
       if (isascii (w))
 	{
 	  /* A normal character.  */
@@ -66,6 +75,7 @@ DEFUN(wcstombs, (s, pwcs, n),
 	      shift += mb->shift;
 	    }
 	}
+#endif
     }
 
   /* Terminate the string if it has space.  */

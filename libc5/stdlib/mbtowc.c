@@ -16,8 +16,7 @@ License along with the GNU C Library; see the file COPYING.LIB.  If
 not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
-#include <ansidecl.h>
-#include <localeinfo.h>
+#include "../locale/localeinfo.h"
 #include <ctype.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -31,9 +30,18 @@ long int _mb_shift = 0;
    than N characters, to its `wchar_t' representation, placing
    this n *PWC and returning its length.  */
 int
-DEFUN(mbtowc, (pwc, s, n), wchar_t *pwc AND CONST char *s AND size_t n)
+mbtowc (pwc, s, n)
+     wchar_t *pwc;
+     const char *s;
+     size_t n;
 {
-  register CONST mb_char *mb;
+#if 1
+  /* Until we have the collate stuff finished this will do the job.  */
+  if (pwc != NULL)
+    *pwc = (wchar_t) *s;
+  return 1;
+#else
+  register const mb_char *mb;
   register wchar_t i;
 
   if (s == NULL)
@@ -79,4 +87,5 @@ DEFUN(mbtowc, (pwc, s, n), wchar_t *pwc AND CONST char *s AND size_t n)
     }
 
   return -1;
+#endif
 }

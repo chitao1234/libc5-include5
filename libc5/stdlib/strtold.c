@@ -1,5 +1,10 @@
-#undef HAVE_GNU_LD
-#define HAVE_GNU_LD
-#include <gnu-stabs.h>
-#undef strtold
-symbol_alias (__strtold, strtold);
+/* The actual implementation for all floating point sizes is in strtod.c.
+   These macros tell it to produce the `long double' version, `strtold'.  */
+
+#define	FLOAT		long double
+#define	FLT		LDBL
+#define	STRTOF		strtold
+#define	MPN2FLOAT	__mpn_construct_long_double
+#define	FLOAT_HUGE_VAL	HUGE_VALl
+
+#include "strtod.c"

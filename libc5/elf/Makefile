@@ -8,6 +8,10 @@ include $(TOPDIR)/Makeconfig
 ELF_LDFLAGS=-shared # using GNU ld
 #ELF_LDFLAGS=-G # with SVr4 ld
 
+ifeq ($(NYS),true)
+NYS_DIR_SUFFIX=-nys
+endif
+
 # Use the same version numbering as the jumptable a.out libraries.
 ELFLIBS=libc libm libtermcap libcurses libgdbm libdb
 
@@ -15,8 +19,8 @@ CRTBEGIN=$(ELF_SHARED_DIR)/crtbeginS.o
 CRTEND=$(ELF_SHARED_DIR)/crtendS.o
 
 ifeq ($(ELF),true)
-lib::
-	  ($(MAKE) -C d-link lib);
+#lib::
+#	  ($(MAKE) -C d-link lib);
 
 lib::
 	  ($(MAKE) -C crt crt);
@@ -30,15 +34,19 @@ lib::
 	    $(CC) $(ELF_LDFLAGS) -B$(ELF_SHARED_DIR)/ \
 		-o $(ELF_SHARED_DIR)/$$l.so.$$SHLIB_VERSION \
 		-Wl,-soname,$$l.so.$$MAJOR_VERSION \
-		$(ELF_SHARED_DIR)/$$l/*.o \
 		`case $$l in \
-		libc) echo $(ELF_SHARED_DIR)/libgcc/libgcc3.a;; \
+		libc) echo $(ELF_SHARED_DIR)/libc$(NYS_DIR_SUFFIX)/*.o $(ELF_SHARED_DIR)/libgcc/libgcc3.a;; \
+		libcurses) echo $(ELF_SHARED_DIR)/$$l/*.o $(ELF_SHARED_DIR)/libtermcap.so;; \
+		*) echo $(ELF_SHARED_DIR)/$$l/*.o;; \
 		esac`; \
 	  else \
 	    $(LD) $(ELF_LDFLAGS) -o $(ELF_SHARED_DIR)/$$l.so.$$SHLIB_VERSION \
 		-soname $$l.so.$$MAJOR_VERSION $(CRTBEGIN) \
 		$(ELF_SHARED_DIR)/$$l/*.o $(CRTEND); \
-	  fi \
+	  fi; \
+	  (cd $(ELF_SHARED_DIR); \
+		rm -f $$l.so; \
+		ln -s $$l.so.$$SHLIB_VERSION $$l.so); \
 	done
 
 # Used for testing purposes - not of any actual value as far as I can tell.
@@ -56,7 +64,7 @@ endif
 
 include $(TOPDIR)/Maketargets
 
-ifeq ($(TARGET_ELF_SO_DIR),/lib/elf)
+ifeq ($(TARGET_ELF_SO_DIR),/lib)
 
 install:
 	if [ ! -d $(TARGET_ELF_LIB_DIR) ]; then \
@@ -69,7 +77,7 @@ install:
 	  $(MKDIR) $(TARGET_ELF_SO_DIR); \
 	else true; fi
 	cp $(ELF_SHARED_DIR)/*.o $(TARGET_ELF_LIB_DIR)
-	for l in $(ELFLIBS) libdl; do \
+	for l in $(ELFLIBS); do \
 	  JUMP_PARAMS=$$l/jump.params; \
 	  SHLIB_VERSION=`awk -F= ' { if ($$1 == "Version")  print $$2 }' $$JUMP_PARAMS`; \
 	  MAJOR_VERSION=`echo $$SHLIB_VERSION | sed 's/\.[0-9]*\.[0-9]*//'`; \
@@ -77,7 +85,8 @@ install:
 	  mlib=$$lib.$$MAJOR_VERSION; \
 	  flib=$$lib.$$SHLIB_VERSION; \
 	  case $$l in \
-	  libdl|libc|libm) so_dir=$(TARGET_ELF_SO_DIR);; \
+	  libdl|libc|libm|libcurses|libtermcap) \
+		so_dir=$(TARGET_ELF_SO_DIR);; \
 	  *) so_dir=$(TARGET_ELF_SO_EXTRA_DIR);; \
 	  esac; \
 	  if [ $$l = "libdl" ]; then \
@@ -111,10 +120,6 @@ install:
 	  cp $(ELF_SHARED_DIR)/$$flib $$so_dir; \
 	  (cd $$so_dir; ln -sf $$flib $$mlib; \
 	   ln -sf $$mlib $$lib); \
-	  if [ $$so_dir != $(TARGET_ELF_LIB_DIR) ]; then \
-	    ln -sf $$so_dir/$$lib \
-		$(TARGET_ELF_LIB_DIR)/$$lib; \
-	  else true; fi; \
 	done
 	(cd $(TARGET_ELF_LIB_DIR); rm -f libdbm.so; \
 	 ln -s libgdbm.so libdbm.so)
@@ -133,7 +138,7 @@ install:
 	  $(MKDIR) $(TARGET_ELF_SO_EXTRA_DIR); \
 	else true; fi
 	cp $(ELF_SHARED_DIR)/*.o $(TARGET_ELF_LIB_DIR)
-	for l in $(ELFLIBS) libdl; do \
+	for l in $(ELFLIBS); do \
 	  JUMP_PARAMS=$$l/jump.params; \
 	  SHLIB_VERSION=`awk -F= ' { if ($$1 == "Version")  print $$2 }' $$JUMP_PARAMS`; \
 	  MAJOR_VERSION=`echo $$SHLIB_VERSION | sed 's/\.[0-9]*\.[0-9]*//'`; \
@@ -141,7 +146,8 @@ install:
 	  mlib=$$lib.$$MAJOR_VERSION; \
 	  flib=$$lib.$$SHLIB_VERSION; \
 	  case $$l in \
-	  libdl|libc|libm) so_dir=$(TARGET_ELF_SO_DIR);; \
+	  libdl|libc|libm|libcurses|libtermcap) \
+		so_dir=$(TARGET_ELF_SO_DIR);; \
 	  *) so_dir=$(TARGET_ELF_SO_EXTRA_DIR);; \
 	  esac; \
 	  if [ $$l = "libdl" ]; then \
@@ -153,10 +159,6 @@ install:
 	  cp $(ELF_SHARED_DIR)/$$flib $$so_dir; \
 	  (cd $$so_dir; $(RM) -f $$lib; \
 	   ln -sf $$mlib $$lib; ln -sf $$flib $$mlib); \
-	  if [ $$so_dir != $(TARGET_ELF_LIB_DIR) ]; then \
-	    ln -sf $$so_dir/$$lib \
-		$(TARGET_ELF_LIB_DIR)/$$lib; \
-	  else true; fi; \
 	done
 	(cd $(TARGET_ELF_LIB_DIR); rm -f libdbm.so; \
 	 ln -s libgdbm.so libdbm.so)

@@ -16,8 +16,7 @@ License along with the GNU C Library; see the file COPYING.LIB.  If
 not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
-#include <ansidecl.h>
-#include <localeinfo.h>
+#include "../locale/localeinfo.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,8 +28,18 @@ extern int _mb_shift;	/* Defined in mbtowc.c.  */
 /* Convert WCHAR into its multibyte character representation,
    putting this in S and returning its length.  */
 int
-DEFUN(wctomb, (s, wchar), register char *s AND wchar_t wchar)
+wctomb (s, wchar)
+     register char *s;
+     wchar_t wchar;
 {
+#if 1
+  /* If S is NULL, just say if we're shifted or not.  */
+  if (s == NULL)
+    return _mb_shift != 0;
+
+  *s = wchar;
+  return 1;
+#else
   register CONST mb_char *mb;
 
   if (_ctype_info->mbchar == NULL)
@@ -69,4 +78,5 @@ DEFUN(wctomb, (s, wchar), register char *s AND wchar_t wchar)
   memcpy((PTR) s, (CONST PTR) mb->string, mb->len + 1);
   _mb_shift += mb->shift;
   return mb->len;
+#endif
 }

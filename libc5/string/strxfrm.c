@@ -17,10 +17,11 @@ not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
 #include <ansidecl.h>
-#include <localeinfo.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
+#include "../locale/localeinfo.h"
 
 
 /* Transform SRC into a form such that the result of strcmp
@@ -31,10 +32,15 @@ Cambridge, MA 02139, USA.  */
 size_t
 DEFUN(strxfrm, (dest, src, n), char *dest AND CONST char *src AND size_t n)
 {
+#if 1
+  CONST unsigned char *CONST values = NULL;
+  CONST unsigned char *CONST offsets = NULL;
+#else
   CONST unsigned char *CONST values
     = _collate_info != NULL ? _collate_info->values : NULL;
   CONST unsigned char *CONST offsets
     = _collate_info != NULL ? _collate_info->offsets : NULL;
+#endif
   register size_t done = 0;
 
   while (*src != '\0')

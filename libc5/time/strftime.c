@@ -22,7 +22,6 @@ not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
 #include <ansidecl.h>
-#include <localeinfo.h>
 #include <ctype.h>
 #include <limits.h>
 #include <stddef.h>
@@ -30,6 +29,7 @@ Cambridge, MA 02139, USA.  */
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include  "../locale/localeinfo.h"
 
 #if !defined(HAVE_GNU_LD) && !defined (__ELF__)
 #define	__tzname	tzname
@@ -139,23 +139,24 @@ DEFUN(strftime, (s, maxsize, format, tp),
   size_t zonelen;
 #else
 #define	SET_AWEEK  if (a_wkday == NULL) { \
-  	  a_wkday = _time_info->abbrev_wkday[tp->tm_wday]; \
+  	  a_wkday = _NL_CURRENT (LC_TIME, ABDAY_1 + tp->tm_wday); \
   	  aw_len = strlen(a_wkday); \
 	}
 #define SET_AMONTH if (a_month == NULL) { \
-	  a_month = _time_info->abbrev_month[tp->tm_mon]; \
+	  a_month = _NL_CURRENT (LC_TIME, ABMON_1 + tp->tm_mon); \
 	  am_len = strlen(a_month); \
 	}
 #define	SET_FWEEK  if (f_wkday == NULL) { \
-	  f_wkday = _time_info->full_wkday[tp->tm_wday]; \
+	  f_wkday = _NL_CURRENT (LC_TIME, DAY_1 + tp->tm_wday); \
 	  wkday_len = strlen(f_wkday); \
 	}
 #define SET_FMONTH if (f_month == NULL) { \
-	  f_month = _time_info->full_month[tp->tm_mon]; \
+	  f_month = _NL_CURRENT (LC_TIME, MON_1 + tp->tm_mon); \
 	  month_len = strlen(f_month); \
 	}
 #define SET_AMPM if (ampm == NULL) { \
-	  ampm = _time_info->ampm[tp->tm_hour >= 12]; \
+	  ampm = _NL_CURRENT (LC_TIME, \
+		(tp->tm_hour > 12) ? PM_STR : AM_STR); \
 	  ap_len = strlen(ampm); \
 	}
 #define SET_Y_WEEK0 if (y_week0 == -1) { y_week0 = week(tp, 0); }
@@ -262,7 +263,7 @@ DEFUN(strftime, (s, maxsize, format, tp),
 	  break;
 
 	case 'c':
-	  subfmt = _time_info->date_time;
+	  subfmt = _NL_CURRENT (LC_TIME, D_T_FMT);
 	subformat:
 	  {
 	    size_t len = strftime (p, maxsize - i, subfmt, tp);
@@ -367,11 +368,11 @@ DEFUN(strftime, (s, maxsize, format, tp),
 	  break;
 
 	case 'X':
-	  subfmt = _time_info->time;
+	  subfmt = _NL_CURRENT (LC_TIME, T_FMT);
 	  goto subformat;
 
 	case 'x':
-	  subfmt = _time_info->date;
+	  subfmt = _NL_CURRENT (LC_TIME, D_FMT);
 	  goto subformat;
 
 	case 'Y':

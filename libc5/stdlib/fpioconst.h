@@ -23,19 +23,9 @@ Cambridge, MA 02139, USA.  */
 #include <float.h>
 #include "gmp.h"
 
-
-/* These values are used by __printf_fp, where they are noncritical (if the
-   value is not large enough, it will just be slower); and by
-   strtof/strtod/strtold, where it is critical (it's used for overflow
-   detection).
-
-   XXX These should be defined in <float.h>.  For the time being, we have the
-   IEEE754 values here.  */
-
-#define LDBL_MAX_10_EXP_LOG	12 /* = floor(log_2(LDBL_MAX_10_EXP)) */
-#define DBL_MAX_10_EXP_LOG	8 /* = floor(log_2(DBL_MAX_10_EXP)) */
-#define FLT_MAX_10_EXP_LOG	5 /* = floor(log_2(FLT_MAX_10_EXP)) */
-
+/* Define the maximum i for which 10^(2^i) is represented in the table
+   in fpioconst.c.  */
+#define	LAST_POW10	12
 
 /* Table of powers of ten.  This is used by __printf_fp and by
    strtof/strtod/strtold.  */
@@ -46,7 +36,6 @@ struct mp_power
     int p_expo;			/* Exponent of the number 10^(2^i).  */
     int m_expo;			/* Exponent of the number 10^-(2^i-1).  */
   };
-extern const struct mp_power _fpioconst_pow10[LDBL_MAX_10_EXP_LOG + 1];
-
+extern const struct mp_power _fpioconst_pow10[LAST_POW10 + 1];
 
 #endif	/* fpioconst.h */

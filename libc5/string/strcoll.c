@@ -17,10 +17,11 @@ not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
 #include <ansidecl.h>
-#include <localeinfo.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
+#include "../locale/localeinfo.h"
 
 
 /* Compare S1 and S2, returning less than, equal to or
@@ -29,6 +30,9 @@ Cambridge, MA 02139, USA.  */
 int
 DEFUN(strcoll, (s1, s2), CONST char *s1 AND CONST char *s2)
 {
+#if 1
+   return strcmp(s1, s2);
+#else
   if (_collate_info == NULL || _collate_info->values == NULL)
     return strcmp(s1, s2);
   else
@@ -67,4 +71,5 @@ DEFUN(strcoll, (s1, s2), CONST char *s1 AND CONST char *s2)
 	return 1;
       return 0;
     }
+#endif
 }

@@ -14,8 +14,8 @@ SRC1S= __random.c _quicksort.c abort.c atexit.c atof.c \
 	atoi.c atol.c bsearch.c exit.c labs.c ldiv.c \
 	mblen.c mbstowcs.c mbtowc.c on_exit.c qsort.c rand.c \
 	strtol.c strtoul.c wcstombs.c wctomb.c \
-	strtoq.c strtouq.c strtod.c __strtof.c __strtold.c fpioconst.c
-SRC2S= abs.c random.c srand.c strtof.c strtold.c
+	strtoq.c strtouq.c strtod.c strtof.c strtold.c fpioconst.c
+SRC2S= abs.c random.c srand.c #strtof.c strtold.c
 SRCS= $(SRC1S) $(SRC2S)
 ASMS= $(SRC1S:.c=.s) $(SRC2S:.c=.s)
 OBJS= $(SRC1S:.c=.o)

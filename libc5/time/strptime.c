@@ -39,7 +39,6 @@
  */
 
 #include <ansidecl.h>
-#include <localeinfo.h>
 #include <ctype.h>
 #include <limits.h>
 #include <stddef.h>
@@ -47,6 +46,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "../locale/localeinfo.h"
 
 #if !defined(HAVE_GNU_LD) && !defined (__ELF__)
 #define	__tzname	tzname
@@ -129,14 +129,14 @@ DEFUN (strptime, (buf, format, tm),
     DAY_OF_WEEK_NAME:
       for (i = 0; i < 7; i++)
 	if (found = !strncasecmp (pb,
-			      _time_info->full_wkday[i],
-			      len = strlen (_time_info->full_wkday[i])))
+		_NL_CURRENT (LC_TIME, DAY_1 + i),
+		len = strlen (_NL_CURRENT (LC_TIME, DAY_1 + i))))
 	  break;
       if (!found)
 	for (i = 0; i < 7; i++)
 	  if (found = !strncasecmp (pb,
-				_time_info->abbrev_wkday[i],
-				len = strlen (_time_info->abbrev_wkday[i])))
+		_NL_CURRENT (LC_TIME, ABDAY_1 + i),
+		len = strlen (_NL_CURRENT (LC_TIME, ABDAY_1 + i))))
 	    break;
       if (found) {
 	pb += len;
@@ -147,14 +147,14 @@ DEFUN (strptime, (buf, format, tm),
     MONTH_NAME:
       for (i = 0; i < 12; i++)
 	if (found = !strncasecmp (pb,
-			      _time_info->full_month[i],
-			      len = strlen (_time_info->full_month[i])))
+		_NL_CURRENT (LC_TIME, MON_1 + i),
+	      len = strlen (_NL_CURRENT (LC_TIME, MON_1 + i))))
 	  break;
       if (!found)
 	for (i = 0; i < 12; i++)
 	  if (found = !strncasecmp (pb,
-				_time_info->abbrev_month[i],
-				len = strlen (_time_info->abbrev_month[i])))
+		_NL_CURRENT (LC_TIME, ABMON_1 + i),
+		len = strlen (_NL_CURRENT (LC_TIME, ABMON_1 + i))))
 	    break;
       if (found) {
 	pb += len;
@@ -163,18 +163,18 @@ DEFUN (strptime, (buf, format, tm),
       break;
 
     DATE_AND_TIME:
-      p = strptime (pb, _time_info->date_time, tm);
+      p = strptime (pb, _NL_CURRENT (LC_TIME, D_T_FMT), tm);
       pb += p - pb;
       break;
 
     DATE_AND_TIME_LOCALE:
-      p = strptime (pb, _time_info->date_time, tm);
+      p = strptime (pb, _NL_CURRENT (LC_TIME, D_T_FMT), tm);
       pb += p - pb;
       break;
 
     DAY_OF_MONTH:
       p = next_non_digit (pb);
-      sscanf (pb, "%.2d", &tm->tm_mday);
+      sscanf (pb, "%2d", &tm->tm_mday);
       pb += p - pb;
       break;
 
@@ -185,20 +185,20 @@ DEFUN (strptime, (buf, format, tm),
 
     HOUR_IN_24:
       p = next_non_digit (pb);
-      sscanf (pb, "%.2d", &tm->tm_hour);
+      sscanf (pb, "%2d", &tm->tm_hour);
       pb += p - pb;
       break;
 
     HOUR_IN_12:
       p = next_non_digit (pb);
-      sscanf (pb, "%.2d", &tm->tm_hour);
+      sscanf (pb, "%2d", &tm->tm_hour);
       tm->tm_hour += 12;
       pb += p - pb;
       break;
 
     DAY_IN_YEAR:
       p = next_non_digit (pb);
-      sscanf (pb, "%.3d", &tm->tm_yday);
+      sscanf (pb, "%3d", &tm->tm_yday);
       if (tm->tm_yday)
 	tm->tm_yday--;
       pb += p - pb;
@@ -206,7 +206,7 @@ DEFUN (strptime, (buf, format, tm),
 
     MONTH_NUMBER:
       p = next_non_digit (pb);
-      sscanf (pb, "%.2d", &tm->tm_mon);
+      sscanf (pb, "%2d", &tm->tm_mon);
       if (tm->tm_mon)
 	tm->tm_mon--;
       pb += p - pb;
@@ -214,16 +214,16 @@ DEFUN (strptime, (buf, format, tm),
 
     MINUTE:
       p = next_non_digit (pb);
-      sscanf (pb, "%.2d", &tm->tm_min);
+      sscanf (pb, "%2d", &tm->tm_min);
       pb += p - pb;
       break;
 
     AM_PM:
-      if (!strncmp (pb, _time_info->ampm[0],
-		    len = strlen (_time_info->ampm[0])))
+      if (!strncmp (pb, _NL_CURRENT (LC_TIME, AM_STR),
+		len = strlen (_NL_CURRENT (LC_TIME, AM_STR))))
 	pb += len;
-      else if (!strncmp (pb, _time_info->ampm[1],
-			 len = strlen (_time_info->ampm[1])))
+      else if (!strncmp (pb, _NL_CURRENT (LC_TIME, PM_STR),
+		len = strlen (_NL_CURRENT (LC_TIME, PM_STR))))
 	pb += len;
       break;
 
@@ -239,7 +239,7 @@ DEFUN (strptime, (buf, format, tm),
 
     SECONDS:
       p = next_non_digit (pb);
-      sscanf (pb, "%.2d", &tm->tm_sec);
+      sscanf (pb, "%2d", &tm->tm_sec);
       pb += p - pb;
       break;
 
@@ -249,30 +249,30 @@ DEFUN (strptime, (buf, format, tm),
       break;
 
     DATE_LOCALE_FORMAT:
-      p = strptime (pb, _time_info->date, tm);
+      p = strptime (pb, _NL_CURRENT (LC_TIME, D_FMT), tm);
       pb += p - pb;
       break;
 
     TIME_LOCALE_FORMAT:
-      p = strptime (pb, _time_info->time, tm);
+      p = strptime (pb, _NL_CURRENT (LC_TIME, T_FMT), tm);
       pb += p - pb;
       break;
 
     WEEK_DAY_NUM:
       p = next_non_digit (pb);
-      sscanf (pb, "%.2d", &tm->tm_wday);
+      sscanf (pb, "%2d", &tm->tm_wday);
       pb += p - pb;
       break;
 
     YEAR_IN_CENTURY:
       p = next_non_digit (pb);
-      sscanf (pb, "%.2d", &tm->tm_year);
+      sscanf (pb, "%2d", &tm->tm_year);
       pb += p - pb;
       break;
 
     YEAR_WITH_CENTURY:
       p = next_non_digit (pb);
-      sscanf (pb, "%.4d", &tm->tm_year);
+      sscanf (pb, "%4d", &tm->tm_year);
       tm->tm_year -= 1900;
       pb += p - pb;
       break;
