@@ -1,3 +1,17 @@
+Sun Jan  5 13:18:38 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.20 is released.
+
+	* <_G_config.h>: change version to 5.4.20.
+
+	* elf/libc/jump.params: set version to 5.4.20.
+
+	* release.libc: update.
+
+Sun Jan  5 01:26:54 1997  Greg Stark <gsstark@mit.edu>
+
+	* regex/rx.c: protect cdr.
+
 Sat Jan  4 10:46:30 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.19 is released.
@@ -186,4 +200,4 @@ Sun Dec  1 08:43:15 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 	  _?xstat.
 
 	* sysdeps/linux/pthread_stubs.c: added libc 6.x/glibc 2.x
-	  compatibility codes for XFree86.
+	  eompatibility codes for XFree86.
