@@ -7,7 +7,7 @@
 #define _LINUX_C_LIB_VERSION_MINOR	2
 #define _LINUX_C_LIB_VERSION_SUBMINOR	14
 
-#define _G_LIB_VERSION "2.7.0"
+#define _G_LIB_VERSION "2.7.1"
 
 #ifdef __ELF__
 #define _G_NAMES_HAVE_UNDERSCORE 0
