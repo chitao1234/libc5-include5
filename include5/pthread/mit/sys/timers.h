@@ -42,31 +42,23 @@
 
 #include <sys/types.h>
 #include <time.h>
-#include <sys/time.h>
 
 #if 0
-/* The new kernel has it. */
+/* The new kernel has this structure defined.
+ */
 struct timespec {
-	time_t	ts_sec;
-	long	ts_nsec;
+  long    tv_sec;         /* seconds */
+  long    tv_nsec;        /* nanoseconds */
 };
 #endif
 
-#define TIMEVAL_TO_TIMESPEC(tv, ts) {                                   \
-        (ts)->tv_sec = (tv)->tv_sec;                                    \
-        (ts)->tv_nsec = (tv)->tv_usec * 1000;                           \
+#define TIMEVAL_TO_TIMESPEC(tv, ts) {   \
+  (ts)->tv_sec = (tv)->tv_sec;          \
+  (ts)->tv_nsec = (tv)->tv_usec * 1000; \
 }
-#define TIMESPEC_TO_TIMEVAL(tv, ts) {                                   \
-        (tv)->tv_sec = (ts)->tv_sec;                                    \
-        (tv)->tv_usec = (ts)->tv_nsec / 1000;                           \
+#define TIMESPEC_TO_TIMEVAL(tv, ts) {   \
+  (tv)->tv_sec = (ts)->tv_sec;          \
+  (tv)->tv_usec = (ts)->tv_nsec / 1000; \
 }
-
-/*
- * New functions
- */
-
-__BEGIN_DECLS
-
-__END_DECLS
 
 #endif /* _PTHREAD_MIT_SYS_TIMERS_H_ */

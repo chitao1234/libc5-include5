@@ -102,8 +102,6 @@ struct pthread_queue fd_wait_select = PTHREAD_QUEUE_INITIALIZER;
  *
  * This function uses a linked list of waiting pthreads, NOT a queue.
  */ 
-static semaphore fd_wait_lock = SEMAPHORE_CLEAR;
-
 void fd_kern_poll()
 {
 	struct timeval __fd_kern_poll_timeout = { 0, 0 };
@@ -1157,7 +1155,6 @@ int socket(int af, int type, int protocol)
 int bind(int fd, const struct sockaddr *name, int namelen)
 {
 	/* Not much to do in bind */
-	semaphore *plock;
 	int ret;
 
 	if ((ret = fd_lock(fd, FD_RDWR, NULL)) == OK) {
@@ -1271,17 +1268,16 @@ int accept(int fd, const struct sockaddr *name, int *namelen)
  */
 int listen(int fd, int backlog) 
 {
-	int ret;
+  int ret;
 
-	if ((ret = fd_lock(fd, FD_RDWR, NULL)) == OK) {
-		ret = machdep_sys_listen(fd_table[fd]->fd.i, backlog);
-		if ((ret = machdep_sys_listen(fd_table[fd]->fd.i, backlog)) < OK) {
-			SET_ERRNO(-ret);
-			ret = NOTOK;
-		}
-		fd_unlock(fd, FD_RDWR);
-	}
-	return(ret);
+  if ((ret = fd_lock(fd, FD_RDWR, NULL)) == OK) {
+    if ((ret = machdep_sys_listen(fd_table[fd]->fd.i, backlog)) < OK) {
+      SET_ERRNO(-ret);
+      ret = NOTOK;
+    }
+    fd_unlock(fd, FD_RDWR);
+  }
+  return(ret);
 }
 
 #endif

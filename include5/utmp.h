@@ -5,7 +5,9 @@
 
 #include <features.h>
 #include <sys/types.h>
+#include <sys/time.h>
 #include <time.h>
+#include <sys/wait.h>
 #include <paths.h>
 
 #define UTMP_FILE	_PATH_UTMP
@@ -16,17 +18,6 @@
 
 /* defines for the ut_type field */
 #define UT_UNKNOWN	0
-
-/* size of user name */
-#if 1
-#define UT_LINESIZE	12
-#define UT_NAMESIZE	8
-#define UT_HOSTSIZE	16
-#else
-#define UT_LINESIZE	16
-#define UT_NAMESIZE	16
-#define UT_HOSTSIZE	256
-#endif
 
 #define RUN_LVL		1
 #define BOOT_TIME	2
@@ -39,16 +30,48 @@
 #define DEAD_PROCESS	8
 
 
-struct utmp {
+/* size of user name */
+#if 1
+#define UT_LINESIZE	12
+#define UT_NAMESIZE	8
+#define UT_HOSTSIZE	16
+
+struct utmp
+{
 	short	ut_type;	/* type of login */
 	pid_t	ut_pid;		/* pid of login-process */
 	char	ut_line[UT_LINESIZE];	/* devicename of tty -"/dev/", null-term */
-	char	ut_id[4];	/* abbrev. ttyname, as 01, s1 etc. */
-	time_t	ut_time;	/* logintime */
+	char	ut_id[4];	/* inittab id */
+	time_t	ut_time;	/* login time */
 	char	ut_user[UT_NAMESIZE];	/* username, not null-term */
 	char	ut_host[UT_HOSTSIZE];	/* hostname for remote login... */
 	long	ut_addr;	/* IP addr of remote host */
 };
+
+#else
+
+#define UT_LINESIZE	32
+#define UT_NAMESIZE	32
+#define UT_HOSTSIZE	256
+
+struct utmp
+{
+	short	ut_type;	/* type of login */
+	pid_t	ut_pid;		/* pid of login-process */
+	char	ut_line[UT_LINESIZE];	/* devicename of tty -"/dev/", null-term */
+	char	ut_id[4];	/* inittab id */
+	char	ut_user[UT_NAMESIZE];	/* username, not null-term */
+	char	ut_host[UT_HOSTSIZE];	/* hostname for remote login... */
+	int	ut_exit;	/* process termination/exit status */
+	struct	timeval ut_tv;	/* time entry was made */
+	long	ut_session;	/* session ID, used for windowing */
+	long	ut_addr;	/* IP addr of remote host */
+	char	pad [8];	/* reserved for future use */
+};
+
+#define ut_time ut_tv.tv_sec 
+
+#endif
 
 #define ut_name ut_user
 

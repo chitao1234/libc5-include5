@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: kernel.h,v 1.1 1995/06/11 00:25:57 hjl Exp $
+ * kernel.h,v 1.1 1995/06/11 00:25:57 hjl Exp
  *
  * Description : mutex header.
  *
@@ -45,23 +45,22 @@
  */
 #if defined(PTHREAD_KERNEL)
 
-#define PANIC()						abort()
+#define PANIC() abort()
 
 /* Time each rr thread gets */
-#define PTHREAD_RR_TIMEOUT			100000000
+#define PTHREAD_RR_TIMEOUT 100000000
 
 /* Set the errno value */
-#define SET_ERRNO(x)								\
-{													\
-	if (!pthread_run->error_p) {					\
-		pthread_run->error_p = &pthread_run->error;	\
-	}												\
-	(*(pthread_run->error_p)) = x;					\
+#define SET_ERRNO(x) \
+{\
+  if (!pthread_run->error_p)\
+    pthread_run->error_p = &pthread_run->error;\
+  (*(pthread_run->error_p)) = x;\
 }
 
 /* Globals only the internals should see */
-extern struct pthread_prio_queue  *	pthread_current_prio_queue;
-extern volatile int					pthread_kernel_lock;
+extern struct pthread_prio_queue *pthread_current_prio_queue;
+extern volatile int pthread_kernel_lock;
 
 #endif
 

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: fd_pipe.h,v 1.2 1995/07/01 19:58:47 hjl Exp $
+ * fd_pipe.h,v 1.2 1995/07/01 19:58:47 hjl Exp
  *
  * Description : The new fast ITC pipe header.
  *
@@ -43,18 +43,18 @@
 #include <pthread/mit/mutex.h>
 
 struct __pipe {
-	semaphore			lock;
-	char 			  * buf;
-	int					size;
-	int					flags;
-	int					count;
-	int					offset;
-	struct pthread	  *	wait;
-	char			  * wait_buf;
-	size_t				wait_size;
+  semaphore lock;
+  char *buf;
+  int size;
+  int flags;
+  int count;
+  int offset;
+  struct pthread *wait;
+  char *wait_buf;
+  size_t wait_size;
 };
 
-#define	RD_CLOSED		0x01
-#define WR_CLOSED		0x02
+#define	RD_CLOSED 0x01
+#define WR_CLOSED 0x02
 
 #endif /* _PTHREAD_MIT_FD_PIPE_H */

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: prio_queue.h,v 1.2 1995/07/01 19:58:48 hjl Exp $
+ * prio_queue.h,v 1.2 1995/07/01 19:58:48 hjl Exp
  *
  * Description : Priority functions.
  *
@@ -45,22 +45,22 @@
 /*
  * Static queue initialization values.
  */
+#define PTHREAD_MIN_PRIORITY     0
+#define PTHREAD_MAX_PRIORITY     126
 #define PTHREAD_DEFAULT_PRIORITY 64
-#define PTHREAD_MAX_PRIORITY 	126
-#define PTHREAD_MIN_PRIORITY 	  0
 
 /*
  * New prio_queue structures
  */
 struct pthread_prio_level {
-	struct pthread			  * first;
-	struct pthread			  * last;
+  struct pthread *first;
+  struct pthread *last;
 };
 
 struct pthread_prio_queue {
-	void 					  *	data;
-	struct pthread  		  *	next;
-	struct pthread_prio_level 	level[PTHREAD_MAX_PRIORITY + 1];
+  void *data;
+  struct pthread *next;
+  struct pthread_prio_level level[PTHREAD_MAX_PRIORITY + 1];
 };
 	
 /*
@@ -69,11 +69,10 @@ struct pthread_prio_queue {
 
 __BEGIN_DECLS
 
-void    pthread_prio_queue_init __P((struct pthread_prio_queue *));
-void    pthread_prio_queue_enq	__P((struct pthread_prio_queue *, 
-									struct pthread *));
-struct pthread *pthread_prio_queue_deq    
-								__P((struct pthread_prio_queue *));
+void pthread_prio_queue_init __P((struct pthread_prio_queue *));
+void pthread_prio_queue_enq __P((struct pthread_prio_queue *,
+                                 struct pthread *));
+struct pthread *pthread_prio_queue_deq __P((struct pthread_prio_queue *));
 
 __END_DECLS
 

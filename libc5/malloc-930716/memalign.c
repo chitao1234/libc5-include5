@@ -33,9 +33,7 @@ __libc_memalign (alignment, size)
   __ptr_t result;
   unsigned long int adj;
 
-  size = ((size + alignment - 1) / alignment) * alignment;
-
-  result = __libc_malloc (size);
+  result = __libc_malloc (size + alignment - 1);
   if (result == NULL)
     return NULL;
   adj = (unsigned long int) ((unsigned long int) ((char *) result -

@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: signal.c,v 1.5 1996/01/19 22:04:47 hjl Exp $";
+static const char rcsid[] = "$Id: signal.c,v 1.6 1996/02/14 07:40:08 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -375,13 +375,9 @@ static inline void sig_handler_switch(int sig)
  */
 static void sig_handler(int sig)
 {
-  if (pthread_kernel_lock != 1) {
-    PANIC();
-  }
+  if (pthread_kernel_lock != 1) PANIC();
 
-  if (sig) { 
-    sig_handler_switch(sig);
-  }
+  if (sig) sig_handler_switch(sig);
 
   while (sig_to_process) {
     for (sig_to_process = 0, sig = 1; sig <= SIGMAX; sig++) {
@@ -402,7 +398,7 @@ void sig_handler_real(int sig)
 {
   /* Get around systems with BROKEN signal handlers */
 #if defined(SA_RESETHAND) || defined(SA_RESTART)
-  sigaction(sig, &act, NULL);
+  __sigaction(sig, &act, NULL);
 #endif /* SA_RESETHAND */
 
   if (pthread_kernel_lock) {
@@ -417,9 +413,9 @@ void sig_handler_real(int sig)
   sig_handler(sig);
 
   /* Handle any signals the current thread might have just gotten */
-  if (pthread_run && pthread_run->sigcount) {
+  if (pthread_run && pthread_run->sigcount)
     pthread_sig_process();
-  }
+
   pthread_kernel_lock--;
 }
 
@@ -549,7 +545,7 @@ void pthread_sched_prevent(void)
 void sig_init(void)
 {
   static const int sig_init[] = { SIGCHLD, SIGALRM, SIGVTALRM, SIGINFO, 0 };
-  static const int sig_ign[] = { SIGKILL, SIGSTOP, 0 };
+  static const int sig_ign[]  = { SIGKILL, SIGSTOP, 0 };
   int i, j;
 
 #if defined(SA_RESTART) || defined(SA_RESETHAND)
@@ -566,39 +562,22 @@ void sig_init(void)
 #endif /* SA_RESTART */
 #endif /* SA_RESTART || SA_RESETHAND */
 
-  /* Initialize the important signals */
-  for (i = 0; sig_init[i]; i++) {
+  /* Initialize the signals */
+  for (j = 1; j < SIGMAX; j++) {
 
 #if defined(SA_RESTART) || defined(SA_RESETHAND)
-    if (sigaction(sig_init[i], &act, NULL)) {
+    if (__sigaction(j, &act, NULL)) {
 #else
-    if (signal(sig_init[i], sig_handler_real)) { 
+    if (signal(j, sig_handler_real)) {
 #endif
-      PANIC();
+      for (i = 0; sig_init[i]; i++) if (sig_init[i] == j) PANIC();
     }
-  }
 
-  /* Initialize the rest of the signals */
-  for (j = 1; j < SIGMAX; j++) {
-    for (i = 0; sig_init[i]; i++) {
-      if (sig_init[i] == j) {
-        goto sig_next;
-      }
-    }
-    /* Because Solaris 2.4 can't deal -- proven */
-    for (i = 0; sig_ign[i]; i++) {
-      if (sig_ign[i] == j) {
-        goto sig_next;
-      }
-    }
+    for (i = 0; sig_init[i]; i++) if (sig_init[i] == j) goto sig_next;
+    for (i = 0; sig_ign[i];  i++) if (sig_ign[i]  == j) goto sig_next;
+
     pthread_signal(j, SIG_DFL);
 
-#if defined(SA_RESTART) || defined(SA_RESETHAND)
-    sigaction(j, &act, NULL);
-#else
-    signal(j, sig_handler_real);
-#endif
-
-  sig_next:;
+    sig_next:;
   }
 }

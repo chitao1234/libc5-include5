@@ -10,7 +10,7 @@ include $(TOPDIR)/Makerules
 DIRS:=
 ifeq ($(NYS),)
 SRCS  = fgetpwent.c getpw.c getpwent.c getpwnam.c getpwuid.c \
-	putpwent.c pwdopen.c pwdread.c shadow.c
+	putpwent.c pwdopen.c pwdread.c shadow.c lckpwdf.c
 else
 SRCS= putpwent.c getpw.c
 endif

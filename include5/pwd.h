@@ -93,6 +93,9 @@ extern struct passwd *getpwuid __P ((__uid_t __uid));
 /* Search for an entry with a matching username.  */
 extern struct passwd *getpwnam __P ((__const char *__name));
 
+/* prevent simultaneous updates of password files */
+extern int lckpwdf __P((void));
+extern int ulckpwdf __P((void));
 
 __END_DECLS
 

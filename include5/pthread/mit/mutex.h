@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: mutex.h,v 1.3 1995/07/01 19:58:47 hjl Exp $
+ * mutex.h,v 1.3 1995/07/01 19:58:47 hjl Exp
  *
  * Description : mutex header.
  *
@@ -46,50 +46,50 @@
  * New mutex structures
  */
 enum pthread_mutextype {
-	MUTEX_TYPE_STATIC_FAST		= 0,
-	MUTEX_TYPE_FAST				= 1,
-	MUTEX_TYPE_COUNTING_FAST	= 2,	/* Recursive */
-	MUTEX_TYPE_METERED			= 3,
-	MUTEX_TYPE_DEBUG			= 4, 	/* This will have lots of options */
-	MUTEX_TYPE_MAX
+  MUTEX_TYPE_STATIC_FAST,
+  MUTEX_TYPE_FAST,
+  MUTEX_TYPE_COUNTING_FAST, /* Recursive */
+  MUTEX_TYPE_METERED,
+  MUTEX_TYPE_DEBUG,         /* This will have lots of options */
+  MUTEX_TYPE_MAX
 };
 
-#define PTHREAD_MUTEXTYPE_FAST			1
-#define PTHREAD_MUTEXTYPE_DEBUG			4
-#define PTHREAD_MUTEXTYPE_RECURSIVE		2
+#define PTHREAD_MUTEXTYPE_FAST      0x01
+#define PTHREAD_MUTEXTYPE_DEBUG     0x04
+#define PTHREAD_MUTEXTYPE_RECURSIVE 0x02
 
 union pthread_mutex_data {
-	void 					  * m_ptr;
-	int							m_count;
+  void *m_ptr;
+  int m_count;
 };
 
 typedef struct pthread_mutex {
-	enum pthread_mutextype		m_type;
-	struct pthread_queue		m_queue;
-	struct pthread			  * m_owner;
-	semaphore					m_lock;	
-	union pthread_mutex_data    m_data;
-	long						m_flags;
+  enum pthread_mutextype m_type;
+  struct pthread_queue m_queue;
+  struct pthread *m_owner;
+  semaphore m_lock;	
+  union pthread_mutex_data m_data;
+  long m_flags;
 } pthread_mutex_t;
 
 typedef struct pthread_mutex_attr {
-	enum pthread_mutextype		m_type;
-	long						m_flags;
+  enum pthread_mutextype m_type;
+  long m_flags;
 } pthread_mutexattr_t;
 
 /*
  * Flags for mutexes.
  */
-#define MUTEX_FLAGS_PRIVATE		0x01
-#define MUTEX_FLAGS_INITED		0x02
-#define MUTEX_FLAGS_BUSY		0x04
+#define MUTEX_FLAGS_PRIVATE 0x01
+#define MUTEX_FLAGS_INITED  0x02
+#define MUTEX_FLAGS_BUSY    0x04
 
 /*
  * Static mutex initialization values.
  */
-#define PTHREAD_MUTEX_INITIALIZER	\
+#define PTHREAD_MUTEX_INITIALIZER \
 { MUTEX_TYPE_STATIC_FAST, PTHREAD_QUEUE_INITIALIZER, \
-	 NULL, SEMAPHORE_CLEAR, { NULL }, MUTEX_FLAGS_INITED }
+    NULL, SEMAPHORE_CLEAR, { NULL }, MUTEX_FLAGS_INITED }
 
 /*
  * New functions
@@ -97,11 +97,11 @@ typedef struct pthread_mutex_attr {
 
 __BEGIN_DECLS
 
-int     pthread_mutex_init  	__P((pthread_mutex_t *, const pthread_mutexattr_t *));
-int     pthread_mutex_lock      __P((pthread_mutex_t *));
-int     pthread_mutex_unlock    __P((pthread_mutex_t *));
-int     pthread_mutex_trylock   __P((pthread_mutex_t *));
-int     pthread_mutex_destroy   __P((pthread_mutex_t *));
+int pthread_mutex_init __P((pthread_mutex_t *, const pthread_mutexattr_t *));
+int pthread_mutex_lock __P((pthread_mutex_t *));
+int pthread_mutex_unlock __P((pthread_mutex_t *));
+int pthread_mutex_trylock __P((pthread_mutex_t *));
+int pthread_mutex_destroy __P((pthread_mutex_t *));
 
 pthread_mutex_t *__pthread_mutex_malloc __P((const pthread_mutexattr_t *));
 void __pthread_mutex_free __P((pthread_mutex_t *));

@@ -417,14 +417,17 @@ _validuser(FILE *hostf, const char *rhost, const char *luser,
           hostvalid = _checkhost(rhost, ahost, baselen);
             /* enable user from +@netgroup entry for user */
 	/* -@netgroup entry already gave uservalid=1 */
-        if ('\0' != *user)
-	  if (user[0] == '+' && user[1] == '@' && user[2] != '\0')
-	    uservalid = _checknetgroupuser(ruser, &user[2]);
+        if ('\0' != *user) {
+	  if (user[0] == '+')
+	    if (user[1] == '@' && user[2] != '\0')
+	      uservalid = _checknetgroupuser(ruser, &user[2]);
+	    else uservalid = !strcmp(&user[1], ruser);
 	  else if (user[0] == '-')
 	    uservalid = -uservalid;
 	  else if (user[0] != '+')
 	    uservalid = !strcmp(ruser, *user ? user : luser);
-        else
+	}
+	else
           uservalid = 1;	/* no user means all users */
         
         if (hostvalid)
@@ -461,16 +464,13 @@ _checkhost(const char *rhost, const char *lhost, int len)
 	if (nodomain)
 		return(0);
 	if (!domainp) {
-		if (gethostname(ldomain, sizeof(ldomain)) == -1) {
+		if (getdomainname(ldomain, sizeof(ldomain)) == -1) {
 			nodomain = 1;
 			return(0);
 		}
 		ldomain[MAXHOSTNAMELEN] = (char) 0;
-		if ((domainp = index(ldomain, '.')) == (char *)NULL) {
-			nodomain = 1;
-			return(0);
-		}
-		for (cp = ++domainp; *cp; ++cp)
+		domainp = ldomain;
+		for (cp = domainp; *cp; ++cp)
 			if (isupper(*cp))
 				*cp = tolower(*cp);
 	}

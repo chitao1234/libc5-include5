@@ -8,15 +8,13 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: machdep.c,v 1.2 1995/09/10 19:30:59 hjl Exp $";
+static const char rcsid[] = "$Id: machdep.c,v 1.3 1996/02/14 07:40:10 hjl Exp $";
 #endif
 
 #include <errno.h>
 #include "pthread.h"
-#include <sys/uio.h>
 #include <sys/types.h>
 #include <sys/param.h> /* for OPEN_MAX */
-#include <sys/socket.h>
 #include <sys/socketcall.h>
 
 /* ==========================================================================
@@ -24,7 +22,7 @@ static const char rcsid[] = "$Id: machdep.c,v 1.2 1995/09/10 19:30:59 hjl Exp $"
  */
 int machdep_save_state(void)
 {
-    return(_setjmp(pthread_run->machdep_data.machdep_state));
+  return(_setjmp(pthread_run->machdep_data.machdep_state));
 }
 
 /* ==========================================================================
@@ -32,27 +30,27 @@ int machdep_save_state(void)
  */
 void machdep_restore_state(void)
 {
-    longjmp(pthread_run->machdep_data.machdep_state, 1);
+  longjmp(pthread_run->machdep_data.machdep_state, 1);
 }
 
 /* ==========================================================================
  * machdep_save_float_state()
  */
-int machdep_save_float_state(struct pthread * pthread)
+void machdep_save_float_state(struct pthread * pthread)
 {
-	char * fdata = (char *)pthread->machdep_data.machdep_float_state;
+  char * fdata = (char *)pthread->machdep_data.machdep_float_state;
 
-	__asm__ ("fsave %0"::"m" (*fdata));
+  __asm__ ("fsave %0"::"m" (*fdata));
 }
 
 /* ==========================================================================
  * machdep_restore_float_state()
  */
-int machdep_restore_float_state(void)
+void machdep_restore_float_state(void)
 {
-	char * fdata = (char *)pthread_run->machdep_data.machdep_float_state;
+  char * fdata = (char *)pthread_run->machdep_data.machdep_float_state;
 
-	__asm__ ("frstor %0"::"m" (*fdata));
+  __asm__ ("frstor %0"::"m" (*fdata));
 }
 
 /* ==========================================================================
@@ -60,9 +58,9 @@ int machdep_restore_float_state(void)
  */
 void machdep_set_thread_timer(struct machdep_pthread *machdep_pthread)
 {
-    if (setitimer(ITIMER_VIRTUAL, &(machdep_pthread->machdep_timer), NULL)) {
-        PANIC();
-    }
+  if (setitimer(ITIMER_VIRTUAL, &(machdep_pthread->machdep_timer), NULL)) {
+    PANIC();
+  }
 }
 
 /* ==========================================================================
@@ -70,11 +68,11 @@ void machdep_set_thread_timer(struct machdep_pthread *machdep_pthread)
  */
 void machdep_unset_thread_timer(struct machdep_pthread *machdep_pthread)
 {
-    struct itimerval zeroval = { { 0, 0 }, { 0, 0} };
+  struct itimerval zeroval = { { 0, 0 }, { 0, 0} };
 
-    if (setitimer(ITIMER_VIRTUAL, &zeroval, NULL)) {
-        PANIC();
-    }
+  if (setitimer(ITIMER_VIRTUAL, &zeroval, NULL)) {
+    PANIC();
+  }
 }
 
 /* ==========================================================================
@@ -82,55 +80,60 @@ void machdep_unset_thread_timer(struct machdep_pthread *machdep_pthread)
  */
 void *machdep_pthread_cleanup(struct machdep_pthread *machdep_pthread)
 {
-    return(machdep_pthread->machdep_stack);
+  return(machdep_pthread->machdep_stack);
 }
+
+extern void context_switch_done(void);
+extern void pthread_sched_resume(void);
 
 /* ==========================================================================
  * machdep_pthread_start()
  */
 void machdep_pthread_start(void)
 {
-	context_switch_done();
-	pthread_sched_resume();
+  context_switch_done();
+  pthread_sched_resume();
 
-    /* Run current threads start routine with argument */
-    pthread_exit(pthread_run->machdep_data.start_routine
-      (pthread_run->machdep_data.start_argument));
+  /* Run current threads start routine with argument */
+  pthread_exit(pthread_run->machdep_data.start_routine
+               (pthread_run->machdep_data.start_argument));
 
-    /* should never reach here */
-    PANIC();
+  /* should never reach here */
+  PANIC();
 }
 
 /* ==========================================================================
  * machdep_pthread_create()
  */
 void machdep_pthread_create(struct machdep_pthread *machdep_pthread,
-  void *(* start_routine)(), void *start_argument, long stack_size,
-  void *stack_start, long nsec)
+                            void *(* start_routine)(void *),
+                            void *start_argument, long stack_size,
+                            void *stack_start, long nsec)
 {
-    machdep_pthread->machdep_stack = stack_start;
+  machdep_pthread->machdep_stack = stack_start;
 
-    machdep_pthread->start_routine = start_routine;
-    machdep_pthread->start_argument = start_argument;
+  machdep_pthread->start_routine = start_routine;
+  machdep_pthread->start_argument = start_argument;
 
-    machdep_pthread->machdep_timer.it_value.tv_sec = 0;
-    machdep_pthread->machdep_timer.it_interval.tv_sec = 0;
-    machdep_pthread->machdep_timer.it_interval.tv_usec = 0;
-    machdep_pthread->machdep_timer.it_value.tv_usec = nsec / 1000;
+  machdep_pthread->machdep_timer.it_value.tv_sec = 0;
+  machdep_pthread->machdep_timer.it_interval.tv_sec = 0;
+  machdep_pthread->machdep_timer.it_interval.tv_usec = 0;
+  machdep_pthread->machdep_timer.it_value.tv_usec = nsec / 1000;
 
-    setjmp(machdep_pthread->machdep_state);
-    /*
-     * Set up new stact frame so that it looks like it
-     * returned from a longjmp() to the beginning of
-     * machdep_pthread_start().
-     */
-    machdep_pthread->machdep_state->__pc = (char *)machdep_pthread_start;
+  setjmp(machdep_pthread->machdep_state);
+  /*
+   * Set up new stact frame so that it looks like it
+   * returned from a longjmp() to the beginning of
+   * machdep_pthread_start().
+   */
+  machdep_pthread->machdep_state->__pc = (char *)machdep_pthread_start;
 
-    /* Stack starts high and builds down. */
-    machdep_pthread->machdep_state->__sp =
-      (char *)machdep_pthread->machdep_stack + stack_size;
+  /* Stack starts high and builds down. */
+  machdep_pthread->machdep_state->__sp =
+    (char *)machdep_pthread->machdep_stack + stack_size;
 }
 
+extern int machdep_sys_socketcall(int, int *);
 
 /* ==========================================================================
  * Linux Socket calls are a bit different
@@ -139,13 +142,13 @@ void machdep_pthread_create(struct machdep_pthread *machdep_pthread,
  */
 int machdep_sys_socket(int a, int b, int c)
 {
-	int array[3];
+  int array[3];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
 
-	return(machdep_sys_socketcall(SYS_SOCKET, array));
+  return(machdep_sys_socketcall(SYS_SOCKET, array));
 }
 
 /* ==========================================================================
@@ -153,13 +156,13 @@ int machdep_sys_socket(int a, int b, int c)
  */
 int machdep_sys_accept(int a, struct sockaddr * b, int * c)
 {
-	int array[3];
+  int array[3];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
 
-	return(machdep_sys_socketcall(SYS_ACCEPT, array));
+  return(machdep_sys_socketcall(SYS_ACCEPT, array));
 }
 
 /* ==========================================================================
@@ -167,13 +170,13 @@ int machdep_sys_accept(int a, struct sockaddr * b, int * c)
  */
 int machdep_sys_bind(int a, const struct sockaddr * b, int c)
 {
-	int array[3];
+  int array[3];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
 
-	return(machdep_sys_socketcall(SYS_BIND, array));
+  return(machdep_sys_socketcall(SYS_BIND, array));
 }
 
 /* ==========================================================================
@@ -181,27 +184,26 @@ int machdep_sys_bind(int a, const struct sockaddr * b, int c)
  */
 int machdep_sys_connect(int a, const struct sockaddr * b, int c)
 {
-	int array[3];
+  int array[3];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
 
-	return(machdep_sys_socketcall(SYS_CONNECT, array));
+  return(machdep_sys_socketcall(SYS_CONNECT, array));
 }
 
 /* ==========================================================================
  * machdep_sys_listen()
  */
-int machdep_sys_listen(int a, const struct sockaddr * b, int c)
+int machdep_sys_listen(int a, int b)
 {
-	int array[3];
+  int array[2];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
+  array[0] = (int)a;
+  array[1] = (int)b;
 
-	return(machdep_sys_socketcall(SYS_LISTEN, array));
+  return(machdep_sys_socketcall(SYS_LISTEN, array));
 }
 
 /* ==========================================================================
@@ -209,12 +211,12 @@ int machdep_sys_listen(int a, const struct sockaddr * b, int c)
  */
 int machdep_sys_shutdown(int a, int b)
 {
-    int array[2];
+  int array[2];
 
-    array[0] = (int)a;
-    array[1] = (int)b;
+  array[0] = (int)a;
+  array[1] = (int)b;
 
-    return(machdep_sys_socketcall(SYS_GETSOCKOPT, array));
+  return(machdep_sys_socketcall(SYS_GETSOCKOPT, array));
 }
 
 /* ==========================================================================
@@ -222,15 +224,15 @@ int machdep_sys_shutdown(int a, int b)
  */
 int machdep_sys_getsockopt(int a, int b, int c, char *d, int *e)
 {
-	int array[5];
+  int array[5];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
-	array[3] = (int)d;
-	array[4] = (int)e;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
+  array[3] = (int)d;
+  array[4] = (int)e;
 
-	return(machdep_sys_socketcall(SYS_GETSOCKOPT, array));
+  return(machdep_sys_socketcall(SYS_GETSOCKOPT, array));
 }
 
 /* ==========================================================================
@@ -238,15 +240,15 @@ int machdep_sys_getsockopt(int a, int b, int c, char *d, int *e)
  */
 int machdep_sys_setsockopt(int a, int b, int c, char *d, int e)
 {
-	int array[5];
+  int array[5];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
-	array[3] = (int)d;
-	array[4] = (int)e;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
+  array[3] = (int)d;
+  array[4] = (int)e;
 
-	return(machdep_sys_socketcall(SYS_SETSOCKOPT, array));
+  return(machdep_sys_socketcall(SYS_SETSOCKOPT, array));
 }
 
 /* ==========================================================================
@@ -254,13 +256,13 @@ int machdep_sys_setsockopt(int a, int b, int c, char *d, int e)
  */
 int machdep_sys_getpeername(int a, struct sockaddr *b, int *c)
 {
-	int array[3];
+  int array[3];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
 
-	return(machdep_sys_socketcall(SYS_GETPEERNAME, array));
+  return(machdep_sys_socketcall(SYS_GETPEERNAME, array));
 }
 
 /* ==========================================================================
@@ -268,32 +270,31 @@ int machdep_sys_getpeername(int a, struct sockaddr *b, int *c)
  */
 int machdep_sys_send(int a, char *b, int c, int d)
 {
-	int array[4];
+  int array[4];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
-	array[3] = (int)d;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
+  array[3] = (int)d;
 
-	return(machdep_sys_socketcall(SYS_SEND, array));
+  return(machdep_sys_socketcall(SYS_SEND, array));
 }
 
 /* ==========================================================================
  * machdep_sys_sendto()
  */
-int machdep_sys_sendto(int a, char *b, int c, int d,
-  struct sockaddr *e, int f)
+int machdep_sys_sendto(int a, char *b, int c, int d, struct sockaddr *e, int f)
 {
-	int array[6];
+  int array[6];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
-	array[3] = (int)d;
-	array[4] = (int)e;
-	array[5] = (int)f;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
+  array[3] = (int)d;
+  array[4] = (int)e;
+  array[5] = (int)f;
 
-	return(machdep_sys_socketcall(SYS_SENDTO, array));
+  return(machdep_sys_socketcall(SYS_SENDTO, array));
 }
 
 /* ==========================================================================
@@ -301,14 +302,14 @@ int machdep_sys_sendto(int a, char *b, int c, int d,
  */
 int machdep_sys_recv(int a, char *b, int c, int d)
 {
-	int array[4];
+  int array[4];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
-	array[3] = (int)d;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
+  array[3] = (int)d;
 
-	return(machdep_sys_socketcall(SYS_RECV, array));
+  return(machdep_sys_socketcall(SYS_RECV, array));
 }
 
 /* ==========================================================================
@@ -317,16 +318,16 @@ int machdep_sys_recv(int a, char *b, int c, int d)
 int machdep_sys_recvfrom(int a, char *b, int c, int d,
   struct sockaddr *e, int *f)
 {
-	int array[6];
+  int array[6];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
-	array[3] = (int)d;
-	array[4] = (int)e;
-	array[5] = (int)f;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
+  array[3] = (int)d;
+  array[4] = (int)e;
+  array[5] = (int)f;
 
-	return(machdep_sys_socketcall(SYS_RECVFROM, array));
+  return(machdep_sys_socketcall(SYS_RECVFROM, array));
 }
 
 /* ==========================================================================
@@ -374,13 +375,13 @@ int machdep_sys_readv(int a, struct iovec * b, int c)
  */
 int machdep_sys_sendmsg(int a, char * b, int c)
 {
-	int array[3];
+  int array[3];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
 
-	return(machdep_sys_socketcall(SYS_SENDMSG, array));
+  return(machdep_sys_socketcall(SYS_SENDMSG, array));
 }
 
 /* ==========================================================================
@@ -426,13 +427,13 @@ int machdep_sys_writev(int a, struct iovec * b, int c)
  */
 int machdep_sys_recvmsg(int a, char * b, int c)
 {
-	int array[3];
+  int array[3];
 
-	array[0] = (int)a;
-	array[1] = (int)b;
-	array[2] = (int)c;
+  array[0] = (int)a;
+  array[1] = (int)b;
+  array[2] = (int)c;
 
-	return(machdep_sys_socketcall(SYS_RECVMSG, array));
+  return(machdep_sys_socketcall(SYS_RECVMSG, array));
 }
 
 #if 0
@@ -441,35 +442,33 @@ int machdep_sys_recvmsg(int a, char * b, int c)
  */
 int machdep_sys_getdirentries(int fd, char * buf, int len, int * seek)
 {
-	int ret;
+  int ret;
 
-	if ((ret = machdep_sys_readdir(fd, buf, 1)) >= OK) {
-		return 1;
-	}
-	return(ret);
+  if ((ret = machdep_sys_readdir(fd, buf, 1)) >= OK) {
+    return 1;
+  }
+  return(ret);
 }
 #endif
 
 /* ==========================================================================
  * machdep_sys_wait3()
  */
-machdep_sys_wait3(int * b, int c, int * d)
+int machdep_sys_wait3(int * b, int c, int * d)
 {
-        return(machdep_sys_wait4(0, b, c, d));
+  return(machdep_sys_wait4(0, b, c, d));
 }
  
 /* ==========================================================================
  * machdep_sys_waitpid()
  */
-machdep_sys_waitpid(int a, int * b, int c)
+int machdep_sys_waitpid(int a, int * b, int c)
 {
-        return(machdep_sys_wait4(a, b, c, NULL));
+  return(machdep_sys_wait4(a, b, c, NULL));
 }  
 
 /* getdtablesize */
-machdep_sys_getdtablesize ()
+int machdep_sys_getdtablesize ()
 {
-	return OPEN_MAX;
+  return OPEN_MAX;
 }
-
- 

@@ -11,7 +11,7 @@ INC_CFLAGS= -I.
 
 DIRS:=
 
-SRCS = alphasort.c  scandir.c
+SRCS = alphasort.c
 ASMS= $(SRCS:.c=.s)
 OBJS= $(SRCS:.c=.o)
 ALIASES=

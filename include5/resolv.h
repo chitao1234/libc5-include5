@@ -187,6 +187,7 @@ typedef res_sendhookact (*res_send_rhook)__P((const struct sockaddr_in *ns,
 					      int anssiz,
 					      int *resplen));
 
+#if 0
 /* Private routines shared between libc/net, named, nslookup and others. */
 #if 0
 #define	dn_skipname	__dn_skipname
@@ -228,6 +229,7 @@ typedef res_sendhookact (*res_send_rhook)__P((const struct sockaddr_in *ns,
 #define	__res_isourserver res_isourserver
 #define	__res_nameinquery res_nameinquery
 #define	__res_queriesmatch res_queriesmatch
+#endif
 #endif
 
 __BEGIN_DECLS

@@ -41,10 +41,6 @@ static const char rcsid[] = "errno.c,v 1.1 1995/06/11 00:21:36 hjl Exp";
 
 #include <pthread.h>
 
-#ifdef __ELF__
-#pragma weak __error=__errno_location
-#endif
-
 /* ==========================================================================
  * __errno_location ()
  */
@@ -55,3 +51,7 @@ int * __errno_location ()
 	}
 	return(pthread_run->error_p);
 }
+
+#ifdef __ELF__
+#pragma weak __error=__errno_location
+#endif

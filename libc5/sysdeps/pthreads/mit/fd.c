@@ -813,9 +813,7 @@ int dup(int fd)
  */
 int fcntl(int fd, int cmd, ...)
 {
-	int ret, realfd, flags;
-	struct flock *flock;
-	semaphore *plock;
+	int ret, flags;
 	va_list ap;
 
 	flags = 0;

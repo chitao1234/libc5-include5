@@ -5,7 +5,7 @@ TOPDIR=..
 
 include $(TOPDIR)/Makeconfig
 
-ELF_LDFLAGS=-shared # using GNU ld
+ELF_LDFLAGS=-shared #-Bsymbolic # using GNU ld
 #ELF_LDFLAGS=-G # with SVr4 ld
 
 ifeq ($(NYS),true)

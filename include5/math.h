@@ -31,9 +31,9 @@ __BEGIN_DECLS
 
 #if !defined(__mc68000__) || defined (__NO_MATH_INLINES)
 /* Arc cosine of X.  */
-extern __CONSTVALUE double acos __P ((double __x)) __CONSTVALUE2;
+extern __CONSTVALUE double acos __P ((double __x));
 /* Arc sine of X.  */
-extern __CONSTVALUE double asin __P ((double __x)) __CONSTVALUE2;
+extern __CONSTVALUE double asin __P ((double __x));
 /* Arc tangent of X.  */
 extern __CONSTVALUE double atan __P ((double __x)) __CONSTVALUE2;
 #endif /* m68k inlines */
@@ -60,12 +60,12 @@ extern __CONSTVALUE double tanh __P ((double __x)) __CONSTVALUE2;
 #endif /* m68k inlines */
 
 /* Hyperbolic arc cosine of X.  */
-extern __CONSTVALUE double acosh __P ((double __x)) __CONSTVALUE2;
+extern __CONSTVALUE double acosh __P ((double __x));
 /* Hyperbolic arc sine of X.  */
-extern __CONSTVALUE double asinh __P ((double __x)) __CONSTVALUE2;
+extern __CONSTVALUE double asinh __P ((double __x));
 #if !defined(__mc68000__) || defined (__NO_MATH_INLINES)
 /* Hyperbolic arc tangent of X.  */
-extern __CONSTVALUE double atanh __P ((double __x)) __CONSTVALUE2;
+extern __CONSTVALUE double atanh __P ((double __x));
 #endif /* m68k inlines */
 
 /* Exponential and logarithmic functions.  */
@@ -78,19 +78,19 @@ extern __CONSTVALUE double exp __P ((double __x)) __CONSTVALUE2;
 extern              double frexp __P ((double __x, int *__exp));
 
 /* X times (two to the EXP power).  */
-extern __CONSTVALUE double ldexp __P ((double __x, int __exp)) __CONSTVALUE2;
+extern __CONSTVALUE double ldexp __P ((double __x, int __exp));
 
 /* Natural logarithm of X.  */
-extern __CONSTVALUE double log __P ((double __x)) __CONSTVALUE2;
+extern __CONSTVALUE double log __P ((double __x));
 
 /* Base-ten logarithm of X.  */
-extern __CONSTVALUE double log10 __P ((double __x)) __CONSTVALUE2;
+extern __CONSTVALUE double log10 __P ((double __x));
 
 /* Return exp(X) - 1.  */
 extern __CONSTVALUE double expm1 __P ((double __x)) __CONSTVALUE2;
 
 /* Return log(1 + X).  */
-extern __CONSTVALUE double log1p __P ((double __x)) __CONSTVALUE2;
+extern __CONSTVALUE double log1p __P ((double __x));
 
 /* Break VALUE into integral and fractional parts.  */
 extern              double modf __P ((double __x, double *__iptr));
@@ -101,10 +101,10 @@ extern              double modf __P ((double __x, double *__iptr));
 
 #if !defined(__mc68000__) || defined (__NO_MATH_INLINES)
 /* Return X to the Y power.  */
-extern __CONSTVALUE double pow __P ((double __x, double __y)) __CONSTVALUE2;
+extern __CONSTVALUE double pow __P ((double __x, double __y));
 
 /* Return the square root of X.  */
-extern __CONSTVALUE double sqrt __P ((double __x)) __CONSTVALUE2;
+extern __CONSTVALUE double sqrt __P ((double __x));
 #endif /* m68k inlines */
 
 /* Return the cube root of X.  */

@@ -55,7 +55,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)res_comp.c	8.1 (Berkeley) 6/4/93";
-static char rcsid[] = "$Id: res_comp.c,v 1.3 1996/01/19 22:03:40 hjl Exp $";
+static char rcsid[] = "$Id: res_comp.c,v 1.4 1996/02/14 07:39:41 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/param.h>
@@ -67,6 +67,12 @@ static char rcsid[] = "$Id: res_comp.c,v 1.3 1996/01/19 22:03:40 hjl Exp $";
 #include <ctype.h>
 #include <unistd.h>
 #include <string.h>
+
+#ifdef __ELF__
+#pragma weak dn_skipname = __dn_skipname
+#pragma weak putlong = __putlong
+#pragma weak putshort = __putshort
+#endif
 
 static int	dn_find __P((u_char *exp_dn, u_char *msg,
 			     u_char **dnptrs, u_char **lastdnptr));

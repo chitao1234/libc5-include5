@@ -74,11 +74,11 @@ DEFUN(scandir, (dir, namelist, select, cmp),
 	    v = new;
 	  }
 
-	v[i] = (struct dirent *) malloc (sizeof (**v));
+	v[i] = (struct dirent *) malloc (d->d_reclen);
 	if (v[i] == NULL)
 	  goto lose;
 
-	*v[i++] = *d;
+	memcpy (v[i++], d, d->d_reclen);
       }
 
   if (errno != 0)

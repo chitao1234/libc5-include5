@@ -328,10 +328,9 @@ int sleep_cancel(struct pthread * pthread)
       rval = OK;
       machdep_stop_timer(&delta_time);
       if (pthread_sleep = pthread_sleep->sll) {
-        current_time.tv_sec 	= delta_time.tv_sec;
-        current_time.tv_nsec 	= delta_time.tv_nsec;
-        current_time.tv_sec 	+= pthread_sleep->wakeup_time.tv_sec;
-        current_time.tv_nsec 	+= pthread_sleep->wakeup_time.tv_nsec;
+        current_time = delta_time;
+        current_time.tv_sec  += pthread_sleep->wakeup_time.tv_sec;
+        current_time.tv_nsec += pthread_sleep->wakeup_time.tv_nsec;
         if (current_time.tv_nsec > 1000000000) {
           current_time.tv_nsec -= 1000000000;
           current_time.tv_sec++;

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: kthread.h,v 1.2 1995/07/01 19:58:47 hjl Exp $
+ * kthread.h,v 1.2 1995/07/01 19:58:47 hjl Exp
  *
  * Description : Basic pthread header.
  *
@@ -46,24 +46,21 @@
 #include <pthread/mit/pthread.h>
 
 enum kthread_state {
-	KS_RUNNING,
-	KS_DEAD,
+  KS_RUNNING,
+  KS_DEAD,
 };
 
 struct kthread {
-	enum kthread_state		state;
-
-	struct pthread_queue 	pthread_current_queue;
-	struct pthread *		pthread_link_list;
-	struct pthread *		pthread_run;
-
-	semaphore				lock;
-
+  enum kthread_state state;
+  struct pthread_queue pthread_current_queue;
+  struct pthread *pthread_link_list;
+  struct pthread *pthread_run;
+  semaphore lock;
 };
 
 /*
  * Globals
  */
-extern struct kthread		  * kthread_link_list;
+extern struct kthread *kthread_link_list;
 
 #endif /* _PTHREAD_KTHREAD_H */

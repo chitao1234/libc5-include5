@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: compat.h,v 1.2 1995/08/14 04:05:04 hjl Exp $
+ * compat.h,v 1.2 1995/08/14 04:05:04 hjl Exp
  *
  * Description : Basic timers header.
  *
@@ -51,12 +51,12 @@
  * Message header for recvmsg and sendmsg calls.
  */
 struct msghdr {
-	caddr_t	msg_name;			/* optional address */
-	int	msg_namelen;			/* size of address */
-	struct	iovec *msg_iov;		/* scatter/gather array */
-	int	msg_iovlen;				/* # elements in msg_iov */
-	caddr_t	msg_accrights;		/* access rights sent/received */
-	int	msg_accrightslen;
+  caddr_t msg_name;		/* optional address */
+  int msg_namelen;		/* size of address */
+  struct iovec *msg_iov;	/* scatter/gather array */
+  int msg_iovlen;		/* # elements in msg_iov */
+  caddr_t msg_accrights;	/* access rights sent/received */
+  int msg_accrightslen;
 };
 
 #endif

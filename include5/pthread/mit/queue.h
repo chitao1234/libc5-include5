@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: queue.h,v 1.2 1995/07/01 19:58:50 hjl Exp $
+ * queue.h,v 1.2 1995/07/01 19:58:50 hjl Exp
  *
  * Description : mutex header.
  *
@@ -46,15 +46,15 @@
  * New queue structures
  */
 struct pthread_queue {
-    struct pthread  *q_next;
-    struct pthread  *q_last;
-    void            *q_data;
+  struct pthread *q_next;
+  struct pthread *q_last;
+  void *q_data;
 };
 
 /*
  * Static queue initialization values.
  */
-#define PTHREAD_QUEUE_INITIALIZER	{ NULL, NULL, NULL }
+#define PTHREAD_QUEUE_INITIALIZER { NULL, NULL, NULL }
 
 /*
  * New functions
@@ -63,11 +63,11 @@ struct pthread_queue {
 
 __BEGIN_DECLS
 
-void    pthread_queue_init  	__P((struct pthread_queue *));
-void    pthread_queue_enq		__P((struct pthread_queue *, struct pthread *));
-int     pthread_queue_remove 	__P((struct pthread_queue *, struct pthread *));
-struct pthread *pthread_queue_get    __P((struct pthread_queue *));
-struct pthread *pthread_queue_deq    __P((struct pthread_queue *));
+void pthread_queue_init __P((struct pthread_queue *));
+void pthread_queue_enq __P((struct pthread_queue *, struct pthread *));
+int pthread_queue_remove __P((struct pthread_queue *, struct pthread *));
+struct pthread *pthread_queue_get __P((struct pthread_queue *));
+struct pthread *pthread_queue_deq __P((struct pthread_queue *));
 
 __END_DECLS
 

@@ -57,16 +57,8 @@ int pthread_kill(struct pthread * pthread, int sig)
     }
   }
 
-#if 0
-  pthread->next = pthread_dead;
-  pthread_dead  = pthread;
-  pthread->state = PS_DEAD;
-#endif
-
-  if (sig != SIGABRT) {
-    sigaddset(&(pthread->sigpending), sig);
-    pthread->sigcount++;
-  }
+  sigaddset(&(pthread->sigpending), sig);
+  pthread->sigcount++;
 
   pthread_sched_resume();
   return(OK);

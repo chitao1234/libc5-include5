@@ -55,7 +55,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)res_debug.c	8.1 (Berkeley) 6/4/93";
-static char rcsid[] = "$Id: res_debug.c,v 1.3 1996/01/19 22:03:41 hjl Exp $";
+static char rcsid[] = "$Id: res_debug.c,v 1.4 1996/02/14 07:39:42 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/param.h>
@@ -72,6 +72,21 @@ static char rcsid[] = "$Id: res_debug.c,v 1.3 1996/01/19 22:03:41 hjl Exp $";
 
 extern const char *_res_opcodes[];
 extern const char *_res_resultcodes[];
+
+#ifdef __ELF__
+#pragma weak fp_query = __fp_query
+#pragma weak fp_nquery = __fp_nquery
+#pragma weak fp_resstat = __fp_resstat
+#pragma weak p_cdname = __p_cdname
+#pragma weak p_cdnname = __p_cdnname
+#pragma weak p_class = __p_class
+#pragma weak p_fqname = __p_fqname
+#pragma weak p_option = __p_option
+#pragma weak p_query = __p_query
+#pragma weak p_rr = __p_rr
+#pragma weak p_time = __p_time
+#pragma weak p_type = __p_type
+#endif
 
 /* XXX: we should use getservbyport() instead. */
 static const char *
@@ -175,7 +190,7 @@ do_rrset(msg, len, cp, cnt, pflag, file, hs)
 			fprintf(file, hs);
 		while (--n >= 0) {
 			if ((!_res.pfcode) || sflag) {
-				cp = p_rr(cp, msg, file);
+				cp = __p_rr(cp, msg, file);
 			} else {
 				unsigned int dlen;
 				cp += __dn_skipname(cp, cp + MAXCDNAME);

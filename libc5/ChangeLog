@@ -1,3 +1,125 @@
+Tue Feb 13 23:37:37 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.3.5 is released.
+
+	* <_G_config.h>: change verion to 5.3.5.
+
+	* elf/libc/jump.params: set version to 5.3.5.
+
+	* posix/execvp.c: use __execve.
+	  set new_argv [1] == file.
+
+	* <math.h> (acos, asin, acosh, asinh, atanh, ldexp, log, log10,
+	  ldexp, log, log10, pow, sqrt): remoove __CONSTVALUE2.
+
+Sat Feb 10 04:18:48 1996  Roland McGrath  <roland@churchy.gnu.ai.mit.edu>
+
+	* posix/execvp.c: If execv fails with ENOEXEC, run the shell on
+	  the file.
+
+Tue Jan 30 13:32:05 1996  Roland McGrath  <roland@churchy.gnu.ai.mit.edu>
+
+	* stdio-common/vfscanf.c (TYPEMOD): New macro of all type
+	  modifier flag bits.
+	  (__vfscanf): Fix checking of extra type modifiers.
+
+Sun Apr  2 13:13:52 1995  Roland McGrath  <roland@churchy.gnu.ai.mit.edu>
+
+	* posix/execvp.c: Don't use stat to search path; just try execv
+	  until it works.
+
+Sun Feb  4 21:51:10 1996  Sean McNeil <sean@mcneil.com>
+
+	* <pthread/mit/cond.h>:
+	* <pthread/mit/fd_pipe.h>:
+	* <pthread/mit/kernel.h>:
+	* <pthread/mit/kthread.h>:
+	* <pthread/mit/machdep.h>:
+	* <pthread/mit/mutex.h>:
+	* <pthread/mit/prio_queue.h>:
+	* <pthread/mit/pthread.h>:
+	* <pthread/mit/pthread_once.h>:
+	* <pthread/mit/queue.h>:
+	* <pthread/mit/sys/compat.h>:
+	* <pthread/mit/sys/timers.h>:
+	* <pthread/mit/sys/timers.h>:
+	* <pthread/mit/util.h>:
+	* <pthread/mit/version.h>:
+	* sysdeps/pthreads/mit/linux/i386/machdep.c:
+	* sysdeps/pthreads/mit/__pthread_init.c:
+	* sysdeps/pthreads/mit/cond.c:
+	* sysdeps/pthreads/mit/errno.c:
+	* sysdeps/pthreads/mit/fd.c:
+	* sysdeps/pthreads/mit/fd_kern.c:
+	* sysdeps/pthreads/mit/pthread_kill.c:
+	* sysdeps/pthreads/mit/sig.c:
+	* sysdeps/pthreads/mit/signal.c:
+	* sysdeps/pthreads/mit/sleep.c: Some cleanup, some fixes, and
+	  added support of SA_NOMASK.
+
+Sun Feb  4 12:02:05 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <resolv.h>: don't define __xxxxx to xxxxx.
+
+	* inet/res_comp.c (dn_skipname, putlong, putshort):
+	* inet/res_debug.c (fp_nquery, fp_query, fp_resstat, p_cdname,
+	  p_cdnname, p_class, p_fqname, p_option, p_query, p_rr,
+	  p_time, p_type):
+	* inet/res_query.c (hostalias): make as a weak alias for
+	  __xxxxxxx.
+
+Sun Feb  4 02:42:05 1996  Siggy Brentrup <bsb@beck.westfalen.de>
+
+	* <sys/sysinfo.h>: new.
+
+	* sysdeps/linux/sysinfo.S: new.
+
+	* sysdeps/linux/Makefile (SRC2S): add sysinfo.S.
+
+Sat Feb  3 09:14:43 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* dirent/Makefile (SCRS): remove scandir.c.
+
+	* dirent/scandir.c: moved to sysdeps/linux.
+
+	* sysdeps/linux/Makefile (SRC1S): add scandir.c.
+
+	* sysdeps/linux/scandir.c: moved in.
+
+	* <utmp.h>: include <sys/time.h>.
+	  change struct utmp. but #if out the change.
+
+	* malloc/memalign.c:
+	* malloc-930716/memalign.c: we should allocate size + alignment
+	  - 1 bytes for the worst case.
+
+	* <pwd.h> (lckpwdf, ulckpwdf): new.
+
+Wed Jan 31 20:28:57 1996  popineau@esemetz.ese-metz.fr (Fabrice Popineau)
+
+	* inet/rcmd.c: I think I solved the problem with FQDNs. It
+	  seems that in older releases of linux, gethostname() used
+	  to return FQDNs. But now (1.3.59), it returns short name.
+	  So, could you try the following patch against stock
+	  libc/inet/rcmd.c ? The policy should be :
+
+		- short names in .rhosts or hosts.equiv should match
+		  short names or FQDNs for remote machine,
+		- FQDNs in hosts.equiv or .rhosts will match only
+		  FQDNs for remote machine.
+
+Mon Jan 29 12:11:54 1996  Marek Michalkiewicz <marekm@i17linuxb.ists.pwr.wroc.pl>
+
+	* pwd/lckpwdf.c: new for lckpwdf () and ulckpwdf ().
+
+	* pwd/Makefile (SCRS): add lckpwdf.c.
+
+Sun Jan 28 07:39:36 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/linux/m68k/crt/crt0.S:
+	* sysdeps/linux/i386/crt/crt0.S: don't define
+	  __envrion/envriron for ELF.
+
 Sat Jan 27 23:05:51 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.4 is released.

@@ -59,6 +59,8 @@ static void __pthread_init (void) __attribute__ ((constructor));
 
 extern int errno;
 
+extern void sig_init(void);
+
 /* ==========================================================================
  * __pthread_init()
  *

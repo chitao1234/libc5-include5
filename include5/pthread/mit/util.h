@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: util.h,v 1.1 1995/06/11 00:26:01 hjl Exp $
+ * util.h,v 1.1 1995/06/11 00:26:01 hjl Exp
  *
  * Description : Header file for generic utility functions.
  *
@@ -45,7 +45,7 @@
 #define _PTHREAD_MIT_UTIL_H
 
 #ifndef	NULL
-#define NULL	0
+#define NULL 0
 #endif
 
 /* Stuff only pthread internals really uses */
@@ -55,13 +55,13 @@
 #undef TRUE
 
 typedef enum Boolean {
-	FALSE,
-	TRUE
+  FALSE,
+  TRUE
 } Boolean;
 
-#define OK					0
-#define NUL					'\0'
-#define NOTOK				-1
+#define OK 0
+#define NUL '\0'
+#define NOTOK -1
 
 #if ! defined(min)
 #define min(a,b) (((a)<(b))?(a):(b))
@@ -69,13 +69,13 @@ typedef enum Boolean {
 #endif
 
 /* Alingn the size to the next multiple of 4 bytes */
-#define ALIGN4(size)	((size + 3) & ~3)
-#define ALIGN8(size)	((size + 7) & ~7)
+#define ALIGN4(size) ((size + 3) & ~3)
+#define ALIGN8(size) ((size + 7) & ~7)
 
 #ifdef DEBUG
-#define	DEBUG0(s)		printf(s)
-#define	DEBUG1(s,a)		printf(s,a)
-#define	DEBUG2(s,a,b)	printf(s,a,b)
+#define	DEBUG0(s)       printf(s)
+#define	DEBUG1(s,a)     printf(s,a)
+#define	DEBUG2(s,a,b)   printf(s,a,b)
 #define	DEBUG3(s,a,b,c)	printf(s,a,b,c)
 #else
 #define	DEBUG0(s)	

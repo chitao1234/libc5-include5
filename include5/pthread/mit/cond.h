@@ -48,44 +48,44 @@
  * New cond structures
  */
 enum pthread_cond_type {
-	COND_TYPE_FAST,
-	COND_TYPE_STATIC_FAST,
-	COND_TYPE_COUNTING_FAST,
-	COND_TYPE_METERED,
-	COND_TYPE_DEBUG, /* Debug conds will have lots of options */
-	COND_TYPE_MAX
+  COND_TYPE_FAST,
+  COND_TYPE_STATIC_FAST,
+  COND_TYPE_COUNTING_FAST,
+  COND_TYPE_METERED,
+  COND_TYPE_DEBUG, /* Debug conds will have lots of options */
+  COND_TYPE_MAX
 };
 
-#define PTHREAD_CONDTYPE_FAST          1
-#define PTHREAD_CONDTYPE_RECURSIVE     2
-#define PTHREAD_CONDTYPE_DEBUG         4
+#define PTHREAD_CONDTYPE_FAST      1
+#define PTHREAD_CONDTYPE_RECURSIVE 2
+#define PTHREAD_CONDTYPE_DEBUG     4
 
 typedef struct pthread_cond {
-	enum pthread_cond_type	c_type;
-	struct pthread_queue	c_queue;
-	semaphore				c_lock;	
-	void				  * c_data;
-	long					c_flags;
+  enum pthread_cond_type c_type;
+  struct pthread_queue c_queue;
+  semaphore c_lock;	
+  void *c_data;
+  long c_flags;
 } pthread_cond_t;
 
 typedef struct pthread_cond_attr {
-	enum pthread_cond_type	c_type;
-	long					c_flags;
+  enum pthread_cond_type c_type;
+  long c_flags;
 } pthread_condattr_t;
 
 /*
  * Flags for conds.
  */
-#define COND_FLAGS_PRIVATE	0x01
-#define COND_FLAGS_INITED	0x02
-#define COND_FLAGS_BUSY		0x04
+#define COND_FLAGS_PRIVATE 0x01
+#define COND_FLAGS_INITED  0x02
+#define COND_FLAGS_BUSY    0x04
 
 /*
  * Static cond initialization values.
  */
-#define PTHREAD_COND_INITIALIZER	\
+#define PTHREAD_COND_INITIALIZER \
 { COND_TYPE_STATIC_FAST, PTHREAD_QUEUE_INITIALIZER, \
-	 SEMAPHORE_CLEAR, NULL, COND_FLAGS_INITED }
+    SEMAPHORE_CLEAR, NULL, COND_FLAGS_INITED }
 
 /*
  * New functions
@@ -93,13 +93,13 @@ typedef struct pthread_cond_attr {
 
 __BEGIN_DECLS
 
-int     pthread_cond_init  		__P((pthread_cond_t *, const pthread_condattr_t *));
-int     pthread_cond_timedwait 	__P((pthread_cond_t *, pthread_mutex_t *, 
-								  const struct timespec * abstime));
-int     pthread_cond_wait      	__P((pthread_cond_t *, pthread_mutex_t *));
-int     pthread_cond_signal    	__P((pthread_cond_t *));
-int     pthread_cond_broadcast	__P((pthread_cond_t *));
-int     pthread_cond_destroy   	__P((pthread_cond_t *));
+int pthread_cond_init      __P((pthread_cond_t *, const pthread_condattr_t *));
+int pthread_cond_timedwait __P((pthread_cond_t *, pthread_mutex_t *, 
+                                const struct timespec * abstime));
+int pthread_cond_wait      __P((pthread_cond_t *, pthread_mutex_t *));
+int pthread_cond_signal    __P((pthread_cond_t *));
+int pthread_cond_broadcast __P((pthread_cond_t *));
+int pthread_cond_destroy   __P((pthread_cond_t *));
 
 __END_DECLS
 	

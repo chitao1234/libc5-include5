@@ -185,6 +185,7 @@ done:
 
 #ifdef __ELF__
 	.size	_start,.-_start
+#if 0
 	.globl __environ
 	.data
 	.type __environ,@object
@@ -194,6 +195,7 @@ __environ:
 	.size __environ,4
 	.weak environ
 	environ = __environ
+#endif
 #else
 	.text
 	ALIGN_TEXT
