@@ -133,8 +133,8 @@ extern __off_t lseek __P ((int __fd, __off_t __offset, int __whence));
 
 #if defined(__USE_MISC) && defined(__GNUC__) && !defined(__STRICT_ANSI__)
 /* This is for Linux. */
-extern loff_t __llseek __P ((int __fd, loff_t __offset, int __whence));
-extern loff_t llseek __P ((int __fd, loff_t __offset, int __whence));
+extern __loff_t __llseek __P ((int __fd, __loff_t __offset, int __whence));
+extern __loff_t llseek __P ((int __fd, __loff_t __offset, int __whence));
 #endif
 
 /* Close the file descriptor FD.  */
