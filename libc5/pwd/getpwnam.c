@@ -35,7 +35,7 @@ extern int    __yp_check            (char **);
 extern struct passwd
              *__nis_parsepwddata    (char *, void *);
 extern struct passwd
-             *__nis_getpwnam        (char *, void *);
+             *__nis_getpwnam        (const char *, void *);
 extern struct passwd
              *__nis_alloc_pwd_args  (void);
 extern void   __nis_clear_pwd_args  (struct passwd *);
@@ -230,16 +230,8 @@ __nis_lookup_password_adjunct(char *nisdomain,  char *name,const char *result,vo
 }
 #endif
 
-/*
- *  This was:
- *
- *  struct passwd *
- *  __nis_getpwnam(const char *name, void *info)
- *
- *  but gcc removes the const.
- */
 struct passwd *
-__nis_getpwnam(char *name, void *info)
+__nis_getpwnam(const char *name, void *info)
 {
   char *outkey;
   int status, outkeylen ;

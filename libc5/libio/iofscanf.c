@@ -40,7 +40,7 @@ int _IO_fscanf(_IO_FILE *, const char *, ... );
 int
 _IO_fscanf(_IO_FILE *fp, const char* format, ...)
 #else
-int _IO_fscanf( _IO_FILE *fp, char *format, va_dcl );
+int _IO_fscanf();
 
 int
 _IO_fscanf(fp, format, va_alist) _IO_FILE *fp; char *format; va_dcl

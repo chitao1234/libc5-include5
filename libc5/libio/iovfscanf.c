@@ -303,9 +303,6 @@ __vfscanf (FILE *s, const char *format, va_list argptr)
       if (width == 0)
 	width = -1;
 
-      str = "";
-      strptr = (char **)"";
-      strsize = 0;
       /* Check for type modifiers.  */
       while (*f == 'h' || *f == 'l' || *f == 'L' || *f == 'a' || *f == 'q')
 	switch (*f++)
