@@ -25,6 +25,11 @@ Cambridge, MA 02139, USA.  */
 #define	_CTYPE_H	1
 #include <features.h>
 
+/* Some broken codes assume isxxxxx () return a char.*/
+#ifndef _BROKEN_CTYPE
+#define _BROKEN_CTYPE 1
+#endif
+
 __BEGIN_DECLS
 
 /* These are all the characteristics of characters.
@@ -75,8 +80,13 @@ extern __const unsigned short int *__ctype_b;	/* Characteristics.  */
 extern __const int *__ctype_tolower; /* Case conversions.  */
 extern __const int *__ctype_toupper; /* Case conversions.  */
 
+#if _BROKEN_CTYPE
+#define	__isctype(c, type) \
+  ((__ctype_b[(int) (c)] & (unsigned short int) type) != 0)
+#else
 #define	__isctype(c, type) \
   (__ctype_b[(int) (c)] & (unsigned short int) type)
+#endif
 
 #define	__isascii(c)	(((c) & (1 << 7)) == 0)	/* If high bit is set.  */
 #define	__toascii(c)	((c) & 0x7f) /* Mask off high bit.  */

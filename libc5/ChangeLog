@@ -1,3 +1,18 @@
+Sun May  7 17:37:01 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.0.7 is released.
+
+	* <_G_config.h>: change verion to 5.0.7.
+
+	* elf/libc/jump.params: set version to 5.0.7.
+
+	* <ctype.h> (_BROKEN_CTYPE): defined as 1.
+	  (__isctype): if _BROKEN_CTYPE is none zero, return != 0.
+
+	* sysdeps/ieee854/ldbl2mpn.c: applied a fix from Ulrich Drepper
+	  <drepper@gnu.ai.mit.edu> on Sat Apr 29 17:31:07 1995, which I
+	  missed :-(.
+
 Sat May  6 11:05:46 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.0.6 is released.
