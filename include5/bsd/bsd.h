@@ -7,7 +7,7 @@
 #define _BSD_BSD_H
 */
 
-#define _BSD_SOURCE
+#define _BSD_SOURCE 1
 #include <features.h>
 #include <endian.h>
 

@@ -88,10 +88,6 @@ extern __NORETURN void __longjmp __P ((__jmp_buf __env,
 extern __NORETURN void longjmp __P ((jmp_buf __env,
 				     int __val)) __NORETURN2;
 
-#ifdef	__OPTIMIZE__
-#define	longjmp(env, val)	__longjmp ((env), (val))
-#endif /* Optimizing.  */
-
 /* Set ENV to the current position and return 0.  */
 extern int __setjmp __P ((__jmp_buf __env));
 /* The ANSI C standard says `setjmp' is a macro.  */

@@ -33,11 +33,26 @@ Cambridge, MA 02139, USA.  */
 /* This file defines `__BYTE_ORDER' for the particular machine.  */
 #include <bytesex.h>
 
+#ifndef __KERNEL__
+
 #ifdef	__USE_BSD
+
+#ifndef LITTLE_ENDIAN
 #define	LITTLE_ENDIAN	__LITTLE_ENDIAN
+#endif
+
+#ifndef BIG_ENDIAN
 #define	BIG_ENDIAN	__BIG_ENDIAN
+#endif
+
+#ifndef PDP_ENDIAN
 #define	PDP_ENDIAN	__PDP_ENDIAN
+#endif
+
 #define	BYTE_ORDER	__BYTE_ORDER
+
+#endif
+
 #endif
 
 #endif	/* endian.h */

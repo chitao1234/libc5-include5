@@ -31,6 +31,16 @@ Cambridge, MA 02139, USA.  */
 #define SIGCLD		SIGCHLD
 #endif
 
+/* SVR4 */
+#ifndef SA_RESETHAND
+#define SA_RESETHAND SA_ONESHOT
+#endif
+
+/* SVR4 */
+#ifndef SA_NODEFER
+#define SA_NODEFER SA_NOMASK
+#endif
+
 typedef int sig_atomic_t;
 
 typedef __sighandler_t	SignalHandler;
@@ -65,10 +75,10 @@ extern int	sigpending __P ((sigset_t *__set));
 
 extern int	__sigprocmask __P ((int __how, __const sigset_t *__set,
 			sigset_t *__oldset));
-extern int	sigprocmask __P ((int __how, sigset_t *__set,
+extern int	sigprocmask __P ((int __how, __const sigset_t *__set,
 			sigset_t *__oldset));
 
-extern int	sigsuspend __P ((sigset_t *sigmask));
+extern int	sigsuspend __P ((__const sigset_t *sigmask));
 
 extern int	__sigaction __P ((int __sig, struct sigaction *__act,
 			struct sigaction *__oldact));
@@ -142,5 +152,13 @@ extern __sighandler_t
 #endif	/* __USE_BSD_SIGNAL */
 
 __END_DECLS
+
+#if _MIT_POSIX_THREADS
+#define __SIGFILLSET		0xffffffff
+#define __SIGEMPTYSET		0
+#define __SIGADDSET(s,n)	((*s) |= (1 << ((n) - 1)))
+#define __SIGDELSET(s,n)	((*s) &= ~(1 << ((n) - 1)))
+#define __SIGISMEMBER(s,n)	((*s) & (1 << ((n) - 1)))
+#endif
 
 #endif /* _SIGNAL_H */
