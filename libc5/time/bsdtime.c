@@ -1257,13 +1257,12 @@ const int	base;
 		*tensptr += *unitsptr / base;
 		*unitsptr %= base;
 	} else if (*unitsptr < 0) {
-		--*tensptr;
-		*unitsptr += base;
-		if (*unitsptr < 0) {
-			*tensptr -= 1 + (-*unitsptr) / base;
-			*unitsptr = base - (-*unitsptr) % base;
-		}
+		int del;
+		del = (base - 1 - *unitsptr) / base;
+		*unitsptr += del*base;
+		*tensptr -= del;
 	}
+			/* assert (0 <= *unitsptr && *unitsptr < base); */
 }
 
 static int
@@ -1308,7 +1307,9 @@ int * const		okayp;
 	while (yourtm.tm_mday <= 0) {
 		--yourtm.tm_year;
 		yourtm.tm_mday +=
-			year_lengths[isleap(yourtm.tm_year + TM_YEAR_BASE)];
+			year_lengths[isleap(yourtm.tm_year 
+					    + (yourtm.tm_mon > 1) 
+					    + TM_YEAR_BASE)];
 	}
 	for ( ; ; ) {
 		i = mon_lengths[isleap(yourtm.tm_year +

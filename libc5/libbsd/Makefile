@@ -27,9 +27,8 @@ include $(TOPDIR)/Makerules
 override STATIC_LIB=$(STATIC_DIR)/libbsd.a
 override CHECKER_LIB=$(CHECKER_DIR)/libbsd.a
 
-INC_CFLAGS= -I$(SYSTEM_INC_DIR)/bsd -I$(SYSTEM_INC_DIR)  \
+INC_CFLAGS=-I$(SYSTEM_INC_DIR)/bsd \
 	-include $(SYSTEM_INC_DIR)/bsd/bsd.h
-SYSTEM_INC_CFLAGS:=
 
 DIRS:=
 SRCS= daemon.c logwtmp.c logout.c pty.c login_tty.c \

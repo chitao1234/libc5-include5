@@ -29,9 +29,10 @@ DEFUN(__isnanl, (value), long double value)
   union ieee854_double *u = (union ieee854_double *) &value;
 
   /* IEEE 854 NaN's have the maximum possible
-     exponent and a nonzero mantissa.  */
+     exponent and a mantissa != 0x8000000000000000.  It is true with
+     x87. How about others? */
   return ((u->ieee.exponent & 0x7fff) == 0x7fff &&
-	  (u->ieee.mantissa0 != 0 || u->ieee.mantissa1 != 0));
+	  (u->ieee.mantissa0 != 0x80000000 || u->ieee.mantissa1 != 0));
 }
 
 #include <gnu-stabs.h>

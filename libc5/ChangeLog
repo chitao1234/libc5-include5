@@ -1,3 +1,7 @@
+Tue Nov 14 19:26:38 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.2.13 is released.
+
 	* <_G_config.h>: change verion to 5.2.13.
 
 	* elf/libc/jump.params: set version to 5.2.13.

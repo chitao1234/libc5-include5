@@ -43,7 +43,7 @@ Library General Public License for more details.  */
  * 10 - rounding (down)toward minus infinity (RM)
  * 11 - rounding (up) toward plus infinity (RP)
  *
- * The hardware default is 0x0000. I choose 0x1372.
+ * The hardware default is 0x0000. I choose 0x5400.
  */
 
 #include <features.h>
@@ -69,7 +69,7 @@ Library General Public License for more details.  */
 #define _FPU_RC_DOWN    0x20
 #define _FPU_RC_UP      0x30
 
-#define _FPU_RESERVED 0x0000000F  /* Reserved bits in cw */
+#define _FPU_RESERVED 0xFFFF000F  /* Reserved bits in cw */
 
 
 /* Now two recommended cw */
@@ -81,14 +81,14 @@ Library General Public License for more details.  */
 #define _FPU_DEFAULT  0x00005400
 
 /* IEEE:  same as above, but exceptions */
-#define _FPU_IEEE     0x0000FF00
+#define _FPU_IEEE     0x00000000
 
 /* private namespace. It should only be used by crt0.o. */
 extern unsigned long __fpu_control;
 
 __BEGIN_DECLS
 
-/* called by crt0.o. It can be used to manipulate 387 control word. */
+/* called by crt0.o. It can be used to manipulate fpu control register. */
 extern void __setfpucw __P ((unsigned long));
 
 __END_DECLS
