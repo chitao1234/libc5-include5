@@ -88,6 +88,8 @@ typedef struct
 } Elf_Arsym;
 
 
+typedef void	Elf_Void;
+
 /* data descriptor */
 typedef struct
 {
@@ -114,7 +116,7 @@ extern unsigned	int elf_flagehdr __P((Elf * __elfds, Elf_Cmd __cmd,
 	unsigned int __flags));
 extern unsigned	int elf_flagelf __P((Elf * __elfds, Elf_Cmd __cmd,
 	unsigned int __flags));
-extern unsigned	int elf_flagphdr __P((Elf * __elfds, Elf_Cmd, __cmd
+extern unsigned	int elf_flagphdr __P((Elf * __elfds, Elf_Cmd __cmd,
 	unsigned int __flags));
 extern unsigned	int elf_flagscn __P((Elf_Scn * __scn, Elf_Cmd __cmd,
 	unsigned int __flags));
@@ -132,8 +134,8 @@ extern Elf32_Phdr *elf32_getphdr __P((Elf *__elfds));
 extern Elf_Scn *elf_getscn __P((Elf *__elfds, size_t __index));
 extern Elf32_Shdr *elf32_getshdr __P((Elf_Scn * __scn));
 extern unsigned long elf_hash __P((__const char * __name));
-exterb Elf_Kind	elf_kind __P((Elf *__elfds));
-exterb size_t elf_ndxscn __P((Elf_Scn *__scn));
+extern Elf_Kind	elf_kind __P((Elf *__elfds));
+extern size_t elf_ndxscn __P((Elf_Scn *__scn));
 extern Elf_Data	*elf_newdata __P((Elf_Scn * __scn));
 extern Elf32_Ehdr *elf32_newehdr __P((Elf * __elfds));
 extern Elf32_Phdr *elf32_newphdr __P((Elf * __elfds, size_t __count));
