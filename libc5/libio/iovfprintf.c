@@ -375,9 +375,6 @@ vfprintf (FILE *s, const char *format, va_list ap)
 		goto do_positional;
 
 	      prec = va_arg (ap, int);
-	      /* That prec is not from default. We need to set it to
-	       * zero. H.J. */
-	      if (prec < 0) prec = 0;
 	    }
 	  else if (isdigit (*f))
 	    prec = read_int (&f);

@@ -380,8 +380,6 @@ static __inline void* __gnu_malloc (size_t __n)
 extern char **environ;
 extern char **__environ;
 
-extern void*	memalign __P((size_t __alignment, size_t __size));
-
 extern char*	ecvt __P((double __value, size_t __ndigit, int *__decpt,
 			int *__sign));
 extern char*	fcvt __P((double __value, size_t __ndigit, int *__decpt,

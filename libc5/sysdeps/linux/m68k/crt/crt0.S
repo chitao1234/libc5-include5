@@ -118,9 +118,15 @@ _start:
  *	ok, set up the  ___environ and call _main
  */
 	movel sp@(8),___environ
-	movel ___fpu_control,sp@-
+	/* Avoid touching the fpu unless necessary.  */
+	movel ___fpu_control,d0
+	movel d0,d1
+	andw #0xfff0,d1
+	jeq 1f
+	movel d0,sp@-
 	jbsr  ___setfpucw
 	addql #4,sp
+1:
 /* Some functions may be needed. */
 	jbsr  ___libc_init    
 #ifdef CALL_DEFAULT_LOCALE

@@ -78,7 +78,12 @@ Library General Public License for more details.  */
      - extended precision
      - rounding to nearest
      - exceptions on overflow, zero divide and NaN */
+#if 0
 #define _FPU_DEFAULT  0x00005400
+#else
+/* Don't enable execptions any more.  It caused too much grief.  */
+#define _FPU_DEFAULT  0x00000000
+#endif
 
 /* IEEE:  same as above, but exceptions.  We must make it non-zero so
    that __setfpucw works.  This bit will be ignored.  */

@@ -65,7 +65,7 @@ SRC2S=	__access.S __chdir.S __chmod.S __chown.S __close.S __dup.S \
 	__prev_fstat.S __prev_lstat.S __prev_stat.S __prev_mknod.S \
 	__prev_ustat.S __socketcall.S __syscall_readv.S \
 	__syscall_writev.S sysinfo.S \
-	getsid.S mlock.S munlock.S mlockall.S munlockall.S
+	getsid.S mlock.S munlock.S mlockall.S munlockall.S mremap.S
 SRC3S= fstatfs.c statfs.c uname.c __vfork.c vfork.c
 
 SRCS=$(SRC1S) $(SRC2S) $(SRC3S)

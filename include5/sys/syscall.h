@@ -152,10 +152,21 @@
 #define SYS_writev		146
 #define SYS_syscall_writev	146
 #define SYS_getsid		147
-
+#define SYS_fdatasync		148
+#define SYS__sysctl		149
 #define SYS_mlock		150
 #define SYS_munlock		151
 #define SYS_mlockall		152
 #define SYS_munlockall		153
+#define SYS_sched_setparam	154
+#define SYS_sched_getparam	155
+#define SYS_sched_setscheduler	156
+#define SYS_sched_getscheduler	157
+#define SYS_sched_yield		158
+#define SYS_sched_get_priority_max	159
+#define SYS_sched_get_priority_min	160
+#define SYS_sched_rr_get_interval	161
+#define SYS_nanosleep		162
+#define SYS_mremap		163
 
 #endif	/* <sys/syscall.h> */

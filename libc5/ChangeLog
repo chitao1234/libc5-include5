@@ -1,3 +1,54 @@
+Fri Mar 29 22:39:18 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.3.8 is released.
+
+	* <_G_config.h>: change verion to 5.3.8.
+
+	* elf/libc/jump.params: set version to 5.3.8.
+
+	* <locale.h>: remove #ifdef __SVR4_I386_ABI_L1__.
+
+Wed Mar 27 23:26:10 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <stdlib.h> (memalign); removed.
+
+	* <net/if_arp.h>: include <linux/netdevice.h>.
+
+Wed Mar 27 0:08:146 1996  Ulrich Drepper <drepper@myware.rz.uni-karlsruhe.de>
+
+	* libio/iovfprintf.c ("%.*"): don't check negative precision.
+
+Wed Mar 27 03:33:53 1996  Wolfram Gloger <Wolfram.Gloger@dent.med.uni-muenchen.de>
+
+	* dl-malloc/malloc.c: add mremap () support.
+
+Mon Mar 25 22:38:00 1996  Andreas Schwab <schwab@issan.informatik.uni-dortmund. de>
+
+        * <m68k/fpu_control.h> (_FPU_DEFAULT): Disable exceptions.
+
+	* sysdeps/linux/m68k/crt/crt0.S: Only set fpcr if different
+	  from default.
+
+Mon Mar 25 22:17:21 1996  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
+
+        * libio/libioP.h (ALLOC_BUF) [__linux__]: Convert error
+	  condition appropriately.
+
+Sat Mar 23 09:54:09 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <sys/mman.h> (mremap): new declaration.
+
+	* sysdeps/linux/Makefile (SRC2S): add mrmap.S.
+
+	* sysdeps/linux/mremap.S: new.
+
+	* <sys/syscall.h> (SYS_fdatasync, SYS__sysctl,
+	  SYS_sched_setparam, SYS_sched_getparam,
+	  SYS_sched_setscheduler, SYS_sched_getscheduler,
+	  SYS_sched_yield, SYS_sched_get_priority_max,
+	  SYS_sched_get_priority_min, SYS_sched_rr_get_interval,
+	  SYS_nanosleep, SYS_mremap): new system calls.
+
 Sat Mar 23 09:44:04 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.7 is released.

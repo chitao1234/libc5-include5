@@ -27,6 +27,9 @@ extern int munlock __P((__const __ptr_t __addr, size_t __len));
 extern int mlockall __P((int __flags));
 extern int munlockall __P((void));
 
+extern __ptr_t mremap __P((__ptr_t __addr, size_t __old_len,
+		size_t __new_len, int __may_move));
+
 __END_DECLS
 
 #endif /* _SYS_MMAN_H */
