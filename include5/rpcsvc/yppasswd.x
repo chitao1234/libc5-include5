@@ -36,7 +36,7 @@
 %#ifndef lint
 %/*static char sccsid[] = "from: @(#)yppasswd.x 1.1 87/04/13 Copyr 1987 Sun Micro";*/
 %/*static char sccsid[] = "from: @(#)yppasswd.x	2.1 88/08/01 4.0 RPCSRC";*/
-%static char rcsid[] = "$Id: yppasswd.x,v 1.1 1995/02/18 05:34:08 hjl Exp $";
+%static char rcsid[] = "$Id: yppasswd.x,v 1.1.1.1 1995/02/18 05:34:09 hjl Exp $";
 %#endif /* not lint */
 #endif
 

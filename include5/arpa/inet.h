@@ -55,7 +55,7 @@
 
 /*
  *	@(#)inet.h	8.1 (Berkeley) 6/2/93
- *	$Id: inet.h,v 1.1 1995/02/18 05:34:07 hjl Exp $
+ *	$Id: inet.h,v 1.1.1.1 1995/02/18 05:34:08 hjl Exp $
  */
 
 #ifndef _INET_H_
