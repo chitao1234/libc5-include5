@@ -179,16 +179,16 @@ Fri Jun  9 22:58:31 1995  H.J. Lu (hjl@nynexst.com)
 	* <pthread.h> (_POSIX_THREADS, _MIT_POSIX_THREADS): define
 	  if not defined.
 
-	* <sys/stat.h> (__machdep_sys_fstat): defined if
-	  _POSIX_THREADS is defined.
-	  (machdep_sys_fstat): defined if _MIT_POSIX_THREADS is
-	  defined.
+	* <sys/stat.h> (__machdep_sys_fstat, machdep_sys_fstat):
+	  defined if _MIT_POSIX_THREADS is defined.
 
 	* sysdeps/pthreads/fd_kern.c (__linux__): include <termios.h>,
 	  <pthread/sys/compat.h>, <sys/stat.h> and <termios.h>.
 	  (isatty_basic, ttyname_r_basic): new for __linux__
 
-	* <unistd.h> (ttyname_r): new declaration.
+	* <unistd.h> (ttyname_r): new declaration for
+
+		#if defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT)
 
 	* posix/Makefile (SRC1S): add ttyname_r.c.
 
@@ -286,10 +286,10 @@ Mon Jun  5 19:30:57 1995  H.J. Lu (hjl@nynexst.com)
 	* sysdeps/linux/send.c: 
 	* sysdeps/linux/sendto.c: change len to size_t.
 
-	* sysdeps/linux/recvfrom.c: renamed from recvfrom.c.
+	* sysdeps/linux/recvfrom.c: renamed from revcfrom.c.
 
 	* sysdeps/linux/Makefile (SRC1S): add recvfrom.c and
-	  remove recvfrom.c.
+	  remove revcfrom.c.
 
 	* <sys/socket.h>: include <sys/types.h>.
 
@@ -304,9 +304,6 @@ Mon Jun  5 19:30:57 1995  H.J. Lu (hjl@nynexst.com)
 	* nys/Makefile (lib depend realclean clean): stop at the
 	  first error.
 
-	* sysdeps/linux/_xstat.c (_xstat):
-	* sysdeps/linux/_xmknod.c (_xmknod):
-	* sysdeps/linux/_xustat.c (_xustat):
 	* sysdeps/linux/_fxstat.c (PTHREAD_KERNEL): define
 	  __machdep_sys__xxx ().
 

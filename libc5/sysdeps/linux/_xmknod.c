@@ -5,27 +5,6 @@
 static inline
 _syscall3(int,prev_mknod,const char *,path, mode_t, mode, dev_t, dev)
 
-#ifdef PTHREAD_KERNEL
-
-int
-__machdep_sys__xmknod (int version, const char * path, mode_t mode,
-	dev_t *dev)
-{
-  switch(version)
-  {
-  case 1:
-    return prev_mknod (path, mode, *dev);
-  default:
-    return EINVAL;
-  }
-}
-
-#else
-
-#ifdef _POSIX_THREADS
-#pragma weak _xmknod
-#endif
-
 int
 _xmknod (int version, const char * path, mode_t mode, dev_t *dev)
 {
@@ -38,5 +17,3 @@ _xmknod (int version, const char * path, mode_t mode, dev_t *dev)
     return -1;
   }
 }
-
-#endif
