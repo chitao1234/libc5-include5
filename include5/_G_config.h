@@ -2,12 +2,12 @@
 #ifndef _G_config_h
 #define _G_config_h
 
-#define _LINUX_C_LIB_VERSION		"5.4.3"
+#define _LINUX_C_LIB_VERSION		"5.4.4"
 #define _LINUX_C_LIB_VERSION_MAJOR	5
 #define _LINUX_C_LIB_VERSION_MINOR	4
-#define _LINUX_C_LIB_VERSION_SUBMINOR	3
+#define _LINUX_C_LIB_VERSION_SUBMINOR	4
 
-#define _G_LIB_VERSION "2.8.0"
+#define _G_LIB_VERSION "2.7.2"
 
 #ifdef __ELF__
 #define _G_NAMES_HAVE_UNDERSCORE 0

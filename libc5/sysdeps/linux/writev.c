@@ -50,7 +50,7 @@ DEFUN(__writev, (fd, vector, count),
       if (bytes > 0)
         return bytes;
       if (errno == ENOSYS)
-        goto nonsyscall: /* probably shouldn't happen */
+        goto nonsyscall; /* probably shouldn't happen */
       return bytes_write;
     }
   }

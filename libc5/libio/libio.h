@@ -180,6 +180,7 @@ struct _IO_marker {
 struct _IO_FILE {
 #ifdef __SVR4_I386_ABI_L1__
   /* The following pointers correspond to the C++ streambuf protocol. */
+  /* Note:  Tk uses the _IO_read_ptr and _IO_read_end fields directly. */
   char* _IO_read_ptr;	/* Current read pointer */
   char* _IO_read_end;	/* End of get area. */
   char* _IO_read_base;	/* Start of putback+get area. */

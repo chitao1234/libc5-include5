@@ -1,3 +1,25 @@
+Wed Jul 17 17:01:46 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.4 is released.
+
+	* <_G_config.h>: change version to 5.4.4.
+	  (_G_LIB_VERSION): changed to 2.7.2.
+
+	* elf/libc/jump.params: set version to 5.4.4.
+
+	* sysdeps/linux/writev.c: fix a typo.
+
+Wed Jul 17 01:05:13 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <libio.h>:
+	* libio/libio.h:
+	* libio/filedoalloc.c:
+	* libio/iostdio.h:
+	* libio/ChangeLog:
+	* libio/libioP.h:
+	* libio/strfile.h:
+	* libio/strops.c: Update to libg++ 2.7.2.
+
 Wed Jul 17 01:05:13 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.3 is released.

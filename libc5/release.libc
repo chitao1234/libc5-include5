@@ -2,11 +2,11 @@ Hi, Gals and Guys,
 
 The shared libraries are now compiled with -g1 which can provide
 minimum information when core dump happens. You can strip
-libc.so.5.4.3 if you want.
+libc.so.5.4.4 if you want.
 
-Due to the new, improved locale, the Linux C library 5.4.3 is binary
+Due to the new, improved locale, the Linux C library 5.4.4 is binary
 compatible with libc 5.3.12 but not vice versa. The binaries
-compiled/linked with libc.so.5.4.3 may not run with libc.so.5.3.12.
+compiled/linked with libc.so.5.4.4 may not run with libc.so.5.3.12.
 
 The new locale should work now.
 
@@ -31,7 +31,7 @@ I put some of my patches for other packages at:
 
 	ftp://ftp.cviog.uga.edu/fixes
 
-This is the beta release of the Linux C library 5.4.3. Please read
+This is the beta release of the Linux C library 5.4.4. Please read
 the ChangeLog for details regarding changes/bug fixes.
 
 DISTRIBUTION SITES:
@@ -52,11 +52,11 @@ as the primaries.
  
 DISTRIBUTION FILES:
 
-1.	libc-5.4.3.bin.tar.gz
+1.	libc-5.4.4.bin.tar.gz
 
 REQUIRED. This package contains the header files for libc, shared and
 static ELF libraries libc and libm, and the static ELF library libbsd.a. 
-The header files in libc-5.4.3.bin.tar.gz are not complete. You need to
+The header files in libc-5.4.4.bin.tar.gz are not complete. You need to
 install the kernel source tree for the system-dependent header files.
 
 The header files are in lib-x.y.z.bin.tar.gz and libc-x.y.z.tar.gz. You
@@ -67,11 +67,11 @@ can do
 to extract the header files without the binaries files. A separate
 tar file for the header files may cause unnecessary confusion.
 
-2.	libc-5.4.3.tar.gz
+2.	libc-5.4.4.tar.gz
  
 Source tree for libc and header files.
 
-3.	libc-5.4.2-5.4.3.diff.gz
+3.	libc-5.4.3-5.4.4.diff.gz
 
 Context diffs against the source tree from the previous libc release.
 Please make sure the empty libc/regex/rx.h is deleted.
@@ -112,9 +112,8 @@ SYSTEM REQUIREMENTS:
 *	gcc-2.7.2 or above and binutils-2.6.0.15 or above.
 *	ld.so-1.8.1 or above.  The latest version can be obtained from 
 	ftp://ftp.ods.com/pub/linux
-*	libg++ 2.7.1.4 or above.  This is only necessary for development 
-	using c++. The newer libg++ 2.7.2 may be better. But it may
-	need some changes for linux.
+*	libg++ 2.7.2.1 or above.  This is only necessary for development 
+	using c++.
 
 BINARY INSTALLATION:
 
@@ -143,7 +142,7 @@ rm -f /usr/include/iolibio.h /usr/include/iostdio.h
 rm -f /usr/include/wcstr.h /usr/include/mbstr.h
 rm -f /usr/include/ld_so_config.h /usr/include/localeinfo.h
 rm -rf /usr/include/netinet /usr/include/net /usr/include/pthread
-gzip -dc libc-5.4.3.bin.tar.gz | tar xvf -
+gzip -dc libc-5.4.4.bin.tar.gz | tar xvf -
 
 SOURCE INSTALLATION:
 
@@ -220,7 +219,7 @@ ELF documentation:
 
 H.J.
 hjl@gnu.ai.mit.edu
-07/17/96
+07/18/96
 ----
 RCS file: /home/cvs/gnu/make/dir.c,v
 retrieving revision 1.1.1.1
