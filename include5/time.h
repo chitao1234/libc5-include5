@@ -88,7 +88,7 @@ extern char *	asctime __P ((__const struct tm * __tp));
 extern char *	ctime __P ((__const time_t * __tp));
 extern size_t	strftime __P ((char * __s, size_t __smax,
 			__const char * __fmt, __const struct tm * __tp));
-extern char *	strptime __P ((char * __s, __const char * __fmt,
+extern char *	strptime __P ((__const char * __s, __const char * __fmt,
 			struct tm * __tm));
 
 extern void	tzset __P ((void));

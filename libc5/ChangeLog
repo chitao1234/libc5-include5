@@ -1,3 +1,36 @@
+	* version 5.4.23 is released.
+
+	* <_G_config.h>: change version to 5.4.23.
+
+	* elf/libc/jump.params: set version to 5.4.23.
+
+	* release.libc: update.
+
+	* time/strptime.c (strptime): fix definition.
+
+Fri Feb 14 04:27:57 1997   Ulrich Windl <Ulrich.Windl@rz.uni-regensburg.de>
+
+	* <time.h> (strptime): fix the prototype.
+
+Sun Feb  9 12:05:06 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <malloc.h>: update copyright.
+	  (__libc_malloc_initialized): new.
+
+	* dl-malloc/malloc.c (__libc_malloc_initialized): changed
+	  from __malloc_initialized so that this variable is not
+	  shared with other users of GNU malloc.
+
+Fri Feb  7 19:14:31 1997  "Ronald F. Guilmette" <rfg@monkeys.com>
+
+	* inet/gethstnmad.c (gethostbyname): change sizeof (buf)
+	  to sizeof (buf.buf) while calling res_search ().
+
+Wed Feb  5 16:25:14 1997  "Ronald F. Guilmette" <rfg@monkeys.com>
+
+	* <sys/syslog.h> (prioritynames, prioritynames, facilitynames):
+	  add missing '{' and '}'.
+
 Mon Feb  3 19:57:45 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.22 is released.
