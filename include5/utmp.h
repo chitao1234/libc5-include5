@@ -43,7 +43,7 @@ struct utmp {
 	short	ut_type;	/* type of login */
 	pid_t	ut_pid;		/* pid of login-process */
 	char	ut_line[UT_LINESIZE];	/* devicename of tty -"/dev/", null-term */
-	char	ut_id[2];	/* abbrev. ttyname, as 01, s1 etc. */
+	char	ut_id[4];	/* abbrev. ttyname, as 01, s1 etc. */
 	time_t	ut_time;	/* logintime */
 	char	ut_user[UT_NAMESIZE];	/* username, not null-term */
 	char	ut_host[UT_HOSTSIZE];	/* hostname for remote login... */

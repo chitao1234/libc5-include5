@@ -146,5 +146,6 @@
 #define SYS__newselect		142
 #define SYS_flock		143
 #define SYS_syscall_flock	143
+#define SYS_msync		144
 
 #endif	/* <sys/syscall.h> */

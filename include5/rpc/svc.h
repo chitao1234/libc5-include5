@@ -314,7 +314,7 @@ struct rpcblist {
     struct rpcblist	*rpcb_net;
 };
 
-#endif __SVR4_I386_ABI_L1__
+#endif /* __SVR4_I386_ABI_L1__ */
 
 __END_DECLS
 
