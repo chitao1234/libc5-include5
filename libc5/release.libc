@@ -1,5 +1,8 @@
 Hi, Gals and Guys,
 
+I updated libio from glibc 2. libg++ 2.7.2.7 or above should be used
+with this release.
+
 I have modified the NIS support in libc, which is not compatible
 with the previous version, but is compatible with SunOS, Solaris, ...
 except for those brain dead xxxBSD. Please make sure you have the
