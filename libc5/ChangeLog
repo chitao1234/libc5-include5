@@ -1,5 +1,28 @@
 Wed May  3 20:18:02 1995  H.J. Lu (hjl@nynexst.com)
 
+	* version 5.0.5 is released.
+
+	* <_G_config.h>: change verion to 5.0.5.
+
+	* elf/libc/jump.params: set version to 5.0.5.
+
+	* libio/iovprintf.c (__printf_arginfo_table):
+	* libio/printf-parse.h (__printf_arginfo_table):
+	* libio/stdio/printf-prs.c (__printf_arginfo_table): make it
+	  an external array.
+
+	* libio/iovprintf.c (__printf_function_table):
+	* libio/stdio/reg-printf.c (__printf_function_table): make it
+	  a pointer to an array.
+
+	* libio/iovprintf.c (vfprintf): make f unsigned.
+
+	* libio/printf-parse.h (printf_spec): make fmt and next_fmt
+	  unsigned.
+	  (parse_one_spec): make format unsigned.
+
+Wed May  3 20:18:02 1995  H.J. Lu (hjl@nynexst.com)
+
 	* version 5.0.4 is released.
 
 	* libio/printf-parse.h (__printf_arginfo_table): just a
