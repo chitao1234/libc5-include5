@@ -7,8 +7,13 @@
  * Various defines and so forth for the dynamic linker
  */
 
-#define RTLD_LAZY 1
-#define RTLD_NOW  2
+/* For dlopen () */
+#define RTLD_LAZY	1
+#define RTLD_NOW	2
+#define RTLD_GLOBAL	0x100
+
+/* For dlsym */
+#define RTLD_NEXT	((void *)-1)
 
 __BEGIN_DECLS
 

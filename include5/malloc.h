@@ -80,6 +80,7 @@ extern __ptr_t (*__morecore) __P ((ptrdiff_t __size));
 
 /* Default value of `__morecore'.  */
 extern __ptr_t __default_morecore __P ((ptrdiff_t __size));
+extern __ptr_t __default_morecore_init __P ((ptrdiff_t __size));
 
 /* Nonzero if `malloc' has been called and done its initialization.  */
 extern int __malloc_initialized;

@@ -35,13 +35,14 @@ extern int _sys_nerr;
 extern char *_sys_errlist[];
 #endif
 
-extern int	errno;
-
 __BEGIN_DECLS
 
+extern int*	__errno_location  __P((void));
 extern void	perror __P ((__const char* __s));
 extern char*	strerror __P ((int __errno));
 
 __END_DECLS
+
+#define errno	(*__errno_location ())
 
 #endif

@@ -94,6 +94,7 @@ Cambridge, MA 02139, USA.  */
 #endif	/* GNU stabs.  */
 
 #ifdef __ELF__
+
 /* Alias macros for ELF */
 #define elf_alias(name1, name2) \
   __asm__(".globl " #name2 "; " #name2 "=" #name1)
@@ -134,6 +135,9 @@ Cambridge, MA 02139, USA.  */
 /* Return true iff PTR (a void *const *) has been incremented
    past the last element in SET.  */
 #define symbol_set_end_p(set, ptr)	((ptr) >= &__stop_##set)
+
+#define link_warning(msg) static const char __evoke_link_warning__[] \
+	__attribute__ ((section (".gnu.warning"))) = msg;
 
 #endif
 
