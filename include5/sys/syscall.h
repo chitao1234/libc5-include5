@@ -147,5 +147,9 @@
 #define SYS_flock		143
 #define SYS_syscall_flock	143
 #define SYS_msync		144
+#define SYS_readv		145
+#define SYS_syscall_readv	145
+#define SYS_writev		146
+#define SYS_syscall_writev	146
 
 #endif	/* <sys/syscall.h> */
