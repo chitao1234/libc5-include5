@@ -38,7 +38,7 @@ ifeq ($(ELF),true)
 DIRS= bsd cvt ctype des dirent grp inet io libbsd libio locale login \
 	math misc mntent netgroup posix pwd regex rpc setjmp signal \
 	stdlib string sysdeps time ufc malloc malloc-930716 \
-	$(YPDIR) $(NLSDIR) gdbm curses-bsd4.4 termcap db elf
+	$(YPDIR) $(NLSDIR) gdbm curses-bsd4.4 termcap db gcc elf
 else
 ifeq ($(MATH),true)
 DIRS= math sysdeps

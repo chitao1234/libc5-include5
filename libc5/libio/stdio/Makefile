@@ -7,8 +7,6 @@ TOPDIR=../..
 include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules
 
-INC_CFLAGS=-I../ldouble -I../ldouble -I../ldouble -I../ldouble
-
 DIRS:=
 
 SRC1S= clearerr.c feof.c ferror.c fgetc.c fileno.c \
@@ -16,7 +14,7 @@ SRC1S= clearerr.c feof.c ferror.c fgetc.c fileno.c \
 	putchar.c rewind.c setbuf.c setfileno.c tempnam.c \
 	tmpfile.c tmpnam.c vfscanf.c vprintf.c vscanf.c getw.c \
 	putw.c stdio.c setlinebuf.c snprintf.c vsnprintf.c \
-	asprintf.c vasprintf.c
+	asprintf.c vasprintf.c printf-prs.c reg-printf.c
 #	getline.c
 # These are compiled from the corresponding ../ioFOO.c files.
 IOSRCS= fclose.c fflush.c fgetpos.c fgets.c fopen.c \

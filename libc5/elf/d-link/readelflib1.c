@@ -67,6 +67,9 @@ static inline char * _dl_xmemcpy (char *a, char *b, int c) {
     a[i] = b[i];
   return b;
 }
+#else
+#define _dl_xmemcmp _dl_memcmp
+#define _dl_xmemcpy _dl_memcpy
 #endif
 
 /* Look up a library in the cache /etc/ld.so.cache */
@@ -115,7 +118,7 @@ static caddr_t  _dl_lookup_cache (char *libname) {
       *(ret + libent[i].dirnamelen) = '/';
       _dl_xmemcpy (ret + libent[i].dirnamelen + 1,
 		   cache_addr + header->liboffset +
-		   libent[i].liboffset, libent[i].libnamelen);
+		   libent[i].liboffset, libent[i].libnamelen & 0xff);
       _dl_munmap (cache_addr, st.st_size);
       return ret;
     }

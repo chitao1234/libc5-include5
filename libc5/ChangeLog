@@ -1,3 +1,293 @@
+Sat Mar  4 19:25:01 1995  H.J. Lu (hjl@fudan)
+
+	* version 4.6.30 is released.
+
+	* sysdeps/linux/set-init.c:
+	* <gnu-stabs.h> (text_set_element): undo the change of
+	  Mon Feb 27 23:23:55 1995 by H.J. Lu (hjl@fudan).
+	  need the latest binutis >= gas-950304.
+
+Thu Mar  2 16:21:54 1995  Swen Thuemmler  <swen@linux.uni-paderborn.de>
+
+	* pwd/getpwuid.c: Fixed major bug: getpwuid did not read beyond
+	  the first -@netgroup entry.
+	  Fixed bug: getpwuid did not work correctly if the first
+	  entry in /etc/passwd started with a +.
+	  Fixed bug: getpwuid would segfault, if there was a +-entry.
+
+	* pwd/getpwent.c: Added handling of -@netgroup and -user
+	  entries.
+	  Fixed potential memory leak in nis_cache handling.
+
+	* pwd/getgrgid.c:
+	* pwd/getread.c:
+	* pwd/getpwnam.c:
+	* pwd/getgrent.c:
+	* pwd/pwdread.c: Overwriting of passwd fields revamped.
+	  Now overwriting fields in +@netgroup entries and the general
+	  +:::::: entry is possible.
+	  Attention! This makes the entry +:*:0:0::: invalid, since
+	  it would overwrite the passwd field of every NIS entry
+	  with a '*'.
+
+	* yp/yplib.c: don't print out the "clnttcp_create" error
+	  message
+
+Thu Mar  2 23:05:11 1995  H.J. Lu (hjl@fudan)
+
+	* sysdeps/linux/set-init.c:
+	* <gnu-stabs.h> (text_set_element): disabled for ELF.
+	  The current binutils couldn't handle building the shared
+	  library with them enabled.
+
+Thu Mar  2 20:05:11 1995  H.J. Lu (hjl@fudan)
+
+	* sysdeps/linux/set-init.c: add the ELF support. need
+	  the new binutils and gcc.
+
+	* libio/iovfprintf.c (PAD): check if width > 0 and increment
+	  `done' if chars are written.
+
+	* libio/cleanup.c: for linux, make _cleanup () an alias of
+	  _IO_flush_all (). Only used by a.out.
+
+	* libio/ChangeLog.new: addition.
+
+	* <gnu-stabs.h>: no stabs for ELF.
+	  (text_set_element):
+	  (data_set_element):
+	  (bss_set_element):
+	  (_elf_set_element):
+	  (symbol_set_define):
+	  (symbol_set_declare):
+	  (symbol_set_first_element):
+	  (symbol_set_end_p): new for ELF. from glibc (Roland).
+
+	* libio/iovfscanf.c (_IO_vfscanf): don't read in
+	  one char more than width for "%*xxxc".
+
+Mon Feb 27 23:23:55 1995  H.J. Lu (hjl@fudan)
+
+	Modified for ELF. The new I/O code needs 3 functions in
+	libgcc.a. But our old ELF binaries do not have them. We
+	build the shared ELF C library with libgcc.a only for libc
+	4.x.x. With a new major release number, this should be removed.
+
+ 	  * Makefile (DIRS): include gcc for ELF.
+
+	  * elf/Makefile (lib): link with
+
+		$(ELF_SHARED_DIR)/libgcc/libgcc3.a
+
+	    for libc.so.
+
+	  * gcc/Makefile (LIB2FUNCS): set to  _udivdi3 _umoddi3
+	    _udivmoddi4 for ELF.
+	    (LIBGCC2_CFLAGS): set to
+
+		$(BASE_OPTFLAGS) $(PIC_OPT_CFLAGS)
+
+	    for ELF.
+
+	* libio/iovfprintf.c (vfprintf): added the aliase.
+
+	* libio/iovfscanf.c (vfscanf): commented out the alias.
+
+	* Maketargets (depend): depend on $(SRCS)
+
+	* elf/Makefile (CRTBIGIN): changed to CRTBEGIN.
+
+	* sysdeps/i386/addmul_1.c:
+	* sysdeps/i386/lshift.c:
+	* sysdeps/i386/mul_1.c:
+	* sysdeps/i386/rshift.c:
+	* sysdeps/i386/submul_1.c: added the PIC support. We cannot
+	  touch ebx if PIC is used without saving/restoring it.  We
+	  have to do it ourselves until the compiler gets fixed.
+
+	* libio/iovfscanf.c (weak_alias):
+	* stdlib/__stdtof.c (weak_alias):
+	* stdlib/__stdtold.c (weak_alias): added the missing ';'.
+
+	* stdlib/Makefile (SRC1S): added __strtold.c __strtof.c.
+	  removed strtold.c strtof.c.
+	  (SRC2S): added strtold.c strtof.c.
+
+	* sysdeps/linux/i386/____sig.S: change popfl to popf for the
+	  new as with the 16 bit support.
+
+	* <i386/gmp-mparam.h>: new from the GNU MP Library.
+
+	* <gmp-mparam.h>: new, just include the machine-dependent
+	  version.
+
+	* sysdeps/i386/Makefile (INC_FLAGS): add -I../generic.
+	  (IEEE754_DIR): ../ieee754.
+	  (IEEE854_DIR): ../ieee854.
+	  (GENERIC_DIR): ../generic.
+	  (__isinf.c): depend on $(IEEE754_DIR)/__isinf.c.
+	  (__isnan.c): depend on $(IEEE754_DIR)/__isnan.c.
+	  (dbl2mpn.c): depend on $(IEEE754_DIR)/dbl2mpn.c.
+	  (mpn2dbl.c): depend on $(IEEE754_DIR)/mpn2dbl.c.
+	  (mpn2flt.c): depend on $(IEEE754_DIR)/mpn2flt.c.
+	  (__isinfl.c): depend on $(IEEE854_DIR)/__isinfl.c.
+	  (__isnanl.c): depend on $(IEEE854_DIR)/__isnanl.c.
+	  (ldbl2mpn.c): depend on $(IEEE854_DIR)/ldbl2mpn.c.
+	  (mpn2ldbl.c): depend on $(IEEE854_DIR)/mpn2ldbl.c.
+
+	  (cmp.c): depend on $(GENERIC_DIR)/cmp.c.
+	  (divmod.c): depend on $(GENERIC_DIR)/divmod.c.
+	  (divmod_1.c): depend on $(GENERIC_DIR)/divmod_1.c.
+	  (mul.c): depend on $(GENERIC_DIR)/mul.c.
+	  (mul_n.c): depend on $(GENERIC_DIR)/mul_n.c.
+
+Sun Feb 26 14:55:11 1995  Nick Holloway <Nick.Holloway@alfie.demon.co.uk>
+
+	* misc/syslog.c (syslog):  masking the priority with LOG_PRI
+	  before converting to a mask value and comparing with LogMask.
+
+Thu Feb 23 06:57:13 1995  Ulrich Drepper  (drepper@gnu.ai.mit.edu)
+
+	* libio/stdio/Makefile (INC_CFLAGS): removed.
+	  (SRC1S): add printf-prs.c reg-printf.c.
+
+	* libio/Makefile (INC_CFLAGS): changed to
+
+		-I../sysdeps/generic -I../stdlib.
+
+	  (DIRS): remove ldouble.
+	  (XCFLAGS): add -DUSE_IN_LIBIO.
+	  (SRC1S): remove  floatconv.c outfloat.c.
+	  add _itoa.c printf_fp.c.
+
+	* libio/iovfprintf.c:
+	* libio/iovfscanf.c: rewritten.
+
+	* jump/libc/jump.funcs:
+	* jump/libc.lite/jump.funcs: add ___printf_fp, ___strtof
+	  ___isinf ___isinfl ___isnan ___isnanl ___mpn_add_n
+	  ___mpn_addmul_1 ___mpn_cmp ___mpn_extract_double
+	  ___mpn_divmod ___mpn_divmod_1 ___mpn_extract_long_double
+	  ___mpn_lshift ___mpn_construct_double ___mpn_construct_float
+	  ___mpn_construct_long_double ___mpn_mul ___mpn_mul_1
+	  ___mpn_mul_n ___mpn_rshift ___mpn_sub_n ___mpn_submul_1
+	  __itoa _register_printf_function _parse_printf_format
+	  enable ___udivdi3 ___udivmoddi4 ___umoddi3.
+	  comment out __IO_dtoa __IO_outfloat __IO_ldtoa.
+
+	* <huge_val.h>: updated from glibc.
+
+	* libio/stdio/printf-prs.c: update.
+
+	* <printf.h> (printf_info): add a new field:
+
+		unsigned int group:1;	/* ' flag.  */ 
+
+	* <stdlib.h> (strtof):
+	  (strtold): new.
+
+	* gcc/Makefile (LIB2FUNCS): add _udivdi3 _umoddi3 _udivmoddi4.
+
+	* stdlib/Makefile (INC_CFLAGS): add -I../sysdeps/generic.
+	  (SRC1S): add strtof.c strtold.c fpioconst.c.
+	  (SRC2S): add strtod.c.
+
+	* stdlib/strtod.c:
+	* stdlib/strtol.c: modified.
+
+	* stdlib/__strtof.c:
+	* stdlib/fpioconst.c:
+	* stdlib/__strtold.c:
+	* stdlib/fpioconst.h:
+	* stdlib/strtof.c:
+	* stdlib/strtold.c: new.
+
+	* sysdeps/i386/Makefile (SRC1S): add files for the GNU
+	  MP library.
+
+	* sysdeps/i386/add_n.c:
+	* sysdeps/i386/addmul_1.c:
+	* sysdeps/i386/lshift.c:
+	* sysdeps/i386/mul_1.c:
+	* sysdeps/i386/rshift.c:
+	* sysdeps/i386/sub_n.c:
+	* sysdeps/i386/submul_1.c:
+	* sysdeps/generic/cmp.c:
+	* sysdeps/generic/divmod.c:
+	* sysdeps/generic/divmod_1.c:
+	* sysdeps/generic/gmp-impl.h:
+	* sysdeps/generic/gmp.h:
+	* sysdeps/generic/longlong.h:
+	* sysdeps/generic/mul.c:
+	* sysdeps/generic/mul_n.c: 
+	* sysdeps/ieee754/mpn2dbl.c:
+	* sysdeps/ieee754/mpn2flt.c:
+	* sysdeps/ieee854/mpn2ldbl.c: new from the GNU MP Librar and
+	  glibc.
+
+Sat Feb 25 22:44:20 1995  H.J. Lu (hjl@fudan)
+
+	* elf/d-link/Makefile (INC_CFLAGS): add USE_CACHE.
+
+	* elf/d-link/readelflib1.c (_dl_lookup_cache): mask
+	  libent[i].libnamelen with 0xff.
+	  (_dl_xmemcmp): defined as _dl_memcmp.
+	  (_dl_xmemcpy): defined as _dl_memcpy.
+
+Thu Feb 23 19:41:25 1995  H.J. Lu (hjl@fudan)
+
+	* sysdeps/i386/asm-ops.h (ALIGN): add "\n\t" at the end.
+
+	* <stdlib.h>: don't use "extern __inline" if __STRICT_ANSI__
+	  is defined.
+	  (__gnu_malloc):
+	  (__gnu_calloc): commented out.
+	  (NULL): define it if <stddef.h> fails.
+
+	* <malloc.h> (malloc):
+	  (calloc): always external.
+
+	* malloc/memalign.c (memalign): don't put the node on the
+	  _aligned_blocks list more than once.
+
+	* malloc-930716/malloc.c (malloc):
+	* malloc/malloc.c (malloc): don't return NULL if size == 0.
+	  many codes call malloc (0).
+
+	* malloc-930716/malloc.h (alignlist): defined.
+	  (_aligned_blocks):
+	  (_free_internal): declared.
+
+	* malloc-930716/free.c (_free_internal): old free ().
+	  (free): check _aligned_blocks and
+	  call _free_internal ().
+
+	* malloc-930716/malloc.c:
+	* malloc-930716/realloc.c: call _free_internal () if possible.
+
+	* malloc-930716/memalign.c: new, copied from malloc/memalign.c.
+
+	* malloc-930716/valloc.c: modified, copied from malloc/valloc.c.
+
+	* malloc-930716/Makefile (SRC1S): add memalign.c.
+
+	* jump/libc/jump.funcs:
+	* jump/libc.lite/jump.funcs: enable _memalign and __free_internal.
+
+	* jump/libc.lite/jump.params:
+	* jump/libc/jump.params: bump up to version 4.6.30.
+ 
+	* <_G_config.h>: change verion to 4.6.30.
+
+	* elf/libdl/jump.params: bump up to version 1.0.16.
+
+Tue Jan 31 11:46:45 1995  Craig Smith (craig@rezrov.natinst.com)
+
+	* elf/d-link/libdl/dlib.c (_dlopen): set
+	  rpnt->next_handle to handles before putting
+	  the new handle at the head of the linked
+	  list. 
+
 Mon Feb 20 09:39:50 1995  H.J. Lu (hjl@fudan)
 
 	* version 4.6.29 is released.

@@ -30,10 +30,13 @@ lib::
 	    $(CC) $(ELF_LDFLAGS) -B$(ELF_SHARED_DIR)/ \
 		-o $(ELF_SHARED_DIR)/$$l.so.$$SHLIB_VERSION \
 		-Wl,-soname,$$l.so.$$MAJOR_VERSION \
-		$(ELF_SHARED_DIR)/$$l/*.o; \
+		$(ELF_SHARED_DIR)/$$l/*.o \
+		`case $$l in \
+		libc) echo $(ELF_SHARED_DIR)/libgcc/libgcc3.a;; \
+		esac`; \
 	  else \
 	    $(LD) $(ELF_LDFLAGS) -o $(ELF_SHARED_DIR)/$$l.so.$$SHLIB_VERSION \
-		-soname $$l.so.$$MAJOR_VERSION $(CRTBIGIN) \
+		-soname $$l.so.$$MAJOR_VERSION $(CRTBEGIN) \
 		$(ELF_SHARED_DIR)/$$l/*.o $(CRTEND); \
 	  fi \
 	done

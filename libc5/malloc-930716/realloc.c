@@ -43,7 +43,12 @@ realloc(void *ptr, size_t size)
 	if (size <= BLOCKSIZE / 2) {
 	    if ((result = malloc(size)) != NULL) {
 	    	memcpy(result, ptr, size);
+#if 0
 	    	free(ptr);
+#else
+	    	_free_internal(ptr);
+#endif
+
 	    }
 	    return result;
 	}
@@ -58,7 +63,11 @@ realloc(void *ptr, size_t size)
 	    _heapinfo[block + blocks].busy.info.size
 		= _heapinfo[block].busy.info.size - blocks;
 	    _heapinfo[block].busy.info.size = blocks;
+#if 0
 	    free(ADDRESS(block + blocks));
+#else
+	    _free_internal(ADDRESS(block + blocks));
+#endif
 	    return ptr;
 	} else if (blocks == _heapinfo[block].busy.info.size)
 	    /* No size change necessary. */
@@ -71,7 +80,11 @@ realloc(void *ptr, size_t size)
 	    /* Prevent free from actually returning memory to the system. */
 	    oldlimit = _heaplimit;
 	    _heaplimit = 0;
+#if 0
 	    free(ptr);
+#else
+	    _free_internal(ptr);
+#endif
 	    _heaplimit = oldlimit;
 	    result = malloc(size);
 	    if (!result) {
@@ -83,7 +96,11 @@ realloc(void *ptr, size_t size)
 		else {
 		    previous = malloc((block - _heapindex) * BLOCKSIZE);
 		    malloc(blocks * BLOCKSIZE);
+#if 0
 		    free(previous);
+#else
+		    _free_internal(previous);
+#endif
 		}	    
 		return NULL;
 	    }

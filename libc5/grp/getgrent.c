@@ -31,7 +31,19 @@ extern struct group * __nis_getgrent(int, void *);
 static int ypmode = 0;
 static int inkeylen;
 static char *inkey = NULL;
-#endif
+/* Structure for remembering -group members ... */
+#define BLACKLIST_INITIAL_SIZE 128
+#define BLACKLIST_INCREMENT 128
+struct _blacklist
+{
+  char *data;
+  int current;
+  int size;
+};
+static struct _blacklist blacklist = { NULL, 0, 0 };
+static void __blacklist_store_name(char *);
+static int __in_blacklist(char *);
+#endif /* YP */
 
 static FILE *stream = NULL;
 
@@ -48,6 +60,9 @@ DEFUN_VOID(setgrent)
       free (inkey);
       inkey = NULL;
     }
+  blacklist.current = 0;
+  if (NULL != blacklist.data)
+    blacklist.data[0] = '\0';
 #endif
 }
 
@@ -68,6 +83,9 @@ DEFUN_VOID(endgrent)
       free (inkey);
       inkey = NULL;
     }
+  blacklist.current = 0;
+  if (NULL != blacklist.data)
+    blacklist.data[0] = '\0';
 #endif
 }
 
@@ -77,7 +95,7 @@ struct group *
 DEFUN_VOID(getgrent)
 {
 #ifdef YP
-  struct group* grtmp;
+  struct group *grp, *grtmp;
 #endif
   static PTR info = NULL;
   if (NULL == info)
@@ -95,40 +113,47 @@ DEFUN_VOID(getgrent)
     }
   
 #ifdef YP
-  if (0 == ypmode) 
-    {
-      again:
-          /* disable -group entries */
-      do
-        {
-          grtmp = __grpread(stream, info);
-        }
-      while (NULL != grtmp && '-' == grtmp->gr_name[0]);
-      if (NULL == grtmp)
-        return NULL;
-          /*
-           * Handle +group entries.
-           */
-      if ('+' == grtmp->gr_name[0] && '\0' != grtmp->gr_name[1])
-        {
-          struct group *grp = grtmp;
-          grtmp = __nis_getgrnam(grtmp->gr_name + 1, grp->gr_mem, info);
-          if (NULL == grtmp)
-            goto again;
-          if (NULL != grp->gr_passwd && '\0' != grp->gr_passwd[0])
-            grtmp->gr_passwd = grp->gr_passwd;
-        }
-      
-      if (0 == strcmp(grtmp->gr_name, "+"))
-        {
-          ypmode = 1;
-          grtmp = __nis_getgrent(1, info);
-        }
-    }
-  else
+  if (1 == ypmode) 
     {
       grtmp = __nis_getgrent(0, info);
+      if (NULL != grtmp)
+        return grtmp;
     }
+  
+  again:
+  grtmp = __grpread(stream, info);
+  if (NULL == grtmp)
+    return NULL;
+        /* disable -group entries */
+  if ('-' == grtmp->gr_name[0] && '\0' != grtmp->gr_name[1])
+    {
+      __blacklist_store_name(&grtmp->gr_name[1]);
+      goto again;
+    }
+  /*
+   * Handle +group entries.
+   */
+  if ('+' == grtmp->gr_name[0] && '\0' != grtmp->gr_name[1])
+    {
+      grp = grtmp;
+      grtmp = __nis_getgrnam(grtmp->gr_name + 1, grp->gr_mem, info);
+      if (NULL == grtmp)
+	goto again;
+      if (NULL != grp->gr_passwd && '\0' != grp->gr_passwd[0])
+	grtmp->gr_passwd = grp->gr_passwd;
+    }
+  
+  if (0 == strcmp(grtmp->gr_name, "+"))
+    {
+      ypmode = 1;
+      grp = grtmp;
+      grtmp = __nis_getgrent(1, info);
+      if (NULL != grp->gr_passwd && '\0' != grp->gr_passwd[0])
+	grtmp->gr_passwd = grp->gr_passwd;
+      
+    }
+  if (grtmp && grtmp->gr_name && __in_blacklist(grtmp->gr_name))
+    goto again;
   return(grtmp);
 #else
   return(__grpread(stream, info));
@@ -184,5 +209,59 @@ __nis_getgrent(int first, void *info)
         }
     }
   return NULL;
+}
+/*
+ * Support routines for remembering -group entries.
+ * The names are stored in a single string with \n as separator.
+ */
+static void
+__blacklist_store_name(char *name)
+{
+  int namelen;
+  char *tmp;
+  
+  if (__in_blacklist(name))
+    return;   /* no duplicates */
+  
+  namelen = strlen(name);
+  /* first call, setup cache */
+  if (0 == blacklist.size)
+    {
+      blacklist.data = malloc(BLACKLIST_INITIAL_SIZE);
+      if (NULL == blacklist.data)
+	return;
+      blacklist.size = BLACKLIST_INITIAL_SIZE;
+      blacklist.current = 0;
+    }
+  
+  if (blacklist.current + namelen + 1 >= blacklist.size)
+    {
+      tmp = realloc(blacklist.data, blacklist.size + BLACKLIST_INCREMENT);
+      if (NULL == tmp)
+        {
+          free(blacklist.data);
+          blacklist.size = 0;
+          return;
+        }
+      blacklist.size += BLACKLIST_INCREMENT;
+      blacklist.data = tmp;
+    }
+
+  strncpy(blacklist.data + blacklist.current, name, namelen);
+  tmp = blacklist.data + blacklist.current + namelen;
+  *tmp++ = '\n';
+  *tmp = '\0';
+  blacklist.current += namelen + 1 ;
+
+  return;
+}
+
+/* returns TRUE if blacklist contains name, else FALSE */
+static int
+__in_blacklist(char *name)
+{
+  if (NULL != blacklist.data)
+    return (NULL != strstr(blacklist.data, name));
+  return 0;
 }
 #endif

@@ -45,13 +45,22 @@ SHARED=FALSE
 
 include $(TOPDIR)/Maketargets
 
+ifeq ($(ELF),true)
+
+LIB2FUNCS = _udivdi3 _umoddi3 _udivmoddi4
+
+LIBGCC2_CFLAGS=$(BASE_OPTFLAGS) $(PIC_OPT_CFLAGS)
+else
+
 LIB2FUNCS = _eprintf __main _exit _ctors _op_new _op_delete \
-         _new_handler
+         _new_handler _udivdi3 _umoddi3 _udivmoddi4
 # _muldi3 _udivdi3 _umoddi3 _udivmoddi4
+
+LIBGCC2_CFLAGS=$(BASE_OPTFLAGS) $(DEBUGFLAGS) -B$(JUMPAS)
 
 LIBGCCALIASES=$(SHARED_DIR)/$(SUBDIR)/aliases.o
 
-LIBGCC2_CFLAGS=$(BASE_OPTFLAGS) $(DEBUGFLAGS) -B$(JUMPAS)
+endif
 
 lib::
 	@if [ -d $(SHARED_DIR)/$(SUBDIR) ]; then \

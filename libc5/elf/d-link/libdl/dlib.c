@@ -76,8 +76,7 @@ void * _dlopen(char * libname, int flag)
 	rpnt->dyn = tpnt;
 	tpnt->symbol_scope = dyn_chain;
 	
-	if (handles)
-		handles->next_handle = rpnt;
+	rpnt->next_handle = handles;
 	handles = rpnt;
 
 	/*

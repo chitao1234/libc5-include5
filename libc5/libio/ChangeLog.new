@@ -1,3 +1,8 @@
+Thu Mar  2 20:05:11 1995  H.J. Lu (hjl@fudan)
+
+	* cleanup.c: for linux, make _cleanup () an alias of
+	  _IO_flush_all (). Only used by a.out.
+
 Fri Feb 17 16:33:28 1995  Per Bothner  <bothner@kalessin.cygnus.com>
 
 	* fileops.c (_IO_file_close_it):  Call _IO_file_sync, rather

@@ -26,6 +26,7 @@ Cambridge, MA 02139, USA.  */
 #include <grp.h>
 
 #ifdef YP
+extern ssize_t __getline(char **, size_t *, FILE *);
 extern struct group * __nis_parsegroupdata(char *, void *);
 #endif
 

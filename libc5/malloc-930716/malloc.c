@@ -104,7 +104,11 @@ morecore(size_t size)
 	newinfo[BLOCK(oldinfo)].busy.info.size
 	    = BLOCKIFY(heapsize * sizeof (union info));
 	_heapinfo = newinfo;
+#if 0
 	free(oldinfo);
+#else
+	_free_internal (oldinfo);
+#endif
 	heapsize = newsize;
     }
 
@@ -123,8 +127,11 @@ malloc(size_t size)
     if (!initialized && !initialize())
 	return NULL;
 
+    /* Some programs will call malloc (0). We let them pass. */
+#if 0
     if (size == 0)
 	return NULL;
+#endif
 
     if (size < sizeof (struct list))
 	size = sizeof (struct list);

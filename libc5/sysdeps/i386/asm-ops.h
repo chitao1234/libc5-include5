@@ -17,15 +17,15 @@
 
 #if !defined(__i486__) && !defined(__i586__)
 #ifdef __ELF__
-#define ALIGN ".align 4,0x90"
+#define ALIGN ".align 4,0x90\n\t"
 #else  /* __ELF__ */
-#define ALIGN ".align 2,0x90"
+#define ALIGN ".align 2,0x90\n\t"
 #endif /* __ELF__ */
 #else  /* __i486__/__i586__ */
 #ifdef __ELF__
-#define ALIGN ".align 16,0x90"
+#define ALIGN ".align 16,0x90\n\t"
 #else  /* __ELF__ */
-#define ALIGN ".align 4,0x90"
+#define ALIGN ".align 4,0x90\n\t"
 #endif /* __ELF__ */
 #endif /* __i486__/__i586__ */
 

@@ -52,8 +52,6 @@ DEFUN(getgrgid, (gid), register gid_t gid)
   
   while ((g = __grpread(stream, info)) != NULL)
     {
-      if (g->gr_gid == (gid_t) gid)
-        break;
 #ifdef YP
           /*
            * Handle +group/-group entries.
@@ -61,7 +59,7 @@ DEFUN(getgrgid, (gid), register gid_t gid)
       if ('-' == g->gr_name[0] && '\0' != g->gr_name[1])
         {
           g = __nis_getgrnam(g->gr_name + 1, NULL, info);
-          if (g->gr_gid == gid)
+          if (NULL != g && g->gr_gid == gid)
             return NULL;
           continue;
         }
@@ -83,6 +81,8 @@ DEFUN(getgrgid, (gid), register gid_t gid)
           break;
         }
 #endif
+      if ( NULL != g && g->gr_gid == (gid_t) gid)
+        break;
     }
   (void) fclose(stream);
   return g;

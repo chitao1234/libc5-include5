@@ -158,7 +158,7 @@ vsyslog(pri, fmt, ap)
 	LOCK();
 
 	/* See if we should just throw out this message. */
-	if (!(LogMask & LOG_MASK(pri)) || (pri &~ (LOG_PRIMASK|LOG_FACMASK)))
+	if (!(LogMask & LOG_MASK(LOG_PRI(pri))) || (pri &~ (LOG_PRIMASK|LOG_FACMASK)))
 	{
 		UNLOCK();
 		return;
