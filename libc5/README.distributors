@@ -1,3 +1,7 @@
+This patch is not needed if you use linux 2.0 or above.
+
+H.J.
+---
 If you compile libc yourself and distribute the binary you should 
 apply the following patch to <linux/timex.h> if you want the binary
 to work with future kernels:

@@ -301,7 +301,7 @@ ruserok(const char *rhost, int superuser, const char *ruser,
 	const char *luser)
 {
 	FILE *hostf;
-	char fhost[MAXHOSTNAMELEN];
+	char *fhost;
 	int first = 1;
 	register const char *sp;
 	register char *p;
@@ -310,6 +310,7 @@ ruserok(const char *rhost, int superuser, const char *ruser,
 
 	saveuid = geteuid();
 	sp = rhost;
+	fhost = alloca (strlen (rhost) + 1);
 	p = fhost;
 	while (*sp) {
 		if (*sp == '.') {
@@ -334,11 +335,13 @@ again:
 	if (first == 1) {
 		struct stat sbuf;
 		struct passwd *pwd;
-		char pbuf[MAXPATHLEN];
+		char *pbuf;
 
 		first = 0;
 		if ((pwd = getpwnam(luser)) == NULL)
 			return(-1);
+		pbuf = alloca (strlen (pwd->pw_dir)
+			+ sizeof ("/.rhosts") + 1);
 		(void)strcpy(pbuf, pwd->pw_dir);
 		(void)strcat(pbuf, "/.rhosts");
 		(void)seteuid(pwd->pw_uid);

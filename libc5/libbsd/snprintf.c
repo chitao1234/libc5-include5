@@ -5,6 +5,9 @@
 
 int snprintf(char *s, int len, char *format, ...)
 {
+	You are trying to do something very wrong.
+	Don't use this source if you wan't to stay alive!
+
 	va_list args;
 	int result;
 

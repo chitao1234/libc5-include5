@@ -317,7 +317,7 @@ long double erfl(long double x)
 long double y, z;
 
 if( fabsl(x) > 1.0L )
-	return( 1.0L - erfcl(x) );
+	return (x > 0.0) ? 1.0L - erfcl(x) : erfcl(-x) - 1.0L ;
 
 z = x * x;
 y = x * __polevll( z, T, 6 ) / __p1evll( z, U, 6 );

@@ -84,6 +84,16 @@ char *_yp_xstrtok(char *cp, int delim)
     if (*str == '\0')
 	return NULL;
 
+    /*
+     * This is really a hack. However, there are very often
+     * more than one space-chars between the entries. Could
+     * produce better map files, but actually I'm better in 
+     * writing C programs than awk code.
+     */
+    if (delim == ' ')
+       while (*str && isspace(*str))
+           str++;
+
     cp = str;
 
     /*

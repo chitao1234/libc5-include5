@@ -1,3 +1,106 @@
+Thu Sep 13 02:10:26 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.5 is released.
+
+	* <_G_config.h>: change version to 5.4.5.
+
+	* elf/libc/jump.params: set version to 5.4.5.
+
+Thu Sep 12 23:15:36 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* README.distributors: add a note for linux 2.0.
+
+	* locale/C-ctype.c: copied from glibc to fix EOF.
+
+	* misc/err.c:
+	* <err.h>: new from glibc.
+
+	* inet/ruserpass.c (rnetrc): use alloca () to alloca
+	  buffer for pathname.
+
+	* inet/rcmd.c (ruserok): use alloca for fhost and pbuf.
+
+	* nls/msgcat.c (catopen): check path overflow.
+
+Wed Aug 28 08:28:07 1996  craig@metrolink.com (Craig Groeschel)
+
+	* <stdlib.h> (putenv): also for BSD.
+
+Mon Aug 26 05:21:06 1996  Janos Farkas <chexum@shadow.banki.hu>
+
+	* README: add warnings about SHADOW_COMPAT.
+
+	* bsd/realpath.c (realpath): check overflow.
+
+	* libbsd/cfsetspeed.c:
+	* posix/cfsetget.c: enable 460800 baud.
+
+	* libbsd/snprintf.c: add a comment to warn anyone in case.
+
+	* libbsd/pty.c: use correct current pty names.
+
+	* inet/gethstnmad.c (init_services): check trimdomainbuf
+	  overflow.
+	  (MAXINTERFACES): changed to 64.
+	  close a security hole.
+
+Mon Aug 12 17:12:37 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/linux/i386/math/erf.c: minor changes.
+
+	* sysdeps/linux/i386/math/erfl.c:
+	* sysdeps/linux/i386/math/lgammal.c: fix typos.
+
+	* <math.H> (signgaml): new.
+	  (lgamma): remove __CONSTVALUE2.
+
+Fri Aug  9 10:01:27 1996  Norbert Kiesel <nk@col.sw-ley.de>
+
+	* <_G_config.h> (_G_HAVE_BOOL): check __GNUG__ first.
+
+Wed Aug  7 06:35:11 1996  Curtis Larsen <larsen@rtp3.med.utah.edu>
+
+	* <utime.h> (utime): fix a POSIX typo.
+
+Tue Aug  6 15:53:32 1996   David Holland <dholland@hcs.harvard.edu>
+
+	* <rpcsvc/rusers.x>: fix compiler warnings.
+
+Tue Aug  6 11:06:04 1996  Claus_Heine@ac2.maus.de (Claus Heine)
+
+	* nsw/src/yp/yp_misc.c: handle /etc/rpc better.
+
+Tue Jul 30 06:08:24 1996  Claus_Heine@ac2.maus.de (Claus Heine)
+
+	* nsw/src/yp/yp_services.c: compare the requested service's
+	  name also with those aliases.
+
+Mon Jul 29 20:07:45 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* inet/bindresvport.c: undo the change on Mon Jun  3
+	  19:53:56 1996 by Matthias Urlichs <smurf@smurf.noris.de>.
+
+Thu Jul 25 12:08:12 1996  "Yuri A. Pudgorodsky" <yur@jane.ecsc.mipt.ru>
+
+	* locale/charmap.c:
+	* locale/error.c:
+	* locale/locale.c:
+	* locale/localedef.c:
+	* locale/xmalloc.c: removed.
+
+	* string/strcoll.c:
+	* string/strxfrm.c:
+	* time/strftime.c:
+	* time/strptime.c: enable locale from glibc.
+
+Thu Jul 25 09:50:57 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <confname.h> (_SC_PAGE_SIZE): new, defined as _SC_PAGESIZE.
+
+Thu Jun 13 00:28:45 1996  Michael Meskes <meskes@Informatik.RWTH-Aachen.DE>
+
+	* locale/Makefile: changes.
+
 Wed Jul 17 17:01:46 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.4 is released.

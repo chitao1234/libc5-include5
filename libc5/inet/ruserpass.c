@@ -180,7 +180,7 @@ static struct toktab {
 static void
 rnetrc(const char *host, char **aname, char **apass)
 {
-	char *hdir, buf[BUFSIZ];
+	char *hdir, *buf;
 	int t;
 	struct stat stb;
 	struct hostent *hp;
@@ -191,6 +191,7 @@ rnetrc(const char *host, char **aname, char **apass)
 	hdir = getenv("HOME");
 	if (hdir == NULL)
 		hdir = ".";
+	buf = alloca (hdir + sizeof ("/.netrc") + 1);
 	(void)sprintf(buf, "%s/.netrc", hdir);
 	cfile = fopen(buf, "r");
 	if (cfile == NULL) {

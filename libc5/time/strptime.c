@@ -1,342 +1,346 @@
-/* Copyright (C) 1991, 1992, 1993, 1994 Free Software Foundation, Inc.
-   This file is part of the GNU C Library.
+/* strptime - Convert a string representation of time to a time value.
+Copyright (C) 1996 Free Software Foundation, Inc.
+This file is part of the GNU C Library.
+Contributed by Ulrich Drepper <drepper@cygnus.com>, 1996.
 
-   The GNU C Library is free software; you can redistribute it and/or
-   modify it under the terms of the GNU Library General Public License as
-   published by the Free Software Foundation; either version 2 of the
-   License, or (at your option) any later version.
+The GNU C Library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Library General Public License as
+published by the Free Software Foundation; either version 2 of the
+License, or (at your option) any later version.
 
-   The GNU C Library is distributed in the hope that it will be useful,
-   but WITHOUT ANY WARRANTY; without even the implied warranty of
-   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-   Library General Public License for more details.
+The GNU C Library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Library General Public License for more details.
 
-   You should have received a copy of the GNU Library General Public
-   License along with the GNU C Library; see the file COPYING.LIB.  If
-   not, write to the Free Software Foundation, Inc., 675 Mass Ave,
-   Cambridge, MA 02139, USA.  */
-
-/* Mitch DSouza - m.dsouza@mrc-apu.cam.ac.uk - Tue Sep 13 22:16:56  1994.
-
-   This conforms to XOpen as checked by Patrick D'Cruze. Some extra comments:
-
-	XPG4 say that %a = %A = the locale's full or abbreviated weekday name.
-	However GNU defines it so that:
-		a = the locale's abbreviated weekday name
-		A = the locale's full weekday name
-	This matches the equivalent functions in strftime.c.
-
-	Also XPG4 simply states that %b = %h = %B = the locale's full or
-	abbreviated month name. In strftime.c these options are defined as:
-		b = h = the locale's abbreviated month name
-		B = the locale's full month name
-
-   The coding below caters for both standards.
-
-   Please test the following with (for example)
-	gcc -DDEBUG strptime.c
-	./a.out "%x %X %A %b" "%x %X %a %B"
- */
+You should have received a copy of the GNU Library General Public
+License along with the GNU C Library; see the file COPYING.LIB.  If
+not, write to the Free Software Foundation, Inc., 59 Temple Place - Suite 330,
+Boston, MA 02111-1307, USA.  */
 
 #include <ansidecl.h>
 #include <ctype.h>
+#include <langinfo.h>
 #include <limits.h>
-#include <stddef.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
 #include "../locale/localeinfo.h"
 
-#if !defined(HAVE_GNU_LD) && !defined (__ELF__)
-#define	__tzname	tzname
-#define	__daylight	daylight
-#define	__timezone	timezone
-#endif
 
-#define PERCENT			case '%'
-#define DAY_OF_WEEK_NAME	case 'a':\
-				case 'A'	/* locale week name */
-#define MONTH_NAME		case 'b':\
-				case 'B':\
-				case 'h'	/* locale month name */
-#define DATE_AND_TIME		case 'c'	/* as in %x %X */
-#define DATE_AND_TIME_LOCALE	case 'C'	/* locale format */
-#define DAY_OF_MONTH		case 'd':\
-				case 'e'	/* 01-31 */
-#define DATE_IN_SLASHES		case 'D'	/* e.g. %m/%d/%y */
-#define HOUR_IN_24		case 'H':\
-				case 'k'	/* 00-23 */
-#define HOUR_IN_12		case 'I':\
-				case 'i'	/* 01-12 */
-#define DAY_IN_YEAR		case 'j'	/* 001-366 */
-#define MONTH_NUMBER		case 'm'	/* 01-12 */
-#define MINUTE			case 'M'	/* 00-59 */
-#define AM_PM			case 'p'	/* locale format for AM/PM */
-#define TIME_WITH_COLONS	case 'r'	/* e.g. %I:%M:%S %p */
-#define HR_MIN_WITH_COLONS	case 'R'	/* %H:%M */
-#define SECONDS			case 'S'	/* 00-61 - leap sec */
-#define TIME_WITH_COLONS_24HR	case 'T'	/* %H:%M:%S */
-#define WEEK_NUM		case 'U'	/* week number of the year */
-#define WEEK_DAY_NUM		case 'w'	/* weekday number [0, 6] with
-						   Sunday as the first day of
-						   the week */
-#define WEEK_DAY_NUM_2		case 'W'	/* as %w except Monday is the
-						   first day of the week */
-#define DATE_LOCALE_FORMAT	case 'x'	/* locale format for date */
-#define TIME_LOCALE_FORMAT	case 'X'	/* locale format for time */
-#define YEAR_IN_CENTURY		case 'y'	/* 00-99 - unfortunately
-						   assumes that we are stuck
-						   in the 20th century */
-#define YEAR_WITH_CENTURY	case 'Y'	/* e.g. 1994 - expects 1900 */
-
-static char *
-next_non_digit (char *p)
-{
-  while (p && isdigit (*p))
-    p++;
-  return p;
-}
+#define match_char(ch1, ch2) if (ch1 != ch2) return NULL
+#define match_string(cs1, s2)						      \
+  ({ size_t len = strlen (cs1);						      \
+     int result = strncasecmp (cs1, s2, len) == 0;			      \
+     if (result) s2 += len;						      \
+     result; })
+/* We intentionally do not use isdigit() for testing because this will
+   lead to problems with the wide character version.  */
+#define get_number(from, to)						      \
+  do {									      \
+    val = 0;								      \
+    if (*rp < '0' || *rp > '9')						      \
+      return NULL;							      \
+    do {								      \
+      val *= 10;							      \
+      val += *rp++ - '0';						      \
+    } while (val * 10 <= to && *rp >= '0' && *rp <= '9');		      \
+    if (val < from || val > to)						      \
+      return NULL;							      \
+  } while (0)
+#define get_alt_number(from, to)					      \
+  do {									      \
+    const char *alts = _NL_CURRENT (LC_TIME, ALT_DIGITS);		      \
+    val = 0;								      \
+    while (*alts != '\0')						      \
+      {									      \
+	size_t len = strlen (alts);					      \
+	if (strncasecmp (alts, rp, len) == 0)				      \
+	  break;							      \
+	alts = strchr (alts, '\0') + 1;					      \
+	++val;								      \
+      }									      \
+    if (*alts == '\0')							      \
+      return NULL;							      \
+  } while (0)
+#define recursive(new_fmt)						      \
+  do {									      \
+    if (*new_fmt == '\0')						      \
+      return NULL;							      \
+    rp = strptime (rp, new_fmt, tm);					      \
+    if (rp == NULL)							      \
+      return NULL;							      \
+  } while (0)
+  
 
 char *
 DEFUN (strptime, (buf, format, tm),
        char *buf AND CONST char *format AND register struct tm *tm)
 {
-  const char *pf = format;	/* pointer to the format pointer */
-  char *pb = buf;		/* pointer to the buffer pointer */
-  char *p;
-  int len,
-    found,
-    i;
+  const char *rp;
+  const char *fmt;
+  int cnt;
+  size_t val;
+  int have_I, is_pm;
 
-  if (!pf || !pb)
-    return NULL;
+  rp = buf;
+  fmt = format;
+  have_I = is_pm = 0;
 
-  for (; *pf && *pb; pf++) {
+  while (*fmt != '\0')
+    {
+      /* A white space in the format string matches 0 more or white
+	 space in the input string.  */
+      if (isspace (*fmt))
+	{
+	  while (isspace (*rp))
+	    ++rp;
+	  ++fmt;
+	  continue;
+	}
 
-    if (*pf == *pb) {
-      pb++;
-      continue;
-    }
-    if (*pf != '%')
-      continue;
+      /* Any character but `%' must be matched by the same character
+	 in the iput string.  */
+      if (*fmt != '%')
+	{
+	  match_char (*fmt++, *rp++);
+	  continue;
+	}
 
-    switch (*++pf) {
-
-    PERCENT:
-      break;
-
-    DAY_OF_WEEK_NAME:
-      for (i = 0; i < 7; i++)
-	if (found = !strncasecmp (pb,
-		_NL_CURRENT (LC_TIME, DAY_1 + i),
-		len = strlen (_NL_CURRENT (LC_TIME, DAY_1 + i))))
+      ++fmt;
+      switch (*fmt++)
+	{
+	case '%':
+	  /* Match the `%' character itself.  */
+	  match_char ('%', *rp++);
 	  break;
-      if (!found)
-	for (i = 0; i < 7; i++)
-	  if (found = !strncasecmp (pb,
-		_NL_CURRENT (LC_TIME, ABDAY_1 + i),
-		len = strlen (_NL_CURRENT (LC_TIME, ABDAY_1 + i))))
-	    break;
-      if (found) {
-	pb += len;
-	tm->tm_wday = i;
-      }
-      break;
-
-    MONTH_NAME:
-      for (i = 0; i < 12; i++)
-	if (found = !strncasecmp (pb,
-		_NL_CURRENT (LC_TIME, MON_1 + i),
-	      len = strlen (_NL_CURRENT (LC_TIME, MON_1 + i))))
+	case 'a':
+	case 'A':
+	  /* Match day of week.  */
+	  for (cnt = 0; cnt < 7; ++cnt)
+	    {
+	      if (match_string (_NL_CURRENT (LC_TIME, ABDAY_1 + cnt), rp))
+		break;
+	      if (match_string (_NL_CURRENT (LC_TIME, DAY_1 + cnt), rp))
+		break;
+	    }
+	  if (cnt == 7)
+	    /* Does not match a weekday name.  */
+	    return NULL;
+	  tm->tm_wday = cnt;
 	  break;
-      if (!found)
-	for (i = 0; i < 12; i++)
-	  if (found = !strncasecmp (pb,
-		_NL_CURRENT (LC_TIME, ABMON_1 + i),
-		len = strlen (_NL_CURRENT (LC_TIME, ABMON_1 + i))))
+	case 'b':
+	case 'B':
+	case 'h':
+	  /* Match month name.  */
+	  for (cnt = 0; cnt < 12; ++cnt)
+	    {
+	      if (match_string (_NL_CURRENT (LC_TIME, ABMON_1 + cnt), rp))
+		break;
+	      if (match_string (_NL_CURRENT (LC_TIME, MON_1 + cnt), rp))
+		break;
+	    }
+	  if (cnt == 12)
+	    /* Does not match a month name.  */
+	    return NULL;
+	  tm->tm_mon = cnt;
+	  break;
+	case 'c':
+	  /* Match locale's date and time format.  */
+	  recursive (_NL_CURRENT (LC_TIME, D_T_FMT));
+	  break;
+	case 'C':
+	  /* Match century number.  */
+	  get_number (0, 99);
+	  /* We don't need the number.  */
+	  break;
+	case 'd':
+	case 'e':
+	  /* Match day of month.  */
+	  get_number (1, 31);
+	  tm->tm_mday = val;
+	  break;
+	case 'D':
+	  /* Match standard day format.  */
+	  recursive ("%m/%d/%y");
+	  break;
+	case 'H':
+	  /* Match hour in 24-hour clock.  */
+	  get_number (0, 23);
+	  tm->tm_hour = val;
+	  have_I = 0;
+	  break;
+	case 'I':
+	  /* Match hour in 12-hour clock.  */
+	  get_number (1, 12);
+	  tm->tm_hour = val - 1;
+	  have_I = 1;
+	  break;
+	case 'j':
+	  /* Match day number of year.  */
+	  get_number (1, 366);
+	  tm->tm_yday = val - 1;
+	  break;
+	case 'm':
+	  /* Match number of month.  */
+	  get_number (1, 12);
+	  tm->tm_mon = val - 1;
+	  break;
+	case 'M':
+	  /* Match minute.  */
+	  get_number (0, 59);
+	  tm->tm_min = val;
+	  break;
+	case 'n':
+	case 't':
+	  /* Match any white space.  */
+	  while (isspace (*rp))
+	    ++rp;
+	  break;
+	case 'p':
+	  /* Match locale's equivalent of AM/PM.  */
+	  if (match_string (_NL_CURRENT (LC_TIME, AM_STR), rp))
 	    break;
-      if (found) {
-	pb += len;
-	tm->tm_mon = i;
-      }
-      break;
-
-    DATE_AND_TIME:
-      p = strptime (pb, _NL_CURRENT (LC_TIME, D_T_FMT), tm);
-      pb += p - pb;
-      break;
-
-    DATE_AND_TIME_LOCALE:
-      p = strptime (pb, _NL_CURRENT (LC_TIME, D_T_FMT), tm);
-      pb += p - pb;
-      break;
-
-    DAY_OF_MONTH:
-      p = next_non_digit (pb);
-      sscanf (pb, "%2d", &tm->tm_mday);
-      pb += p - pb;
-      break;
-
-    DATE_IN_SLASHES:
-      p = strptime (pb, "%m/%d/%y", tm);
-      pb += p - pb;
-      break;
-
-    HOUR_IN_24:
-      p = next_non_digit (pb);
-      sscanf (pb, "%2d", &tm->tm_hour);
-      pb += p - pb;
-      break;
-
-    HOUR_IN_12:
-      p = next_non_digit (pb);
-      sscanf (pb, "%2d", &tm->tm_hour);
-      tm->tm_hour += 12;
-      pb += p - pb;
-      break;
-
-    DAY_IN_YEAR:
-      p = next_non_digit (pb);
-      sscanf (pb, "%3d", &tm->tm_yday);
-      if (tm->tm_yday)
-	tm->tm_yday--;
-      pb += p - pb;
-      break;
-
-    MONTH_NUMBER:
-      p = next_non_digit (pb);
-      sscanf (pb, "%2d", &tm->tm_mon);
-      if (tm->tm_mon)
-	tm->tm_mon--;
-      pb += p - pb;
-      break;
-
-    MINUTE:
-      p = next_non_digit (pb);
-      sscanf (pb, "%2d", &tm->tm_min);
-      pb += p - pb;
-      break;
-
-    AM_PM:
-      if (!strncmp (pb, _NL_CURRENT (LC_TIME, AM_STR),
-		len = strlen (_NL_CURRENT (LC_TIME, AM_STR))))
-	pb += len;
-      else if (!strncmp (pb, _NL_CURRENT (LC_TIME, PM_STR),
-		len = strlen (_NL_CURRENT (LC_TIME, PM_STR))))
-	pb += len;
-      break;
-
-    TIME_WITH_COLONS:
-      p = strptime (pb, "%I:%M:%S %p", tm);
-      pb += p - pb;
-      break;
-
-    HR_MIN_WITH_COLONS:
-      p = strptime (pb, "%H:%M", tm);
-      pb += p - pb;
-      break;
-
-    SECONDS:
-      p = next_non_digit (pb);
-      sscanf (pb, "%2d", &tm->tm_sec);
-      pb += p - pb;
-      break;
-
-    TIME_WITH_COLONS_24HR:
-      p = strptime (pb, "%H:%M:%S", tm);
-      pb += p - pb;
-      break;
-
-    DATE_LOCALE_FORMAT:
-      p = strptime (pb, _NL_CURRENT (LC_TIME, D_FMT), tm);
-      pb += p - pb;
-      break;
-
-    TIME_LOCALE_FORMAT:
-      p = strptime (pb, _NL_CURRENT (LC_TIME, T_FMT), tm);
-      pb += p - pb;
-      break;
-
-    WEEK_DAY_NUM:
-      p = next_non_digit (pb);
-      sscanf (pb, "%2d", &tm->tm_wday);
-      pb += p - pb;
-      break;
-
-    YEAR_IN_CENTURY:
-      p = next_non_digit (pb);
-      sscanf (pb, "%2d", &tm->tm_year);
-      pb += p - pb;
-      break;
-
-    YEAR_WITH_CENTURY:
-      p = next_non_digit (pb);
-      sscanf (pb, "%4d", &tm->tm_year);
-      tm->tm_year -= 1900;
-      pb += p - pb;
-      break;
-
-    default: /* silent failure */
-#ifdef DEBUG
-      fprintf (stderr, "%s: unknown format specifier `%%%c'\n", __FILE__, *pf);
-#endif
+	  if (match_string (_NL_CURRENT (LC_TIME, PM_STR), rp))
+	    {
+	      is_pm = 1;
+	      break;
+	    }
+	  return NULL;
+	case 'r':
+	  recursive (_NL_CURRENT (LC_TIME, T_FMT_AMPM));
+	  break;
+	case 'R':
+	  recursive ("%H:%M");
+	  break;
+	case 'S':
+	  get_number (0, 61);
+	  tm->tm_sec = val;
+	  break;
+	case 'T':
+	  recursive ("%H:%M:%S");
+	  break;
+	case 'U':
+	case 'V':
+	case 'W':
+	  get_number (0, 53);
+	  /* XXX This cannot determine any field in TM.  */
+	  break;
+	case 'w':
+	  /* Match number of weekday.  */
+	  get_number (0, 6);
+	  tm->tm_wday = val;
+	  break;
+	case 'x':
+	  recursive (_NL_CURRENT (LC_TIME, D_FMT));
+	  break;
+	case 'X':
+	  recursive (_NL_CURRENT (LC_TIME, T_FMT));
+	  break;
+	case 'y':
+	  /* Match year within century.  */
+	  get_number (0, 99);
+	  tm->tm_year = val;
+	  break;
+	case 'Y':
+	  /* Match year including century number.  */
+	  get_number (0, INT_MAX);
+	  tm->tm_year = val - (val >= 2000 ? 2000 : 1900);
+	  break;
+	case 'Z':
+	  /* XXX How to handle this?  */
+	  break;
+	case 'E':
+	  switch (*fmt++)
+	    {
+	    case 'c':
+	      /* Match locale's alternate date and time format.  */
+	      recursive (_NL_CURRENT (LC_TIME, ERA_D_T_FMT));
+	      break;
+	    case 'C':
+	    case 'y':
+	    case 'Y':
+	      /* Match name of base year in locale's alternate
+		 representation.  */
+	      /* XXX This is currently not implemented.  It should
+		 use the value _NL_CURRENT (LC_TIME, ERA) but POSIX
+		 leaves this implementation defined and we haven't
+		 figured out how to do it yet.  */
+	      break;
+	    case 'x':
+	      recursive (_NL_CURRENT (LC_TIME, ERA_D_FMT));
+	      break;
+	    case 'X':
+	      recursive (_NL_CURRENT (LC_TIME, ERA_T_FMT));
+	      break;
+	    default:
+	      return NULL;
+	    }
+	  break;
+	case 'O':
+	  switch (*fmt++)
+	    {
+	    case 'd':
+	    case 'e':
+	      /* Match day of month using alternate numeric symbols.  */
+	      get_alt_number (1, 31);
+	      tm->tm_mday = val;
+	      break;
+	    case 'H':
+	      /* Match hour in 24-hour clock using alternate numeric
+		 symbols.  */
+	      get_alt_number (0, 23);
+	      tm->tm_hour = val;
+	      have_I = 0;
+	      break;
+	    case 'I':
+	      /* Match hour in 12-hour clock using alternate numeric
+		 symbols.  */
+	      get_alt_number (1, 12);
+	      tm->tm_hour = val - 1;
+	      have_I = 1;
+	      break;
+	    case 'm':
+	      /* Match month using alternate numeric symbols.  */
+	      get_alt_number (1, 12);
+	      tm->tm_mon = val - 1;
+	      break;
+	    case 'M':
+	      /* Match minutes using alternate numeric symbols.  */
+	      get_alt_number (0, 59);
+	      tm->tm_min = val;
+	      break;
+	    case 'S':
+	      /* Match seconds using alternate numeric symbols.  */
+	      get_alt_number (0, 61);
+	      tm->tm_sec = val;
+	      break;
+	    case 'U':
+	    case 'V':
+	    case 'W':
+	      get_alt_number (0, 53);
+	      /* XXX This cannot determine any field in TM.  */
+	      break;
+	    case 'w':
+	      /* Match number of weekday using alternate numeric symbols.  */
+	      get_alt_number (0, 6);
+	      tm->tm_wday = val;
+	      break;
+	    case 'y':
+	      /* Match year within century using alternate numeric symbols.  */
+	      get_alt_number (0, 99);
+	      break;
+	    default:
+	      return NULL;
+	    }
+	  break;
+	default:
+	  return NULL;
+	}
     }
 
-  }
-  return pb;
+  if (have_I && is_pm)
+    tm->tm_hour += 12;
+  
+  return (char *) rp;
 }
-
-#ifdef DEBUG
-main (int argc, char **argv)
-{
-  struct tm *tm1,
-    tm2;
-  char buf[1024];
-  char format[1024];
-  int len = 1023,
-    err = 0;
-  time_t now;
-
-  if (argv[1])
-    strcpy (format, argv[1]);
-  else
-    strcpy (format, "%I:%M:%S %p %m/%d/%y %a %b %y %j");
-
-  time (&now);
-  tm1 = localtime (&now);
-  strftime (buf, len, format, tm1);
-  printf ("Start executing strftime(buf,\"%s\",tm)\n", format);
-  printf ("\treturned buf=\"%s\" \n",buf);
-
-  if (argv[2])
-    strcpy (format, argv[2]);
-
-  printf ("Now executing strptime(\"%s\",\"%s\",tm)\n",buf,format);
-  bzero (&tm2, sizeof (struct tm));
-  strptime (buf, format, &tm2);
-  if (tm1->tm_sec != tm2.tm_sec)
-    err++, printf ("\ttm_sec is different (%d - %d)\n", tm1->tm_sec, tm2.tm_sec);
-  if (tm1->tm_min != tm2.tm_min)
-    err++, printf ("\ttm_min is different (%d - %d)\n", tm1->tm_min, tm2.tm_min);
-  if (tm1->tm_hour != tm2.tm_hour)
-    err++, printf ("\ttm_hour is different (%d - %d)\n", tm1->tm_hour, tm2.tm_hour);
-  if (tm1->tm_mday != tm2.tm_mday)
-    err++, printf ("\ttm_mday is different (%d - %d)\n", tm1->tm_mday, tm2.tm_mday);
-  if (tm1->tm_mon != tm2.tm_mon)
-    err++, printf ("\ttm_mon is different (%d - %d)\n", tm1->tm_mon, tm2.tm_mon);
-  if (tm1->tm_year != tm2.tm_year)
-    err++, printf ("\ttm_year is different (%d - %d)\n", tm1->tm_year, tm2.tm_year);
-  if (tm1->tm_wday != tm2.tm_wday)
-    err++, printf ("\ttm_wday is different (%d - %d)\n", tm1->tm_wday, tm2.tm_wday);
-  if (tm1->tm_yday != tm2.tm_yday)
-    err++, printf ("\ttm_yday is different (%d - %d)\n", tm1->tm_yday, tm2.tm_yday);
-  if (tm1->tm_isdst != tm2.tm_isdst)
-    err++, printf ("\ttm_isdst is different (%d - %d)\n", tm1->tm_isdst, tm2.tm_isdst);
-
-  if (!err)
-    printf ("Ok: time tm struct has been filled incorrectly\n");
-  else
-    printf ("%d out of %d fields filled correctly\n", 8 - err, 8);
-}
-#endif

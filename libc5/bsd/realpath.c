@@ -69,11 +69,17 @@ char resolved_path [];
 	int n;
 
 	/* Make a copy of the source path since we may need to modify it. */
+	if (strlen(path)>=PATH_MAX-2) {
+		errno = ENAMETOOLONG;
+		return NULL;
+	}
 	strcpy(copy_path, path);
 	path = copy_path;
 	max_path = copy_path + PATH_MAX - 2;
 	/* If it's a relative pathname use getwd for starters. */
 	if (*path != '/') {
+		/* Ohoo... */
+#define HAVE_GETCWD
 #ifdef HAVE_GETCWD
 		getcwd(new_path, PATH_MAX - 1);
 #else
@@ -146,7 +152,7 @@ char resolved_path [];
 				while (*(--new_path) != '/')
 					;
 			/* Safe sex check. */
-			if (strlen(path) + n >= PATH_MAX) {
+			if (strlen(path) + n >= PATH_MAX-2) {
 				errno = ENAMETOOLONG;
 				return NULL;
 			}

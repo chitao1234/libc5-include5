@@ -23,6 +23,8 @@ static char sccsid[] = "@(#)gethostnamadr.c	6.39 (Berkeley) 1/4/90";
 #include <syslog.h>
 #include <errno.h>
 #include <netdb.h>
+#include <sys/stat.h>
+#include <fcntl.h>
 
 #if defined(USE_OPTIONS_H)
 # include "res_options.h"
@@ -158,14 +160,14 @@ struct hostent *h;
 
 
 #if NLS
-#define bad_config_format(cmd) \
+#define bad_config_format(cmd,line) \
     fprintf(stderr, catgets(_libc_cat, NetMiscSet, \
 		NetMiscResolvIncorrectFormat, \
-		"resolv+: %s: \"%s\" command incorrectly formatted.\n"), \
-		hostconf, cmd);
+		"resolv+: %s:%d: command incorrectly formatted.\n"), \
+		hostconf, line);	/* for now, don't print cmd */
 #else
-#define bad_config_format(cmd) \
-    fprintf(stderr, "resolv+: %s: \"%s\" command incorrectly formatted.\n", hostconf, cmd);
+#define bad_config_format(cmd,line) \
+    fprintf(stderr, "resolv+: %s:%d: command incorrectly formatted.\n", hostconf, line);
 #endif
 
 /* static void debug_breakout(x)
@@ -206,7 +208,9 @@ long x;
 /* Hal Stern (June 1992) of Sun claimed that more than 4 ethernets in a
 Sun 4/690 would not work.  This variable is set to 10 to accomodate our
 version of reality */
-#define MAXINTERFACES (10)
+/* Alan Cox recommends now (Aug 1996) at minimum 64 since it's not unusual to
+have about 250 of them... */
+#define MAXINTERFACES (64)
 
 static void reorder_addrs(h)
 struct hostent *h;
@@ -302,6 +306,7 @@ init_services()
 	FILE *fd;
 	char *tdp = trimdomainbuf;
 	char *hostconf;
+	int myfd, lineno, errs;
 
 #if NLS
 	libc_nls_init();
@@ -309,12 +314,33 @@ init_services()
 	if(NULL==(hostconf=getenv(ENV_HOSTCONF))){
 		hostconf=_PATH_HOSTCONF;
 	}
-	if ((fd = (FILE *)fopen(hostconf, "r")) == NULL) {
+
+	myfd = open(hostconf, O_RDONLY);
+	if (myfd >= 0) {
+		struct stat sb;
+		/* Sorry, only word readable files.
+		 * I wouldn't like it to be tricked by smart
+		 * "secure" setuid hackery. */
+		if (fstat(myfd, &sb) || !(sb.st_mode & S_IROTH)) {
+			close(myfd);
+			myfd = -1;
+		}
+	}
+	if (myfd < 0 || ((fd = (FILE *)fdopen(myfd, "r")) == NULL)) {
 				/* make some assumptions */
+		if (myfd >= 0)
+			close (myfd);
 		service_order[0] = SERVICE_BIND;
 		service_order[1] = SERVICE_NONE;
 	} else {
+		errs = lineno = 0;
 		while (fgets(buf, BUFSIZ, fd) != NULL) {
+			if (errs) {
+				/* FIXME: NLS */
+				fprintf(stderr, "resolv+: errors found, parsing aborted\n");
+				break;
+			}
+			lineno++;
 			if ((cp = rindex(buf, '\n')) != NULL)
 				*cp = '\0';
 			if (buf[0] == '#')
@@ -339,7 +365,7 @@ init_services()
 #endif
 				    )
                                 {
-                                    bad_config_format(CMD_ORDER);
+                                    errs++; bad_config_format(CMD_ORDER, lineno);
                                 } else
                                 {
                                     do {
@@ -357,16 +383,16 @@ init_services()
 						service_order[cc++] = SERVICE_NIS;
 					else
                                         {
-                                            bad_config_format(CMD_ORDER);
+                                            errs++; bad_config_format(CMD_ORDER, lineno);
 #if NLS
 			fprintf(stderr, catgets(_libc_cat, NetMiscSet,
 						NetMiscResolvInvalid,
-						"resolv+: \"%s\" is an invalid keyword\n"), cp);
+						"resolv+: %s:%d: invalid keyword\n"), hostconf, lineno);
 			fprintf(stderr, catgets(_libc_cat, NetMiscSet,
 						NetMiscResolvValid,
 						"resolv+: valid keywords are: %s, %s and %s\n"),
 #else
-                                            fprintf(stderr, "resolv+: \"%s\" is an invalid keyword\n", cp);
+                                            fprintf(stderr, "resolv+: %s:%d is an invalid keyword\n", hostconf, lineno);
                                             fprintf(stderr, "resolv+: valid keywords are: %s, %s and %s\n",
 #endif
                                                    ORD_BIND, ORD_HOSTS, ORD_NIS);
@@ -377,7 +403,7 @@ init_services()
                                     } while (dp != NULL);
                                     if (cc == 0)
                                     {
-                                        bad_config_format(CMD_ORDER);
+                                        errs++; bad_config_format(CMD_ORDER, lineno);
 #if NLS
                                         fprintf(stderr,catgets(_libc_cat, NetMiscSet,
 							       NetMiscUnrecognized,
@@ -400,24 +426,30 @@ init_services()
 				    checkbuf(cp,CMD_ON)) val = 1; \
 				else if (strlen(CMD_OFF) == strlen(cp) && \
 					 checkbuf(cp,CMD_OFF)) val = 0; \
-				else  { bad_config_format(key); \
+				else { \
+					errs++; bad_config_format(key, lineno); \
 					fprintf(stderr, catgets(_libc_cat, NetMiscSet, \
 						NetMiscResolvInvalid, \
-						"resolv+: \"%s\" is an invalid keyword\n"), cp); }\
-				} else bad_config_format(key); }
+						"resolv+: %s:%d: invalid keyword\n"), hostconf, lineno); \
+				     } \
+				} else { errs++; bad_config_format(key, lineno); } \
+			     }
 #else
 
 #define check_legal(key,val) { \
 				for (cp=strpbrk(buf, " \t"); \
 				    cp && *cp && isspace(*cp); cp++); \
-				if (cp && *cp) {\
+				if (cp && *cp) { \
 				if (strlen(CMD_ON) == strlen(cp) && \
 				    checkbuf(cp,CMD_ON)) val = 1; \
 				else if (strlen(CMD_OFF) == strlen(cp) && \
 					 checkbuf(cp,CMD_OFF)) val = 0; \
-				else  { bad_config_format(key); \
-                                     fprintf(stderr, "resolv+: \"%s\" is an invalid keyword\n", cp); } \
-				} else bad_config_format(key); }
+				else  { \
+					errs++; bad_config_format(key, lineno); \
+                                        fprintf(stderr, "resolv+: %s:%d is an invalid keyword\n", hostconf, lineno); \
+				      } \
+				} else { errs++; bad_config_format(key, lineno); } \
+			     }
 #endif /* NLS */
 			    check_legal(CMD_HMA,hosts_multiple_addrs);
 
@@ -427,8 +459,9 @@ init_services()
 				while (*cp == ' ' || *cp == '\t') cp++;
 				if (checkbuf(cp, CMD_ON))
 					hosts_multiple_addrs = 1;
-                            } else
-                                bad_config_format(CMD_HMA);
+                            } else {
+                                errs++; bad_config_format(CMD_HMA, lineno);
+			    }
 #endif /* STRICT */
 
 			} else if (checkbuf(buf, CMD_SPOOF)) {
@@ -440,8 +473,9 @@ init_services()
 				while (*cp == ' ' || *cp == '\t') cp++;
 				if (checkbuf(cp, CMD_ON))
 					spoof = 1;
-                            } else
-                                bad_config_format(CMD_SPOOF);
+                            } else {
+                                errs++; bad_config_format(CMD_SPOOF, lineno);
+			    }
 #endif
 
 
@@ -454,8 +488,9 @@ init_services()
 				while (*cp == ' ' || *cp == '\t') cp++;
 				if (checkbuf(cp, CMD_ON))
 					spoofalert = 1;
-                            } else
-                                bad_config_format(CMD_SPOOFALERT);
+                            } else {
+                                errs++; bad_config_format(CMD_SPOOFALERT, lineno);
+			    }
 #endif
 
 			} else if (checkbuf(buf, CMD_REORDER)) {
@@ -466,8 +501,9 @@ init_services()
 				while (*cp == ' ' || *cp == '\t') cp++;
 				if (checkbuf(cp, CMD_ON))
 					reorder = 1;
-				} else
-					bad_config_format(CMD_REORDER);
+				} else {
+					errs++; bad_config_format(CMD_REORDER, lineno);
+				}
 #endif
 
 			} else if (checkbuf(buf, CMD_TRIMDOMAIN)) {
@@ -476,25 +512,32 @@ init_services()
                                     {
 					while (*cp == ' ' || *cp == '\t') cp++;
                                         if (*cp)
-                                        {
-                                            (void) strcpy(tdp,cp);
-                                            trimdomain[numtrimdomains++]=tdp;
-                                            tdp += strlen(cp)+1;
-                                        } else
-                                            bad_config_format(CMD_TRIMDOMAIN);
-                                    } else
-                                        bad_config_format(CMD_TRIMDOMAIN);
+					{
+					    /* sec fix */
+					    if (strlen(cp)+tdp-trimdomainbuf < sizeof(trimdomainbuf)-2)
+					    {
+					        (void) strcpy(tdp,cp);
+                                                trimdomain[numtrimdomains++]=tdp;
+                                                tdp += strlen(cp)+1;
+					    }
+                                        } else {
+                                            errs++; bad_config_format(CMD_TRIMDOMAIN, lineno);
+					}
+                                    } else {
+                                        errs++; bad_config_format(CMD_TRIMDOMAIN, lineno);
+				    }
 				}
 			}
 #ifdef STRICT
 				else {
 					if (cp = strpbrk(buf, " \t")) *cp='\0';
+					errs++;
 #if NLS
 			fprintf(stderr, catgets(_libc_cat, NetMiscSet,
 						NetMiscResolvInvalid,
-						"resolv+: \"%s\" is an invalid keyword\n"), buf);
+						"resolv+: %s:%d: invalid keyword\n"), hostconf, lineno);
 #else
-					fprintf(stderr, "resolv+: \"%s\" is an invalid keyword\n", buf);
+					fprintf(stderr, "resolv+: %s:%d: invalid keyword\n", buf);
 #endif
 				}
 #endif
@@ -555,9 +598,12 @@ init_services()
 		if(NULL!=(cp=strtok(cp, TOKEN_SEPARATORS))){
 			do{
 				if(numtrimdomains<MAXTRIMDOMAINS){
-					(void)strcpy(tdp, cp);
-					trimdomain[numtrimdomains++]=tdp;
-					tdp += strlen(cp)+1;
+					/* sec fix */
+					if (strlen(cp)+tdp-trimdomainbuf < sizeof(trimdomainbuf)-2) {
+						(void)strcpy(tdp, cp);
+						trimdomain[numtrimdomains++]=tdp;
+						tdp += strlen(cp)+1;
+					}
 				}
 			} while(cp=strtok(NULL, TOKEN_SEPARATORS));
 		}
@@ -570,9 +616,12 @@ init_services()
 		if(NULL!=(cp=strtok(cp, TOKEN_SEPARATORS))){
 			do{
 				if(numtrimdomains<MAXTRIMDOMAINS){
-					(void)strcpy(tdp, cp);
-					trimdomain[numtrimdomains++]=tdp;
-					tdp += strlen(cp)+1;
+					/* sec fix */
+					if (strlen(cp)+tdp-trimdomainbuf < sizeof(trimdomainbuf)-2) {
+						(void)strcpy(tdp, cp);
+						trimdomain[numtrimdomains++]=tdp;
+						tdp += strlen(cp)+1;
+					}
 				}
 			} while(cp=strtok(NULL, TOKEN_SEPARATORS));
 		}

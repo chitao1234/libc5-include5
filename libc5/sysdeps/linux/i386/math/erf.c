@@ -80,15 +80,15 @@ static double q2[]  = {
 double
 erf(double arg)
 {
-	int sign;
+	int positive;
 	double argsq;
 	double d, n;
 	int i;
 
-	sign = 1;
+	positive = 1;
 	if(arg < 0.){
 		arg = -arg;
-		sign = -1;
+		positive = 0;
 	}
 	if(arg < 0.5){
 		argsq = arg*arg;
@@ -96,11 +96,12 @@ erf(double arg)
 			n = n*argsq + p1[i];
 			d = d*argsq + q1[i];
 		}
-		return(sign*torp*arg*n/d);
+		return positive ? (torp*arg*n/d) : -(torp*arg*n/d);
 	}
 	if(arg >= 10.)
-		return(sign*1.);
-	return(sign*(1. - erfc(arg)));
+		return positive ? 1 : -1;
+	d = 1. - erfc(arg);
+	return positive ? d : -d;
 }
 
 double

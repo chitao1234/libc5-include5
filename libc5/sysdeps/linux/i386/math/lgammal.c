@@ -157,7 +157,7 @@ neg(long double arg)
 #endif	/* defined(vax)||defined(tahoe) */
 	signgaml = (int) (t - 2*floorl(t/2));	/* signgam =  1 if t was odd, */
 						/*            0 if t was even */
-	signgaml = signgam - 1 + signgam;	/* signgam =  1 if t was odd, */
+	signgaml = signgaml - 1 + signgaml;	/* signgam =  1 if t was odd, */
 						/*           -1 if t was even */
 	t = arg - t;				/*  -0.5 <= t <= 0.5 */
 	if (t < 0.e0L) {

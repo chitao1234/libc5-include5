@@ -205,14 +205,31 @@ _yp_getservbyname(const char *name,
                   const char *protocol)
 {
     struct servent *sp;
-
+    int i, found;
     
     _yp_setservent(0);
 
-    while ((sp = _yp_getservent()) &&
-	   (strcmp(sp->s_name, name) ||
-	    strcmp(sp->s_proto, protocol)))
-	;
+    found = 0;
+    while ( !found && (sp = _yp_getservent()) )
+    {
+	if ( strcmp(sp->s_proto, protocol) == 0 )
+	{
+	    if (strcmp(sp->s_name, name) == 0 )
+	    {
+		found = 1;
+	    }
+	    else 
+	    {
+		for( i = 0 ; !found && sp->s_aliases[i] != NULL ; i++ )
+		{
+		    if (strcmp(sp->s_aliases[i], name) == 0 )
+		    {
+			found = 1;
+		    }
+		}
+	    }
+	}
+    }
 
     _yp_endservent();
     return sp;

@@ -26,9 +26,10 @@ make			# compile all the ELF libraries.
 make LITE=true		# for light version shared library. no libm.a.
 			# no stub libraries are built.
 
-You can add SHADOW_COMPAT=true to turn on the shadow password support,
-which may slow down your applications. You also need to reenable the
-shadow functions in jump/libc/jump.funcs.
+Don't try to add SHADOW_COMPAT=whatever, since this support is not the
+right way.  It WILL cause your passwords reappear in /etc/passwd, which
+is clearly not the right way.  Shadow passwords are supported correctly
+without this option too.
 
 make install		# install the ELF libraries
 make install.lite	# install the light version of the shared a.out

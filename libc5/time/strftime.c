@@ -1,9 +1,4 @@
-/* Extensions for GNU date that are still missing here:
-   -
-   _
-*/
-
-/* Copyright (C) 1991, 1992, 1993 Free Software Foundation, Inc.
+/* Copyright (C) 1991, 92, 93, 94, 95, 96 Free Software Foundation, Inc.
 This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -21,21 +16,61 @@ License along with the GNU C Library; see the file COPYING.LIB.  If
 not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
-#include <ansidecl.h>
-#include <ctype.h>
-#include <limits.h>
-#include <stddef.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <time.h>
-#include  "../locale/localeinfo.h"
-
-#if !defined(HAVE_GNU_LD) && !defined (__ELF__)
-#define	__tzname	tzname
-#define	__daylight	daylight
-#define	__timezone	timezone
+#ifdef _LIBC
+# define HAVE_LIMITS_H 1
+# define HAVE_MBLEN 1
+# define STDC_HEADERS 1
+# include <ansidecl.h>
+# include "../locale/localeinfo.h"
 #endif
+
+#include <stdio.h>
+#include <sys/types.h>		/* Some systems define `time_t' here.  */
+
+#ifdef TIME_WITH_SYS_TIME
+# include <sys/time.h>
+# include <time.h>
+#else
+# ifdef HAVE_SYS_TIME_H
+#  include <sys/time.h>
+# else
+#  include <time.h>
+# endif
+#endif
+
+#if HAVE_MBLEN
+# include <ctype.h>
+#endif
+
+#if HAVE_LIMITS_H
+# include <limits.h>
+#endif
+
+#if STDC_HEADERS
+# include <stddef.h>
+# include <stdlib.h>
+# include <string.h>
+#else
+# define memcpy(d, s, n) bcopy (s, d, n)
+#endif
+
+#ifndef __P
+#if defined (__GNUC__) || (defined (__STDC__) && __STDC__)
+#define __P(args) args
+#else
+#define __P(args) ()
+#endif  /* GCC.  */
+#endif  /* Not __P.  */
+
+#ifndef PTR
+#ifdef __STDC__
+#define PTR void *
+#else
+#define PTR char *
+#endif
+#endif
+
+static unsigned int week __P((const struct tm *const, int, int));
 
 
 #define	add(n, f)							      \
@@ -45,14 +80,21 @@ Cambridge, MA 02139, USA.  */
       if (i >= maxsize)							      \
 	return 0;							      \
       else								      \
-	if (p != NULL)							      \
+	if (p)								      \
 	  {								      \
 	    f;								      \
 	    p += (n);							      \
 	  }								      \
     } while (0)
 #define	cpy(n, s)	add((n), memcpy((PTR) p, (PTR) (s), (n)))
+
+#ifdef _LIBC
 #define	fmt(n, args)	add((n), if (sprintf args != (n)) return 0)
+#else
+#define	fmt(n, args)	add((n), sprintf args; if (strlen (p) != (n)) return 0)
+#endif
+
+
 
 /* Return the week in the year specified by TP,
    with weeks starting on STARTING_DAY.  */
@@ -60,55 +102,51 @@ Cambridge, MA 02139, USA.  */
 inline
 #endif
 static unsigned int
-DEFUN(week, (tp, starting_day),
-      CONST struct tm *CONST tp AND int starting_day)
+week (tp, starting_day, max_preceding)
+      const struct tm *const tp;
+      int starting_day;
+      int max_preceding;
 {
-  int wday, dl;
+  int wday, dl, base;
 
   wday = tp->tm_wday - starting_day;
   if (wday < 0)
     wday += 7;
 
-  /* Set DL to the day in the year of the last day of the week previous to the
-     one containing the day specified in TP.  If DL is negative or zero, the
-     day specified in TP is in the first week of the year.  Otherwise,
-     calculate the number of complete weeks before our week (DL / 7) and
-     add any partial week at the start of the year (DL % 7).  */
+  /* Set DL to the day in the year of the first day of the week
+     containing the day specified in TP.  */
   dl = tp->tm_yday - wday;
-  return dl <= 0 ? 0 : ((dl / 7) + ((dl % 7) == 0 ? 0 : 1));
+
+  /* For the computation following ISO 8601:1988 we set the number of
+     the week containing January 1st to 1 if this week has more than
+     MAX_PRECEDING days in the new year.  For ISO 8601 this number is
+     3, for the other representation it is 7 (i.e., not to be
+     fulfilled).  */
+  base = ((dl + 7) % 7) > max_preceding ? 1 : 0;
+
+  /* If DL is negative we compute the result as 0 unless we have to
+     compute it according ISO 8601.  In this case we have to return 53
+     or 1 if the week containing January 1st has less than 4 days in
+     the new year or not.  If DL is not negative we calculate the
+     number of complete weeks for our week (DL / 7) plus 1 (because
+     only for DL < 0 we are in week 0/53 and plus the number of the
+     first week computed in the last step.  */
+  return dl < 0 ? (dl < -max_preceding ? 53 : base)
+		: base + 1 + dl / 7;
 }
 
-static unsigned int
-DEFUN(vweek, (tp),
-      CONST struct tm *CONST tp)
-{
-  int vday;
-  int numweeks = 0;
-
-  /* The week starts on a Monday.  Calculate the number of days since Mon. */
-  vday = tp->tm_wday - 1;
-  if (vday < 0)
-    vday += 7;
-
-  /* Calculate the week number of the year.  The first calculation gives
-     the number of weeks since the first week of the year. */
-  numweeks = ((tp->tm_yday - vday) + 6) / 7;
-
-  /* We now analyse the first week of the year.  If there are more than
-     4 days in the week containing Jan. 1, then we can count it as 1 week.
-     If not, then we consider that week to be part of the prior year */
-  if (((tp->tm_yday - vday + 7)  % 7 >= 4) || ((tp->tm_yday - vday + 7)  % 7 == 0))
-    numweeks += 1;
-
-  /* The value returned must be in the range [1, 53].  If numweeks equals
-     0, then it means that that week is really the last week of the previous
-     year.  Hence we must return the value 53 to indicate it is the 53rd
-     week of the previous year. */
-  if (numweeks == 0)
-    numweeks = 53;
-
-  return numweeks;
-}
+#ifndef _NL_CURRENT
+static char const weekday_name[][10] =
+  {
+    "Sunday", "Monday", "Tuesday", "Wednesday",
+    "Thursday", "Friday", "Saturday"
+  };
+static char const month_name[][10] =
+  {
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  };
+#endif
 
 /* Write information from TP into S according to the format
    string FORMAT, writing no more that MAXSIZE characters
@@ -121,104 +159,68 @@ DEFUN(strftime, (s, maxsize, format, tp),
       char *s AND size_t maxsize AND
       CONST char *format AND register CONST struct tm *tp)
 {
-#if 0
-  CONST char *CONST a_wkday = _time_info->abbrev_wkday[tp->tm_wday];
-  CONST char *CONST f_wkday = _time_info->full_wkday[tp->tm_wday];
-  CONST char *CONST a_month = _time_info->abbrev_month[tp->tm_mon];
-  CONST char *CONST f_month = _time_info->full_month[tp->tm_mon];
+  int hour12 = tp->tm_hour;
+#ifdef _NL_CURRENT
+  const char *const a_wkday = _NL_CURRENT (LC_TIME, ABDAY_1 + tp->tm_wday);
+  const char *const f_wkday = _NL_CURRENT (LC_TIME, DAY_1 + tp->tm_wday);
+  const char *const a_month = _NL_CURRENT (LC_TIME, ABMON_1 + tp->tm_mon);
+  const char *const f_month = _NL_CURRENT (LC_TIME, MON_1 + tp->tm_mon);
+  const char *const ampm = _NL_CURRENT (LC_TIME,
+					hour12 > 11 ? PM_STR : AM_STR);
   size_t aw_len = strlen(a_wkday);
   size_t am_len = strlen(a_month);
+  size_t ap_len = strlen (ampm);
+#else
+  const char *const f_wkday = weekday_name[tp->tm_wday];
+  const char *const f_month = month_name[tp->tm_mon];
+  const char *const a_wkday = f_wkday;
+  const char *const a_month = f_month;
+  const char *const ampm = "AMPM" + 2 * (hour12 > 11);
+  size_t aw_len = 3;
+  size_t am_len = 3;
+  size_t ap_len = 2;
+#endif
   size_t wkday_len = strlen(f_wkday);
   size_t month_len = strlen(f_month);
-  CONST char *CONST ampm = _time_info->ampm[hour12 >= 12];
-  size_t ap_len = strlen(ampm);
-  CONST unsigned int y_week0 = week(tp, 0);
-  CONST unsigned int y_week1 = week(tp, 1);
-  CONST unsigned int y_week4 = week(tp, 4);
-  CONST unsigned int v_week = vweek(tp);
-  CONST char *zone;
+  const unsigned int y_week0 = week (tp, 0, 7);
+  const unsigned int y_week1 = week (tp, 1, 7);
+  const unsigned int y_week2 = week (tp, 1, 3);
+  const char *zone;
   size_t zonelen;
-#else
-#define	SET_AWEEK  if (a_wkday == NULL) { \
-  	  a_wkday = _NL_CURRENT (LC_TIME, ABDAY_1 + tp->tm_wday); \
-  	  aw_len = strlen(a_wkday); \
-	}
-#define SET_AMONTH if (a_month == NULL) { \
-	  a_month = _NL_CURRENT (LC_TIME, ABMON_1 + tp->tm_mon); \
-	  am_len = strlen(a_month); \
-	}
-#define	SET_FWEEK  if (f_wkday == NULL) { \
-	  f_wkday = _NL_CURRENT (LC_TIME, DAY_1 + tp->tm_wday); \
-	  wkday_len = strlen(f_wkday); \
-	}
-#define SET_FMONTH if (f_month == NULL) { \
-	  f_month = _NL_CURRENT (LC_TIME, MON_1 + tp->tm_mon); \
-	  month_len = strlen(f_month); \
-	}
-#define SET_AMPM if (ampm == NULL) { \
-	  ampm = _NL_CURRENT (LC_TIME, \
-		(tp->tm_hour >= 12) ? PM_STR : AM_STR); \
-	  ap_len = strlen(ampm); \
-	}
-#define SET_Y_WEEK0 if (y_week0 == -1) { y_week0 = week(tp, 0); }
-#define SET_Y_WEEK1 if (y_week1 == -1) { y_week1 = week(tp, 1); }
-#define SET_Y_WEEK4 if (y_week4 == -1) { y_week4 = week(tp, 4); }
-#define SET_V_WEEK if (v_week == -1) { v_week = vweek(tp); }
-#define SET_ZONE if (tp->tm_isdst < 0) \
-    { zone = ""; zonelen = 0; } \
-  else { \
-      zone = __tzname[tp->tm_isdst]; \
-      zonelen = strlen(zone); \
-    }
-
-  CONST char *a_wkday = NULL;
-  CONST char *f_wkday = NULL;
-  CONST char *a_month = NULL;
-  CONST char *f_month = NULL;
-  size_t aw_len = 0;
-  size_t am_len = 0;
-  size_t wkday_len = 0;
-  size_t month_len = 0;
-  CONST char *ampm = NULL;
-  size_t ap_len = 0;
-  unsigned int y_week0 = -1;
-  unsigned int y_week1 = -1;
-  unsigned int y_week4 = -1;
-  unsigned int v_week = -1;
-  CONST char *zone = NULL;
-  size_t zonelen = 0;
-#endif
-  int hour12 = tp->tm_hour;
-  int dayweek = tp->tm_wday;
   register size_t i = 0;
   register char *p = s;
-  register CONST char *f;
+  register const char *f;
+  char number_fmt[5];
 
-#if 0
-  if (tp->tm_isdst < 0)
-    {
-      zone = "";
-      zonelen = 0;
-    }
-  else
-    {
-      zone = __tzname[tp->tm_isdst];
-      zonelen = strlen(zone);
-    }
+  /* Initialize the buffer we will use for the sprintf format for numbers.  */
+  number_fmt[0] = '%';
+
+  zone = 0;
+#if HAVE_TM_ZONE
+  zone = (const char *) tp->tm_zone;
 #endif
+#if HAVE_TZNAME
+  if (!(zone && *zone) && tp->tm_isdst >= 0)
+    zone = tzname[tp->tm_isdst];
+#endif
+  if (!(zone && *zone))
+    zone = "???";
+
+  zonelen = strlen (zone);
 
   if (hour12 > 12)
     hour12 -= 12;
   else
     if (hour12 == 0) hour12 = 12;
 
-  if (dayweek < 1)
-    dayweek += 7;
-
   for (f = format; *f != '\0'; ++f)
     {
-      CONST char *subfmt;
+      enum { pad_zero, pad_space, pad_none } pad; /* Padding for number.  */
+      unsigned int maxdigits;	/* Max digits for numeric format.  */
+      unsigned int number_value; /* Numeric value to be printed.  */
+      const char *subfmt;
 
+#if HAVE_MBLEN
       if (!isascii(*f))
 	{
 	  /* Non-ASCII, may be a multibyte.  */
@@ -229,6 +231,7 @@ DEFUN(strftime, (s, maxsize, format, tp),
 	      continue;
 	    }
 	}
+#endif
 
       if (*f != '%')
 	{
@@ -236,7 +239,24 @@ DEFUN(strftime, (s, maxsize, format, tp),
 	  continue;
 	}
 
+      /* Check for flags that can modify a number format.  */
       ++f;
+      switch (*f)
+	{
+	case '_':
+	  pad = pad_space;
+	  ++f;
+	  break;
+	case '-':
+	  pad = pad_none;
+	  ++f;
+	  break;
+	default:
+	  pad = pad_zero;
+	  break;
+	}
+
+      /* Now do the specified format.  */
       switch (*f)
 	{
 	case '\0':
@@ -245,154 +265,170 @@ DEFUN(strftime, (s, maxsize, format, tp),
 	  break;
 
 	case 'a':
-	  SET_AWEEK;
 	  cpy(aw_len, a_wkday);
 	  break;
 
 	case 'A':
-	  SET_FWEEK;
 	  cpy(wkday_len, f_wkday);
 	  break;
 
 	case 'b':
-	case 'h':		/* XOpen extension.  */
-	  SET_AMONTH;
+	case 'h':		/* GNU extension.  */
 	  cpy(am_len, a_month);
 	  break;
 
 	case 'B':
-	  SET_FMONTH;
 	  cpy(month_len, f_month);
 	  break;
 
 	case 'c':
+#ifdef _NL_CURRENT
 	  subfmt = _NL_CURRENT (LC_TIME, D_T_FMT);
+#else
+	  subfmt = "%a %b %d %H:%M:%S %Z %Y";
+#endif
 	subformat:
 	  {
 	    size_t len = strftime (p, maxsize - i, subfmt, tp);
+	    if (len == 0 && *subfmt)
+	      return 0;
 	    add(len, );
 	  }
 	  break;
 
-	case 'C':		/* XOpen extension. */
-	  fmt (2, (p, "%.2d", (1900 + tp->tm_year) / 100));
-	  break;
+#define DO_NUMBER(digits, value) \
+	  maxdigits = digits; number_value = value; goto do_number
+#define DO_NUMBER_NOPAD(digits, value) \
+	  maxdigits = digits; number_value = value; goto do_number_nopad
 
-	case 'D':		/* XOpen extension.  */
+	case 'C':
+	  DO_NUMBER (2, (1900 + tp->tm_year) / 100);
+
+	case 'x':
+#ifdef _NL_CURRENT
+	  subfmt = _NL_CURRENT (LC_TIME, D_FMT);
+	  goto subformat;
+#endif
+	  /* Fall through.  */
+	case 'D':		/* GNU extension.  */
 	  subfmt = "%m/%d/%y";
 	  goto subformat;
 
 	case 'd':
-	  fmt(2, (p, "%.2d", tp->tm_mday));
-	  break;
+	  DO_NUMBER (2, tp->tm_mday);
 
-	case 'e':		/* XOpen extension: %d, but blank-padded.  */
-	  fmt(2, (p, "%2d", tp->tm_mday));
-	  break;
+	case 'e':		/* GNU extension: %d, but blank-padded.  */
+	  DO_NUMBER_NOPAD (2, tp->tm_mday);
+
+	  /* All numeric formats set MAXDIGITS and NUMBER_VALUE and then
+	     jump to one of these two labels.  */
+
+	do_number_nopad:
+	  /* Force `-' flag.  */
+	  pad = pad_none;
+
+	do_number:
+	  {
+	    /* Format the number according to the PAD flag.  */
+
+	    register char *nf = &number_fmt[1];
+	    int printed;
+
+	    switch (pad)
+	      {
+	      case pad_zero:
+		*nf++ = '0';
+	      case pad_space:
+		*nf++ = '0' + maxdigits;
+	      case pad_none:
+		*nf++ = 'u';
+		*nf = '\0';
+	      }
+
+#ifdef _LIBC
+	    add (maxdigits, printed = sprintf (p, number_fmt, number_value));
+#else
+	    add (maxdigits, sprintf (p, number_fmt, number_value);
+		 printed = strlen (p));
+#endif
+
+	    break;
+	  }
+
 
 	case 'H':
-	  fmt(2, (p, "%.2d", tp->tm_hour));
-	  break;
+	  DO_NUMBER (2, tp->tm_hour);
 
 	case 'I':
-	  fmt(2, (p, "%.2d", hour12));
-	  break;
+	  DO_NUMBER (2, hour12);
 
 	case 'k':		/* GNU extension.  */
-	  fmt(2, (p, "%2d", tp->tm_hour));
-	  break;
-
-	case 'K':		/* extension for Germany, among others */
-	  SET_Y_WEEK4;
-	  fmt(2, (p, "%.2u", y_week4));
-	  break;
+	  DO_NUMBER_NOPAD (2, tp->tm_hour);
 
 	case 'l':		/* GNU extension.  */
-	  fmt(2, (p, "%2d", hour12));
-	  break;
+	  DO_NUMBER_NOPAD (2, hour12);
 
 	case 'j':
-	  fmt(3, (p, "%.3d", tp->tm_yday + 1));
-	  break;
+	  DO_NUMBER (3, 1 + tp->tm_yday);
 
 	case 'M':
-	  fmt(2, (p, "%.2d", tp->tm_min));
-	  break;
+	  DO_NUMBER (2, tp->tm_min);
 
 	case 'm':
-	  fmt(2, (p, "%.2d", tp->tm_mon + 1));
-	  break;
+	  DO_NUMBER (2, tp->tm_mon + 1);
 
-	case 'n':		/* XOpen extension.  */
+	case 'n':		/* GNU extension.  */
 	  add (1, *p = '\n');
 	  break;
 
 	case 'p':
-	  SET_AMPM;
 	  cpy(ap_len, ampm);
 	  break;
 
-	case 'R':		/* XOpen extension.  */
+	case 'R':		/* GNU extension.  */
 	  subfmt = "%H:%M";
 	  goto subformat;
 
-	case 'r':		/* XOpen extension.  */
+	case 'r':		/* GNU extension.  */
 	  subfmt = "%I:%M:%S %p";
 	  goto subformat;
 
 	case 'S':
-	  fmt(2, (p, "%.2d", tp->tm_sec));
-	  break;
+	  DO_NUMBER (2, tp->tm_sec);
 
-	case 'T':		/* XOpen extension.  */
+	case 'X':
+#ifdef _NL_CURRENT
+	  subfmt = _NL_CURRENT (LC_TIME, T_FMT);
+	  goto subformat;
+#endif
+	  /* Fall through.  */
+	case 'T':		/* GNU extenstion.  */
 	  subfmt = "%H:%M:%S";
 	  goto subformat;
 
-	case 't':		/* XOpen extension.  */
+	case 't':		/* GNU extenstion.  */
 	  add (1, *p = '\t');
 	  break;
 
 	case 'U':
-	  SET_Y_WEEK0;
-	  fmt(2, (p, "%.2u", y_week0));
-	  break;
+	  DO_NUMBER (2, y_week0);
 
-	case 'u':		/* XPG4 extension.  */
-	  fmt(2, (p, "%.2d", dayweek));
-	  break;
-
-	case 'V':		/* XPG4 extension.  */
-	  SET_V_WEEK;
-	  fmt(2, (p, "%.2u", v_week));
-	  break;
+	case 'V':
+	  DO_NUMBER (2, y_week2);
 
 	case 'W':
-	  SET_Y_WEEK1;
-	  fmt(2, (p, "%.2u", y_week1));
-	  break;
+	  DO_NUMBER (2, y_week1);
 
 	case 'w':
-	  fmt(2, (p, "%.2d", tp->tm_wday));
-	  break;
-
-	case 'X':
-	  subfmt = _NL_CURRENT (LC_TIME, T_FMT);
-	  goto subformat;
-
-	case 'x':
-	  subfmt = _NL_CURRENT (LC_TIME, D_FMT);
-	  goto subformat;
+	  DO_NUMBER (2, tp->tm_wday);
 
 	case 'Y':
-	  fmt(4, (p, "%.4d", 1900 + tp->tm_year));
-	  break;
+	  DO_NUMBER (4, 1900 + tp->tm_year);
 
 	case 'y':
-	  fmt(2, (p, "%.2d", tp->tm_year % 100));
-	  break;
+	  DO_NUMBER (2, tp->tm_year % 100);
 
 	case 'Z':
-	  SET_ZONE;
 	  cpy(zonelen, zone);
 	  break;
 
@@ -402,7 +438,7 @@ DEFUN(strftime, (s, maxsize, format, tp),
 	}
     }
 
-  if (p != NULL)
+  if (p)
     *p = '\0';
   return i;
 }

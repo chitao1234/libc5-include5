@@ -30,6 +30,9 @@ static const struct {
 #ifdef B230400
 	B230400,230400,
 #endif
+#ifdef B460800
+	B460800,460800,
+#endif
 	0,	-1,
 };
 
