@@ -92,6 +92,17 @@
 
 	.file "gcrt0.S"
 
+#ifdef __ELF__
+	.section .rodata
+	ALIGN_DATA
+	.type ___null_string,@object
+	.size ___null_string,4
+___null_string:
+	.long .L_shared_dummy__
+.L_shared_dummy__:
+	.asciz ""
+#endif
+
 	.text
 	ALIGN_TEXT
 	.globl	___crt_dummy__
@@ -158,9 +169,11 @@ _start:
 /* Some functions may be needed. */
 	call LIBC_INIT
 /* Set up the default locale */
-	pushl $0
+	movl ___null_string,%eax
+	pushl %eax
+	pushl $DEFAULT_LOCALE
 	call SETLOCALE
-	addl $4,%esp
+	addl $8,%esp
 #ifdef ELF_INIT_FINI
 	pushl $_fini
 	call atexit
@@ -194,6 +207,8 @@ __environ:
 	environ = __environ
 #else
 	ALIGN_TEXT
+___null_string:
+	.long ___shared_dummy__
 ___shared_dummy__:
 	.asciz ""
 	.stabs "___SHARED_LIBRARIES__",25,0,0,___shared_dummy__

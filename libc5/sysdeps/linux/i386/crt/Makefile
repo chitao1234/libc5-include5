@@ -14,12 +14,16 @@ TOPDIR=../../../..
 include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules
 
-CFLAGS=
-DEBUG_CFLAGS=
+CFLAGS=-DDEFAULT_LOCALE="`$(CC) -E defaultlocale.c | grep DEFAULT_LOCALE | cut -f2 -d':'`"
+PIC_CFLAGS=$(CFLAGS)
+SHARED_CFLAGS=$(CFLAGS)
+DEBUG_CFLAGS=$(CFLAGS)
 
-PROFILE_CFLAGS=
-CHECKER_CFLAGS=
+PROFILE_CFLAGS=$(CFLAGS)
+CHECKER_CFLAGS=$(CFLAGS)
 CC = $(REALCC)
+
+SRCS= defaultlocale.c
 
 ifeq ($(ELF),true)
 
@@ -54,4 +58,12 @@ realclean clean:
 	$(RM) -f core *.s *.o *.a tmp_make foo
 
 depend:
-	@echo No dependency in `pwd`.
+	$(CC) -M $(SRCS) | \
+		sed -e 's,^[    ]*\(.*\.o\)[    ]*:,$(STATIC_DIR)/crt0.o $(PROFILE_DIR)/gcrt0.o $(ELF_SHARED_DIR)/crt1.o $(ELF_PROFILE_DIR)/gcrt1.o $(CHECKER_DIR)/checkcrt0.o:,' > .depend
+
+#
+# include a dependency file if one exists
+#
+ifeq (.depend,$(wildcard .depend))
+include .depend
+endif

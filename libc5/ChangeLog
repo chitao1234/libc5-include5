@@ -2,6 +2,18 @@ Sun Feb 19 23:30:52 1995  H.J. Lu (hjl@fudan)
 
 	* version 4.6.28 is released.
 
+	* sysdeps/linux/i386/crt/defaultlocale.c: new file,
+	  used to extract LC_ALL.
+
+	* sysdeps/linux/i386/crt/crt0.S:
+	* sysdeps/linux/i386/crt/gcrt0.S: changed that to
+	  call setlocale (LC_ALL, "").
+
+	* sysdeps/linux/i386/crt/Makefile: pass LC_ALL from
+	  defaultlocale.c to crt source.
+	  make crt files depend on files which defaultlocale.c
+	  depend on.
+
 	* regex/ChangeLog.new:
 	* <rx.h>:
 	* regex/rx.h: undo the change of Tue Feb 14 21:50:02
