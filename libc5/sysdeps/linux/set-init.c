@@ -21,7 +21,7 @@ Cambridge, MA 02139, USA.  */
 #include <_G_config.h>
 
 const char * const __linux_C_lib_version =
-	"The Linux C library "_LINUX_C_LIB_VERSION;
+	"@(#) The Linux C library "_LINUX_C_LIB_VERSION;
 
 #ifdef __ELF__
 #include <gnu-stabs.h>
