@@ -33,7 +33,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 /* from: static char sccsid[] = "@(#)logwtmp.c	8.1 (Berkeley) 6/4/93"; */
-static char *rcsid = "$Id: logwtmp.c,v 1.2 1995/07/01 22:20:11 hjl Exp $";
+static char *rcsid = "$Id: logwtmp.c,v 1.3 1995/09/28 04:01:25 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/types.h>
@@ -58,7 +58,7 @@ void logwtmp(line, name, host)
 	if (fstat(fd, &buf) == 0) {
 		ut.ut_pid = getpid();
 		ut.ut_type = (name[0] != '\0')? USER_PROCESS : DEAD_PROCESS;
-		(void) strncpy(ut.ut_id, "", 2);
+		(void) strncpy(ut.ut_id, "", sizeof (ut.ut_id));
 		(void) strncpy(ut.ut_line, line, sizeof(ut.ut_line));
 		(void) strncpy(ut.ut_name, name, sizeof(ut.ut_name));
 		(void) strncpy(ut.ut_host, host, sizeof(ut.ut_host));

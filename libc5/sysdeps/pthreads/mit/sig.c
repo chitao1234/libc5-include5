@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: sig.c,v 1.4 1995/09/13 02:10:29 hjl Exp $";
+static const char rcsid[] = "$Id: sig.c,v 1.5 1995/09/28 04:01:45 hjl Exp $";
 #endif
 
 #include <errno.h>
@@ -268,6 +268,35 @@ int sigwait(const sigset_t * set, int * sig)
 	pthread_resched_resume(PS_SIGWAIT);
 	return(OK);
 }
+
+/* ==========================================================================
+ * sigpending()   : started Thu 14 1995                        Peter Himmler
+ */
+int sigpending(sigset_t * set)
+{
+	int i;
+
+  	/* to be save ... */
+  	sigemptyset(set);
+
+  	pthread_sched_prevent();
+
+	/* no pending signal (what about the kernel signals?  All right? ) */
+  	if (pthread_run->sigcount == 0) {
+		pthread_sched_resume();
+		return (OK);
+	}
+	for (i = 1; i < SIGMAX; i++) 
+  	  	/* Check personal pending/blocking signals */
+    		if ( sigismember( &(pthread_run->sigpending) , i ) 
+		    &&  sigismember( &(pthread_run->sigmask), i ) ) {
+      			sigdelset(&(pthread_run->sigpending), i);
+      			sigaddset(set,i);
+		 }
+  	pthread_sched_resume();
+  	return (OK);
+}
+
 
 /* ==========================================================================
  * raise()

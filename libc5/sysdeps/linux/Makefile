@@ -55,7 +55,7 @@ SRC2S=	__access.S __chdir.S __chmod.S __chown.S __close.S __dup.S \
 	__symlink.S __times.S __umask.S __uname.S __unlink.S \
 	__wait4.S __write.S acct.S alarm.S chroot.S creat.S \
 	fsync.S ftruncate.S getpgrp.S getrlimit.S idle.S ioperm.S \
-	iopl.S mount.S munmap.S nice.S pause.S reboot.S \
+	iopl.S mount.S msync.S munmap.S nice.S pause.S reboot.S \
 	rename.S setdnnm.S setgroups.S sethstnm.S setpgid.S \
 	setprio.S setrlimit.S sigpending.S stime.S swapoff.S \
 	swapon.S sync.S time.S truncate.S umount.S uselib.S \

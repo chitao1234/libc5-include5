@@ -13,7 +13,7 @@ NYS_DIR_SUFFIX=-nys
 endif
 
 # Use the same version numbering as the jumptable a.out libraries.
-BUILD_ELFLIBS=libc libm libpthread
+BUILD_ELFLIBS=libc libm libpthreads
 ELFLIBS=libc libm 
 
 CRTBEGIN=$(ELF_SHARED_DIR)/crtbeginS.o
@@ -21,10 +21,10 @@ CRTEND=$(ELF_SHARED_DIR)/crtendS.o
 
 ifeq ($(ELF),true)
 #lib::
-#	  ($(MAKE) -C d-link lib);
+#	  $(MAKE) -C d-link lib;
 
 lib::
-	  ($(MAKE) -C crt crt);
+	  $(MAKE) -C crt crt
 
 lib::
 	for l in $(BUILD_ELFLIBS); do \

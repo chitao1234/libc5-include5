@@ -24,17 +24,17 @@
 all:
 
 clnts:
-	(cd clients ; $(MAKE) $(ALLFLAGS))
+	$(MAKE) -C clients $(ALLFLAGS)
 
 clean:
-	(cd clients ; $(MAKE) clean)
+	$(MAKE) -C clients clean
 	rm -f *~ \#* core
 
 distclean:	clean
-	(cd bin ; rm -f *)
-	(cd lib ; rm -f *)
+	cd bin ; rm -f *
+	cd lib ; rm -f *
 
 install:	all
-	(cd clients ; $(MAKE) install)
+	$(MAKE) -C clients install
 
 include ../Makeconfig

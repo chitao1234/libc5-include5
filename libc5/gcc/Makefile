@@ -265,3 +265,5 @@ libgcc:: $(LIBGCC1) $(LIBGCC2) $(LIBGCCALIASES)
 
 clean::
 	-rm -f config.h  hconfig.h tconfig.h tm.h
+
+depend::

@@ -7,7 +7,7 @@ TOPDIR=../../..
 override STATIC=false
 override DEBUG=false
 override PROFILE=false
-JUMP_LIB=libpthread
+JUMP_LIB=libpthreads
 
 include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules

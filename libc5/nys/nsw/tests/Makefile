@@ -23,20 +23,17 @@
 # Author: Peter Eriksson <pen@signum.se>, 5 Aug 1993
 #
 
-all:
-	(cd files  ; $(MAKE) CC="$(CC)" GCOPTS="$(GCOPTS)" RPCLIB="$(RPCLIB)")
-	(cd yp     ; $(MAKE) CC="$(CC)" GCOPTS="$(GCOPTS)" RPCLIB="$(RPCLIB)")
-	(cd nis    ; $(MAKE) CC="$(CC)" GCOPTS="$(GCOPTS)" RPCLIB="$(RPCLIB)")
-	(cd dns    ; $(MAKE) CC="$(CC)" GCOPTS="$(GCOPTS)" RPCLIB="$(RPCLIB)")
-	(cd nsw    ; $(MAKE) CC="$(CC)" GCOPTS="$(GCOPTS)" RPCLIB="$(RPCLIB)")
+TESTDIRS= files yp nis dns nsw
 
+all:
+	@set -e; for dir in $(TESTDIRS) ; do \
+		$(MAKE) -C $$dir CC="$(CC)" GCOPTS="$(GCOPTS)" RPCLIB="$(RPCLIB)" ; \
+	done
 
 clean:
 	-rm -f core *.o *~ \#*
-	(cd files ; $(MAKE) clean)
-	(cd yp ; $(MAKE) clean)
-	(cd nis ; $(MAKE) clean)
-	(cd dns ; $(MAKE) clean)
-	(cd nsw ; $(MAKE) clean)
+	@set -e; for dir in $(TESTDIRS) ; do \
+		$(MAKE) -C $$dir clean ; \
+	done
 
 include ../../Makeconfig

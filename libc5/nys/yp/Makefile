@@ -22,23 +22,23 @@
 #
 
 all:
-	(cd src     ; $(MAKE) $(ALLFLAGS))
+	$(MAKE) -C src $(ALLFLAGS)
 
 clnts:
-	(cd clients ; $(MAKE) $(ALLFLAGS))
+	$(MAKE) -C clients $(ALLFLAGS)
 
 clean:
-	(cd src ; $(MAKE) clean)
-	(cd clients ; $(MAKE) clean)
+	$(MAKE) -C src clean
+	$(MAKE) -C clients clean
 	rm -f *~ \#* core
 
 distclean:	clean
-	(cd bin ; rm -f *)
-	(cd lib ; rm -f *)
+	cd bin ; rm -f *
+	cd lib ; rm -f *
 
 install:	all
-	(cd src ; $(MAKE) install)
-	(cd clients ; $(MAKE) install)
+	$(MAKE) -C src install
+	$(MAKE) -C clients install
 
 	
 include ../Makeconfig

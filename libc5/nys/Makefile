@@ -26,34 +26,32 @@
 
 ifneq ($(NYS),true)
 
+NSLDIRS= yp nis dns nsw
+
 all: libnsl
 
 clients: libnsl
-	cd yp  ; $(MAKE) $(ALLFLAGS) clnts
-	cd nis ; $(MAKE) $(ALLFLAGS) clnts
-	cd dns ; $(MAKE) $(ALLFLAGS) clnts
-	cd nsw ; $(MAKE) $(ALLFLAGS) clnts
+	@set -e; for i in $(NSLDIRS) ; do \
+		$(MAKE) -C $$i $(ALLFLAGS) clnts ; \
+	done
 
 libnsl:
-	cd yp  ; $(MAKE) $(ALLFLAGS)
-	cd nis ; $(MAKE) $(ALLFLAGS)
-	cd dns ; $(MAKE) $(ALLFLAGS)
-	cd nsw ; $(MAKE) $(ALLFLAGS)
+	@set -e; for i in $(NSLDIRS) ; do \
+		$(MAKE) -C $$i $(ALLFLAGS) ; \
+	done
 	$(RANLIB) libs/libnsl.a
 
 clean:
 	rm -f *.o *~ core \#* jump/_*
-	cd yp  ; $(MAKE) clean
-	cd nis ; $(MAKE) clean
-	cd dns ; $(MAKE) clean
-	cd nsw ; $(MAKE) clean
+	@set -e; for i in $(NSLDIRS) ; do \
+		$(MAKE) -C $$i $(ALLFLAGS) clean ; \
+	done
 
 distclean:
 	rm -f *.o *~ core libs/* libs/${SHARED}* \#* jump/_*
-	cd yp  ; $(MAKE) distclean
-	cd nis ; $(MAKE) distclean
-	cd dns ; $(MAKE) distclean
-	cd nsw ; $(MAKE) distclean
+	@set -e; for i in $(NSLDIRS) ; do \
+		$(MAKE) -C $$i $(ALLFLAGS) distclean ; \
+	done
 
 #*************NO USER SERVICEABLE PARTS BELOW THIS LINE**************
 
@@ -86,16 +84,16 @@ DIRS := $(DIRS)
 endif
 
 lib depend realclean clean:
-	@for i in $(DIRS); \
+	@set -e; for i in $(DIRS); \
 	do \
 		echo making $@ in $$i; \
-		($(MAKE) NYS_LIBC=true -C $$i $@) || exit 1; \
+		$(MAKE) NYS_LIBC=true -C $$i $@; \
 	done
 
 clients:
-	@for i in yp nis dns nsw; \
+	@set -e; for i in yp nis dns nsw; \
 	do \
-		echo making clnts in $$i; \
-		($(MAKE) -C $$i clnts) || exit 1; \
+		echo making $@ in $$i; \
+		$(MAKE) -C $$i $@; \
 	done
 endif

@@ -11,8 +11,8 @@ DIRS=crt
 
 lib clean realclean depend::
 ifneq ($(DIRS),)
-	@for d in $(DIRS); do \
-	  ($(MAKE) -C $$d $@); \
+	@set -e; for d in $(DIRS); do \
+	  $(MAKE) -C $$d $@; \
 	done
 else
 	@true

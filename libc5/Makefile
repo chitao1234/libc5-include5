@@ -49,15 +49,15 @@ endif
 all: lib
 
 lib:
-	for i in $(DIRS); do \
+	set -e; for i in $(DIRS); do \
 		echo making $@ in $$i; \
-		($(MAKE) -C $$i $@) || exit 1; \
+		$(MAKE) -C $$i $@; \
 	done
 
 depend:
-	for i in $(DEPEND_DIRS); do \
+	set -e; for i in $(DEPEND_DIRS); do \
 		echo making $@ in $$i; \
-		($(MAKE) -C $$i $@) || exit 1; \
+		$(MAKE) -C $$i $@; \
 	done
 
 clean realclean:
@@ -65,7 +65,7 @@ clean realclean:
 	$(RM) -rf $(OBJS_DIRS)
 	for i in $(CLEAN_DIRS); do \
 	   echo making $@ in $$i; \
-	   ($(MAKE) -C $$i $@) || exit 1; \
+	   (cd $$i; $(MAKE) $@); \
 	done
 
 install: install.elf

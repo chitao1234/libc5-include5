@@ -134,6 +134,7 @@ DEFUN(strftime, (s, maxsize, format, tp),
   size_t ap_len = strlen(ampm);
   CONST unsigned int y_week0 = week(tp, 0);
   CONST unsigned int y_week1 = week(tp, 1);
+  CONST unsigned int y_week4 = week(tp, 4);
   CONST unsigned int v_week = vweek(tp);
   CONST char *zone;
   size_t zonelen;
@@ -156,11 +157,12 @@ DEFUN(strftime, (s, maxsize, format, tp),
 	}
 #define SET_AMPM if (ampm == NULL) { \
 	  ampm = _NL_CURRENT (LC_TIME, \
-		(tp->tm_hour > 12) ? PM_STR : AM_STR); \
+		(tp->tm_hour >= 12) ? PM_STR : AM_STR); \
 	  ap_len = strlen(ampm); \
 	}
 #define SET_Y_WEEK0 if (y_week0 == -1) { y_week0 = week(tp, 0); }
 #define SET_Y_WEEK1 if (y_week1 == -1) { y_week1 = week(tp, 1); }
+#define SET_Y_WEEK4 if (y_week4 == -1) { y_week4 = week(tp, 4); }
 #define SET_V_WEEK if (v_week == -1) { v_week = vweek(tp); }
 #define SET_ZONE if (tp->tm_isdst < 0) \
     { zone = ""; zonelen = 0; } \
@@ -181,6 +183,7 @@ DEFUN(strftime, (s, maxsize, format, tp),
   size_t ap_len = 0;
   unsigned int y_week0 = -1;
   unsigned int y_week1 = -1;
+  unsigned int y_week4 = -1;
   unsigned int v_week = -1;
   CONST char *zone = NULL;
   size_t zonelen = 0;
@@ -297,6 +300,11 @@ DEFUN(strftime, (s, maxsize, format, tp),
 
 	case 'k':		/* GNU extension.  */
 	  fmt(2, (p, "%2d", tp->tm_hour));
+	  break;
+
+	case 'K':		/* extension for Germany, among others */
+	  SET_Y_WEEK4;
+	  fmt(2, (p, "%.2u", y_week4));
 	  break;
 
 	case 'l':		/* GNU extension.  */

@@ -42,10 +42,10 @@ depend::
 
 ifneq ($(DIRS),)
 lib realclean clean depend::
-	@for i in $(DIRS); \
+	@set -e; for i in $(DIRS); \
 	do \
 		echo making $@ in $$i; \
-		($(MAKE) -C $$i $@); \
+		$(MAKE) -C $$i $@; \
 	done
 else
 lib::

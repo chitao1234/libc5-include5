@@ -14,8 +14,8 @@ DIRS := $(DIRS) $(TARGET_ARCH) pthreads
 endif
 
 lib depend realclean clean:
-	@for i in $(DIRS); \
+	@set -e; for i in $(DIRS); \
 	do \
 		echo making $@ in $$i; \
-		($(MAKE) -C $$i $@) || exit 1; \
+		$(MAKE) -C $$i $@; \
 	done

@@ -1,3 +1,70 @@
+	* <sys/syscall.h>: add SYS_msync.
+
+Thu Sep 14 03:51:56 1995  urlichs@test.smurf.noris.de (Matthias Urlichs)
+
+	* nys/dns/Makefile:
+	* nys/nis/Makefile:
+	* nys/nsw/Makefile:
+	* nys/nsw/tests/Makefile:
+	* nys/yp/Makefile:
+	* sbin/Makefile:
+	* sbin/lib/Makefile:
+	* sbin/lib/i386/Makefile:
+	* sbin/lib/m68k/Makefile:
+	* sysdeps/Makefile:
+	* Makefile:
+	* Makerules:
+	* Maketargets:
+	* elf/Makefile:
+	* gcc/Makefile:
+	* nys/Makefile: Throw out all these subshells; Toss out fixed
+	  intermediate file names so that a parallel make is possible.
+
+	* sysdeps/linux/Makefile (SRC3S): add msync.S.
+
+	* sysdeps/linux/msync.S: new.
+
+	* time/strftime.c ('K'): extension for Germany. make
+	  the week-of-year calculation based on Thursday
+
+Thu Sep 14 10:20:52 1995  Rolf Rossius <rossius@hrz.tu-chemnitz.de>
+
+	* <rpc/clnt.h>:
+	* <rpc/svc.h>: fix typo.
+
+Fri Sep 15 21:24:29 1995  Corey Minyard <minyard@wf-rch.cirr.com>
+
+	* time/strftime.c: 12:00 is PM.
+
+Wed Sep 20 15:27:39 1995  Peter Himmler <himmler@sparcy.mayn.sub.de>
+
+	* sysdeps/pthreads/mit/sig.c: add sigpending ().
+
+Wed Sep 27 21:31:00 1995  H.J. Lu (hjl@nynexst.com)
+
+	* elf/Makefile:
+	* sysdeps/pthreads/linux/m68k/Makefile:
+	* sysdeps/pthreads/linux/Makefile:
+	* sysdeps/pthreads/inet/Makefile:
+	* sysdeps/pthreads/mit/linux/i386/Makefile:
+	* sysdeps/pthreads/mit/linux/m68k/Makefile:
+	* sysdeps/pthreads/mit/Makefile:
+	* sysdeps/pthreads/malloc/Makefile:
+	* sysdeps/pthreads/libio/Makefile: change libpthread to
+	  libpthrteads
+
+	* elf/libpthreed/jump.params: removed.
+
+	* elf/libpthreeds/jump.params: new.
+
+	* libbsd/logwtmp.c: use sizeof (ut.ut_id).
+
+	* <utmp.h> (utmp): changea ut_id to 4.
+
+	* <_G_config.h>: change verion to 5.2.10.
+
+	* elf/libc/jump.params: set version to 5.2.10.
+
 Mon Sep 11 21:10:15 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.9 is released.

@@ -25,26 +25,26 @@
 
 
 all:
-	(cd src     ; $(MAKE) $(ALLFLAGS))
+	$(MAKE) -C src $(ALLFLAGS)
 
 clnts:
-	(cd clients ; $(MAKE) $(ALLFLAGS))
+	$(MAKE) -C clients $(ALLFLAGS)
 
 tests:
-	(cd tests ; $(MAKE) $(ALLFLAGS))
+	$(MAKE) -C tests $(ALLFLAGS)
 
 clean:
-	(cd src ; $(MAKE) clean)
-	(cd clients ; $(MAKE) clean)
-	(cd tests ; $(MAKE) clean)
+	$(MAKE) -C src clean
+	$(MAKE) -C clients clean
+	$(MAKE) -C tests clean
 	rm -f *~ \#* core
 
 distclean:	clean
-	(cd bin ; rm -f *)
-	(cd lib ; rm -f *)
+	cd bin ; rm -f *
+	cd lib ; rm -f *
 
 install:	all
-	(cd src ; $(MAKE) install)
-	(cd clients ; $(MAKE) install)
+	$(MAKE) -C src install
+	$(MAKE) -C clients install
 	
 include ../Makeconfig
