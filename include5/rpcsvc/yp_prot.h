@@ -1,9 +1,7 @@
-/*      @(#)yp_prot.h 1.15 90/01/03 Copyr 1990 Sun Microsystems, Inc */
-
 /*
  * This file contains symbols and structures defining the rpc protocol
  * between the NIS clients and the NIS servers.  The servers
- * are the NIS database servers, and the NIS binders.  
+ * are the NIS database servers, and the NIS binders.
  */
 
 #ifndef _RPCSVC_YP_PROT_H
@@ -16,24 +14,24 @@
 
 /*
  * The following procedures are supported by the protocol:
- * 
+ *
  * YPPROC_NULL() returns () takes nothing, returns nothing.  This indicates
  * that the NIS server is alive.
- * 
+ *
  * YPPROC_DOMAIN (char *) returns (bool_t) TRUE.  Indicates that the
  * responding NIS server does serve the named domain; FALSE indicates no
  * support.
- * 
+ *
  * YPPROC_DOMAIN_NONACK (char *) returns (TRUE) if the NIS server does serve
  * the named domain, otherwise does not return.  Used in the broadcast case.
- * 
+ *
  * YPPROC_MATCH (struct ypreq_key) returns (struct ypresp_val).  Returns the
  * right-hand value for a passed left-hand key, within a named map and
  * domain.
- * 
+ *
  * YPPROC_FIRST (struct ypreq_nokey) returns (struct ypresp_key_val).
  * Returns the first key-value pair from a named domain and map.
- * 
+ *
  * YPPROC_NEXT (struct ypreq_key) returns (struct ypresp_key_val).  Returns
  * the key-value pair following a passed key-value pair within a named
  * domain and map.
@@ -44,7 +42,7 @@
  * YPPROC_CLEAR	takes nothing, returns nothing.  Instructs a NIS server to
  * close the current map, so that old versions of the disk file don't get
  * held open.
- * 
+ *
  * YPPROC_ALL (struct ypreq_nokey), returns
  * 	union switch (bool_t more) {
  *		TRUE:	(struct ypresp_key_val);
@@ -63,27 +61,30 @@
 #define YPPROG		((u_long)100004)
 #define YPVERS		((u_long)2)
 #define YPVERS_ORIG	((u_long)1)
-#define YPMAXRECORD	((u_long)1024)
-#define YPMAXDOMAIN	((u_long)256)
-#define YPMAXMAP	((u_long)64)
-#define YPMAXPEER	((u_long)256)
+#define YPMAXRECORD	1024
+#define YPMAXDOMAIN	64 /* XXX orig. yp_prot.h defines ((u_long)256) */
+#define YPMAXMAP	64
+#define YPMAXPEER	64 /* XXX orig. yp_prot.h defines ((u_long)256) */
 
 /* byte size of a large NIS packet */
 #define YPMSGSZ		1600
 
-#ifndef DATUM
 typedef struct {
-	char	*dptr;
-	int	dsize;
-} datum;
-#define DATUM
-#endif
+        u_int keydat_len;
+        char *keydat_val;
+} keydat;
+
+typedef struct {
+        u_int valdat_len;
+        char *valdat_val;
+} valdat;
 
 struct ypmap_parms {
-	char *domain;			/* Null string means not available */
-	char *map;			/* Null string means not available */
-	unsigned long int ordernum;	/* 0 means not available */
-	char *owner;			/* Null string means not available */
+  char *domain;			/* Null string means not available */
+  char *map;			/* Null string means not available */
+  unsigned int ordernum;	/* 0 means not available */
+  char *peer;			/* Null string means not available */
+#define owner peer;
 };
 
 /*
@@ -91,28 +92,21 @@ struct ypmap_parms {
  */
 
 struct ypreq_key {
-	char *domain;
-	char *map;
-	datum keydat;
+  const char *domain;
+  const char *map;
+  keydat keydat;
 };
 
 struct ypreq_nokey {
-	char *domain;
-	char *map;
+  char *domain;
+  char *map;
 };
 
 struct ypreq_xfr {
-	struct ypmap_parms map_parms;
-	unsigned long transid;
-	unsigned long proto;
-	unsigned short port;
-};
-
-struct ypreq_newxfr {
-	struct ypmap_parms map_parms;
-	unsigned long transid;
-	unsigned long proto;
-	char *name;
+  struct ypmap_parms map_parms;
+  u_int transid;
+  u_int proto;
+  u_int port;
 };
 
 #define ypxfr_domain map_parms.domain
@@ -124,35 +118,58 @@ struct ypreq_newxfr {
  * Response parameter structures
  */
 
+enum ypstat {
+        YP_TRUE = 1,
+        YP_NOMORE = 2,
+        YP_FALSE = 0,
+        YP_NOMAP = -1,
+        YP_NODOM = -2,
+        YP_NOKEY = -3,
+        YP_BADOP = -4,
+        YP_BADDB = -5,
+        YP_YPERR = -6,
+        YP_BADARGS = -7,
+        YP_VERS = -8,
+};
+typedef enum ypstat ypstat;
+
 struct ypresp_val {
-	long unsigned status;
-	datum valdat;
+  ypstat stat;
+#define status stat
+  valdat valdat;
 };
 
 struct ypresp_key_val {
-	long unsigned status;
-	datum keydat;
-	datum valdat;
+  ypstat stat;
+#define status stat
+  keydat keydat;
+  valdat valdat;
 };
 
 struct ypresp_master {
-	long unsigned status;
-	char *master;
+  ypstat stat;
+#define status stat
+  char *peer;
+#define master peer
 };
 
 struct ypresp_order {
-	long unsigned status;
-	unsigned long int ordernum;
+  ypstat stat;
+#define status stat
+  u_int ordernum;
 };
 
 struct ypmaplist {
-	char ypml_name[YPMAXMAP + 1];
-	struct ypmaplist *ypml_next;
+  char *map;
+#define ypml_name map
+  struct ypmaplist *next;
+#define ypml_next next
 };
 
 struct ypresp_maplist {
-	long unsigned status;
-	struct ypmaplist *list;
+  ypstat stat;
+#define status stat
+  struct ypmaplist *list;
 };
 
 /*
@@ -177,38 +194,18 @@ struct ypresp_maplist {
 
 /* Return status values */
 
-#define YP_TRUE	 	((long)1)	/* General purpose success code */
-#define YP_NOMORE 	((long)2)	/* No more entries in map */
-#define YP_FALSE 	((long)0)	/* General purpose failure code */
-#define YP_NOMAP 	((long)-1)	/* No such map in domain */
-#define YP_NODOM 	((long)-2)	/* Domain not supported */
-#define YP_NOKEY 	((long)-3)	/* No such key in map */
-#define YP_BADOP 	((long)-4)	/* Invalid operation */
-#define YP_BADDB 	((long)-5)	/* Server data base is bad */
-#define YP_YPERR 	((long)-6)	/* NIS server error */
-#define YP_BADARGS 	((long)-7)	/* Request arguments bad */
-#define YP_VERS		((long)-8)	/* NIS server version mismatch - server
+#define YP_TRUE	 	YP_TRUE		/* General purpose success code */
+#define YP_NOMORE 	YP_NOMORE	/* No more entries in map */
+#define YP_FALSE 	YP_FALSE	/* General purpose failure code */
+#define YP_NOMAP 	YP_NOMAP	/* No such map in domain */
+#define YP_NODOM 	YP_NODOM	/* Domain not supported */
+#define YP_NOKEY        YP_NOKEY	/* No such key in map */
+#define YP_BADOP 	YP_BADOP	/* Invalid operation */
+#define YP_BADDB 	YP_BADDB	/* Server data base is bad */
+#define YP_YPERR 	YP_YPERR	/* NIS server error */
+#define YP_BADARGS 	YP_BADARGS	/* Request arguments bad */
+#define YP_VERS		YP_VERS		/* NIS server version mismatch - server
 					 *   can't supply requested service. */
-
-/*
- * Domain binding data structure, used by ypclnt package and ypserv modules.
- * Users of the ypclnt package (or of this protocol) don't HAVE to know about
- * it, but it must be available to users because _yp_dobind is a public
- * interface.
- */
-
-struct dom_binding {
-	struct dom_binding *dom_pnext;
-	char dom_domain[YPMAXDOMAIN + 1];
-	struct sockaddr_in dom_server_addr;
-	unsigned short int dom_server_port;
-	int dom_socket;
-	CLIENT *dom_client;
-	unsigned short int dom_local_port;
-	long int dom_vers;
-};
-
-
 /*
  *		Protocol between clients and NIS binder servers
  */
@@ -223,7 +220,7 @@ struct dom_binding {
  *
  * YPBINDPROC_SETDOM takes (struct ypbind_setdom) returns nothing
  */
- 
+
 /* Program and version symbols, magic numbers */
 
 #define YPBINDPROG		((u_long)100007)
@@ -243,15 +240,16 @@ struct dom_binding {
 enum ypbind_resptype {YPBIND_SUCC_VAL = 1, YPBIND_FAIL_VAL = 2};
 
 struct ypbind_binding {
-	struct in_addr ypbind_binding_addr;	/* In network order */
-	unsigned short int ypbind_binding_port;	/* In network order */
+  struct in_addr ypbind_binding_addr;	        /* In network order */
+  unsigned short int ypbind_binding_port;	/* In network order */
 };
+
 struct ypbind_resp {
-	enum ypbind_resptype ypbind_status;
-	union {
-		unsigned long ypbind_error;
-		struct ypbind_binding ypbind_bindinfo;
-	} ypbind_respbody;
+  enum ypbind_resptype ypbind_status;
+  union {
+    u_int ypbind_error;
+    struct ypbind_binding ypbind_bindinfo;
+  } ypbind_respbody;
 };
 
 
@@ -265,9 +263,9 @@ struct ypbind_resp {
  * Request data structure for ypbind "Set domain" procedure.
  */
 struct ypbind_setdom {
-	char ypsetdom_domain[YPMAXDOMAIN + 1];
-	struct ypbind_binding ypsetdom_binding;
-	unsigned short ypsetdom_vers;
+  char *ypsetdom_domain;
+  struct ypbind_binding ypsetdom_binding;
+  u_int ypsetdom_vers;
 };
 #define ypsetdom_addr ypsetdom_binding.ypbind_binding_addr
 #define ypsetdom_port ypsetdom_binding.ypbind_binding_port
@@ -278,7 +276,7 @@ struct ypbind_setdom {
  *		is supplied to ypxfr as a command-line parameter when it
  *		is activated by ypserv.
  */
-#define YPPUSHVERS		((u_long) 1)
+#define YPPUSHVERS		((u_long)1)
 #define YPPUSHVERS_ORIG		((u_long)1)
 
 /* Procedure symbols */
@@ -286,49 +284,69 @@ struct ypbind_setdom {
 #define YPPUSHPROC_NULL		((u_long)0)
 #define YPPUSHPROC_XFRRESP	((u_long)1)
 
+enum yppush_status {
+        YPPUSH_SUCC = 1,
+        YPPUSH_AGE = 2,
+        YPPUSH_NOMAP = -1,
+        YPPUSH_NODOM = -2,
+        YPPUSH_RSRC = -3,
+        YPPUSH_RPC = -4,
+        YPPUSH_MADDR = -5,
+        YPPUSH_YPERR = -6,
+        YPPUSH_BADARGS = -7,
+        YPPUSH_DBM = -8,
+        YPPUSH_FILE = -9,
+        YPPUSH_SKEW = -10,
+        YPPUSH_CLEAR = -11,
+        YPPUSH_FORCE = -12,
+        YPPUSH_XFRERR = -13,
+        YPPUSH_REFUSED = -14,
+};
+typedef enum yppush_status yppush_status;
+
 struct yppushresp_xfr {
-	unsigned long transid;
-	unsigned long status;
+  u_int transid;
+  yppush_status status;
 };
 
 /* Status values for yppushresp_xfr.status */
 
-#define YPPUSH_SUCC	((long)1)	/* Success */
-#define YPPUSH_AGE	((long)2)	/* Master's version not newer */
-#define YPPUSH_NOMAP 	((long)-1)	/* Can't find server for map */
-#define YPPUSH_NODOM 	((long)-2)	/* Domain not supported */
-#define YPPUSH_RSRC 	((long)-3)	/* Local resouce alloc failure */
-#define YPPUSH_RPC 	((long)-4)	/* RPC failure talking to server */
-#define YPPUSH_MADDR	((long)-5)	/* Can't get master address */
-#define YPPUSH_YPERR 	((long)-6)	/* NIS server/map db error */
-#define YPPUSH_BADARGS 	((long)-7)	/* Request arguments bad */
-#define YPPUSH_DBM	((long)-8)	/* Local dbm operation failed */
-#define YPPUSH_FILE	((long)-9)	/* Local file I/O operation failed */
-#define YPPUSH_SKEW	((long)-10)	/* Map version skew during transfer */
-#define YPPUSH_CLEAR	((long)-11)	/* Can't send "Clear" req to local
+#define YPPUSH_SUCC     YPPUSH_SUCC	/* Success */
+#define YPPUSH_AGE	YPPUSH_AGE	/* Master's version not newer */
+#define YPPUSH_NOMAP 	YPPUSH_NOMAP	/* Can't find server for map */
+#define YPPUSH_NODOM 	YPPUSH_NODOM	/* Domain not supported */
+#define YPPUSH_RSRC 	YPPUSH_RSRC	/* Local resouce alloc failure */
+#define YPPUSH_RPC 	YPPUSH_RPC	/* RPC failure talking to server */
+#define YPPUSH_MADDR    YPPUSH_MADDR	/* Can't get master address */
+#define YPPUSH_YPERR 	YPPUSH_YPERR	/* NIS server/map db error */
+#define YPPUSH_BADARGS 	YPPUSH_BADARGS	/* Request arguments bad */
+#define YPPUSH_DBM	YPPUSH_DBM	/* Local dbm operation failed */
+#define YPPUSH_FILE	YPPUSH_FILE	/* Local file I/O operation failed */
+#define YPPUSH_SKEW	YPPUSH_SKEW	/* Map version skew during transfer */
+#define YPPUSH_CLEAR    YPPUSH_CLEAR	/* Can't send "Clear" req to local
 					 *   ypserv */
-#define YPPUSH_FORCE	((long)-12)	/* No local order number in map -
+#define YPPUSH_FORCE	YPPUSH_FORCE	/* No local order number in map -
 					 *   use -f flag. */
-#define YPPUSH_XFRERR	((long)-13)	/* ypxfr error */
-#define YPPUSH_REFUSED	((long)-14)	/* Transfer request refused by ypserv */
-#define	YPPUSH_NOALIAS	((long)-15)	/* Alias not found for map or domain */
+#define YPPUSH_XFRERR	YPPUSH_XFRERR	/* ypxfr error */
+#define YPPUSH_REFUSED	YPPUSH_REFUSED	/* Transfer request refused by ypserv */
+#define	YPPUSH_NOALIAS	YPPUSH_REFUSED	/* Alias not found for map or domain */
 
 struct ypresp_all {
-	bool_t more;
-	union {
-		struct ypresp_key_val val;
-	} ypresp_all_u;
+  bool_t more;
+  union {
+    struct ypresp_key_val val;
+  } ypresp_all_u;
 };
- 
+
+typedef char *domainname;
+
 __BEGIN_DECLS
 
-extern bool_t xdr_datum __P ((XDR *__xdrs, datum * __objp));
 extern bool_t xdr_ypdomain_wrap_string __P ((XDR *__xdrs, char ** __objp));
 extern bool_t xdr_ypmap_wrap_string __P ((XDR *__xdrs, char ** __objp));
 extern bool_t xdr_ypreq_key __P ((XDR *__xdrs, struct ypreq_key * __objp));
 extern bool_t xdr_ypreq_nokey __P ((XDR *__xdrs, struct ypreq_nokey * __objp));
 extern bool_t xdr_ypreq_xfr __P ((XDR *__xdrs, struct ypreq_xfr * __objp));
-extern bool_t xdr_ypreq_newxfr __P ((XDR *__xdrs, struct ypreq_newxfr * __objp));
 extern bool_t xdr_ypresp_val __P ((XDR *__xdrs, struct ypresp_val * __objp));
 extern bool_t xdr_ypresp_key_val __P ((XDR *__xdrs, struct ypresp_key_val * __objp));
 extern bool_t xdr_ypbind_resp __P ((XDR *__xdrs, struct ypbind_resp * __objp));
@@ -340,8 +358,6 @@ extern bool_t xdr_ypresp_order __P ((XDR *__xdrs, struct ypresp_order  * __objp)
 extern bool_t xdr_ypresp_master __P ((XDR *__xdrs, struct ypresp_master * __objp));
 extern bool_t xdr_ypall __P ((XDR *__xdrs, struct ypall_callback * __objp));
 extern bool_t xdr_ypresp_maplist __P ((XDR *__xdrs, struct ypresp_maplist * __objp));
-
-extern bool_t xdr_domainname __P ((XDR *__xdrs, char * __objp));
 extern bool_t xdr_ypbind_binding __P ((XDR *__xdrs, struct ypbind_binding * __objp));
 extern bool_t xdr_ypbind_resptype __P ((XDR *__xdrs, enum ypbind_resptype * __objp));
 extern bool_t xdr_ypstat __P ((XDR *__xdrs, enum ypbind_resptype * __objp));
@@ -349,6 +365,7 @@ extern bool_t xdr_ypresp_all __P ((XDR *__xdrs, struct ypresp_all  * __objp));
 extern bool_t xdr_ypresp_all_seq __P ((XDR *__xdrs, u_long * __objp));
 extern bool_t xdr_ypmaplist_str __P ((XDR *__xdrs, char * __objp));
 extern bool_t xdr_ypmaplist __P ((XDR *__xdrs, struct ypmaplist * __objp));
+extern bool_t xdr_domainname(XDR *, domainname*);
 
 __END_DECLS
 

@@ -114,8 +114,13 @@ struct ypresp_val {
 
 struct ypresp_key_val {
 	ypstat stat;
+#ifdef STUPID_SUN_BUG
 	keydat key;
 	valdat val;
+#else
+	valdat val;
+	keydat key;
+#endif
 };
 
 
@@ -266,11 +271,15 @@ program YPPUSH_XFRRESPPROG {
 		void
 		YPPUSHPROC_NULL(void) = 0;
 
+#ifdef STUPID_SUN_BUG
 		yppushresp_xfr	
 		YPPUSHPROC_XFRRESP(void) = 1;
+#else
+		void
+		YPPUSHPROC_XFRRESP(yppushresp_xfr) = 1;
+#endif
 	} = 1;
 } = 0x40000000;	/* transient: could be anything up to 0x5fffffff */
-
 
 /*
  * YP binding protocol
