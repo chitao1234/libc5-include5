@@ -68,6 +68,7 @@ long double frexpl( long double x, int *pw2)
 	}
 
 	*pw2 = i - 0x3ffe;
-	*q = 0x3ffe;
+	*q &= 0x8000; /* Let the original sign bit pass through.  */
+	*q |= 0x3ffe;
 	return( u.y );
 }

@@ -113,6 +113,7 @@ _start:
 	popl %ecx
 	movl %esp,%ebx  /* Points to the arguments */
 	movl %esp,%eax /* Same here */
+	andl $0xfffffff8,%esp
 	movl %ecx,%edx
 	addl %edx,%edx
 	addl %edx,%edx

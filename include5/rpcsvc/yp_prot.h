@@ -70,13 +70,13 @@
 #define YPMSGSZ		1600
 
 typedef struct {
-        u_int keydat_len;
-        char *keydat_val;
+  u_int keydat_len;
+  char *keydat_val;
 } keydat;
 
 typedef struct {
-        u_int valdat_len;
-        char *valdat_val;
+  u_int valdat_len;
+  char *valdat_val;
 } valdat;
 
 struct ypmap_parms {
@@ -113,23 +113,38 @@ struct ypreq_xfr {
 #define ypxfr_ordernum map_parms.ordernum
 #define ypxfr_owner map_parms.owner
 
+/* Return status values */
+
+enum ypstat {
+  YP_TRUE = 1,		/* General purpose success code */
+#define YP_TRUE YP_TRUE
+  YP_NOMORE = 2,	/* No more entries in map */
+#define YP_NOMORE YP_NOMORE
+  YP_FALSE = 0,		/* General purpose failure code */
+#define YP_FALSE YP_FALSE
+  YP_NOMAP = -1,	/* No such map in domain */
+#define YP_NOMAP YP_NOMAP
+  YP_NODOM = -2,	/* Domain not supported */
+#define YP_NODOM YP_NODOM
+  YP_NOKEY = -3,	/* No such key in map */
+#define YP_NOKEY YP_NOKEY
+  YP_BADOP = -4,	/* Invalid operation */
+#define YP_BADOP YP_BADOP
+  YP_BADDB = -5,	/* Server data base is bad */
+#define YP_BADDB YP_BADDB
+  YP_YPERR = -6,	/* NIS server error */
+#define YP_YPERR YP_YPERR
+  YP_BADARGS = -7,	/* Request arguments bad */
+#define YP_BADARGS YP_BADARGS
+  YP_VERS = -8,		/* NIS server version mismatch - server can't supply
+			   requested service. */
+#define YP_VERS YP_VERS
+};
+
 /*
  * Response parameter structures
  */
 
-enum ypstat {
-        YP_TRUE = 1,
-        YP_NOMORE = 2,
-        YP_FALSE = 0,
-        YP_NOMAP = -1,
-        YP_NODOM = -2,
-        YP_NOKEY = -3,
-        YP_BADOP = -4,
-        YP_BADDB = -5,
-        YP_YPERR = -6,
-        YP_BADARGS = -7,
-        YP_VERS = -8,
-};
 typedef enum ypstat ypstat;
 
 struct ypresp_val {
@@ -139,8 +154,18 @@ struct ypresp_val {
 
 struct ypresp_key_val {
   ypstat status;
+#ifdef STUPID_SUN_BUG
+  /* This is the form as distributed by Sun.  But even the Sun NIS
+     servers expect the values in the other order.  So their
+     implementation somehow must change the order internally.  We
+     don't want to follow this bad example since the user should be
+     able to use rpcgen on this file.  */
   keydat keydat;
   valdat valdat;
+#else
+  valdat valdat;
+  keydat keydat;
+#endif
 };
 
 struct ypresp_master {
@@ -185,20 +210,6 @@ struct ypresp_maplist {
 #define YPPROC_MAPLIST	((u_long)11)
 #define	YPPROC_NEWXFR	((u_long)12)
 
-/* Return status values */
-
-#define YP_TRUE	 	YP_TRUE		/* General purpose success code */
-#define YP_NOMORE 	YP_NOMORE	/* No more entries in map */
-#define YP_FALSE 	YP_FALSE	/* General purpose failure code */
-#define YP_NOMAP 	YP_NOMAP	/* No such map in domain */
-#define YP_NODOM 	YP_NODOM	/* Domain not supported */
-#define YP_NOKEY        YP_NOKEY	/* No such key in map */
-#define YP_BADOP 	YP_BADOP	/* Invalid operation */
-#define YP_BADDB 	YP_BADDB	/* Server data base is bad */
-#define YP_YPERR 	YP_YPERR	/* NIS server error */
-#define YP_BADARGS 	YP_BADARGS	/* Request arguments bad */
-#define YP_VERS		YP_VERS		/* NIS server version mismatch - server
-					 *   can't supply requested service. */
 /*
  *		Protocol between clients and NIS binder servers
  */
@@ -277,23 +288,43 @@ struct ypbind_setdom {
 #define YPPUSHPROC_NULL		((u_long)0)
 #define YPPUSHPROC_XFRRESP	((u_long)1)
 
+/* Status values for yppushresp_xfr.status */
+
 enum yppush_status {
-        YPPUSH_SUCC = 1,
-        YPPUSH_AGE = 2,
-        YPPUSH_NOMAP = -1,
-        YPPUSH_NODOM = -2,
-        YPPUSH_RSRC = -3,
-        YPPUSH_RPC = -4,
-        YPPUSH_MADDR = -5,
-        YPPUSH_YPERR = -6,
-        YPPUSH_BADARGS = -7,
-        YPPUSH_DBM = -8,
-        YPPUSH_FILE = -9,
-        YPPUSH_SKEW = -10,
-        YPPUSH_CLEAR = -11,
-        YPPUSH_FORCE = -12,
-        YPPUSH_XFRERR = -13,
-        YPPUSH_REFUSED = -14,
+  YPPUSH_SUCC = 1,		/* Success */
+#define YPPUSH_SUCC	YPPUSH_SUCC
+  YPPUSH_AGE = 2,		/* Master's version not newer */
+#define YPPUSH_AGE	YPPUSH_AGE
+  YPPUSH_NOMAP = -1,		/* Can't find server for map */
+#define YPPUSH_NOMAP 	YPPUSH_NOMAP
+  YPPUSH_NODOM = -2,		/* Domain not supported */
+#define YPPUSH_NODOM 	YPPUSH_NODOM
+  YPPUSH_RSRC = -3,		/* Local resouce alloc failure */
+#define YPPUSH_RSRC 	YPPUSH_RSRC
+  YPPUSH_RPC = -4,		/* RPC failure talking to server */
+#define YPPUSH_RPC 	YPPUSH_RPC
+  YPPUSH_MADDR = -5,		/* Can't get master address */
+#define YPPUSH_MADDR	YPPUSH_MADDR
+  YPPUSH_YPERR = -6,		/* NIS server/map db error */
+#define YPPUSH_YPERR 	YPPUSH_YPERR
+  YPPUSH_BADARGS = -7,		/* Request arguments bad */
+#define YPPUSH_BADARGS 	YPPUSH_BADARGS
+  YPPUSH_DBM = -8,		/* Local dbm operation failed */
+#define YPPUSH_DBM	YPPUSH_DBM
+  YPPUSH_FILE = -9,		/* Local file I/O operation failed */
+#define YPPUSH_FILE	YPPUSH_FILE
+  YPPUSH_SKEW = -10,		/* Map version skew during transfer */
+#define YPPUSH_SKEW	YPPUSH_SKEW
+  YPPUSH_CLEAR = -11,		/* Can't send "Clear" req to local ypserv */
+#define YPPUSH_CLEAR	YPPUSH_CLEAR
+  YPPUSH_FORCE = -12,		/* No local order number in map - use -f flag*/
+#define YPPUSH_FORCE	YPPUSH_FORCE
+  YPPUSH_XFRERR = -13,		/* ypxfr error */
+#define YPPUSH_XFRERR	YPPUSH_XFRERR
+  YPPUSH_REFUSED = -14,		/* Transfer request refused by ypserv */
+#define YPPUSH_REFUSED	YPPUSH_REFUSED
+  YPPUSH_NOALIAS = -15		/* Alias not found for map or domain */
+#define	YPPUSH_NOALIAS	YPPUSH_NOALIAS
 };
 typedef enum yppush_status yppush_status;
 
@@ -301,28 +332,6 @@ struct yppushresp_xfr {
   u_int transid;
   yppush_status status;
 };
-
-/* Status values for yppushresp_xfr.status */
-
-#define YPPUSH_SUCC     YPPUSH_SUCC	/* Success */
-#define YPPUSH_AGE	YPPUSH_AGE	/* Master's version not newer */
-#define YPPUSH_NOMAP 	YPPUSH_NOMAP	/* Can't find server for map */
-#define YPPUSH_NODOM 	YPPUSH_NODOM	/* Domain not supported */
-#define YPPUSH_RSRC 	YPPUSH_RSRC	/* Local resouce alloc failure */
-#define YPPUSH_RPC 	YPPUSH_RPC	/* RPC failure talking to server */
-#define YPPUSH_MADDR    YPPUSH_MADDR	/* Can't get master address */
-#define YPPUSH_YPERR 	YPPUSH_YPERR	/* NIS server/map db error */
-#define YPPUSH_BADARGS 	YPPUSH_BADARGS	/* Request arguments bad */
-#define YPPUSH_DBM	YPPUSH_DBM	/* Local dbm operation failed */
-#define YPPUSH_FILE	YPPUSH_FILE	/* Local file I/O operation failed */
-#define YPPUSH_SKEW	YPPUSH_SKEW	/* Map version skew during transfer */
-#define YPPUSH_CLEAR    YPPUSH_CLEAR	/* Can't send "Clear" req to local
-					 *   ypserv */
-#define YPPUSH_FORCE	YPPUSH_FORCE	/* No local order number in map -
-					 *   use -f flag. */
-#define YPPUSH_XFRERR	YPPUSH_XFRERR	/* ypxfr error */
-#define YPPUSH_REFUSED	YPPUSH_REFUSED	/* Transfer request refused by ypserv */
-#define	YPPUSH_NOALIAS	YPPUSH_REFUSED	/* Alias not found for map or domain */
 
 struct ypresp_all {
   bool_t more;

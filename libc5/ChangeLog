@@ -1,3 +1,25 @@
+	* version 5.4.22 is released.
+
+	* <_G_config.h>: change version to 5.4.22.
+
+	* elf/libc/jump.params: set version to 5.4.22.
+
+	* elf/libm/jump.params: set version to 5.0.8.
+
+	* release.libc: update.
+
+	* <rpcsvc/yp.x>:
+	* <rpcsvc/yp.h>:
+	* <rpcsvc/yp_prot.h>: update from glibc 2.0.1.
+
+Sat Feb  1 11:47:26 1997  Stephen L Moshier <moshier@world.std.com>
+
+	* sysdeps/linux/i386/math/frexpl.c: Preserve sign of input.
+
+Wed Jan 29 20:50:53 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/linux/i386/crt/crt0.S: align stack to 8 bytes.
+
 Sun Jan 26 21:03:51 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.21 is released.
@@ -5,6 +27,8 @@ Sun Jan 26 21:03:51 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 	* <_G_config.h>: change version to 5.4.21.
 
 	* elf/libc/jump.params: set version to 5.4.21.
+
+	* release.libc: update.
 
 	* <sys/vm86.h> (vm86old): renamed from vm86.
 	(vm86): new.
