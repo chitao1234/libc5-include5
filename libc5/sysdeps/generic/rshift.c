@@ -1,4 +1,4 @@
-/* __mpn_rshift -- Shift right a low-level natural-number integer.
+/* __mpn_rshift -- Shift right low level.
 
 Copyright (C) 1991, 1993, 1994 Free Software Foundation, Inc.
 
@@ -21,13 +21,13 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "gmp.h"
 #include "gmp-impl.h"
 
-/* Shift U (pointed to by UP and USIZE limbs long) CNT bits to the right
-   and store the USIZE least significant limbs of the result at WP.
-   The bits shifted out to the right are returned.
+/* Shift U (pointed to by UP and USIZE digits long) CNT bits to the right
+   and store the USIZE least significant digits of the result at WP.
+   Return the bits shifted out from the least significant digit.
 
    Argument constraints:
    1. 0 < CNT < BITS_PER_MP_LIMB
-   2. If the result is to be written over the input, WP must be <= UP.
+   2. If the result is to be written over the input, UP must be >= WP.
 */
 
 mp_limb
@@ -54,7 +54,6 @@ __mpn_rshift (wp, up, usize, cnt)
 #endif
 
   sh_1 = cnt;
-
 #if 0
   if (sh_1 == 0)
     {
@@ -62,20 +61,21 @@ __mpn_rshift (wp, up, usize, cnt)
 	{
 	  /* Copy from low end to high end, to allow specified input/output
 	     overlapping.  */
-	  for (i = 0; i < usize; i++)
+	  for (i = 0; i < usize; i--)
 	    wp[i] = up[i];
 	}
-      return usize;
+      return 0;
     }
 #endif
 
-  wp -= 1;
+  wp += usize - 2;
+  up += usize - 1;
   sh_2 = BITS_PER_MP_LIMB - sh_1;
-  high_limb = up[0];
+  i = -(usize - 1);
+  high_limb = up[i];
   retval = high_limb << sh_2;
   low_limb = high_limb;
-
-  for (i = 1; i < usize; i++)
+  while (++i <= 0)
     {
       high_limb = up[i];
       wp[i] = (low_limb >> sh_1) | (high_limb << sh_2);
