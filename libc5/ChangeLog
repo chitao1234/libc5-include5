@@ -1,3 +1,26 @@
+Sun Jul  2 18:50:07 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.2.1 is released.
+
+	* <_G_config.h>: change verion to 5.2.1.
+
+	* elf/libc/jump.params: set version to 5.2.1.
+
+	* libcurses/jump.params: set Version=1.0.2.
+
+	* libdb/jump.params: set Version=2.0.2.
+
+	* libgdbm/jump.params: set Version=2.0.2.
+
+	* libm/jump.params: set Version=5.0.2.
+
+	* libtermcap/jump.params: set Version=2.0.2.
+
+	* sysdeps/linux/seekdir.c:
+	* sysdeps/linux/telldir.c: fix typos.
+
+	* nys/Makefile (clients): fix a typo.
+
 Sat Jul  1 17:44:06 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.0 is released.

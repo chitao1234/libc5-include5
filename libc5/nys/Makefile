@@ -95,7 +95,7 @@ lib depend realclean clean:
 clients:
 	@for i in yp nis dns nsw; \
 	do \
-		echo making $@ in $$i; \
-		($(MAKE) -C $$i $@) || exit 1; \
+		echo making clnts in $$i; \
+		($(MAKE) -C $$i clnts) || exit 1; \
 	done
 endif

@@ -20,20 +20,22 @@ void seekdir(DIR * dir, off_t offset)
     return;
   }
 
+#if 0
   switch (dir->dd_getdents)
   {
   case no_getdents:
   case have_getdents:
-    dir->dd_nextloc = lseek(dir->dd_fd, offset, SEEK_SET);
-    dir->dd_size = dir->dd_nextloc = 0;
-    break;
-
-  /* We don't have to do anything since no readdir () is called yet. */
   case unknown:
+    dir->dd_nextoff = lseek(dir->dd_fd, offset, SEEK_SET);
+    dir->dd_size = dir->dd_nextloc = 0;
     break;
 
   default:
     errno = EBADF;
     break;
   }
+#else
+  dir->dd_nextoff = lseek(dir->dd_fd, offset, SEEK_SET);
+  dir->dd_size = dir->dd_nextloc = 0;
+#endif
 }
