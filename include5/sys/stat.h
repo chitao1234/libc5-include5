@@ -130,4 +130,22 @@ static __inline__ int mknod(__const char * __path, mode_t __mode, dev_t __dev)
   return _xmknod(LINUX_MKNOD_VERSION, __path, __mode, &__dev);
 }
 
+#ifdef _POSIX_THREADS
+
+static __inline__ int __machdep_sys_fstat(int __fd, struct stat * __statbuf)
+{
+  return __machdep_sys__fxstat(LINUX_STAT_VERSION, __fd, __statbuf);
+}
+
+#ifdef _MIT_POSIX_THREADS
+
+static __inline__ int machdep_sys_fstat(int __fd, struct stat * __statbuf)
+{
+  return __machdep_sys__fxstat(LINUX_STAT_VERSION, __fd, __statbuf);
+}
+
+#endif
+
+#endif
+
 #endif

@@ -19,17 +19,25 @@ Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
 #ifndef _VALUES_H
 #define _VALUES_H 1
 
-#define BITSPERBYTE 8
-#define BITS(type)  (BITSPERBYTE * (int)sizeof(type))
+#define __BITSPERBYTE 8
+#define __BITS(type)  (__BITSPERBYTE * (int)sizeof(type))
   /* Rename the above to __BITS so it doesn't intrude on users' namespace? */
 
-#define CHARBITS    BITS(char)
-#define SHORTBITS   BITS(short)
-#define INTBITS     BITS(int)
-#define LONGBITS    BITS(long)
-#define PTRBITS     BITS(char*)
-#define DOUBLEBITS  BITS(double)
-#define FLOATBITS   BITS(float)
+#ifndef BITS
+#define BITS(type) __BITS(type
+#endif
+
+#ifndef BITSPERBYTE
+#define BITSPERBYTE  __BITSPERBYTE
+#endif
+
+#define CHARBITS    __BITS(char)
+#define SHORTBITS   __BITS(short)
+#define INTBITS     __BITS(int)
+#define LONGBITS    __BITS(long)
+#define PTRBITS     __BITS(char*)
+#define DOUBLEBITS  __BITS(double)
+#define FLOATBITS   __BITS(float)
 
 #define MINSHORT    ((short)(1 << (SHORTBITS - 1)))
 #define MININT      (1 << (INTBITS - 1))

@@ -41,21 +41,8 @@ __BEGIN_DECLS
 #define	d_namlen	d_reclen	/* glibc compatibility.  */
 #endif
 
-/* For now, syscall readdir () only supports one entry at a time. It
- * will be changed in the future.
-#define NUMENT		3
-*/
-#ifndef NUMENT
-#define NUMENT		1
-#endif
-
-/* Directory stream type.  */
-typedef struct {
-  int dd_fd;			/* file descriptor */
-  int dd_loc;			/* offset in buffer */
-  int dd_size;			/* # of valid entries in buffer */
-  struct dirent *dd_buf;	/* -> directory buffer */
-} DIR;				/* stream data from opendir() */
+/* The internal is hidden from the user. */
+typedef struct DIR DIR;
 
 
 /* Open a directory stream on NAME.
@@ -129,6 +116,7 @@ extern __ssize_t __getdirentries __P ((int __fd, char *__buf,
 extern __ssize_t getdirentries __P ((int __fd, char *__buf,
 				     size_t __nbytes, __off_t *__basep));
 
+extern int dirfd __P ((DIR *__dirp));
 
 #endif /* Use BSD or misc.  */
 

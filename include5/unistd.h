@@ -674,6 +674,10 @@ extern __const char	*basename __P((__const char *__name));
 
 #endif
 
+#if defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT)
+extern char *ttyname_r __P ((int __fd, char *buf, size_t len));
+#endif
+
 __END_DECLS
 
 #endif /* unistd.h  */

@@ -3,6 +3,7 @@
 
 #include <features.h>
 #include <linux/socket.h>
+#include <sys/types.h>
 
 #ifdef _MIT_POSIX_THREADS
 #include <pthread/posix.h>
@@ -26,14 +27,14 @@ int socketpair __P ((int __family, int __type, int __protocol,
 
 /* Give the socket FD the local address ADDR (which is LEN bytes
    long).  */
-int bind __P ((int __sockfd, struct sockaddr *__my_addr,
+int bind __P ((int __sockfd, __const struct sockaddr *__my_addr,
 		int __addrlen));
 
 /* Open a connection on socket FD to peer at ADDR (which LEN bytes
    long). For connectionless socket types, just set the default
    address to send to and the only address from which to accept
    transmissions.  Return 0 on success, -1 for errors.  */
-int connect __P ((int __sockfd, struct sockaddr *__serv_addr,
+int connect __P ((int __sockfd, __const struct sockaddr *__serv_addr,
 		int __addrlen));
 
 /* Prepare to accept connections on socket FD.
@@ -46,7 +47,7 @@ int listen __P ((int __sockfd, int __n));
    set *ADDR (which is *ADDR_LEN bytes long) to the address of the
    connecting peer and *ADDR_LEN to the address's actual length, and
    return the new socket's descriptor, or -1 for errors.  */
-int accept __P ((int __sockfd, struct sockaddr *__peer,
+int accept __P ((int __sockfd, __const struct sockaddr *__peer,
 		int *__paddrlen));
 
 /* Put the current value for socket FD's option OPTNAME at protocol
@@ -72,17 +73,17 @@ int getpeername __P ((int __sockfd, struct sockaddr *__peer,
 		int *__paddrlen));
 
 /* Send N bytes of BUF to socket FD.  Returns the number sent or -1. */
-int send __P ((int __sockfd, __const void *__buff, int __len,
+int send __P ((int __sockfd, __const void *__buff, size_t __len,
 		 unsigned int __flags));
 
 /* Read N bytes into BUF from socket FD.
    Returns the number read or -1 for errors.  */
-int recv __P ((int __sockfd, void *__buff, int __len,
+int recv __P ((int __sockfd, void *__buff, size_t __len,
 		 unsigned int __flags));
 
 /* Send N bytes of BUF on socket FD to peer at address ADDR (which is
    ADDR_LEN bytes long).  Returns the number sent, or -1 for errors. */
-int sendto __P ((int __sockfd, __const void *__buff, int __len,
+int sendto __P ((int __sockfd, __const void *__buff, size_t __len,
 		 unsigned int __flags, __const struct sockaddr *__to,
 		 int __tolen));
 
@@ -90,7 +91,7 @@ int sendto __P ((int __sockfd, __const void *__buff, int __len,
    If ADDR is not NULL, fill in *ADDR_LEN bytes of it with tha address
    of the sender, and store the actual size of the address in
    *ADDR_LEN. Returns the number of bytes read or -1 for errors. */
-int recvfrom __P ((int __sockfd, void *__buff, int __len,
+int recvfrom __P ((int __sockfd, void *__buff, size_t __len,
 		 unsigned int __flags, struct sockaddr *__from,
 		 int *__fromlen));
 

@@ -1,9 +1,9 @@
 #ifndef _I386_SYSCALL_H
 #define _I386_SYSCALL_H
 
-#ifdef _POSIX_THREADS 
+#ifdef PTHREADS_SYSCALL
 
-#define _pthreads_syscall0(type,name) \
+#define _syscall0(type,name) \
 type name(void) \
 { \
 long __res; \
@@ -14,8 +14,8 @@ return (type) __res; \
 }
 
 #if defined(__PIC__) || defined (__pic__)
-#define _pthreads_syscall1(type,name,atype,a) \
-type _pthreads_##name(atype a) \
+#define _syscall1(type,name,atype,a) \
+type name(atype a) \
 { \
 long __res; \
 __asm__ __volatile__ ("pushl %%ebx\n\t" \
@@ -27,8 +27,8 @@ __asm__ __volatile__ ("pushl %%ebx\n\t" \
 return (type) __res; \
 }
 
-#define _pthreads_syscall2(type,name,atype,a,btype,b) \
-type _pthreads_##name(atype a,btype b) \
+#define _syscall2(type,name,atype,a,btype,b) \
+type name(atype a,btype b) \
 { \
 long __res; \
 __asm__ __volatile__ ("pushl %%ebx\n\t" \
@@ -40,8 +40,8 @@ __asm__ __volatile__ ("pushl %%ebx\n\t" \
 return (type) __res; \
 }
 
-#define _pthreads_syscall3(type,name,atype,a,btype,b,ctype,c) \
-type _pthreads_##nname(atype a,btype b,ctype c) \
+#define _syscall3(type,name,atype,a,btype,b,ctype,c) \
+type name(atype a,btype b,ctype c) \
 { \
 long __res; \
 __asm__ __volatile__ ("pushl %%ebx\n\t" \
@@ -53,8 +53,8 @@ __asm__ __volatile__ ("pushl %%ebx\n\t" \
 return (type) __res; \
 }
 
-#define _pthreads_syscall4(type,name,atype,a,btype,b,ctype,c,dtype,d) \
-type _pthreads_##nname (atype a, btype b, ctype c, dtype d) \
+#define _syscall4(type,name,atype,a,btype,b,ctype,c,dtype,d) \
+type name (atype a, btype b, ctype c, dtype d) \
 { \
 long __res; \
 __asm__ __volatile__ ("pushl %%ebx\n\t" \
@@ -69,8 +69,8 @@ return (type) __res; \
 
 #else	/* PIC */
 
-#define _pthreads_syscall1(type,name,atype,a) \
-type _pthreads_##nname(atype a) \
+#define _syscall1(type,name,atype,a) \
+type name(atype a) \
 { \
 long __res; \
 __asm__ __volatile__ ("int $0x80" \
@@ -79,8 +79,8 @@ __asm__ __volatile__ ("int $0x80" \
 return (type) __res; \
 }
 
-#define _pthreads_syscall2(type,name,atype,a,btype,b) \
-type _pthreads_##nname(atype a,btype b) \
+#define _syscall2(type,name,atype,a,btype,b) \
+type name(atype a,btype b) \
 { \
 long __res; \
 __asm__ __volatile__ ("int $0x80" \
@@ -89,8 +89,8 @@ __asm__ __volatile__ ("int $0x80" \
 return (type) __res; \
 }
 
-#define _pthreads_syscall3(type,name,atype,a,btype,b,ctype,c) \
-type _pthreads_##nname(atype a,btype b,ctype c) \
+#define _syscall3(type,name,atype,a,btype,b,ctype,c) \
+type name(atype a,btype b,ctype c) \
 { \
 long __res; \
 __asm__ __volatile__ ("int $0x80" \
@@ -99,8 +99,8 @@ __asm__ __volatile__ ("int $0x80" \
 return (type) __res; \
 }
 
-#define _pthreads_syscall4(type,name,atype,a,btype,b,ctype,c,dtype,d) \
-type _pthreads_##nname (atype a, btype b, ctype c, dtype d) \
+#define _syscall4(type,name,atype,a,btype,b,ctype,c,dtype,d) \
+type name (atype a, btype b, ctype c, dtype d) \
 { \
 long __res; \
 __asm__ __volatile__ ("int $0x80" \
@@ -110,8 +110,8 @@ __asm__ __volatile__ ("int $0x80" \
 return (type) __res; \
 }
 
-#define _pthreads_syscall5(type,name,atype,a,btype,b,ctype,c,dtype,d,etype,e) \
-type _pthreads_##nname (atype a,btype b,ctype c,dtype d,etype e) \
+#define _syscall5(type,name,atype,a,btype,b,ctype,c,dtype,d,etype,e) \
+type name (atype a,btype b,ctype c,dtype d,etype e) \
 { \
 long __res; \
 __asm__ __volatile__ ("int $0x80" \
@@ -123,7 +123,7 @@ return (type) __res; \
 
 #endif	/* PIC */
 
-#endif /* _POSIX_THREADS */
+#else /* PTHREADS_SYSCALL */
 
 #define _syscall0(type,name) \
 type name(void) \
@@ -274,5 +274,7 @@ return -1; \
 }
 
 #endif	/* PIC */
+
+#endif /* PTHREADS_SYSCALL */
 
 #endif /* _I386_SYSCALL_H */

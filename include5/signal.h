@@ -75,10 +75,10 @@ extern int	sigpending __P ((sigset_t *__set));
 
 extern int	__sigprocmask __P ((int __how, __const sigset_t *__set,
 			sigset_t *__oldset));
-extern int	sigprocmask __P ((int __how, sigset_t *__set,
+extern int	sigprocmask __P ((int __how, __const sigset_t *__set,
 			sigset_t *__oldset));
 
-extern int	sigsuspend __P ((sigset_t *sigmask));
+extern int	sigsuspend __P ((__const sigset_t *sigmask));
 
 extern int	__sigaction __P ((int __sig, struct sigaction *__act,
 			struct sigaction *__oldact));

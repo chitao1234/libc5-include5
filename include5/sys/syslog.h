@@ -184,7 +184,7 @@ void	openlog __P((__const char *, int, int));
 int	setlogmask __P((int));
 void	syslog __P((int, __const char * __DOTS))
 #if __GNUC__ > 2 || (__GNUC__ == 2 && __GNUC_MINOR__ >= 5)
-	__attribute__ ((format (printf, 2, 3)))
+	__attribute__ ((format (printf, 2, 0)))
 #endif
 	;
 #ifdef __GNUC_VA_LIST
