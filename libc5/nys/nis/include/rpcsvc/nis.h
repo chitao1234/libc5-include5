@@ -6,7 +6,7 @@
 #ifndef __RPCSVC_NIS_H__
 #define __RPCSVC_NIS_H__
 
-#include <rpc/types.h>
+#include <rpc/rpc.h>
 
 /*
  *	nis.h
@@ -52,10 +52,10 @@ struct nis_attr {
 	} zattr_val;
 };
 typedef struct nis_attr nis_attr;
-bool_t xdr_nis_attr();
+bool_t xdr_nis_attr(XDR *, nis_attr*);
 
 typedef char *nis_name;
-bool_t xdr_nis_name();
+bool_t xdr_nis_name(XDR *, nis_name*);
 
 enum zotypes {
 	BOGUS_OBJ = 0,
@@ -68,7 +68,7 @@ enum zotypes {
 	PRIVATE_OBJ = 7,
 };
 typedef enum zotypes zotypes;
-bool_t xdr_zotypes();
+bool_t xdr_zotypes(XDR *, zotypes*);
 
 enum nstype {
 	UNKNOWN = 0,
@@ -82,14 +82,14 @@ enum nstype {
 	CDS = 8,
 };
 typedef enum nstype nstype;
-bool_t xdr_nstype();
+bool_t xdr_nstype(XDR *, nstype*);
 
 struct oar_mask {
 	u_long oa_rights;
 	zotypes oa_otype;
 };
 typedef struct oar_mask oar_mask;
-bool_t xdr_oar_mask();
+bool_t xdr_oar_mask(XDR *, oar_mask*);
 
 struct endpoint {
 	char *uaddr;
@@ -97,7 +97,7 @@ struct endpoint {
 	char *proto;
 };
 typedef struct endpoint endpoint;
-bool_t xdr_endpoint();
+bool_t xdr_endpoint(XDR *, endpoint*);
 
 struct nis_server {
 	nis_name name;
@@ -109,7 +109,7 @@ struct nis_server {
 	netobj pkey;
 };
 typedef struct nis_server nis_server;
-bool_t xdr_nis_server();
+bool_t xdr_nis_server(XDR *, nis_server*);
 
 struct directory_obj {
 	nis_name do_name;
@@ -125,7 +125,7 @@ struct directory_obj {
 	} do_armask;
 };
 typedef struct directory_obj directory_obj;
-bool_t xdr_directory_obj();
+bool_t xdr_directory_obj(XDR *, directory_obj*);
 #define EN_BINARY 1
 #define EN_CRYPT 2
 #define EN_XDR 4
@@ -140,7 +140,7 @@ struct entry_col {
 	} ec_value;
 };
 typedef struct entry_col entry_col;
-bool_t xdr_entry_col();
+bool_t xdr_entry_col(XDR *, entry_col*);
 
 struct entry_obj {
 	char *en_type;
@@ -150,7 +150,7 @@ struct entry_obj {
 	} en_cols;
 };
 typedef struct entry_obj entry_obj;
-bool_t xdr_entry_obj();
+bool_t xdr_entry_obj(XDR *, entry_obj*);
 
 struct group_obj {
 	u_long gr_flags;
@@ -160,7 +160,7 @@ struct group_obj {
 	} gr_members;
 };
 typedef struct group_obj group_obj;
-bool_t xdr_group_obj();
+bool_t xdr_group_obj(XDR *, group_obj*);
 
 struct link_obj {
 	zotypes li_rtype;
@@ -171,7 +171,7 @@ struct link_obj {
 	nis_name li_name;
 };
 typedef struct link_obj link_obj;
-bool_t xdr_link_obj();
+bool_t xdr_link_obj(XDR *, link_obj*);
 #define TA_BINARY 1
 #define TA_CRYPT 2
 #define TA_XDR 4
@@ -186,7 +186,7 @@ struct table_col {
 	u_long tc_rights;
 };
 typedef struct table_col table_col;
-bool_t xdr_table_col();
+bool_t xdr_table_col(XDR *, table_col*);
 
 struct table_obj {
 	char *ta_type;
@@ -199,7 +199,7 @@ struct table_obj {
 	char *ta_path;
 };
 typedef struct table_obj table_obj;
-bool_t xdr_table_obj();
+bool_t xdr_table_obj(XDR *, table_obj*);
 
 struct objdata {
 	zotypes zo_type;
@@ -216,14 +216,14 @@ struct objdata {
 	} objdata_u;
 };
 typedef struct objdata objdata;
-bool_t xdr_objdata();
+bool_t xdr_objdata(XDR *, objdata*);
 
 struct nis_oid {
 	u_long ctime;
 	u_long mtime;
 };
 typedef struct nis_oid nis_oid;
-bool_t xdr_nis_oid();
+bool_t xdr_nis_oid(XDR *, nis_oid*);
 
 struct nis_object {
 	nis_oid zo_oid;
@@ -236,7 +236,7 @@ struct nis_object {
 	objdata zo_data;
 };
 typedef struct nis_object nis_object;
-bool_t xdr_nis_object();
+bool_t xdr_nis_object(XDR *, nis_object*);
 
 #endif /* if __nis_object_h */
 
@@ -292,7 +292,7 @@ enum nis_error {
 	NIS_DUMPLATER = 47,
 };
 typedef enum nis_error nis_error;
-bool_t xdr_nis_error();
+bool_t xdr_nis_error(XDR *, nis_error*);
 
 struct nis_result {
 	nis_error status;
@@ -307,7 +307,7 @@ struct nis_result {
 	u_long cticks;
 };
 typedef struct nis_result nis_result;
-bool_t xdr_nis_result();
+bool_t xdr_nis_result(XDR *, nis_result*);
 
 struct ns_request {
 	nis_name ns_name;
@@ -317,7 +317,7 @@ struct ns_request {
 	} ns_object;
 };
 typedef struct ns_request ns_request;
-bool_t xdr_ns_request();
+bool_t xdr_ns_request(XDR *, ns_request*);
 
 struct ib_request {
 	nis_name ibr_name;
@@ -338,14 +338,14 @@ struct ib_request {
 	netobj ibr_cookie;
 };
 typedef struct ib_request ib_request;
-bool_t xdr_ib_request();
+bool_t xdr_ib_request(XDR *, ib_request*);
 
 struct ping_args {
 	nis_name dir;
 	u_long stamp;
 };
 typedef struct ping_args ping_args;
-bool_t xdr_ping_args();
+bool_t xdr_ping_args(XDR *, ping_args*);
 
 enum log_entry_t {
 	LOG_NOP = 0,
@@ -359,7 +359,7 @@ enum log_entry_t {
 	UPD_STAMP = 8,
 };
 typedef enum log_entry_t log_entry_t;
-bool_t xdr_log_entry_t();
+bool_t xdr_log_entry_t(XDR *, log_entry_t*);
 
 struct log_entry {
 	u_long le_time;
@@ -373,7 +373,7 @@ struct log_entry {
 	nis_object le_object;
 };
 typedef struct log_entry log_entry;
-bool_t xdr_log_entry();
+bool_t xdr_log_entry(XDR *, log_entry*);
 
 struct log_result {
 	nis_error lr_status;
@@ -384,7 +384,7 @@ struct log_result {
 	} lr_entries;
 };
 typedef struct log_result log_result;
-bool_t xdr_log_result();
+bool_t xdr_log_result(XDR *, log_result*);
 
 struct cp_result {
 	nis_error cp_status;
@@ -392,14 +392,14 @@ struct cp_result {
 	u_long cp_dticks;
 };
 typedef struct cp_result cp_result;
-bool_t xdr_cp_result();
+bool_t xdr_cp_result(XDR *, cp_result*);
 
 struct nis_tag {
 	u_long tag_type;
 	char *tag_val;
 };
 typedef struct nis_tag nis_tag;
-bool_t xdr_nis_tag();
+bool_t xdr_nis_tag(XDR *, nis_tag*);
 
 struct nis_taglist {
 	struct {
@@ -408,7 +408,7 @@ struct nis_taglist {
 	} tags;
 };
 typedef struct nis_taglist nis_taglist;
-bool_t xdr_nis_taglist();
+bool_t xdr_nis_taglist(XDR *, nis_taglist*);
 
 struct dump_args {
 	nis_name da_dir;
@@ -419,14 +419,14 @@ struct dump_args {
 	} da_cbhost;
 };
 typedef struct dump_args dump_args;
-bool_t xdr_dump_args();
+bool_t xdr_dump_args(XDR *, dump_args*);
 
 struct fd_args {
 	nis_name dir_name;
 	nis_name requester;
 };
 typedef struct fd_args fd_args;
-bool_t xdr_fd_args();
+bool_t xdr_fd_args(XDR *, fd_args*);
 
 struct fd_result {
 	nis_error status;
@@ -441,54 +441,54 @@ struct fd_result {
 	} signature;
 };
 typedef struct fd_result fd_result;
-bool_t xdr_fd_result();
+bool_t xdr_fd_result(XDR *, fd_result*);
 
 #define NIS_PROG ((u_long)100300)
 #define NIS_VERSION ((u_long)3)
 #define NIS_LOOKUP ((u_long)1)
-extern nis_result *nis_lookup_3();
+extern nis_result *nis_lookup_3(ns_request *, CLIENT *);
 #define NIS_ADD ((u_long)2)
-extern nis_result *nis_add_3();
+extern nis_result *nis_add_3(ns_request *, CLIENT *);
 #define NIS_MODIFY ((u_long)3)
-extern nis_result *nis_modify_3();
+extern nis_result *nis_modify_3(ns_request *, CLIENT *);
 #define NIS_REMOVE ((u_long)4)
-extern nis_result *nis_remove_3();
+extern nis_result *nis_remove_3(ns_request *, CLIENT *);
 #define NIS_IBLIST ((u_long)5)
-extern nis_result *nis_iblist_3();
+extern nis_result *nis_iblist_3(ib_request *, CLIENT *);
 #define NIS_IBADD ((u_long)6)
-extern nis_result *nis_ibadd_3();
+extern nis_result *nis_ibadd_3(ib_request *, CLIENT *);
 #define NIS_IBMODIFY ((u_long)7)
-extern nis_result *nis_ibmodify_3();
+extern nis_result *nis_ibmodify_3(ib_request *, CLIENT *);
 #define NIS_IBREMOVE ((u_long)8)
-extern nis_result *nis_ibremove_3();
+extern nis_result *nis_ibremove_3(ib_request *, CLIENT *);
 #define NIS_IBFIRST ((u_long)9)
-extern nis_result *nis_ibfirst_3();
+extern nis_result *nis_ibfirst_3(ib_request *, CLIENT *);
 #define NIS_IBNEXT ((u_long)10)
-extern nis_result *nis_ibnext_3();
+extern nis_result *nis_ibnext_3(ib_request *, CLIENT *);
 #define NIS_FINDDIRECTORY ((u_long)12)
-extern fd_result *nis_finddirectory_3();
+extern fd_result *nis_finddirectory_3(fd_args *, CLIENT *);
 #define NIS_STATUS ((u_long)14)
-extern nis_taglist *nis_status_3();
+extern nis_taglist *nis_status_3(nis_taglist *, CLIENT *);
 #define NIS_DUMPLOG ((u_long)15)
-extern log_result *nis_dumplog_3();
+extern log_result *nis_dumplog_3(dump_args *, CLIENT *);
 #define NIS_DUMP ((u_long)16)
-extern log_result *nis_dump_3();
+extern log_result *nis_dump_3(dump_args *, CLIENT *);
 #define NIS_CALLBACK ((u_long)17)
-extern bool_t *nis_callback_3();
+extern bool_t *nis_callback_3(netobj *, CLIENT *);
 #define NIS_CPTIME ((u_long)18)
-extern u_long *nis_cptime_3();
+extern u_long *nis_cptime_3(nis_name *, CLIENT *);
 #define NIS_CHECKPOINT ((u_long)19)
-extern cp_result *nis_checkpoint_3();
+extern cp_result *nis_checkpoint_3(nis_name *, CLIENT *);
 #define NIS_PING ((u_long)20)
-extern void *nis_ping_3();
+extern void *nis_ping_3(ping_args *, CLIENT *);
 #define NIS_SERVSTATE ((u_long)21)
-extern nis_taglist *nis_servstate_3();
+extern nis_taglist *nis_servstate_3(nis_taglist *, CLIENT *);
 #define NIS_MKDIR ((u_long)22)
-extern nis_error *nis_mkdir_3();
+extern nis_error *nis_mkdir_3(nis_name *, CLIENT *);
 #define NIS_RMDIR ((u_long)23)
-extern nis_error *nis_rmdir_3();
+extern nis_error *nis_rmdir_3(nis_name *, CLIENT *);
 #define NIS_UPDKEYS ((u_long)24)
-extern nis_error *nis_updkeys_3();
+extern nis_error *nis_updkeys_3(nis_name *, CLIENT *);
 /*
  * Generic "hash" datastructures, used by all types of hashed data.
  */

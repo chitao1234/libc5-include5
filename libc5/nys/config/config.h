@@ -40,6 +40,7 @@
 ** in the Name Service Switch handler.
 */
 #define ENABLE_YP 	1		/* NSSwitch YP (NIS v2) support   */
+#define ENABLE_COMPAT 	1		/* NSSwitch COMPAT support (+/- entries) */
 #define ENABLE_NIS	1		/* NSSwitch NIS+ (NIS v3) support */
 #define ENABLE_DNS      1		/* NSSwitch DNS/Hesiod support    */
 #define ENABLE_DBM      1		/* NSSwitch DBM support           */

@@ -16,6 +16,4 @@
 
 * Implement the routines in nis/src/nis_dummy.c
  
-* Rewrite yp_all() to really use a TCP link.
-
 * Implement the DNS/Hesiod middle level routines.

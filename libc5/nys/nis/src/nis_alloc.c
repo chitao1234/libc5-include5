@@ -32,7 +32,8 @@
 /*
 ** Functions dealing with "netobj" objects
 */
-netobj *nis_copynetobj(netobj *nno, netobj *no)
+netobj *
+nis_copynetobj(netobj *nno, netobj *no)
 {
     if (nno == NULL || no == NULL)
 	return NULL;
@@ -51,7 +52,8 @@ netobj *nis_copynetobj(netobj *nno, netobj *no)
     return nno;
 }
 
-netobj *nis_dupnetobjs(netobj *no, int len)
+netobj *
+nis_dupnetobjs(netobj *no, int len)
 {
     netobj *nno = NULL;
     int i;
@@ -73,13 +75,15 @@ netobj *nis_dupnetobjs(netobj *no, int len)
     return nno;
 }
 
-netobj *nis_dupnetobj(netobj *no)
+netobj *
+nis_dupnetobj(netobj *no)
 {
     return nis_dupnetobjs(no, 1);
 }
 
 
-void nis_cleannetobj(netobj *no)
+void
+nis_cleannetobj(netobj *no)
 {
     if (no == NULL)
 	return;
@@ -92,7 +96,8 @@ void nis_cleannetobj(netobj *no)
     }
 }
 
-void nis_freenetobjs(netobj *no, int len)
+void
+nis_freenetobjs(netobj *no, int len)
 {
     int i;
 
@@ -106,7 +111,8 @@ void nis_freenetobjs(netobj *no, int len)
     free(no);
 }
 
-void nis_freenetobj(netobj *no)
+void
+nis_freenetobj(netobj *no)
 {
     nis_freenetobjs(no, 1);
 }
@@ -116,7 +122,8 @@ void nis_freenetobj(netobj *no)
 /*
 ** Functions dealing with "endpoint" objects
 */
-endpoint *nis_copyendpoint(endpoint *nep, endpoint *ep)
+endpoint *
+nis_copyendpoint(endpoint *nep, endpoint *ep)
 {
     if (nep == NULL || ep == NULL)
 	return NULL;
@@ -138,7 +145,8 @@ endpoint *nis_copyendpoint(endpoint *nep, endpoint *ep)
     return nep;
 }
 
-endpoint *nis_dupendpoints(endpoint *ep, int len)
+endpoint *
+nis_dupendpoints(endpoint *ep, int len)
 {
     endpoint *nep = NULL;
     int i;
@@ -160,13 +168,15 @@ endpoint *nis_dupendpoints(endpoint *ep, int len)
     return nep;
 }
 
-endpoint *nis_dupendpoint(endpoint *ep)
+endpoint *
+nis_dupendpoint(endpoint *ep)
 {
     return nis_dupendpoints(ep, 1);
 }
 
 
-void nis_cleanendpoint(endpoint *ep)
+void
+nis_cleanendpoint(endpoint *ep)
 {
     if (ep == NULL)
 	return;
@@ -188,7 +198,8 @@ void nis_cleanendpoint(endpoint *ep)
     }
 }
 
-void nis_freeendpoints(endpoint *ep, int len)
+void
+nis_freeendpoints(endpoint *ep, int len)
 {
     int i;
 
@@ -202,7 +213,8 @@ void nis_freeendpoints(endpoint *ep, int len)
     free(ep);
 }
 
-void nis_freeendpoint(endpoint *ep)
+void
+nis_freeendpoint(endpoint *ep)
 {
     nis_freeendpoints(ep, 1);
 }
@@ -212,7 +224,8 @@ void nis_freeendpoint(endpoint *ep)
 /*
 ** Functions dealing with "nis_server" objects
 */
-nis_server *nis_copyserver(nis_server *nns, nis_server *ns)
+nis_server *
+nis_copyserver(nis_server *nns, nis_server *ns)
 {
     if (nns == NULL || ns == NULL)
 	return NULL;
@@ -244,7 +257,8 @@ nis_server *nis_copyserver(nis_server *nns, nis_server *ns)
     return nns;
 }
 
-nis_server *nis_dupservers(nis_server *ns, int len)
+nis_server *
+nis_dupservers(nis_server *ns, int len)
 {
     nis_server *nns = NULL;
     int i;
@@ -266,13 +280,15 @@ nis_server *nis_dupservers(nis_server *ns, int len)
     return nns;
 }
 
-nis_server *nis_dupserver(nis_server *ns)
+nis_server *
+nis_dupserver(nis_server *ns)
 {
     return nis_dupservers(ns, 1);
 }
 
 
-void nis_cleanserver(nis_server *ns)
+void
+nis_cleanserver(nis_server *ns)
 {
     if (ns == NULL)
 	return;
@@ -293,7 +309,8 @@ void nis_cleanserver(nis_server *ns)
     nis_cleannetobj(&ns->pkey);
 }
 
-void nis_freeservers(nis_server *ns, int len)
+void
+nis_freeservers(nis_server *ns, int len)
 {
     int i;
 
@@ -307,7 +324,8 @@ void nis_freeservers(nis_server *ns, int len)
     free(ns);
 }
 
-void nis_freeserver(nis_server *ns)
+void
+nis_freeserver(nis_server *ns)
 {
     nis_freeservers(ns, 1);
 }
@@ -317,7 +335,8 @@ void nis_freeserver(nis_server *ns)
 /*
 ** Functions to deal with "directory_obj" objects
 */
-directory_obj *nis_copydirectory(directory_obj *ndob, directory_obj *dob)
+directory_obj *
+nis_copydirectory(directory_obj *ndob, directory_obj *dob)
 {
     if (ndob == NULL || dob == NULL)
 	return NULL;
@@ -369,7 +388,8 @@ directory_obj *nis_copydirectory(directory_obj *ndob, directory_obj *dob)
     return ndob;
 }
 
-directory_obj *nis_dupdirectories(directory_obj *dob, int len)
+directory_obj *
+nis_dupdirectories(directory_obj *dob, int len)
 {
     directory_obj *ndo = NULL;
     int i;
@@ -391,13 +411,15 @@ directory_obj *nis_dupdirectories(directory_obj *dob, int len)
     return ndo;
 }
 
-directory_obj *nis_dupdirectory(directory_obj *dob)
+directory_obj *
+nis_dupdirectory(directory_obj *dob)
 {
     return nis_dupdirectories(dob, 1);
 }
 
 
-void nis_cleandirectory(directory_obj *dob)
+void
+nis_cleandirectory(directory_obj *dob)
 {
     if (dob == NULL)
 	return;
@@ -421,7 +443,8 @@ void nis_cleandirectory(directory_obj *dob)
     }
 }
 
-void nis_freedirectories(directory_obj *dob, int len)
+void
+nis_freedirectories(directory_obj *dob, int len)
 {
     int i;
 
@@ -432,15 +455,17 @@ void nis_freedirectories(directory_obj *dob, int len)
     free(dob);
 }
 
-void nis_freedirectory(directory_obj *dob)
+void
+nis_freedirectory(directory_obj *dob)
 {
     nis_freedirectories(dob, 1);
 }
 
 
-group_obj *nis_copygroup(group_obj *ngo, group_obj *go)
+group_obj *
+nis_copygroup(group_obj *ngo, group_obj *go)
 {
-    int i;
+    unsigned int i;
 
     
     if (ngo == NULL || go == NULL)
@@ -462,7 +487,8 @@ group_obj *nis_copygroup(group_obj *ngo, group_obj *go)
     return ngo;
 }
 
-group_obj *nis_dupgroups(group_obj *go, int len)
+group_obj *
+nis_dupgroups(group_obj *go, int len)
 {
     group_obj *ngo = NULL;
     int i;
@@ -484,15 +510,17 @@ group_obj *nis_dupgroups(group_obj *go, int len)
     return ngo;
 }
 
-group_obj *nis_dupgroup(group_obj *go)
+group_obj *
+nis_dupgroup(group_obj *go)
 {
     return nis_dupgroups(go, 1);
 }
 
 
-void nis_cleangroup(group_obj *go)
+void
+nis_cleangroup(group_obj *go)
 {
-    int i;
+    unsigned int i;
     
     if (go->gr_members.gr_members_val)
     {
@@ -506,7 +534,8 @@ void nis_cleangroup(group_obj *go)
     }
 }
 
-void nis_freegroups(group_obj *go, int len)
+void
+nis_freegroups(group_obj *go, int len)
 {
     int i;
 
@@ -517,14 +546,16 @@ void nis_freegroups(group_obj *go, int len)
     free(go);
 }
 
-void nis_freegroup(group_obj *go)
+void
+nis_freegroup(group_obj *go)
 {
     nis_freegroups(go, 1);
 }
 
 
 
-static void nis_freetable_cols(table_col *tc, int len)
+static void
+nis_freetable_cols(table_col *tc, int len)
 {
     int i;
 
@@ -534,7 +565,8 @@ static void nis_freetable_cols(table_col *tc, int len)
     free(tc);
 }
 
-static table_col *nis_duptable_cols(table_col *tc, int len)
+static table_col *
+nis_duptable_cols(table_col *tc, int len)
 {
     table_col *ntc = NULL;
     int i;
@@ -568,7 +600,8 @@ static table_col *nis_duptable_cols(table_col *tc, int len)
 /*
 ** Functions dealing with "table_obj" objects
 */
-table_obj *nis_copytable(table_obj *nto, table_obj *to)
+table_obj *
+nis_copytable(table_obj *nto, table_obj *to)
 {
     if (nto == NULL || to == NULL)
 	return NULL;
@@ -602,7 +635,8 @@ table_obj *nis_copytable(table_obj *nto, table_obj *to)
     return NULL;
 }
 
-table_obj *nis_duptables(table_obj *to, int len)
+table_obj *
+nis_duptables(table_obj *to, int len)
 {
     table_obj *nto = NULL;
     int i;
@@ -624,14 +658,16 @@ table_obj *nis_duptables(table_obj *to, int len)
     return nto;
 }
 
-table_obj *nis_duptable(table_obj *to)
+table_obj *
+nis_duptable(table_obj *to)
 {
     return nis_duptables(to, 1);
 }
 
 
 
-void nis_cleantable(table_obj *to)
+void
+nis_cleantable(table_obj *to)
 {
     if (to == NULL)
 	return;
@@ -657,7 +693,8 @@ void nis_cleantable(table_obj *to)
     }
 }
 
-void nis_freetables(table_obj *to, int len)
+void
+nis_freetables(table_obj *to, int len)
 {
     int i;
 
@@ -668,13 +705,15 @@ void nis_freetables(table_obj *to, int len)
     free(to);
 }
 
-void nis_freetable(table_obj *to)
+void
+nis_freetable(table_obj *to)
 {
     nis_freetables(to, 1);
 }
 
 
-static void nis_freeentry_cols(entry_col *ec, int len)
+static void
+nis_freeentry_cols(entry_col *ec, int len)
 {
     int i;
 
@@ -691,7 +730,8 @@ static void nis_freeentry_cols(entry_col *ec, int len)
     free(ec);
 }
 
-static entry_col *nis_dupentry_cols(entry_col *ec, int len)
+static entry_col *
+nis_dupentry_cols(entry_col *ec, int len)
 {
     entry_col *nec = NULL;
     int i;
@@ -736,7 +776,8 @@ static entry_col *nis_dupentry_cols(entry_col *ec, int len)
 /*
 ** Functions dealing with "entry_obj" objects
 */
-entry_obj *nis_copyentry(entry_obj *neo, entry_obj *eo)
+entry_obj *
+nis_copyentry(entry_obj *neo, entry_obj *eo)
 {
     if (neo == NULL || eo == NULL)
 	return NULL;
@@ -758,7 +799,8 @@ entry_obj *nis_copyentry(entry_obj *neo, entry_obj *eo)
     return neo;
 }
 
-entry_obj *nis_dupentries(entry_obj *eo, int len)
+entry_obj *
+nis_dupentries(entry_obj *eo, int len)
 {
     entry_obj *neo = NULL;
     int i;
@@ -780,12 +822,14 @@ entry_obj *nis_dupentries(entry_obj *eo, int len)
     return neo;
 }
 
-entry_obj *nis_dupentry(entry_obj *eo)
+entry_obj *
+nis_dupentry(entry_obj *eo)
 {
     return nis_dupentries(eo, 1);
 }
 
-void nis_cleanentry(entry_obj *eo)
+void
+nis_cleanentry(entry_obj *eo)
 {
     if (eo == NULL)
 	return;
@@ -805,7 +849,8 @@ void nis_cleanentry(entry_obj *eo)
     }
 }
 
-void nis_freeentries(entry_obj *eo, int len)
+void
+nis_freeentries(entry_obj *eo, int len)
 {
     int i;
 
@@ -818,7 +863,8 @@ void nis_freeentries(entry_obj *eo, int len)
     free(eo);
 }
 
-void nis_freeentry(entry_obj *eo)
+void
+nis_freeentry(entry_obj *eo)
 {
     nis_freeentries(eo, 1);
 }
@@ -828,7 +874,8 @@ void nis_freeentry(entry_obj *eo)
 /*
 ** Functions dealing with "nis_attr" objects
 */
-nis_attr *nis_copyattr(nis_attr *nat, nis_attr *at)
+nis_attr *
+nis_copyattr(nis_attr *nat, nis_attr *at)
 {
     if (nat == NULL || at == NULL)
 	return NULL;
@@ -857,7 +904,8 @@ nis_attr *nis_copyattr(nis_attr *nat, nis_attr *at)
     return nat;
 }
 
-nis_attr *nis_dupattrs(nis_attr *at, int len)
+nis_attr *
+nis_dupattrs(nis_attr *at, int len)
 {
     nis_attr *nat = NULL;
     int i;
@@ -879,13 +927,15 @@ nis_attr *nis_dupattrs(nis_attr *at, int len)
     return nat;
 }
 
-nis_attr *nis_dupattr(nis_attr *at)
+nis_attr *
+nis_dupattr(nis_attr *at)
 {
     return nis_dupattrs(at, 1);
 }
 
 
-void nis_cleanattr(nis_attr *at)
+void
+nis_cleanattr(nis_attr *at)
 {
     if (at == NULL)
 	return;
@@ -904,7 +954,8 @@ void nis_cleanattr(nis_attr *at)
     }
 }
 
-void nis_freeattrs(nis_attr *at, int len)
+void
+nis_freeattrs(nis_attr *at, int len)
 {
     int i;
 
@@ -918,7 +969,8 @@ void nis_freeattrs(nis_attr *at, int len)
     free(at);
 }
 
-void nis_freeattr(nis_attr *at)
+void
+nis_freeattr(nis_attr *at)
 {
     nis_freeattrs(at, 1);
 }
@@ -928,7 +980,8 @@ void nis_freeattr(nis_attr *at)
 /*
 ** Functions dealing with "link_obj" objects
 */
-link_obj *nis_copylink(link_obj *nlo, link_obj *lo)
+link_obj *
+nis_copylink(link_obj *nlo, link_obj *lo)
 {
     if (nlo == NULL || lo == NULL)
 	return NULL;
@@ -953,7 +1006,8 @@ link_obj *nis_copylink(link_obj *nlo, link_obj *lo)
     return nlo;
 }
 
-link_obj *nis_duplinks(link_obj *lo, int len)
+link_obj *
+nis_duplinks(link_obj *lo, int len)
 {
     link_obj *nlo = NULL;
     int i;
@@ -975,13 +1029,15 @@ link_obj *nis_duplinks(link_obj *lo, int len)
     return nlo;
 }
 
-link_obj *nis_duplink(link_obj *lo)
+link_obj *
+nis_duplink(link_obj *lo)
 {
     return nis_duplinks(lo, 1);
 }
 
 
-void nis_cleanlink(link_obj *lo)
+void
+nis_cleanlink(link_obj *lo)
 {
     if (lo == NULL)
 	return;
@@ -1000,7 +1056,8 @@ void nis_cleanlink(link_obj *lo)
     }
 }
 
-void nis_freelinks(link_obj *lo, int len)
+void
+nis_freelinks(link_obj *lo, int len)
 {
     int i;
     
@@ -1013,7 +1070,8 @@ void nis_freelinks(link_obj *lo, int len)
     free(lo);
 }
 
-void nis_freelink(link_obj *lo)
+void
+nis_freelink(link_obj *lo)
 {
     nis_freelinks(lo, 1);
 }
@@ -1023,7 +1081,8 @@ void nis_freelink(link_obj *lo)
 /*
 ** Functions dealing with "objdata" objects
 */
-objdata *nis_copyobjdata(objdata *nobd, objdata *obd)
+objdata *
+nis_copyobjdata(objdata *nobd, objdata *obd)
 {
     memset(nobd, 0, sizeof(*nobd));
 	   
@@ -1094,7 +1153,8 @@ objdata *nis_copyobjdata(objdata *nobd, objdata *obd)
     return nobd;
 }
 
-objdata *nis_dupobjdatas(objdata *obd, int len)
+objdata *
+nis_dupobjdatas(objdata *obd, int len)
 {
     objdata *nobd = NULL;
     int i;
@@ -1116,13 +1176,15 @@ objdata *nis_dupobjdatas(objdata *obd, int len)
     return nobd;
 }
 
-objdata *nis_dupobjdata(objdata *obd)
+objdata *
+nis_dupobjdata(objdata *obd)
 {
     return nis_dupobjdatas(obd, 1);
 }
 
 
-void nis_cleanobjdata(objdata *obd)
+void
+nis_cleanobjdata(objdata *obd)
 {
     switch (obd->zo_type)
     {
@@ -1166,7 +1228,8 @@ void nis_cleanobjdata(objdata *obd)
     }
 }
 
-void nis_freeobjdatas(objdata *obd, int len)
+void
+nis_freeobjdatas(objdata *obd, int len)
 {
     int i;
     
@@ -1179,7 +1242,8 @@ void nis_freeobjdatas(objdata *obd, int len)
     free(obd);
 }
 
-void nis_freeobjdata(objdata *obd)
+void
+nis_freeobjdata(objdata *obd)
 {
     nis_freeobjdatas(obd, 1);
 }
@@ -1189,7 +1253,8 @@ void nis_freeobjdata(objdata *obd)
 /*
 ** Functions dealing with "nis_object" objects
 */
-nis_object *nis_copyobject(nis_object *nob, nis_object *ob)
+nis_object *
+nis_copyobject(nis_object *nob, nis_object *ob)
 {
     if (nob == NULL | ob == NULL)
 	return NULL;
@@ -1216,7 +1281,8 @@ nis_object *nis_copyobject(nis_object *nob, nis_object *ob)
     return nob;
 }
 
-nis_object *nis_dupobjects(nis_object *ob, int len)
+nis_object *
+nis_dupobjects(nis_object *ob, int len)
 {
     nis_object *nob = NULL;
     int i;
@@ -1238,13 +1304,15 @@ nis_object *nis_dupobjects(nis_object *ob, int len)
     return nob;
 }
 
-nis_object *nis_dupobject(nis_object *ob)
+nis_object *
+nis_dupobject(nis_object *ob)
 {
     return nis_dupobjects(ob, 1);
 }
 
 
-void nis_cleanobject(nis_object *ob)
+void
+nis_cleanobject(nis_object *ob)
 {
     if (ob == NULL)
 	return;
@@ -1273,7 +1341,8 @@ void nis_cleanobject(nis_object *ob)
     nis_cleanobjdata(&ob->zo_data);
 }
 
-void nis_freeobjects(nis_object *ob, int len)
+void
+nis_freeobjects(nis_object *ob, int len)
 {
     int i;
 
@@ -1287,7 +1356,8 @@ void nis_freeobjects(nis_object *ob, int len)
     free(ob);
 }
 
-void nis_freeobject(nis_object *ob)
+void
+nis_freeobject(nis_object *ob)
 {
     nis_freeobjects(ob, 1);
 }
@@ -1297,7 +1367,8 @@ void nis_freeobject(nis_object *ob)
 /*
 ** Functions dealing with "nis_result" objects
 */
-nis_result *nis_copyresult(nis_result *nres, nis_result *res)
+nis_result *
+nis_copyresult(nis_result *nres, nis_result *res)
 {
     if (res == NULL || nres == NULL)
 	return NULL;
@@ -1327,7 +1398,8 @@ nis_result *nis_copyresult(nis_result *nres, nis_result *res)
     return nres;
 }
 
-nis_result *nis_dupresult(nis_result *res)
+nis_result *
+nis_dupresult(nis_result *res)
 {
     nis_result *nres = NULL;
 
@@ -1348,7 +1420,8 @@ nis_result *nis_dupresult(nis_result *res)
 }
 
 
-void nis_cleanresult(nis_result *nsres)
+void
+nis_cleanresult(nis_result *nsres)
 {
     if (nsres == NULL)
 	return;
@@ -1364,7 +1437,8 @@ void nis_cleanresult(nis_result *nsres)
     nis_cleannetobj(&nsres->cookie);
 }
 
-void nis_freeresults(nis_result *res, int len)
+void
+nis_freeresults(nis_result *res, int len)
 {
     int i;
 
@@ -1378,7 +1452,8 @@ void nis_freeresults(nis_result *res, int len)
     free(res);
 }
 
-void nis_freeresult(nis_result *res)
+void
+nis_freeresult(nis_result *res)
 {
     nis_freeresults(res, 1);
 }

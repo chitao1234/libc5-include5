@@ -75,6 +75,7 @@ DIRS=	nsw/src \
 	nsw/src/nsw \
 	nsw/src/files \
 	nsw/src/yp \
+	nsw/src/compat \
 	nsw/src/nis \
 	nsw/src/dns \
 	nsw/src/dbm \

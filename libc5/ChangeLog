@@ -1,3 +1,257 @@
+	* sysdeps/linux/i386/syscall.S:
+	* sysdeps/linux/i386/sysdep.h: add pushl/popl %edx around
+	  the errno call.
+	
+Mon Aug 30 13:40:34 1993  Roland McGrath  (roland@churchy.gnu.ai.mit.edu)
+
+	* <string.h> (memmem): Reverse argument order, to be like
+	  strstr.
+
+	* string/memmem.c: Here too.
+
+Wed May 31 23:24:02 1995  H.J. Lu (hjl@nynexst.com)
+
+	* sysdeps/linux/i386/readdir.c: if PTHREADS_SYSCALL, FIXME: we
+	  need a new set of the dirent functions.
+	  otherwise, if _POSIX_THREADS, make it weak.
+
+	* sysdeps/pthread/linux/Makefile:
+	* sysdeps/pthread/linux/i386/Makefile: new.
+	     
+	* posix/readv.c (readv):
+	* posix/writev.c (writev):
+	* sysdeps/linux/_fxstat.c (_fxstat):
+	* sysdeps/linux/_xstat.c (_xstat):
+	* sysdeps/linux/_xmknod.c (_xmknod):
+	* sysdeps/linux/_xustat.c (_xustat): if _POSIX_THREADS is
+	  defined, make it weak.
+
+	* sysdeps/pthreads/Makefile: new.
+
+	* <setjmp.h> (__const): removed.
+
+	* setjmp/_longjmp.c (CONST):
+	* setjmp/longjmp.c (CONST):
+	* setjmp/siglongjmp.c (CONST):
+	* sysdeps/i386/setjmp/__longjmp.c (CONST): removed.
+
+	* locale/loadlocale.c: (_nl_free_locale): return for NULL or
+	  no file is mapped.
+
+	* <pthread/types.h>: don't include <pthread/ac-types.h>.
+
+	* <pthread/sys/types.h>: fix a typo.
+
+	* <langinfo.h>: (nl_langinfo): remove __const from the
+	  return value.
+
+	* netgroup/getnetgrent.c: fix the prototype of __yp_check ().
+
+Tue May 30 08:50:02 1995  Mitch DSouza (Mitch.Dsouza@Dubai.Sun.COM)
+
+	* inet/gethstnmad.c: make the trim option works properly.
+
+Mon May 29 10:20:11 1995  Swen Thuemmler  <swen@gingganz>
+
+	* grp/getgrent.c:
+	* grp/initgroups.c:
+	* netgroup/Makefile:
+	* netgroup/getnetgrent.c:
+	* nys/Makefile:
+	* nys/TODO:
+	* nys/config/config.h:
+	* nys/nis/include/rpcsvc/nis.h:
+	* nys/nis/src/nis_alloc.c:
+	* nys/nis/src/nis_clnt.c:
+	* nys/nis/src/nis_dummy.c:
+	* nys/nis/src/nis_if.c:
+	* nys/nis/src/nis_print.c:
+	* nys/nis/src/nis_xdr.c:
+	* nys/nsw/include/ethers.h:
+	* nys/nsw/include/grp.h:
+	* nys/nsw/include/gshadow.h:
+	* nys/nsw/include/netdb/hosts.h:
+	* nys/nsw/include/netdb/networks.h:
+	* nys/nsw/include/netdb/protocols.h:
+	* nys/nsw/include/netdb/rpc.h:
+	* nys/nsw/include/netdb/services.h:
+	* nys/nsw/include/pwd.h:
+	* nys/nsw/include/shadow.h:
+	* nys/nsw/src/Makefile:
+	* nys/nsw/src/bld/endXXent.h:
+	* nys/nsw/src/bld/getXXbyYY.h:
+	* nys/nsw/src/bld/getXXent.h:
+	* nys/nsw/src/bld/setXXent.h:
+	* nys/nsw/src/dbm/dbm_ethers.c:
+	* nys/nsw/src/dbm/dbm_group.c:
+	* nys/nsw/src/dbm/dbm_gshadow.c:
+	* nys/nsw/src/dbm/dbm_hosts.c:
+	* nys/nsw/src/dbm/dbm_networks.c:
+	* nys/nsw/src/dbm/dbm_passwd.c:
+	* nys/nsw/src/dbm/dbm_protocols.c:
+	* nys/nsw/src/dbm/dbm_rpc.c:
+	* nys/nsw/src/dbm/dbm_services.c:
+	* nys/nsw/src/dbm/dbm_shadow.c:
+	* nys/nsw/src/dns/dns_ethers.c:
+	* nys/nsw/src/dns/dns_group.c:
+	* nys/nsw/src/dns/dns_gshadow.c:
+	* nys/nsw/src/dns/dns_hosts.c:
+	* nys/nsw/src/dns/dns_networks.c:
+	* nys/nsw/src/dns/dns_passwd.c:
+	* nys/nsw/src/dns/dns_protocols.c:
+	* nys/nsw/src/dns/dns_rpc.c:
+	* nys/nsw/src/dns/dns_services.c:
+	* nys/nsw/src/dns/dns_shadow.c:
+	* nys/nsw/src/files/hosts.c:
+	* nys/nsw/src/files/passwd.c:
+	* nys/nsw/src/misc/getugroups.c:
+	* nys/nsw/src/misc/initgroups.c:
+	* nys/nsw/src/nis/nis_hosts.c:
+	* nys/nsw/src/nis/nis_networks.c:
+	* nys/nsw/src/nis/nis_protocols.c:
+	* nys/nsw/src/nis/nis_rpc.c:
+	* nys/nsw/src/nis/nis_services.c:
+	* nys/nsw/src/nsswitch.c:
+	* nys/nsw/src/nsswitch.h:
+	* nys/nsw/src/yp/yp_group.c:
+	* nys/nsw/src/yp/yp_hosts.c:
+	* nys/nsw/src/yp/yp_networks.c:
+	* nys/nsw/src/yp/yp_protocols.c:
+	* nys/nsw/src/yp/yp_services.c:
+	* nys/yp/include/rpcsvc/ypclnt.h:
+	* nys/yp/src/yp.h:
+	* nys/yp/src/yp_clnt.c:
+	* nys/yp/src/yp_if.c:
+	* nys/yp/src/yp_xdr.c:
+	* pwd/getpwent.c:
+	* yp/yplib.c: include some fixes for the "normal" NIS support
+	  routines, too. Additionally, rewrite yp_all to use a TCP
+	  link, and I added prototypes and changed old style
+	  declarations to ANSI too keep the compiler happy. For the
+	  compat support, just took the current passwd and group
+	  routines and changed them a bit to make them work with NYS.  
+
+	* nys/nsw/src/compat/Makefile:
+	* nys/nsw/src/compat/compat_ethers.c:
+	* nys/nsw/src/compat/compat_group.c:
+	* nys/nsw/src/compat/compat_gshadow.c:
+	* nys/nsw/src/compat/compat_hosts.c:
+	* nys/nsw/src/compat/compat_misc.c:
+	* nys/nsw/src/compat/compat_misc.h:
+	* nys/nsw/src/compat/compat_networks.c:
+	* nys/nsw/src/compat/compat_passwd.c:
+	* nys/nsw/src/compat/compat_protocols.c:
+	* nys/nsw/src/compat/compat_rpc.c:
+	* nys/nsw/src/compat/compat_services.c:
+	* nys/nsw/src/compat/compat_shadow.c: new.
+
+Mon May 29 10:20:11 1995  Swen Thuemmler  <swen@gingganz>
+
+	* yp/yplib.c: Changed to prevent endless loop with faulty
+	  ypbind.
+
+Tue May  9 12:17:24 1995  Swen Thuemmler  <swen@gingganz>
+
+	* grp/getgrnam.c: Oops, did not check for NIS entry first, so
+	  getgrnam("+") would succeed.
+ 
+Fri May 26 19:38:19 1995  Remy Card (Remy.Card@masi.ibp.fr)
+
+	* Makefile (lib, depend):
+	* Maketargets (lib realclean clean depend): stop at the
+	  first error.
+
+Tue May 23 20:14:18 1995  Ulrich Drepper  <drepper@gnu.ai.mit.edu>
+
+	* locale/C-ctype.c:
+	* locale/categories.def:
+	* locale/loadlocale.c:
+	* locale/localeinfo.h:
+	* locale/nl_langinfo.c: modified for localedef.
+
+	* locale/charmap.c:
+	* locale/collate.c:
+	* locale/config.h:
+	* locale/ctype.c:
+	* locale/ctypedump.c:
+	* locale/error.c:
+	* locale/hash.c:
+	* locale/hash.h:
+	* locale/iso-4217.def:
+	* locale/keyword.gperf:
+	* locale/keyword.h:
+	* locale/libintl.h:
+	* locale/locale.c:
+	* locale/localedef.c:
+	* locale/localedef.h:
+	* locale/locfile-lex.c:
+	* locale/locfile-parse.c:
+	* locale/messages.c:
+	* locale/monetary.c:
+	* locale/numeric.c:
+	* locale/token.h:
+	* locale/xmalloc.c: new for localedef.
+
+Tue May 30 23:47:18 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <i386/syscall.h> (_POSIX_THREADS): add _pthraeds_xxxx ()
+	  macros.
+
+	* sysdeps/linux/__fork.S (_POSIX_THREADS): if PTHREADS_SYSCALL,
+	  make __machdep_sys_vfork as an aliase of __machdep_sys_fork
+	  and make machdep_sys_vfork as a weak an aliase of
+	  __machdep_sys_fork.
+	  otherwise, make __vfork/vfork as weak aliases of __fork.
+
+	* sysdeps/linux/__unlink.S: restore libc 5.0.9.
+	  (_POSIX_THREADS): make remove as a weak aliase of __unlink.
+
+	* sysdeps/linux/sysdep.h: restore libc 5.0.9.
+	  (_POSIX_THREADS): if PTHREADS_SYSCALL, define
+	  __machdep_sys_xxxx and make machdep_sys_xxx as an aliase
+	  of __machdep_sys_xxxx.
+	  otherwise, define xxxx () weak.
+
+	* sysdeps/linux/i386/sigsuspend.c:
+	* sysdeps/linux/i386/libc_exit.c:
+	* sysdeps/linux/i386/__sigact.c:
+	* sysdeps/linux/i386/__selection.c: restore libc 5.0.9.
+	  (PTHREADS_SYSCALL): define __machdep_sys_xxxx and make
+	  machdep_sys_xxx as an aliase of __machdep_sys_xxxx.
+	  otherwise if _POSIX_THREADS, make xxxx () weak.
+	  
+	* sysdeps/linux/i386/syscall.S (PTHREADS_SYSCALL): define
+	  __machdep_syscall () for pthread system call without errno
+	  and don't define syscall ().
+	  (_POSIX_THREADS): make syscall () weak.
+
+	* sysdeps/linux/i386/sysdep.h (PTHREADS_SYSCALL): define
+	  PSEUDO () for pthread system calls without errno.
+
+	* Makeconfig (PTHREAD_CFLAGS): new.
+
+		-D_POSIX_THREAD_SAFE_FUNCTIONS -D_POSIX_THREADS  \
+			-D_MIT_POSIX_THREADS
+
+	* <posix_opt.h> (_POSIX_THREAD_PRIO_INHERIT,
+	  _POSIX_THREAD_PRIO_PROTECT, _POSIX_THREAD_PRIORITY_SCHEDULING,
+	  _POSIX_THREADS, _POSIX_THREAD_SAFE_FUNCTIONS,
+	  _MIT_POSIX_THREADS): new.
+	  
+	* <netdb.h>:
+	* <time.h>:
+	* <resolv.h>:
+	* <errno.h>:
+	* <stdio.h>: use 
+
+		#if defined(_POSIX_THREAD_SAFE_FUNCTIONS) || defined(_REENTRANT)
+
+	  for MT-safe code.
+
+	* <_G_config.h>: change verion to 5.0.12.
+
+	* elf/libc/jump.params: set version to 5.0.12.
+
 Thu May 25 22:16:07 1995  H.J. Lu (hjl@nynexst.com)
 
 	* <_G_config.h>: change verion to 5.0.11.
@@ -22,14 +276,15 @@ Thu May 25 22:16:07 1995  H.J. Lu (hjl@nynexst.com)
 	  
 	* sysdeps/linux/__fork.S: make __vfork/vfork as weak aliases of
 	  __machdep_sys_fork. make __machdep_sys_vfork and
-	  machdep_sys_vfor as aliases of __machdep_sys_fork.
+	  machdep_sys_vfork as aliases of __machdep_sys_fork.
 
-	* sysdeps/linux/__link.S: make remove as a weak aliase of
+	* sysdeps/linux/__unlink.S: make remove as a weak aliase of
 	  __machdep_sys_unlink.
 
 	* inet/herror.c (h_errno): removed.
 
-	* inet/__h_errno_loc.c: new.
+	* inet/__h_errno_loc.c:
+	* inet/__res_loc.c: new.
 
 	* inet/Makefile (SRC1S): add __h_errno_loc.c and __res_loc.c.
 
@@ -182,7 +437,7 @@ Wed May 24 02:24:41 1995  H.J. Lu (hjl@nynexst.com)
 	* sysdeps/linux/Makefile (SRC1S): add __errno_loc.c.
 
 	* <errno.h> (__errno_location): new function.
-	  (errrno): defined as  (* __errno_location()).
+	  (errrno): defined as  (*__errno_location()).
 
 	* sysdeps/linux/i386/crt/crt0.S:
 	* sysdeps/linux/i386/crt/gcrt0.S: don't call brk (0);

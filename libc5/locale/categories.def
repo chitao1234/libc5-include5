@@ -41,6 +41,7 @@ Cambridge, MA 02139, USA.  */
 
 DEFINE_CATEGORY (LC_COLLATE, "LC_COLLATE",
 		   (
+		     { _NL_dummy, "NL_dummy", opt, string},
 		     { 0 }	/* No data encoding yet.  */
 		   ), NO_POSTLOAD, collate_input, NULL, NULL )
 

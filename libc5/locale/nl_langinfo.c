@@ -37,7 +37,7 @@ static const struct locale_data * *const nldata[] =
 
 /* Return a string with the data for locale-dependent parameter ITEM.  */
 
-const char *
+char *
 nl_langinfo (item)
      nl_item item;
 {

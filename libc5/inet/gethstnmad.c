@@ -347,9 +347,11 @@ init_services()
 						cp++;
 					dp = strpbrk(cp, TOKEN_SEPARATORS);
 					if (dp) *dp = '\0';
-					if (checkbuf(cp, ORD_BIND))
+					if (checkbuf(cp, ORD_BIND)) {
 						service_order[cc++] = SERVICE_BIND;
-					else if (checkbuf(cp, ORD_HOSTS))
+						if (!(_res.options & RES_INIT))
+							res_init();
+					} else if (checkbuf(cp, ORD_HOSTS))
 						service_order[cc++] = SERVICE_HOSTS;
 					else if (checkbuf(cp, ORD_NIS))
 						service_order[cc++] = SERVICE_NIS;
@@ -473,7 +475,7 @@ init_services()
                                     if ( cp = strpbrk(buf, " \t") )
                                     {
 					while (*cp == ' ' || *cp == '\t') cp++;
-                                        if (cp)
+                                        if (*cp)
                                         {
                                             (void) strcpy(tdp,cp);
                                             trimdomain[numtrimdomains++]=tdp;
@@ -506,9 +508,11 @@ init_services()
 		cc=0;
 		if(NULL!=(cp=strtok(cp, TOKEN_SEPARATORS))){
 			do{
-				if(checkbuf(cp, ORD_BIND))
+				if(checkbuf(cp, ORD_BIND)) {
 					service_order[cc++] = SERVICE_BIND;
-				else if (checkbuf(cp, ORD_HOSTS))
+					if (!(_res.options & RES_INIT))
+						res_init();
+				} else if (checkbuf(cp, ORD_HOSTS))
 					service_order[cc++] = SERVICE_HOSTS;
 				else if (checkbuf(cp, ORD_NIS))
 					service_order[cc++] = SERVICE_NIS;
@@ -575,8 +579,6 @@ init_services()
 	}
 
 	service_done = 1;
-	if (!(_res.options & RES_INIT))
-		res_init();
 }
 
 static struct hostent *
@@ -945,20 +947,34 @@ gethostbyname(const char *name)
 				return trim_domains(hp);
 			break;
 		case SERVICE_HOSTS:
+			if (*trimdomain) {			
+				char *p;
+				p = strdup(name);
+				dotrimdomain(p);
+				hp = _gethtbyname(p);
+				free(p);
+			} else
 			hp = _gethtbyname(name);
 			if (h_addr_ptrs[1] && reorder)
 				reorder_addrs(hp);
 			if (hp)
-				return hp;
+				return trim_domains(hp);
 			h_errno = HOST_NOT_FOUND;
 			break;
 #ifdef NIS
 		case SERVICE_NIS:
-			hp = _getnishost(name, "hosts.byname");
+			if (*trimdomain) {			
+				char *p;
+				p = strdup(name);
+				dotrimdomain(p);
+				hp = _getnishost(p, "hosts.byname");
+				free(p);
+			} else
+				hp = _getnishost(name, "hosts.byname");
 			if (h_addr_ptrs[1] && reorder)
 				reorder_addrs(hp);
 			if (hp)
-				return hp;
+				return trim_domains(hp);
 			h_errno = HOST_NOT_FOUND;
 			break;
 #endif /* NIS */

@@ -118,29 +118,31 @@ DEFUN_VOID(getgrent)
       grtmp = __nis_getgrent(0, info);
       if (NULL != grtmp)
         return grtmp;
+      else
+        ypmode = 0;
     }
   
   again:
   grtmp = __grpread(stream, info);
   if (NULL == grtmp)
     return NULL;
-        /* disable -group entries */
+      /* disable -group entries */
   if ('-' == grtmp->gr_name[0] && '\0' != grtmp->gr_name[1])
     {
       __blacklist_store_name(&grtmp->gr_name[1]);
       goto again;
     }
-  /*
-   * Handle +group entries.
-   */
+      /*
+       * Handle +group entries.
+       */
   if ('+' == grtmp->gr_name[0] && '\0' != grtmp->gr_name[1])
     {
       grp = grtmp;
       grtmp = __nis_getgrnam(grtmp->gr_name + 1, grp->gr_mem, info);
       if (NULL == grtmp)
-	goto again;
+        goto again;
       if (NULL != grp->gr_passwd && '\0' != grp->gr_passwd[0])
-	grtmp->gr_passwd = grp->gr_passwd;
+        grtmp->gr_passwd = grp->gr_passwd;
     }
   
   if (0 == strcmp(grtmp->gr_name, "+"))
@@ -149,8 +151,7 @@ DEFUN_VOID(getgrent)
       grp = grtmp;
       grtmp = __nis_getgrent(1, info);
       if (NULL != grp->gr_passwd && '\0' != grp->gr_passwd[0])
-	grtmp->gr_passwd = grp->gr_passwd;
-      
+        grtmp->gr_passwd = grp->gr_passwd;
     }
   if (grtmp && grtmp->gr_name && __in_blacklist(grtmp->gr_name))
     goto again;
@@ -224,12 +225,12 @@ __blacklist_store_name(char *name)
     return;   /* no duplicates */
   
   namelen = strlen(name);
-  /* first call, setup cache */
+      /* first call, setup cache */
   if (0 == blacklist.size)
     {
       blacklist.data = malloc(BLACKLIST_INITIAL_SIZE);
       if (NULL == blacklist.data)
-	return;
+        return;
       blacklist.size = BLACKLIST_INITIAL_SIZE;
       blacklist.current = 0;
     }
@@ -246,13 +247,13 @@ __blacklist_store_name(char *name)
       blacklist.size += BLACKLIST_INCREMENT;
       blacklist.data = tmp;
     }
-
+  
   strncpy(blacklist.data + blacklist.current, name, namelen);
   tmp = blacklist.data + blacklist.current + namelen;
   *tmp++ = '\n';
   *tmp = '\0';
   blacklist.current += namelen + 1 ;
-
+  
   return;
 }
 

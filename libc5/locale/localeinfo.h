@@ -25,7 +25,7 @@ Cambridge, MA 02139, USA.  */
 #include <sys/types.h>
 
 /* Magic number at the beginning of a locale data file for CATEGORY.  */
-#define	LIMAGIC(category)	((unsigned int ) (0x051472CA ^ (category)))
+#define	LIMAGIC(category)	(0x051472CA ^ (category))
 
 /* Structure describing locale data in core for a category.  */
 struct locale_data

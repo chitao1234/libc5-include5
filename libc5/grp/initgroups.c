@@ -70,10 +70,10 @@ DEFUN(initgroups, (user, group),
     {
 #ifdef YP
       if ('-' == g->gr_name[0] && '\0' != g->gr_name[1])
-          /* FIXME: must remember this group, it must not show up
-             in grouplist! */
+            /* FIXME: must remember this group, it must not show up
+               in grouplist! */
         continue;
-
+      
       if ('+' == g->gr_name[0] && '\0' != g->gr_name[1])
         {
           g = __nis_getgrnam(g->gr_name + 1, g->gr_mem, info);
@@ -104,4 +104,4 @@ DEFUN(initgroups, (user, group),
   return 0;
 #endif
 }
-  
+

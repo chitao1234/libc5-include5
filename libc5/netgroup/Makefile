@@ -4,6 +4,10 @@
 
 TOPDIR=..
 
+ifeq ($(NYS),true)
+YPFLAGS=-DYP
+endif
+
 include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules
 

@@ -592,7 +592,7 @@ const char _nl_C_LC_CTYPE_tolower[] =
   /* 0xfd */ "\000\000\000\375" "\000\000\000\376" "\000\000\000\377"
 ;
 #else
-#error "BYTE_ORDER" BYTE_ORDER " not handled."
+# error "BYTE_ORDER" BYTE_ORDER " not handled."
 #endif
 
 const struct locale_data _nl_C_LC_CTYPE = 

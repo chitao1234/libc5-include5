@@ -52,8 +52,6 @@ DEFUN(getgrnam, (name), register CONST char *name)
   
   while ((g = __grpread(stream, info)) != NULL)
     {
-      if (!strcmp(g->gr_name, name))
-        break;
 #ifdef YP
           /*
            * Handle +group/-group entries.
@@ -76,6 +74,8 @@ DEFUN(getgrnam, (name), register CONST char *name)
           break;
         }
 #endif;
+      if (!strcmp(g->gr_name, name))
+        break;
     }
   (void) fclose(stream);
   return(g);

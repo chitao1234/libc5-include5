@@ -38,7 +38,6 @@ const size_t _nl_category_num_items[] =
 struct locale_data *
 _nl_load_locale (int category, char **name)
 {
-  char *file;
   int fd;
   struct
     {
@@ -69,18 +68,33 @@ _nl_load_locale (int category, char **name)
 	*name = (char *) "local";
     }
 
-/* XXX can't use asprintf here */
-  if (asprintf (&file, "%s%s/%s",
-		strchr (*name, '/') != NULL ? "" : "/share/locale/", /* XXX */
-		*name, _nl_category_names[category]) == -1)
-    return NULL;
-
-  fd = __open (file, O_RDONLY);
-  free (file);
-  if (fd < 0)
-    return NULL;
-  if (__fstat (fd, &st) < 0)
-    goto puntfd;
+  {
+    const char *catname = _nl_category_names[category];
+    size_t namelen = strlen (*name);
+    size_t catlen = strlen (catname);
+    char file[sizeof LOCALE_PATH + 1 + namelen + 1 + catlen * 2 + 5];
+    if (strchr (*name, '/') != NULL)
+      sprintf (file, "%s/%s", *name, catname);
+    else
+      sprintf (file, "%s/%s/%s", LOCALE_PATH, *name, catname);
+    fd = __open (file, O_RDONLY);
+    if (fd < 0)
+      return NULL;
+    if (__fstat (fd, &st) < 0)
+      goto puntfd;
+    if (S_ISDIR (st.st_mode))
+      {
+	/* LOCALE/LC_foo is a directory; open LOCALE/LC_foo/SYS_LC_foo
+           instead.  */
+	__close (fd);
+	memcpy (stpcpy (strchr (file, '\0'), "/SYS_"), catname, catlen + 1);
+	fd = __open (file, O_RDONLY);
+	if (fd < 0)
+	  return NULL;
+	if (__fstat (fd, &st) < 0)
+	  goto puntfd;
+      }
+  }
 
   {
     /* Map in the file's data.  */
@@ -89,8 +103,17 @@ _nl_load_locale (int category, char **name)
     /* Linux seems to lack read-only copy-on-write.  */
 #define MAP_COPY MAP_PRIVATE
 #endif
+#ifndef	MAP_FILE
+    /* Some systems do not have this flag; it is superfluous.  */
+#define	MAP_FILE 0
+#endif
+#ifndef MAP_INHERIT
+    /* Some systems might lack this; they lose.  */
+#define MAP_INHERIT 0
+#endif
     filedata = (void *) mmap ((caddr_t) 0, st.st_size,
-				PROT_READ, MAP_FILE|MAP_COPY, fd, 0);
+				PROT_READ, MAP_FILE|MAP_COPY|MAP_INHERIT,
+				fd, 0);
     if (filedata == (void *) -1)
       {
 	if (errno == ENOSYS)
@@ -146,7 +169,8 @@ _nl_load_locale (int category, char **name)
 #define W(word)	SWAP (&(word))
 
   if (W (filedata->nstrings) < _nl_category_num_items[category] ||
-      (sizeof *filedata + W (filedata->nstrings) * sizeof (unsigned int)
+      ((off_t) (sizeof *filedata
+		+ W (filedata->nstrings) * sizeof (unsigned int))
        >= st.st_size))
     {
       /* Insufficient data.  */
@@ -164,8 +188,8 @@ _nl_load_locale (int category, char **name)
   newdata->nstrings = W (filedata->nstrings);
   for (i = 0; i < newdata->nstrings; ++i)
     {
-      off_t idx = W (filedata->strindex[i]);
-      if (idx >= newdata->filesize)
+      unsigned int idx = W (filedata->strindex[i]);
+      if ((off_t) idx >= newdata->filesize)
 	{
 	  free (newdata);
 	  errno = EINVAL;
@@ -182,10 +206,9 @@ void
 _nl_free_locale (struct locale_data *data)
 {
   int save = errno;
-
-  /* Return if no file is mapped. */
-  if (!data || !data->filedata) return;
-
+  if (! data || !data->filedata)
+    /* Ignore a null pointer, like free does.  */
+    return;
   if (munmap ((caddr_t) data->filedata, data->filesize) < 0)
     {
       if (errno == ENOSYS)
@@ -194,3 +217,4 @@ _nl_free_locale (struct locale_data *data)
     }
   free (data);
 }
+
