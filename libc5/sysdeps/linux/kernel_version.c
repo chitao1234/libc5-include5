@@ -22,8 +22,6 @@ Cambridge, MA 02139, USA.  */
 #include <sys/param.h>
 
 static int __linux_kernel_version = -1;
-static int set_linux_kernel_version __P ((void))
-	 __attribute__((constructor));
 
 static inline int
 asc2int (const char *s)
