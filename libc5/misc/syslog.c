@@ -194,7 +194,8 @@ vsyslog(pri, fmt, ap)
 		register char ch, *t1;
 		char *strerror();
 
-		for (t1 = fmt_cpy; (ch = *fmt) != '\0'; ++fmt)
+		/* We have to make sure we don't overrun fmt_cpy. */
+		for (t1 = fmt_cpy; (ch = *fmt) != '\0' && t1<fmt_cpy+sizeof(fmt_cpy); ++fmt)
 			if (ch == '%' && fmt[1] == 'm') {
 				++fmt;
 				t1 += snprintf(t1, sizeof(fmt_cpy)-(t1-fmt_cpy),
