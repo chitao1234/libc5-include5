@@ -14,4 +14,3 @@
 #ifdef weak_alias
 weak_alias (__strtold, strtold);
 #endif
-~

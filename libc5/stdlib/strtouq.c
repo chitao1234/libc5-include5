@@ -26,4 +26,3 @@ Cambridge, MA 02139, USA.  */
 #ifdef weak_alias
 weak_alias (__strtouq, strtouq);
 #endif
-~

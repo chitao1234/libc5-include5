@@ -1,3 +1,12 @@
+Mon Apr 17 21:15:44 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.0.1 is released.
+
+	* <libio.h>:
+	* <iostdio.h>:
+	* <libio.h>: make them reentrent and include <xxxx.h> instead
+	  of "xxxx.h".
+
 	* <sys/procfs.h>: new, only for gdb.
 
 	* cvt/gcvt.c (gcvt): convert unsigned to signed before
@@ -16,6 +25,13 @@
 	* locale/lc-numeric.c:
 	* locale/lc-time.c: don't make symbol weak.
 
+Mon Apr 17 16:37:44 1995  Ulrich Drepper  <drepper@gnu.ai.mit.edu>
+
+	* libio/iogetdelim.c: fix a typo.
+
+	* malloc/realloc.c (realloc): make it more like
+	  malloc-930716/realloc.c.
+
 Fri Apr 14 21:38:06 1995  Michael Riepe <riepe@ifwsn4.ifw.uni-hannover.de>
 
 	* stdlib/mbtowc.c (mbtowc): return 0 if s == NULL || *s == '\0'.
@@ -32,6 +48,7 @@ Fri Apr 14 01:31:05 1995  H.J. Lu (hjl@nynexst.com)
 	* curses-bsd4.4/setterm.c (getcap): call tgetstr ()
 	  with NULL and let tgetstr () call malloc ().
 
+	* misc/basename.c:
 	* <unistd.h>: add __const to basename ().
 
 	* <sys/stat.h>: fix a typo.
@@ -222,7 +239,8 @@ Sat Mar 25 17:32:09 1995  Ulrich Drepper  <drepper@gnu.ai.mit.edu>
 	* <printf.h>: 
 	* <mbstr.h>: minor fix.
 
-	* <libio.h>: add data structure in libio.
+	* <libio.h>: add data structure in libio for the future
+	  reentrent version of libio.
 
 	* <gnu-stabs.h>: add weak_symbol.
 

@@ -23,7 +23,7 @@ Cambridge, MA 02139, USA.  */
 
 /* Return NAME with any leading path stripped off.  */
 
-char *
+CONST char *
 DEFUN(basename, (name), CONST char *name)
 {
   char *base;

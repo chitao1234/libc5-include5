@@ -45,13 +45,13 @@ realloc (ptr, size)
   int type;
   size_t block, blocks, oldlimit;
 
-  if (size == 0)
+  if (ptr == NULL)
+    return malloc (size);
+  else if (size == 0)
     {
       free (ptr);
       return malloc (0);
     }
-  else if (ptr == NULL)
-    return malloc (size);
 
   if (__realloc_hook != NULL)
     return (*__realloc_hook) (ptr, size);
