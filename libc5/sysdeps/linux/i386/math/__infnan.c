@@ -21,6 +21,10 @@ Cambridge, MA 02139, USA.  */
 #include <math.h>
 #include <float.h>
 #include "ieee754.h"
+#if defined(__i386__)
+#include <fpu_control.h>
+#include <signal.h>
+#endif /*  defined(__i386__) */
 
 /* Deal with an infinite or NaN result.
    If ERROR is ERANGE, result is +Inf;
@@ -35,16 +39,28 @@ DEFUN(__infnan, (error), int error)
     {
     case ERANGE:
       errno = ERANGE;
+#if defined(__i386__)
+      if (!(__getfpucw() & _FPU_MASK_OM))
+	(void) raise(SIGFPE);
+#endif /* defined(__i386__) */
       return HUGE_VAL;
 
     case - ERANGE:
       errno = ERANGE;
+#if defined(__i386__)
+      if (!(__getfpucw() & _FPU_MASK_OM))
+	(void) raise(SIGFPE);
+#endif /* defined(__i386__) */
       return - HUGE_VAL;
 
     default:
       errno = EDOM;
-#ifdef _SNAN
-      return _SNAN;
+#if defined(__i386__)
+      if (!(__getfpucw() & _FPU_MASK_IM))
+	(void) raise(SIGFPE);
+#endif /* defined(__i386__) */
+#ifdef _QNAN
+      return _QNAN;
 #else
       return NAN;
 #endif

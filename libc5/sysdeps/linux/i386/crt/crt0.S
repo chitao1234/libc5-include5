@@ -118,6 +118,16 @@ _start:
 	addl %edx,%edx
 	addl %edx,%eax
 	addl $4,%eax	
+
+	/* Set up an invalid (NULL return address, NULL frame pointer)
+	   callers stack frame so anybody unrolling the stack knows where
+	   to stop */
+	xorl %ebp,%ebp /* NULL */
+	pushl %ebp /* callers %cs */
+	pushl %ebp /* callers %eip (return address) */
+	pushl %ebp /* callers %ebp (frame pointer) */
+	movl %esp,%ebp /* mark callers stack frame as invalid */
+
 	pushl %eax  /* Environment pointer */
 	push %ebx   /* Argument pointer */
 	pushl %ecx /* And the argument count */

@@ -28,12 +28,12 @@ SRC1S= __copysign.c __copysignl.c \
 	tanh.c tanhl.c sinh.c sinhl.c asinh.c asinhl.c
 
 ifeq ($(ELF),true)
-SRC2S= __drem.S atan.S atan2.S cos.S cosh.S exp.S expm1.S \
+SRC2S= __drem.S atan.S atan2.S cos.S cosh.S exp.S pow2.S pow10.S expm1.S \
 	fabs.S fmod.S hypot.S sin.S tan.S \
 	atan2l.S atanl.S coshl.S cosl.S expl.S expm1l.S \
 	fabsl.S fmodl.S hypotl.S sinl.S tanl.S
 else
-SRC2S= __drem.S atan.S atan2.S cos.S cosh.S exp.S expm1.S \
+SRC2S= __drem.S atan.S atan2.S cos.S cosh.S exp.S pow2.S pow10.S expm1.S \
 	fabs.S fmod.S frexp.S hypot.S sin.S tan.S \
 	atan2l.S atanl.S coshl.S cosl.S expl.S expm1l.S \
 	fabsl.S fmodl.S hypotl.S sinl.S tanl.S

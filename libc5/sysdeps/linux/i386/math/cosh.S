@@ -47,7 +47,7 @@ LC0:
 _cosh:
 	pushl	%ebp
 	movl	%esp,%ebp
-	subl	$8,%esp
+	subl	$16,%esp
 #ifdef __PIC__
 	pushl	%ebx
 	call	.L2
@@ -88,6 +88,24 @@ _cosh:
 #endif
 #endif
 	fmulp	%st,%st(1)
+
+/* Start of overflow checking: if result is INF or -INF, set errno to ERANGE */
+	fstl	-16(%ebp)
+	movl	-16(%ebp),%eax
+	testl	%eax,%eax
+	jnz	.L9
+	movl	-12(%ebp),%eax
+	andl	$0x7FFFFFFF,%eax
+	cmpl	$0x7FF00000,%eax
+	jne	.L9
+	movl	$34,%eax
+#ifdef __PIC__
+	movl	%eax,errno@GOT(%ebx)
+#else
+	movl	%eax,errno
+#endif
+.L9:
+/* End of overflow checking */
 
 #ifdef __PIC__
 	popl	%ebx

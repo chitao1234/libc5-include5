@@ -27,8 +27,6 @@
 
 #ifdef __ELF__
 #define _exp	exp
-#define _pow10	pow10
-#define _pow2	pow2
 #endif
 
 #ifdef __ELF__
@@ -61,76 +59,17 @@ LC0:
 _exp:
 	pushl	%ebp
 	movl	%esp,%ebp
-	subl	$8,%esp
+	subl	$16,%esp
 #ifdef __PIC__
 	pushl	%ebx
-	call	.L2
-.L2:
+	call	.L1
+.L1:
 	popl	%ebx
-	addl	$_GLOBAL_OFFSET_TABLE_+[.-.L2],%ebx
+	addl	$_GLOBAL_OFFSET_TABLE_+[.-.L1],%ebx
 #endif
 	fldl	8(%ebp)
 	fldl2e
 	fmulp	%st,%st(1)
-#ifdef __ELF__
-	jmp	.L1
-#else
-	jmp	L1
-#endif
-
-	.globl	_pow10
-
-#ifdef __i486__
-	.align	4,0x90
-#else
-	.align	2,0x90
-#endif
-
-_pow10:
-	pushl	%ebp
-	movl	%esp,%ebp
-	subl	$8,%esp
-#ifdef __PIC__
-	pushl	%ebx
-	call	.L3
-.L3:
-	popl	%ebx
-	addl	$_GLOBAL_OFFSET_TABLE_+[.-.L3],%ebx
-#endif
-	fldl	8(%ebp)
-	fldl2t
-	fmulp	%st,%st(1)
-#ifdef __ELF__
-	jmp	.L1
-#else
-	jmp	L1
-#endif
-
-	.globl	_pow2
-#ifdef __i486__
-	.align	4,0x90
-#else
-	.align	2,0x90
-#endif
-
-_pow2:
-	pushl	%ebp
-	movl	%esp,%ebp
-	subl	$8,%esp
-#ifdef __PIC__
-	pushl	%ebx
-	call	.L4
-.L4:
-	popl	%ebx
-	addl	$_GLOBAL_OFFSET_TABLE_+[.-.L4],%ebx
-#endif
-	fldl	8(%ebp)
-
-#ifdef __ELF__
-.L1:
-#else
-L1:
-#endif
 	fstcw	-4(%ebp)
 	fstcw	-8(%ebp)
 	fwait
@@ -155,6 +94,24 @@ L1:
 	fscale
 	fstp	%st(1)
 
+/* Start of overflow checking: if result is INF or -INF, set errno to ERANGE */
+	fstl	-16(%ebp)
+	movl	-16(%ebp),%eax
+	testl	%eax,%eax
+	jnz	.L9
+	movl	-12(%ebp),%eax
+	andl	$0x7FFFFFFF,%eax
+	cmpl	$0x7FF00000,%eax
+	jne	.L9
+	movl	$34,%eax
+#ifdef __PIC__
+	movl	%eax,errno@GOT(%ebx)
+#else
+	movl	%eax,errno
+#endif
+.L9:
+/* End of overflow checking */
+
 #ifdef __PIC__
 	popl	%ebx
 #endif
@@ -164,6 +121,4 @@ L1:
 
 #ifdef __ELF__
 	.type	exp,@function
-	.type	pow10,@function
-	.type	pow2,@function
 #endif

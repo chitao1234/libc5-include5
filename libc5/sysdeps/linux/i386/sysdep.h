@@ -63,7 +63,7 @@ Cambridge, MA 02139, USA.  */
   .text;								      \
   ENTRY (name)								      \
     movl $(SYS_##syscall_name), %eax;					      \
-    lcall $0x7,$0
+    lcall $0x7,$0;
 
 #else /* __SVR4_I386_ABI_L1__ */
 
@@ -84,6 +84,14 @@ Cambridge, MA 02139, USA.  */
 
 #else /* PTHREAD_KERNEL */
 
+/* In case of returning a memory address, negative values may not mean
+   error. */
+#ifdef	__CHECK_RETURN_ADDR
+#define	check_error	cmpl $-4096,%edx; jbe
+#else
+#define	check_error	test %edx,%edx; jge
+#endif
+
 #define ERRNO_LOCATION SYMBOL_NAME(__errno_location)
 
 #if defined(__PIC__) || defined (__pic__)
@@ -94,10 +102,9 @@ Cambridge, MA 02139, USA.  */
   .text;								      \
   ENTRY (name)								      \
     movl $(SYS_##syscall_name), %eax;					      \
-    lcall $0x7,$0
+    lcall $0x7,$0;							      \
     movl %eax,%edx;							      \
-    test %edx,%edx;							      \
-    jge	L(Lexit);							      \
+    check_error L(Lexit);						      \
     negl %edx;								      \
     pushl %edx;								      \
     call L(L4);								      \
@@ -122,8 +129,7 @@ Cambridge, MA 02139, USA.  */
     MOVE_##args								      \
     int $0x80;								      \
     movl %eax,%edx;							      \
-    test %edx,%edx;							      \
-    jge	L(Lexit);							      \
+    check_error L(Lexit);						      \
     negl %edx;								      \
     pushl %edx;								      \
     call L(L4);								      \
@@ -149,10 +155,9 @@ Cambridge, MA 02139, USA.  */
   .text;								      \
   ENTRY (name)								      \
     movl $(SYS_##syscall_name), %eax;					      \
-    lcall $0x7,$0
+    lcall $0x7,$0;							      \
     movl %eax,%edx;							      \
-    test %edx,%edx;							      \
-    jge	L(Lexit);							      \
+    check_error L(Lexit);						      \
     negl %edx;								      \
     pushl %edx;								      \
     call ERRNO_LOCATION;						      \
@@ -173,8 +178,7 @@ Cambridge, MA 02139, USA.  */
     MOVE_##args								      \
     int $0x80;								      \
     movl %eax,%edx;							      \
-    test %edx,%edx;							      \
-    jge	L(Lexit);							      \
+    check_error L(Lexit);						      \
     negl %edx;								      \
     pushl %edx;								      \
     call ERRNO_LOCATION;						      \
