@@ -43,7 +43,7 @@ vasprintf (result_ptr, format, args)
   if (string == NULL)
     return -1;
   _IO_init((_IO_FILE*)&sf, 0);
-  ((_IO_FILE*)&sf)->_jumps = &_IO_str_jumps;
+  _IO_JUMPS((_IO_FILE*)&sf) = &_IO_str_jumps;
   _IO_str_init_static ((_IO_FILE*)&sf, string, init_string_size, string);
   sf._f._flags &= ~_IO_USER_BUF;
   sf._s._allocate_buffer = (_IO_alloc_type)malloc;

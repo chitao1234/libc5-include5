@@ -39,43 +39,36 @@ the executable file might be covered by the GNU General Public License. */
 #endif
 
 _IO_ssize_t
-_IO_read (fildes, buf, nbyte)
-     int fildes;
-     void *buf;
-     _IO_size_t nbyte;
+DEFUN(_IO_read, (fildes, buf, nbyte),
+      int fildes AND void *buf AND _IO_size_t nbyte)
 {
   return read (fildes, buf, nbyte);
 }
 
 _IO_ssize_t
-_IO_write (fildes, buf, nbyte)
-     int fildes;
-     const void *buf;
-     _IO_size_t nbyte;
+DEFUN(_IO_write, (fildes, buf, nbyte),
+      int fildes AND const void *buf AND _IO_size_t nbyte)
 {
   return write (fildes, buf, nbyte);
 }
 
 _IO_off_t
-_IO_lseek (fildes, offset, whence)
-     int fildes;
-     _IO_off_t offset;
-     int whence;
+DEFUN(_IO_lseek, (fildes, offset, whence),
+      int fildes AND _IO_off_t offset AND int whence)
 {
   return lseek (fildes, offset, whence);
 }
 
 int
-_IO_close (fildes)
-     int fildes;
+DEFUN(_IO_close, (fildes),
+      int fildes)
 {
   return close (fildes);
 }
 
 int
-_IO_fstat (fildes, buf)
-     int fildes;
-     struct stat *buf;
+DEFUN(_IO_fstat, (fildes, buf),
+      int fildes AND struct stat *buf)
 {
   return fstat (fildes, buf);
 }

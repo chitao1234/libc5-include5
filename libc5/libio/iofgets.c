@@ -25,10 +25,8 @@ the executable file might be covered by the GNU General Public License. */
 #include "libioP.h"
 
 char*
-_IO_fgets(buf, n, fp)
-     char* buf;
-     int n;
-     _IO_FILE* fp;
+DEFUN(_IO_fgets, (buf, n, fp),
+      char* buf AND int n AND _IO_FILE* fp)
 {
   _IO_size_t count;
   CHECK_FILE(fp, NULL);

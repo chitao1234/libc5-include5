@@ -34,12 +34,9 @@ the executable file might be covered by the GNU General Public License. */
    If extract_delim > 0, insert delim in output. */
 
 _IO_size_t
-_IO_getline(fp, buf, n, delim, extract_delim)
-     _IO_FILE *fp;
-     char* buf;
-     _IO_size_t n;
-     int delim;
-     int extract_delim;
+DEFUN(_IO_getline, (fp, buf, n, delim, extract_delim),
+      _IO_FILE *fp AND char* buf AND _IO_size_t n
+      AND int delim AND int extract_delim)
 {
   register char *ptr = buf;
   do

@@ -25,11 +25,9 @@ the executable file might be covered by the GNU General Public License. */
 #include "libioP.h"
 
 _IO_size_t
-_IO_fwrite(buf, size, count, fp)
-     const void* buf;
-     _IO_size_t size;
-     _IO_size_t count;
-     _IO_FILE *fp;
+DEFUN(_IO_fwrite, (buf, size, count, fp),
+      const void* buf AND _IO_size_t size AND _IO_size_t count
+      AND _IO_FILE *fp)
 {
   _IO_size_t request = size*count;
   _IO_size_t written;

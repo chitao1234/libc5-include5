@@ -179,9 +179,11 @@ extern unsigned int _dl_linux_resolver(int dummy, int i);
 #define SVR4_BUGCOMPAT 1
 #endif
 
+#ifndef PF_R
 #define PF_R 4
 #define PF_W 2
 #define PF_X 1
+#endif
 
 /* Convert between the Linux flags for page protections and the
    ones specified in the ELF standard. */

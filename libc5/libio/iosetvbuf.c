@@ -29,11 +29,8 @@ the executable file might be covered by the GNU General Public License. */
 #define _IONBF 2 /* No buffering. */
 
 int
-_IO_setvbuf(fp, buf, mode, size)
-     _IO_FILE* fp;
-     char* buf;
-     int mode;
-     _IO_size_t size;
+DEFUN(_IO_setvbuf, (fp, buf, mode, size),
+      _IO_FILE* fp AND char* buf AND int mode AND _IO_size_t size)
 {
   CHECK_FILE(fp, EOF);
   switch (mode)
@@ -57,23 +54,26 @@ _IO_setvbuf(fp, buf, mode, size)
 
 		 A possibly cleaner alternative would be to add an
 		 extra flag, but then flags are a finite resource.  */
-	      if (fp->_jumps->__doallocate (fp) < 0)
+	      if (_IO_DOALLOCATE (fp) < 0)
 		return EOF;
 	      fp->_IO_file_flags &= ~_IO_LINE_BUF;
 	    }
 	  return 0;
 	}
-      return fp->_jumps->__setbuf(fp, buf, size);
+      break;
     case _IOLBF:
       fp->_IO_file_flags |= _IO_LINE_BUF;
       if (buf == NULL)
 	return 0;
-      return fp->_jumps->__setbuf(fp, buf, size);
+      break;
     case _IONBF:
-      return fp->_jumps->__setbuf(fp, NULL, 0);
+      buf = NULL;
+      size = 0;
+      break;
     default:
       return EOF;
     }
+  return _IO_SETBUF (fp, buf, size) == NULL ? EOF : 0;
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)

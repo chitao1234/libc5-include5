@@ -74,8 +74,8 @@ extern char* _IO_strerror __P((int));
 #endif
 
 void
-_IO_perror (s)
-     const char *s;
+DEFUN(_IO_perror, (s),
+      const char *s)
 {
   char *error = _IO_strerror (errno);
 

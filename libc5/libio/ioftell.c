@@ -27,12 +27,12 @@ the executable file might be covered by the GNU General Public License. */
 /* ANSI explicily requires setting errno to a positive value on failure. */
 
 long int
-_IO_ftell(fp)
-     _IO_FILE* fp;
+DEFUN(_IO_ftell, (fp),
+      _IO_FILE* fp)
 {
   _IO_pos_t pos;
   CHECK_FILE(fp, -1L);
-  pos = _IO_seekoff(fp, 0, _IO_seek_cur|_IO_seek_not_in|_IO_seek_not_out);
+  pos = _IO_seekoff(fp, 0, _IO_seek_cur, 0);
   if (pos == _IO_pos_BAD)
     {
 #ifdef EIO

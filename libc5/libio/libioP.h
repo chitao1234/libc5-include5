@@ -33,21 +33,40 @@ extern int errno;
 #include "linux.h"
 #endif
 
+#ifdef __linux__
+
+#include <ansidecl.h>
+
+#else /* __linux__ */
+
+#if defined (__STDC__) || defined (_AIX) || (defined (__mips) && defined (_SYSTYPE_SVR4)) || defined(__cplusplus)
+/* All known AIX compilers implement these things (but don't always
+   define __STDC__).  The RISC/OS MIPS compiler defines these things
+   in SVR4 mode, but does not define __STDC__.  */
+
+#define	AND		,
+#define	DEFUN(name, arglist, args)	name(args)
+#define	DEFUN_VOID(name)		name(void)
+
+#else	/* Not ANSI C.  */
+
+#define	AND		;
+#ifndef const /* some systems define it in header files for non-ansi mode */
+#define	const
+#endif
+#define	DEFUN(name, arglist, args)	name arglist args;
+#define	DEFUN_VOID(name)		name()
+#endif	/* ANSI C.  */
+
+#endif /* __linux__ */
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-typedef enum _IO_seekflags_ {
-  _IO_seek_set = 0,
-  _IO_seek_cur = 1,
-  _IO_seek_end = 2,
-
-  /* These bits are ignored unless the _IO_FILE has independent
-     read and write positions. */
-  _IO_seek_not_in = 4,	/* Don't move read posistion. */
-  _IO_seek_not_out = 8,	/* Don't move write posistion. */
-  _IO_seek_pos_ignored = 16 /* Result is ignored (except EOF) */
-} _IO_seekflags;
+#define _IO_seek_set 0
+#define _IO_seek_cur 1
+#define _IO_seek_end 2
 
 typedef int (*_IO_overflow_t) __P((_IO_FILE*, int));
 typedef int (*_IO_underflow_t) __P((_IO_FILE*));
@@ -59,33 +78,79 @@ typedef int (*_IO_stat_t) __P((_IO_FILE*, void*));
 typedef _IO_fpos_t (*_IO_seek_t) __P((_IO_FILE*, _IO_off_t, int));
 typedef int (*_IO_doallocate_t) __P((_IO_FILE*));
 typedef int (*_IO_pbackfail_t) __P((_IO_FILE*, int));
-typedef int (*_IO_setbuf_t) __P((_IO_FILE*, char *, _IO_ssize_t));
+typedef _IO_FILE* (*_IO_setbuf_t) __P((_IO_FILE*, char *, _IO_ssize_t));
 typedef int (*_IO_sync_t) __P((_IO_FILE*));
 typedef void (*_IO_finish_t) __P((_IO_FILE*)); /* finalize */
 typedef int (*_IO_close_t) __P((_IO_FILE*)); /* finalize */
-typedef _IO_fpos_t (*_IO_seekoff_t) __P((_IO_FILE*, _IO_off_t, _IO_seekflags));
+typedef _IO_fpos_t (*_IO_seekoff_t) __P((_IO_FILE*, _IO_off_t, int, int));
 
 /* The _IO_seek_cur and _IO_seek_end options are not allowed. */
-typedef _IO_fpos_t (*_IO_seekpos_t) __P((_IO_FILE*, _IO_fpos_t, _IO_seekflags));
+typedef _IO_fpos_t (*_IO_seekpos_t) __P((_IO_FILE*, _IO_fpos_t, int));
+
+#if  !_IO_UNIFIED_JUMPTABLES
+#define _IO_JUMPS(THIS) (THIS)->_jumps
+#else
+#define _IO_JUMPS(THIS) ((struct _IO_FILE_plus*)(THIS))->vtable
+#endif
+
+#if  !_IO_UNIFIED_JUMPTABLES
+#define JUMP_FIELD(TYPE, NAME) TYPE NAME
+#define JUMP0(FUNC, THIS) _IO_JUMPS(THIS)->FUNC(THIS)
+#define JUMP1(FUNC, THIS, X1) _IO_JUMPS(THIS)->FUNC(THIS, X1)
+#define JUMP2(FUNC, THIS, X1, X2) _IO_JUMPS(THIS)->FUNC(THIS, X1, X2)
+#define JUMP3(FUNC, THIS, X1, X2, X3) _IO_JUMPS(THIS)->FUNC(THIS, X1, X2, X3)
+#define JUMP_INIT(NAME, VALUE) VALUE
+#else
+#define JUMP_FIELD(TYPE, NAME) struct { short delta1, delta2; TYPE pfn; } NAME
+#define JUMP0(FUNC, THIS) _IO_JUMPS(THIS)->FUNC.pfn(THIS)
+#define JUMP1(FUNC, THIS, X1) _IO_JUMPS(THIS)->FUNC.pfn(THIS, X1)
+#define JUMP2(FUNC, THIS, X1, X2) _IO_JUMPS(THIS)->FUNC.pfn(THIS, X1, X2)
+#define JUMP3(FUNC, THIS, X1,X2,X3) _IO_JUMPS(THIS)->FUNC.pfn(THIS, X1,X2, X3)
+#define JUMP_INIT(NAME, VALUE) {0, 0, VALUE}
+#endif
+#define JUMP_INIT_DUMMY JUMP_INIT(dummy, 0)
+
+#define _IO_FINISH(FP) JUMP0(__finish, FP)
+#define _IO_OVERFLOW(FP, CH) JUMP1(__overflow, FP, CH)
+#define _IO_UNDERFLOW(FP) JUMP0(__underflow, FP)
+#define _IO_UFLOW(FP) JUMP0(__uflow, FP)
+#define _IO_PBACKFAIL(FP, CH) JUMP1(__pbackfail, FP, CH)
+#define _IO_XSPUTN(FP, DATA, N) JUMP2(__xsputn, FP, DATA, N)
+#define _IO_XSGETN(FP, DATA, N) JUMP2(__xsgetn, FP, DATA, N)
+#define _IO_SEEKOFF(FP, OFF, DIR, MODE) JUMP3(__seekoff, FP, OFF, DIR, MODE)
+#define _IO_SEEKPOS(FP, POS, FLAGS) JUMP2(__seekpos, FP, POS, FLAGS)
+#define _IO_SETBUF(FP, BUFFER, LENGTH) JUMP2(__setbuf, FP, BUFFER, LENGTH)
+#define _IO_SYNC(FP) JUMP0(__sync, FP)
+#define _IO_DOALLOCATE(FP) JUMP0(__doallocate, FP)
+#define _IO_SYSREAD(FP, DATA, LEN) JUMP2(__read, FP, DATA, LEN)
+#define _IO_SYSWRITE(FP, DATA, LEN) JUMP2(__write, FP, DATA, LEN)
+#define _IO_SYSSEEK(FP, OFFSET, MODE) JUMP2(__seek, FP, OFFSET, MODE)
+#define _IO_SYSCLOSE(FP) JUMP0(__close, FP)
+#define _IO_SYSSTAT(FP, BUF) JUMP1(__stat, FP, BUF)
+
+#define _IO_CHAR_TYPE char /* unsigned char ? */
+#define _IO_INT_TYPE int
 
 struct _IO_jump_t {
-    _IO_overflow_t __overflow;
-    _IO_underflow_t __underflow;
-    _IO_xsputn_t __xsputn;
-    _IO_xsgetn_t __xsgetn;
-    _IO_read_t __read;
-    _IO_write_t __write;
-    _IO_doallocate_t __doallocate;
-    _IO_pbackfail_t __pbackfail;
-    _IO_setbuf_t __setbuf;
-    _IO_sync_t __sync;
-    _IO_finish_t __finish;
-    _IO_close_t __close;
-    _IO_stat_t __stat;
-    _IO_seek_t __seek;
-    _IO_seekoff_t __seekoff;
-    _IO_seekpos_t __seekpos;
-    _IO_underflow_t __uflow;
+    JUMP_FIELD(_G_size_t, __dummy);
+    JUMP_FIELD(_IO_finish_t, __finish);
+    JUMP_FIELD(_IO_overflow_t, __overflow);
+    JUMP_FIELD(_IO_underflow_t, __underflow);
+    JUMP_FIELD(_IO_underflow_t, __uflow);
+    JUMP_FIELD(_IO_pbackfail_t, __pbackfail);
+    /* showmany */
+    JUMP_FIELD(_IO_xsputn_t, __xsputn);
+    JUMP_FIELD(_IO_xsgetn_t, __xsgetn);
+    JUMP_FIELD(_IO_seekoff_t, __seekoff);
+    JUMP_FIELD(_IO_seekpos_t, __seekpos);
+    JUMP_FIELD(_IO_setbuf_t, __setbuf);
+    JUMP_FIELD(_IO_sync_t, __sync);
+    JUMP_FIELD(_IO_doallocate_t, __doallocate);
+    JUMP_FIELD(_IO_read_t, __read);
+    JUMP_FIELD(_IO_write_t, __write);
+    JUMP_FIELD(_IO_seek_t, __seek);
+    JUMP_FIELD(_IO_close_t, __close);
+    JUMP_FIELD(_IO_stat_t, __stat);
 #if 0
     get_column;
     set_column;
@@ -98,13 +163,17 @@ struct _IO_jump_t {
 
 struct _IO_FILE_plus {
   _IO_FILE file;
+#if _IO_UNIFIED_JUMPTABLES
+  const struct _IO_jump_t *vtable;
+#else
   const void *vtable;
+#endif
 };
 
 /* Generic functions */
 
-extern _IO_fpos_t _IO_seekoff __P((_IO_FILE*, _IO_off_t, _IO_seekflags));
-extern _IO_fpos_t _IO_seekpos __P((_IO_FILE*, _IO_fpos_t, _IO_seekflags));
+extern _IO_fpos_t _IO_seekoff __P((_IO_FILE*, _IO_off_t, int, int));
+extern _IO_fpos_t _IO_seekpos __P((_IO_FILE*, _IO_fpos_t, int));
 
 extern int _IO_switch_to_get_mode __P((_IO_FILE*));
 extern void _IO_init __P((_IO_FILE*, int));
@@ -116,7 +185,7 @@ extern void _IO_doallocbuf __P((_IO_FILE*));
 extern void _IO_unsave_markers __P((_IO_FILE*));
 extern void _IO_setb __P((_IO_FILE*, char*, char*, int));
 extern unsigned _IO_adjust_column __P((unsigned, const char *, int));
-#define _IO_sputn(__fp, __s, __n) (__fp->_jumps->__xsputn(__fp, __s, __n))
+#define _IO_sputn(__fp, __s, __n) _IO_XSPUTN(__fp, __s, __n)
 
 /* Marker-related function. */
 
@@ -129,15 +198,15 @@ extern int _IO_seekmark __P((_IO_FILE *, struct _IO_marker *, int));
 /* Default jumptable functions. */
 
 extern int _IO_default_underflow __P((_IO_FILE*));
-extern int _IO_default_uflow _PARAMS((_IO_FILE*));
+extern int _IO_default_uflow __P((_IO_FILE*));
 extern int _IO_default_doallocate __P((_IO_FILE*));
 extern void _IO_default_finish __P((_IO_FILE *));
 extern int _IO_default_pbackfail __P((_IO_FILE*, int));
-extern int _IO_default_setbuf __P((_IO_FILE *, char*, _IO_ssize_t));
+extern _IO_FILE* _IO_default_setbuf __P((_IO_FILE *, char*, _IO_ssize_t));
 extern _IO_size_t _IO_default_xsputn __P((_IO_FILE *, const void*, _IO_size_t));
 extern _IO_size_t _IO_default_xsgetn __P((_IO_FILE *, void*, _IO_size_t));
-extern _IO_fpos_t _IO_default_seekoff __P((_IO_FILE*, _IO_off_t, _IO_seekflags));
-extern _IO_fpos_t _IO_default_seekpos __P((_IO_FILE*, _IO_fpos_t, _IO_seekflags));
+extern _IO_fpos_t _IO_default_seekoff __P((_IO_FILE*, _IO_off_t, int, int));
+extern _IO_fpos_t _IO_default_seekpos __P((_IO_FILE*, _IO_fpos_t, int));
 extern _IO_ssize_t _IO_default_write __P((_IO_FILE*,const void*,_IO_ssize_t));
 extern _IO_ssize_t _IO_default_read __P((_IO_FILE*, void*, _IO_ssize_t));
 extern int _IO_default_stat __P((_IO_FILE*, void*));
@@ -172,8 +241,8 @@ extern void _IO_flush_all_linebuffered __P((void));
 /* Jumptable functions for files. */
 
 extern int _IO_file_doallocate __P((_IO_FILE*));
-extern int _IO_file_setbuf __P((_IO_FILE *, char*, _IO_ssize_t));
-extern _IO_fpos_t _IO_file_seekoff __P((_IO_FILE*, _IO_off_t, _IO_seekflags));
+extern _IO_FILE* _IO_file_setbuf __P((_IO_FILE *, char*, _IO_ssize_t));
+extern _IO_fpos_t _IO_file_seekoff __P((_IO_FILE*, _IO_off_t, int, int));
 extern _IO_size_t _IO_file_xsputn __P((_IO_FILE*,const void*,_IO_size_t));
 extern int _IO_file_stat __P((_IO_FILE*, void*));
 extern int _IO_file_close __P((_IO_FILE*));
@@ -201,7 +270,7 @@ extern int _IO_proc_close __P((_IO_FILE*));
 extern int _IO_str_underflow __P((_IO_FILE*));
 extern int _IO_str_overflow __P((_IO_FILE *, int));
 extern int _IO_str_pbackfail __P((_IO_FILE*, int));
-extern _IO_fpos_t _IO_str_seekoff __P((_IO_FILE*,_IO_off_t,_IO_seekflags));
+extern _IO_fpos_t _IO_str_seekoff __P((_IO_FILE*,_IO_off_t,int,int));
 
 /* Other strfile functions */
 extern void _IO_str_init_static __P((_IO_FILE *, char*, int, char*));
@@ -266,33 +335,46 @@ extern int _IO_fstat __P((int, struct stat *));
 #define _IO_pos_0 ((_IO_fpos_t)0)
 #endif
 
+extern char* _IO_gen_tempname __P ((const char * dir, const char *pfx,
+				    int dir_search, _IO_size_t *lenptr,
+				    _IO_FILE **streamptr));
+
 #ifdef __cplusplus
 }
 #endif
 
+#if  _IO_UNIFIED_JUMPTABLES
+#define _IO_FJUMP /* nothing */
+#else
+#define _IO_FJUMP &_IO_file_jumps,
+#endif
 /* check following! */
 #define FILEBUF_LITERAL(CHAIN, FLAGS, FD) \
        { _IO_MAGIC+_IO_LINKED+_IO_IS_FILEBUF+FLAGS, \
-         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, CHAIN, &_IO_file_jumps, FD}
+         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, CHAIN, _IO_FJUMP FD}
 
-/* Define builtinbuf_vtable as a name for the virtual function table
-   of the builtinbuf class. */
+/* VTABLE_LABEL defines NAME as of the CLASS class.
+   CNLENGTH is strlen(#CLASS).  */
+#ifdef __GNUC__
+#if _G_VTABLE_LABEL_HAS_LENGTH
+#define VTABLE_LABEL(NAME, CLASS, CNLENGTH) \
+  extern char NAME[] asm (_G_VTABLE_LABEL_PREFIX #CNLENGTH #CLASS);
+#else
+#define VTABLE_LABEL(NAME, CLASS, CNLENGTH) \
+  extern char NAME[] asm (_G_VTABLE_LABEL_PREFIX #CLASS);
+#endif
+#endif /* __GNUC__ */
+
 #if !defined(builtinbuf_vtable) && defined(__cplusplus)
 #ifdef __GNUC__
-extern char builtinbuf_vtable[]
-  asm (_G_VTABLE_LABEL_PREFIX
-#if _G_VTABLE_LABEL_HAS_LENGTH
-       "10"
-#endif
-       "builtinbuf");
-#else /* !__GNUC__ */
+VTABLE_LABEL(builtinbuf_vtable, builtinbuf, 10)
+#else
 #if _G_VTABLE_LABEL_HAS_LENGTH
 #define builtinbuf_vtable _G_VTABLE_LABEL_PREFIX_ID##10builtinbuf
 #else
 #define builtinbuf_vtable _G_VTABLE_LABEL_PREFIX_ID##builtinbuf
 #endif
-extern char builtinbuf_vtable[];
-#endif /* !__GNUC__ */
+#endif
 #endif /* !defined(builtinbuf_vtable) && defined(__cplusplus) */
 
 #if defined(__STDC__) || defined(__cplusplus)

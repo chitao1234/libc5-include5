@@ -31,10 +31,8 @@ static char const zeroes[PADSIZE] =
 {'0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0'};
 
 _IO_ssize_t
-_IO_padn(fp, pad, count)
-     _IO_FILE *fp;
-     int pad;
-     _IO_ssize_t count;
+DEFUN(_IO_padn, (fp, pad, count),
+      _IO_FILE *fp AND int pad AND _IO_ssize_t count)
 {
   char padbuf[PADSIZE];
   const char *padptr;

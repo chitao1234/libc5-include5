@@ -25,9 +25,8 @@ the executable file might be covered by the GNU General Public License. */
 #include "libioP.h"
 
 int
-_IO_ungetc(c, fp)
-     int c;
-     _IO_FILE *fp;
+DEFUN(_IO_ungetc, (c, fp),
+      int c AND _IO_FILE *fp)
 {
   CHECK_FILE(fp, EOF);
   if (c == EOF)

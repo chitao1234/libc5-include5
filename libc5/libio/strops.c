@@ -35,11 +35,8 @@ the executable file might be covered by the GNU General Public License. */
 #endif
 
 void
-_IO_str_init_static (fp, ptr, size, pstart)
-     _IO_FILE *fp;
-     char *ptr;
-     int size;
-     char *pstart;
+DEFUN(_IO_str_init_static, (fp, ptr, size, pstart),
+      _IO_FILE *fp AND char *ptr AND int size AND char *pstart)
 {
   if (size == 0)
     size = strlen(ptr);
@@ -92,18 +89,16 @@ _IO_str_init_static (fp, ptr, size, pstart)
 }
 
 void
-_IO_str_init_readonly (fp, ptr, size)
-     _IO_FILE *fp;
-     const char *ptr;
-     int size;
+DEFUN(_IO_str_init_readonly, (fp, ptr, size),
+      _IO_FILE *fp AND const char *ptr AND int size)
 {
   _IO_str_init_static (fp, (char*)ptr, size, NULL);
   fp->_IO_file_flags |= _IO_NO_WRITES;
 }
 
-int _IO_str_overflow (fp, c)
-     register _IO_FILE* fp;
-     int c;
+int
+DEFUN(_IO_str_overflow, (fp, c),
+      register _IO_FILE* fp AND int c)
 {
   int flush_only = c == EOF;
   _IO_size_t pos = fp->_IO_write_ptr - fp->_IO_write_base;
@@ -161,8 +156,8 @@ int _IO_str_overflow (fp, c)
   fp->_IO_write_ptr = fp->_IO_buf_base + pos;
 
   fp->_IO_read_base = fp->_IO_buf_base;
-  fp->_IO_read_ptr = fp->_IO_buf_base + get_pos;;
-  fp->_IO_read_end = fp->_IO_buf_base + LEN(fp);;
+  fp->_IO_read_ptr = fp->_IO_buf_base + get_pos;
+  fp->_IO_read_end = fp->_IO_buf_base + LEN(fp);
 
   if (!flush_only)
     *fp->_IO_write_ptr++ = (unsigned char) c;
@@ -170,8 +165,8 @@ int _IO_str_overflow (fp, c)
 }
 
 int
-_IO_str_underflow (fp)
-     register _IO_FILE* fp;
+DEFUN(_IO_str_underflow, (fp),
+      register _IO_FILE* fp)
 {
   _IO_size_t ppos = fp->_IO_write_ptr - fp->_IO_write_base;
   if (ppos > LEN(fp)) LEN(fp) = ppos;
@@ -188,27 +183,24 @@ _IO_str_underflow (fp)
 }
 
 _IO_ssize_t
-_IO_str_count (fp)
-     register _IO_FILE *fp;
+DEFUN(_IO_str_count, (fp),
+      register _IO_FILE *fp)
 {
   _IO_ssize_t put_len = fp->_IO_write_ptr - fp->_IO_write_base;
-  if (put_len < ((_IO_strfile*)fp)->_s._len)
-    put_len = ((_IO_strfile*)fp)->_s._len;
+  if (put_len < LEN(fp))
+    put_len = LEN(fp);
   return put_len;
 }     
 
 _IO_pos_t
-_IO_str_seekoff(fp, offset, mode)
-     register _IO_FILE *fp;
-     _IO_off_t offset;
-     _IO_seekflags mode;
+DEFUN(_IO_str_seekoff, (fp, offset, dir, mode),
+      register _IO_FILE *fp AND _IO_off_t offset AND int dir AND int mode)
 {
   _IO_ssize_t cur_size = _IO_str_count(fp);
   _IO_pos_t new_pos = EOF;
-  int dir = mode & 3;
 
   /* Move the get pointer, if requested. */
-  if (!(mode & _IO_seek_not_in))
+  if (mode & _IOS_INPUT)
     {
       switch (dir)
 	{
@@ -229,7 +221,7 @@ _IO_str_seekoff(fp, offset, mode)
     }
 
   /* Move the put pointer, if requested. */
-  if (!(mode & _IO_seek_not_out))
+  if (mode & _IOS_OUTPUT)
     {
       switch (dir)
 	{
@@ -244,6 +236,7 @@ _IO_str_seekoff(fp, offset, mode)
 	}
       if (offset < 0 || (_IO_size_t)offset > cur_size)
 	return EOF;
+      LEN(fp) = cur_size;
       fp->_IO_write_ptr = fp->_IO_write_base + offset;
       new_pos = offset;
     }
@@ -251,9 +244,8 @@ _IO_str_seekoff(fp, offset, mode)
 }
 
 int
-_IO_str_pbackfail(fp, c)
-     register _IO_FILE *fp;
-     int c;
+DEFUN(_IO_str_pbackfail, (fp, c),
+      register _IO_FILE *fp AND int c)
 {
   if ((fp->_flags & _IO_NO_WRITES) && c != EOF)
     return EOF;
@@ -261,8 +253,8 @@ _IO_str_pbackfail(fp, c)
 }
 
 void
-_IO_str_finish(fp)
-     register _IO_FILE* fp;
+DEFUN (_IO_str_finish, (fp),
+      register _IO_FILE* fp)
 {
   if (fp->_IO_buf_base && !(fp->_flags & _IO_USER_BUF))
     (((_IO_strfile*)fp)->_s._free_buffer)(fp->_IO_buf_base);
@@ -272,21 +264,22 @@ _IO_str_finish(fp)
 }
 
 struct _IO_jump_t _IO_str_jumps = {
-  _IO_str_overflow,
-  _IO_str_underflow,
-  _IO_default_xsputn,
-  _IO_default_xsgetn,
-  _IO_default_read,
-  _IO_default_write,
-  _IO_default_doallocate,
-  _IO_str_pbackfail,
-  _IO_default_setbuf,
-  _IO_default_sync,
-  _IO_str_finish,
-  _IO_default_close,
-  _IO_default_stat,
-  _IO_default_seek,
-  _IO_str_seekoff,
-  _IO_default_seekpos,
-  _IO_default_uflow
+  JUMP_INIT_DUMMY,
+  JUMP_INIT(finish, _IO_str_finish),
+  JUMP_INIT(overflow, _IO_str_overflow),
+  JUMP_INIT(underflow, _IO_str_underflow),
+  JUMP_INIT(uflow, _IO_default_uflow),
+  JUMP_INIT(pbackfail, _IO_str_pbackfail),
+  JUMP_INIT(xsputn, _IO_default_xsputn),
+  JUMP_INIT(xsgetn, _IO_default_xsgetn),
+  JUMP_INIT(seekoff, _IO_str_seekoff),
+  JUMP_INIT(seekpos, _IO_default_seekpos),
+  JUMP_INIT(setbuf, _IO_default_setbuf),
+  JUMP_INIT(sync, _IO_default_sync),
+  JUMP_INIT(doallocate, _IO_default_doallocate),
+  JUMP_INIT(read, _IO_default_read),
+  JUMP_INIT(write, _IO_default_write),
+  JUMP_INIT(seek, _IO_default_seek),
+  JUMP_INIT(close, _IO_default_close),
+  JUMP_INIT(stat, _IO_default_stat)
 };

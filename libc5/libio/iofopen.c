@@ -28,18 +28,19 @@ the executable file might be covered by the GNU General Public License. */
 #endif
 
 _IO_FILE *
-_IO_fopen (filename, mode)
-     const char *filename;
-     const char *mode;
+DEFUN(_IO_fopen, (filename, mode),
+      const char *filename AND const char *mode)
 {
   struct _IO_FILE_plus *fp =
     (struct _IO_FILE_plus*)malloc(sizeof(struct _IO_FILE_plus));
   if (fp == NULL)
     return NULL;
   _IO_init(&fp->file, 0);
-  fp->file._jumps = &_IO_file_jumps;
+  _IO_JUMPS(&fp->file) = &_IO_file_jumps;
   _IO_file_init(&fp->file);
+#if  !_IO_UNIFIED_JUMPTABLES
   fp->vtable = NULL;
+#endif
   if (_IO_file_fopen(&fp->file, filename, mode) != NULL)
         return (_IO_FILE*)fp;
   _IO_un_link(&fp->file);

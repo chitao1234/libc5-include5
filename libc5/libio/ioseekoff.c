@@ -25,13 +25,9 @@ the executable file might be covered by the GNU General Public License. */
 #include <libioP.h>
 
 _IO_pos_t
-_IO_seekoff(fp, offset, flags)
-     _IO_FILE* fp;
-     _IO_off_t offset;
-     _IO_seekflags flags;
+DEFUN(_IO_seekoff, (fp, offset, dir, mode),
+      _IO_FILE* fp AND _IO_off_t offset AND int dir AND int mode)
 {
-  int dir = flags & 3;
-
   /* If we have a backup buffer, get rid of it, since the __seekoff
      callback may not know to do the right thing about it.
      This may be over-kill, but it'll do for now. TODO */
@@ -43,5 +39,5 @@ _IO_seekoff(fp, offset, flags)
       _IO_free_backup_area (fp);
     }
 
-  return fp->_jumps->__seekoff(fp, offset, flags);
+  return _IO_SEEKOFF (fp, offset, dir, mode);
 }

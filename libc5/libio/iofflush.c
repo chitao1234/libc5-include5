@@ -25,15 +25,15 @@ the executable file might be covered by the GNU General Public License. */
 #include "libioP.h"
 
 int
-_IO_fflush(fp)
-     register _IO_FILE *fp;
+DEFUN(_IO_fflush, (fp),
+      register _IO_FILE *fp)
 {
   if (fp == NULL)
     return _IO_flush_all();
   else
     {
       CHECK_FILE(fp, EOF);
-      return fp->_jumps->__sync(fp) ? EOF : 0;
+      return _IO_SYNC (fp) ? EOF : 0;
     }
 }
 

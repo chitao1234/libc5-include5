@@ -2,8 +2,6 @@ Tue Dec 21 13:02:48 1993  H.J. Lu  (hjl@jalod)
 
 	* libio.h: include <sys/cdefs.h>. change const to __const.
 
-	* filedoalloc.c: include <unistd.h>.
-
 	* iolibio.h: check and define _IOLIBIO_H.
 
 	* config.shared: add $(LIBIO_CONFIG_FLAGS) to rules.
@@ -20,6 +18,3 @@ Tue Dec 21 13:02:48 1993  H.J. Lu  (hjl@jalod)
 	* libioP.h: add _IO_gen_tempname ().
 
 	* Makefile.in: add iotempname.o.
-
-	* ioprims.c: #include <unistd.h>. do nothing if
-	  __linux__ is defined. also glibc?

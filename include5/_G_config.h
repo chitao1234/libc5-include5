@@ -2,23 +2,22 @@
 #ifndef _G_config_h
 #define _G_config_h
 
-#define _LINUX_C_LIB_VERSION		"5.0.12"
+#define _LINUX_C_LIB_VERSION		"5.1.0"
 #define _LINUX_C_LIB_VERSION_MAJOR	5
-#define _LINUX_C_LIB_VERSION_MINOR	0
-#define _LINUX_C_LIB_VERSION_SUBMINOR	12
+#define _LINUX_C_LIB_VERSION_MINOR	1
+#define _LINUX_C_LIB_VERSION_SUBMINOR	0
 
 #define _G_LIB_VERSION "0.67"
-#ifndef __ELF__
-#define _G_NAMES_HAVE_UNDERSCORE 1
-#else /* __ELF__ */
+
+#ifdef __ELF__
 #define _G_NAMES_HAVE_UNDERSCORE 0
-#endif /* __ELF__ */
-#define _G_VTABLE_LABEL_HAS_LENGTH 1
-#ifndef __ELF__
-#define _G_VTABLE_LABEL_PREFIX "__vt$"
-#else /* __ELF__ */
 #define _G_VTABLE_LABEL_PREFIX "_vt."
+#else /* __ELF__ */
+#define _G_NAMES_HAVE_UNDERSCORE 1
+#define _G_VTABLE_LABEL_PREFIX "__vt$"
 #endif /* __ELF__ */
+
+#define _G_VTABLE_LABEL_HAS_LENGTH 1
 #define _G_HAVE_ST_BLKSIZE 1
 typedef long _G_clock_t;
 typedef unsigned short _G_dev_t;
@@ -33,35 +32,36 @@ typedef int _G_pid_t;
 #define __PTRDIFF_TYPE__ int
 #endif
 typedef __PTRDIFF_TYPE__ _G_ptrdiff_t;
-typedef unsigned int _G_sigset_t;
+typedef unsigned long _G_sigset_t;
 #ifndef __SIZE_TYPE__
 #define __SIZE_TYPE__ unsigned int
 #endif
 typedef __SIZE_TYPE__ _G_size_t;
 typedef long _G_time_t;
 typedef unsigned short _G_uid_t;
-#ifndef __WCHAR_TYPE__
-#define __WCHAR_TYPE__ long int
-#endif
-typedef __WCHAR_TYPE__ _G_wchar_t;
+typedef long int _G_wchar_t;
 typedef int _G_ssize_t;
 typedef int /* default */ _G_wint_t;
 typedef void * _G_va_list;
 #define _G_signal_return_type void
 #define _G_sprintf_return_type int
-#ifdef __STDC__
-typedef signed char _G_int8_t;
+
+#ifdef __GNUC__
+typedef          int   _G_int8_t __attribute__ ((mode (QI)));
+typedef unsigned int  _G_uint8_t __attribute__ ((mode (QI)));
+typedef          int  _G_int16_t __attribute__ ((mode (HI)));
+typedef unsigned int _G_uint16_t __attribute__ ((mode (HI)));
+typedef          int  _G_int32_t __attribute__ ((mode (SI)));
+typedef unsigned int _G_uint32_t __attribute__ ((mode (SI)));
+typedef          int  _G_int64_t __attribute__ ((mode (DI)));
+typedef unsigned int _G_uint64_t __attribute__ ((mode (DI)));
+#else
+typedef  short /* deduced */  _G_int16_t;
+typedef unsigned short /* deduced */ _G_uint16_t;
+typedef  long /* deduced */  _G_int32_t;
+typedef unsigned long /* deduced */ _G_uint32_t;
 #endif
-typedef unsigned char _G_uint8_t;
-typedef short _G_int16_t;
-typedef unsigned short _G_uint16_t;
-typedef long _G_int32_t;
-typedef unsigned long _G_uint32_t;
-#if defined(__GNUC__) && !defined(__STRICT_ANSI__) && !defined(_NO_LONGLONG)
-#define HAVE_INT64
-typedef long long _G_int64_t;
-typedef unsigned long long _G_uint64_t;
-#endif
+
 #define _G_BUFSIZ 1024
 #define _G_FOPEN_MAX 256
 #define _G_FILENAME_MAX 1024
@@ -79,6 +79,7 @@ typedef unsigned long long _G_uint64_t;
 #endif
 #define _G_HAVE_ATEXIT 1
 #define _G_HAVE_SYS_RESOURCE 1
+#define _G_HAVE_SYS_TIMES 1
 #define _G_HAVE_SYS_SOCKET 1
 #define _G_HAVE_SYS_WAIT 1
 #define _G_HAVE_UNISTD 1
@@ -99,4 +100,5 @@ typedef unsigned long long _G_uint64_t;
 #else
 #define _G_HAVE_BOOL 0
 #endif
+
 #endif /* !_G_config_h */

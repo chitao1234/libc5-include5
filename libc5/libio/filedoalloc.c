@@ -66,8 +66,8 @@ void (*_IO_cleanup_registration_needed)();
  */
 
 int
-_IO_file_doallocate(fp)
-     register _IO_FILE *fp;
+DEFUN(_IO_file_doallocate, (fp),
+      register _IO_FILE *fp)
 {
   register _IO_size_t size;
   int couldbetty;
@@ -79,7 +79,7 @@ _IO_file_doallocate(fp)
     (*_IO_cleanup_registration_needed)();
 #endif
   
-  if (fp->_fileno < 0 || fp->_jumps->__stat(fp, &st) < 0)
+  if (fp->_fileno < 0 || _IO_SYSSTAT (fp, &st) < 0)
     {
       couldbetty = 0;
       size = _IO_BUFSIZ;

@@ -22,13 +22,11 @@ the resulting executable to be covered by the GNU General Public License.
 This exception does not however invalidate any other reasons why
 the executable file might be covered by the GNU General Public License. */
 
-/* This is part of the iostream library.
-   Copyright (C) 1991, 1992 Per Bothner. */
+/* This is part of the iostream library.  Written by Per Bothner. */
 
 #ifndef _LIBIO_H
 #define _LIBIO_H
 
-#if 1
 #include <_G_config.h>
 #define _IO_pos_t _G_fpos_t /* obsolete */
 #define _IO_fpos_t _G_fpos_t
@@ -52,11 +50,6 @@ the executable file might be covered by the GNU General Public License. */
 #endif /* __GNUC_VA_LIST */
 #endif
 
-#else
-#include <_IO_config.h>
-typedef _IO_fpos_t _IO_pos_t;
-#endif
-
 #ifndef __P
 #ifdef __STDC__
 #define __P(protos) protos
@@ -73,6 +66,7 @@ typedef _IO_fpos_t _IO_pos_t;
 #ifndef __STDC__
 #define const
 #endif
+#define _IO_UNIFIED_JUMPTABLES 1
 
 #if 0
 #ifdef _IO_NEED_STDARG_H
@@ -196,7 +190,9 @@ struct _IO_FILE {
   
   struct _IO_FILE *_chain;
   
+#if  !_IO_UNIFIED_JUMPTABLES
   struct _IO_jump_t *_jumps; /* Jump table */
+#endif
   
   int _fileno;
   int _blksize;
@@ -230,8 +226,6 @@ extern "C" {
 extern int __underflow __P((_IO_FILE*));
 extern int __uflow __P((_IO_FILE*));
 extern int __overflow __P((_IO_FILE*, int));
-
-extern unsigned __adjust_column __P((unsigned start, const char *line, int count));
 
 #define _IO_getc(_fp) \
        ((_fp)->_IO_read_ptr >= (_fp)->_IO_read_end ? __uflow(_fp) \

@@ -25,17 +25,14 @@ the executable file might be covered by the GNU General Public License. */
 #include "libioP.h"
 
 void
-_IO_setbuffer(fp, buf, size)
-     _IO_FILE *fp;
-     char *buf;
-     _IO_size_t size;
+DEFUN(_IO_setbuffer, (fp, buf, size),
+      _IO_FILE *fp AND char *buf AND _IO_size_t size)
 {
   CHECK_FILE(fp, );
   fp->_flags &= ~_IO_LINE_BUF;
-  if (buf)
-    (void)fp->_jumps->__setbuf(fp, buf, size);
-  else
-    (void)fp->_jumps->__setbuf(fp, NULL, 0);
+  if (!buf)
+    size = 0;
+  (void) _IO_SETBUF (fp, buf, size);
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)

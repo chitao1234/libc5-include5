@@ -35,7 +35,7 @@ _IO_sscanf
 #ifdef __STDC__
   (const char * string, const char* format, ...)
 #else
-(string, format, va_alist) char *format; va_dcl
+(string, format, va_alist) char *string; char *format; va_dcl
 #endif
 {
   int ret;

@@ -1,3 +1,17 @@
+* The data representations of _IO_FILE and streambufs have been modified.
+  The layout of the jump-table table _IO_jumps_t has been re-arranged
+  to match that of a virtual function table of a streambuf.  Therefore,
+  we no longer need a separate _IO_FILE::_jumps pointer;  instead it can
+  be shared with the virtual function table pointer.  In addition to
+  saving space, this also removes the overhead when double indirection
+  was needed, and there are many simplificatons (e.g. we no longer need
+  the builtinbuf class.
+
+* The streambuf::uflow virtual has been added, to match the standard.
+
+* The ifstream, ofstrea, and fstream classes new include the filebuf
+  as a member, rather than being pointed to it.  Various related changes.
+
 *** Major changes in libio version 0.66 (released with libg++ 2.6.1):
 
 * Some documentation and an example in iostream.texi on how to derive

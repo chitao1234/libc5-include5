@@ -1,3 +1,9 @@
+Wed May 10 03:05:53 1995  Jason Merrill  <jason@python.cygnus.com>
+
+	* vsnprintf.c (vsnprintf): Update to use _IO_JUMPS.
+
+	* Makefile.in (STDIO_OBJECTS): Fix typo.
+
 Tue Oct 18 17:15:09 1994  Per Bothner  <bothner@kalessin.cygnus.com>
 
 	* getline.c, snprintf.c, vsnprintf.c:  New files, providing

@@ -26,8 +26,8 @@ the executable file might be covered by the GNU General Public License. */
 #include <string.h>
 
 int
-_IO_puts(str)
-     const char *str;
+DEFUN(_IO_puts, (str),
+      const char *str)
 {
   _IO_size_t len = strlen(str);
   if (_IO_sputn(_IO_stdout, str, len) != len)

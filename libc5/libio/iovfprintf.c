@@ -782,23 +782,24 @@ _IO_helper_overflow (s, c)
 
 static const struct _IO_jump_t _IO_helper_jumps =
 {
-  _IO_helper_overflow,
-  _IO_default_underflow,
-  _IO_default_xsputn,
-  _IO_default_xsgetn,
-  _IO_default_read,
-  _IO_default_write,
-  _IO_default_doallocate,
-  _IO_default_pbackfail,
-  _IO_default_setbuf,
-  _IO_default_sync,
-  _IO_default_finish,
-  _IO_default_close,
-  _IO_default_stat,
-  _IO_default_seek,
-  _IO_default_seekoff,
-  _IO_default_seekpos,
-  _IO_default_uflow
+  JUMP_INIT_DUMMY,
+  JUMP_INIT(finish, _IO_default_finish),
+  JUMP_INIT(overflow, _IO_helper_overflow),
+  JUMP_INIT(underflow, _IO_default_underflow),
+  JUMP_INIT(uflow, _IO_default_uflow),
+  JUMP_INIT(pbackfail, _IO_default_pbackfail),
+  JUMP_INIT(xsputn, _IO_default_xsputn),
+  JUMP_INIT(xsgetn, _IO_default_xsgetn),
+  JUMP_INIT(seekoff, _IO_default_seekoff),
+  JUMP_INIT(seekpos, _IO_default_seekpos),
+  JUMP_INIT(setbuf, _IO_default_setbuf),
+  JUMP_INIT(sync, _IO_default_sync),
+  JUMP_INIT(doallocate, _IO_default_doallocate),
+  JUMP_INIT(read, _IO_default_read),
+  JUMP_INIT(write, _IO_default_write),
+  JUMP_INIT(seek, _IO_default_seek),
+  JUMP_INIT(close, _IO_default_close),
+  JUMP_INIT(stat, _IO_default_stat)
 };
 
 static int
@@ -818,7 +819,7 @@ buffered_vfprintf (s, format, args)
   hp->_IO_write_ptr = buf;
   hp->_IO_write_end = buf + sizeof buf;
   hp->_IO_file_flags = _IO_MAGIC | _IO_NO_READS;
-  hp->_jumps = (struct _IO_jump_t *) &_IO_helper_jumps;
+  _IO_JUMPS(hp) = &_IO_helper_jumps;
 
   /* Now print to helper instead.  */
   result = _IO_vfprintf (hp, format, args);

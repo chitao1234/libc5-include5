@@ -26,15 +26,13 @@ the executable file might be covered by the GNU General Public License. */
 #include "strfile.h"
 
 int
-_IO_vsprintf (string, format, args)
-     char *string;
-     const char *format;
-     _IO_va_list args;
+DEFUN(_IO_vsprintf, (string, format, args),
+      char *string AND const char *format AND _IO_va_list args)
 {
   _IO_strfile sf;
   int ret;
   _IO_init((_IO_FILE*)&sf, 0);
-  ((_IO_FILE*)&sf)->_jumps = &_IO_str_jumps;
+  _IO_JUMPS((_IO_FILE*)&sf) = &_IO_str_jumps;
   _IO_str_init_static ((_IO_FILE*)&sf, string, -1, string);
   ret = _IO_vfprintf((_IO_FILE*)&sf, format, args);
   _IO_putc('\0', (_IO_FILE*)&sf);

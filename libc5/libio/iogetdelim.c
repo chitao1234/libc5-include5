@@ -36,11 +36,8 @@ the executable file might be covered by the GNU General Public License. */
    null terminator), or -1 on error or EOF.  */
 
 _IO_ssize_t
-_IO_getdelim (lineptr, n, delimiter, fp)
-     char **lineptr;
-     _IO_size_t *n;
-     int delimiter;
-     _IO_FILE *fp;
+DEFUN(_IO_getdelim, (lineptr, n, delimiter, fp),
+      char **lineptr AND _IO_size_t *n AND int delimiter AND _IO_FILE *fp)
 {
   register _IO_ssize_t cur_len = 0;
   _IO_ssize_t len;

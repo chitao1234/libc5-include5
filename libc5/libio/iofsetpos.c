@@ -26,12 +26,11 @@ the executable file might be covered by the GNU General Public License. */
 #include <errno.h>
 
 int
-_IO_fsetpos(fp, posp)
-     _IO_FILE* fp;
-     const _IO_fpos_t *posp;
+DEFUN(_IO_fsetpos, (fp, posp),
+      _IO_FILE* fp AND const _IO_fpos_t *posp)
 {
   CHECK_FILE(fp, EOF);
-  if (_IO_seekpos(fp, *posp, 0) == _IO_pos_BAD)
+  if (_IO_seekpos(fp, *posp, _IOS_INPUT|_IOS_OUTPUT) == _IO_pos_BAD)
     {
       /*ANSI explicily requires setting errno to a positive value on failure.*/
 #ifdef EIO

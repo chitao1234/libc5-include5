@@ -26,8 +26,8 @@ the executable file might be covered by the GNU General Public License. */
 #include <limits.h>
 
 char*
-_IO_gets(buf)
-     char* buf;
+DEFUN(_IO_gets, (buf),
+      char* buf)
 {
   _IO_size_t count;
   int ch = _IO_getc (_IO_stdin);

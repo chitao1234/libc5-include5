@@ -31,7 +31,7 @@ write to the Free Software Foundation, 675 Mass Ave, Cambridge, MA
 #endif
 
 
-char rx_version_string[] = "GNU Rx version 0.07.1";
+char rx_version_string[] = "GNU Rx version 0.07.2";
 
 			/* ``Too hard!''
 			 *	    -- anon.
@@ -119,7 +119,9 @@ char *alloca ();
 extern char *re_syntax_table;
 #else /* not SYNTAX_TABLE */
 
+#ifndef RX_WANT_RX_DEFS
 RX_DECL char re_syntax_table[CHAR_SET_SIZE];
+#endif
 
 #ifdef __STDC__
 static void
@@ -3670,7 +3672,8 @@ compute_super_edge (rx, dfout, csetout, superstate, chr)
 		{
 		  struct rx_distinct_future * df;
 		  df = saved;
-		  df->next_same_super_edge[1]->next_same_super_edge[0] = 0;
+		  if (df)
+		    df->next_same_super_edge[1]->next_same_super_edge[0] = 0;
 		  while (df)
 		    {
 		      struct rx_distinct_future *dft;
@@ -6407,7 +6410,7 @@ re_search_2_fetch_char (pos, offset, app_closure, stop)
 	return *pos->pos;
       else
 	{
-	  if (   (pos->string == closure->string2)
+	  if (   (pos->string == (__const__ unsigned char *) closure->string2)
 	      && (closure->string1)
 	      && (closure->size1))
 	    return closure->string1[closure->size1 - 1];
@@ -6907,8 +6910,8 @@ re_comp (s)
   rx_comp_buf.rx.nfa_states = 0;
   rx_comp_buf.rx.start = 0;
   rx_comp_buf.rx.se_list_cmp = posix_se_list_order;
-  rx_comp_buf.rx.local_cset_size = 256;
   rx_comp_buf.rx.start_set = 0;
+  rx_comp_buf.rx.local_cset_size = 256;
 
   ret = rx_compile (s, strlen (s), re_syntax_options, &rx_comp_buf);
   alloca (0);
@@ -7198,8 +7201,3 @@ regfree (preg)
 }
 
 #endif /* not emacs  */
-
-
-
-
-

@@ -25,9 +25,9 @@ the executable file might be covered by the GNU General Public License. */
 #include "libioP.h"
 #include <string.h>
 
-int _IO_fputs(str, fp)
-     const char *str;
-     _IO_FILE *fp;
+int
+DEFUN(_IO_fputs, (str, fp),
+      const char *str AND _IO_FILE *fp)
 {
   _IO_size_t len = strlen(str);
   CHECK_FILE(fp, EOF);
