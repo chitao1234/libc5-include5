@@ -1,3 +1,14 @@
+Wed Aug  9 21:53:04 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.2.6 is released.
+
+Wed Aug  9 21:47:50 1995  Ulrich Drepper  <drepper@gnu.ai.mit.edu>
+
+	* (locfile-parse.c): Patches for array memory handling.
+	  Reported by Rolf Rossius <rossius@hrz.tu-chemnitz.de>
+
+Wed Aug  9 21:03:24 1995  H.J. Lu (hjl@nynexst.com)
+
 	* <_G_config.h>: change verion to 5.2.6.
 
 	* elf/libc/jump.params: set version to 5.2.6.

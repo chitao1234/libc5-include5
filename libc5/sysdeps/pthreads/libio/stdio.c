@@ -154,7 +154,7 @@ ungetc (int c, FILE *fp)
 }
 
 int
-_IO_vfprintf(FILE *s, const char *format, va_list ap)
+vfprintf(FILE *s, const char *format, va_list ap)
 {
   int ret;
   flockfile (s);
