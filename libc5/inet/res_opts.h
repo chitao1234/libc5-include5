@@ -1,7 +1,7 @@
 /* options.h - specify the conditionally-compiled features
  * vix 28mar92 [moved out of the Makefile because they were getting too big]
  *
- * $Id: res_opts.h,v 1.1 1995/02/18 05:33:19 hjl Exp $
+ * $Id: res_opts.h,v 1.1.1.1 1995/02/18 05:33:20 hjl Exp $
  */
 
 /*
