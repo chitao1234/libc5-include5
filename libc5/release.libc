@@ -8,21 +8,20 @@ Due to the new, improved locale, the Linux C library 5.4.3 is binary
 compatible with libc 5.3.12 but not vice versa. The binaries
 compiled/linked with libc.so.5.4.3 may not run with libc.so.5.3.12.
 
-0. The .rhosts bug is fixed.
-1. A bunch of IEEE Std 1003.1b-1993 functions are added.
-2. nanosleep () is commented out in sysdeps/pthreads/mit/sleep.c due to
+The new locale should work now.
+
+1. The .rhosts bug is fixed.
+2. A bunch of IEEE Std 1003.1b-1993 functions are added.
+3. nanosleep () is commented out in sysdeps/pthreads/mit/sleep.c due to
    the conflict with IEEE Std 1003.1b-1993.
-
-Important Notes:
-
-0. libieee.a is removed. The default is IEEE now.
-1. If OLD_GCC is not set to "true", libgcc, crtbegin[S]/crtend[S].o
+4. libieee.a is removed. The default is IEEE now.
+5. If OLD_GCC is not set to "true", libgcc, crtbegin[S]/crtend[S].o
    will be removed from the Linux C library and you need to use the
    ones compiled from the next gcc source.
-2. I used a new malloc from Doug Lea. It seems better than the one
+6. I used a new malloc from Doug Lea. It seems better than the one
    currently used in libc. You can set MALLOC to malloc-930716
    to use the GNU malloc.
-3. I used the Linux kernel 1.99.10 to compile this C library. The MIT
+7. I used the Linux kernel 1.99.10 to compile this C library. The MIT
    pthread part may not compile with other kernels since struct
    timespec in linux/include/linux/time.h in the kernel keeps changing.
    You can remove pthreads from DIRS in libc/sysdeps/Makefile to
