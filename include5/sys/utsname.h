@@ -6,31 +6,35 @@
 
 #ifdef __SVR4_I386_ABI_L1__
 
-#define SYS_NMLN 257
+#define _SYS_NMLN 257
 
 struct utsname {
-	char sysname[SYS_NMLN];
-	char nodename[SYS_NMLN];
-	char release[SYS_NMLN];
-	char version[SYS_NMLN];
-	char machine[SYS_NMLN-65];
+	char sysname[_SYS_NMLN];
+	char nodename[_SYS_NMLN];
+	char release[_SYS_NMLN];
+	char version[_SYS_NMLN];
+	char machine[_SYS_NMLN-65];
 	char domainname[65];	/* Kludge to allow linux domain name to work
 				   with SVR4 ABI. */
 };
 
 #else /* !__SVR4_I386_ABI_L1__ */
 
+#define _SYS_NMLN 65
+
 struct utsname {
-	char sysname[65];
-	char nodename[65];
-	char release[65];
-	char version[65];
-	char machine[65];
-	char domainname[65];
+	char sysname[_SYS_NMLN];
+	char nodename[_SYS_NMLN];
+	char release[_SYS_NMLN];
+	char version[_SYS_NMLN];
+	char machine[_SYS_NMLN];
+	char domainname[_SYS_NMLN];
 };
 
 #endif /* !__SVR4_I386_ABI_L1__ */
 
+/* Bad namespace pollution. Some programs use it :-(. H.J.*/
+#define SYS_NMLN _SYS_NMLN
 
 __BEGIN_DECLS
 
