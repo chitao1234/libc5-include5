@@ -33,7 +33,7 @@ INC_CFLAGS= -I$(CROSS_INCDIR)/bsd -I$(CROSS_INCDIR)  \
 DIRS:=
 SRCS= daemon.c logwtmp.c logout.c pty.c login_tty.c \
 	  sgtty.c cfsetspeed.c revoke.c setpassent.c \
-	  checkrhosts.c select.c signal.c
+	  checkrhosts.c select.c signal.c login.c
 # snprintf.c strsep.c roundup.c getusersh.c
 ASMS= $(SRCS:.c=.s)
 OBJS= $(SRCS:.c=.o)

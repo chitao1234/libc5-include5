@@ -1,6 +1,6 @@
 /*-
- * Copyright (c) 1990 The Regents of the University of California.
- * All rights reserved.
+ * Copyright (c) 1990, 1993
+ *	The Regents of the University of California.  All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -31,12 +31,9 @@
  * SUCH DAMAGE.
  */
 
-/* 95/01/14 - changed handling of string "/dev/ptyXX" for being reentrent
- *	      Ulrich Drepper <drepper@ira.uka.de>
- */
-
 #if defined(LIBC_SCCS) && !defined(lint)
-static char sccsid[] = "@(#)pty.c	5.6 (Berkeley) 5/10/91";
+/* from: static char sccsid[] = "@(#)pty.c	8.1 (Berkeley) 6/4/93"; */
+static char *rcsid = "$Id: pty.c,v 1.3 1995/07/01 22:20:11 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/cdefs.h>
@@ -50,32 +47,24 @@ static char sccsid[] = "@(#)pty.c	5.6 (Berkeley) 5/10/91";
 #include <stdio.h>
 #include <string.h>
 #include <grp.h>
-#include <alloca.h>
 
-openpty(amaster, aslave, name, termp, winp)
+int openpty(amaster, aslave, name, termp, winp)
 	int *amaster, *aslave;
 	char *name;
 	struct termios *termp;
 	struct winsize *winp;
 {
-	static const char static_line[] = "/dev/ptyXX";
-	char *line = (char*)alloca(sizeof(static_line));
+	char line[] = "/dev/ptyXX";
 	register const char *cp1, *cp2;
 	register int master, slave, ttygid;
 	struct group *gr;
-
-	if (line == NULL) {
-		errno = ENOMEM;
-		return (-1);
-	}
-	memcpy(line, static_line, sizeof(static_line));
 
 	if ((gr = getgrnam("tty")) != NULL)
 		ttygid = gr->gr_gid;
 	else
 		ttygid = -1;
 
-	for (cp1 = "pqrs"; *cp1; cp1++) {
+	for (cp1 = "pqrstuvwxyzPQRST"; *cp1; cp1++) {
 		line[8] = *cp1;
 		for (cp2 = "0123456789abcdef"; *cp2; cp2++) {
 			line[9] = *cp2;
@@ -109,7 +98,7 @@ openpty(amaster, aslave, name, termp, winp)
 	return (-1);
 }
 
-forkpty(amaster, name, termp, winp)
+int forkpty(amaster, name, termp, winp)
 	int *amaster;
 	char *name;
 	struct termios *termp;
