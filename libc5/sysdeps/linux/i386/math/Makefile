@@ -18,7 +18,7 @@ MATHFLAGS=-ffast-math -mieee-fp
 BASE_CFLAGS := $(BASE_CFLAGS) $(MATHFLAGS)
 
 SRC1S= __copysign.c __copysignl.c \
-	 __infnan.c __isinf.c __isnan.c __rint.c \
+	 __infnan.c __rint.c \
 	acos.c acosh.c asin.c atanh.c ceil.c erf.c floor.c \
 	j0.c j1.c jn.c lgamma.c log.c log10.c log1p.c pow.c sqrt.c \
 	cbrt.c __infnanl.c __polevll.c acoshl.c acosl.c asinl.c \

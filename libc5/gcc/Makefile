@@ -27,7 +27,7 @@ LIBGCC2=libgcc2.a
 
 CFLAGS = $(WFLAGS) $(OPT_CFLAGS) $(INC_CFLAGS) $(XCFLAGS)
 
-INCLUDES = -I. -I$(srcdir) -I$(srcdir)/config
+INCLUDES =$(SYSTEM_INC_CFLAGS) -I. -I$(srcdir) -I$(srcdir)/config
 INC_CFLAGS=$(INCLUDES)
 
 CCLIBFLAGS= $(OPT_CFLAGS)

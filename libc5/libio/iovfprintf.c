@@ -209,8 +209,11 @@ vfprintf (s, format, ap)
   nspecs_max = 32;		/* A more or less arbitrary start value.  */
   specs = (struct printf_spec *) alloca (nspecs_max
 					 * sizeof (struct printf_spec));
+
+#if 0
   /* Clear it first. */
   memset (specs, 0, nspecs_max * sizeof (struct printf_spec));
+#endif
   nspecs = 0;
   nargs = 0;
   max_ref_arg = 0;
@@ -224,8 +227,10 @@ vfprintf (s, format, ap)
 
 	  specs = (struct printf_spec *) alloca ((nspecs_max <<= 1)
 					     * sizeof (struct printf_spec));
+#if 0
 	  /* Always clear it first. */
 	  memset (specs, 0, nspecs_max * sizeof (struct printf_spec));
+#endif
 	  memcpy (specs, old, nspecs * sizeof (struct printf_spec));
 	}
 
@@ -243,7 +248,9 @@ vfprintf (s, format, ap)
   memset (args_type, 0, nargs * sizeof (int));
   args_value = (union printf_arg *) alloca (nargs
 					    * sizeof (union printf_arg));
+#if 0
   memset (args_value, 0, nargs * sizeof (union printf_arg));
+#endif
 
   for (cnt = 0; cnt < nspecs; ++cnt)
     {
@@ -296,6 +303,11 @@ vfprintf (s, format, ap)
       default:
 	if ((args_type[cnt] & PA_FLAG_PTR) != 0)
 	  args_value[cnt].pa_pointer = va_arg (ap, void *);
+#if 1
+	/* Ensure all args_value's are set. */
+	else
+	  args_value[cnt].pa_long_double = 0;
+#endif
 	break;
       }
 
@@ -361,7 +373,9 @@ vfprintf (s, format, ap)
 	  /* Allocate memory for pointers to arguments.  */
 	  ptr = (const void **) alloca (specs[cnt].ndata_args
 					* sizeof (void **));
+#if 0
 	  memset (ptr, 0, specs[cnt].ndata_args * sizeof (void **));
+#endif
 
 	  /* Fill in pointers.  */
 	  for (i = 0; i < specs[cnt].ndata_args; ++i)

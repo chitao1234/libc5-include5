@@ -53,7 +53,7 @@ DEFUN(__infnanl, (error), int error)
 
     default:
       errno = EDOM;
-      u.i[1] = 0x8000;
+      u.i[1] = 0x4000;
       return (u.d);
     }
 }

@@ -30,8 +30,7 @@ DEFUN(__isinfl, (value), long double value)
   union ieee854_double *u = (union ieee854_double *) &value;
 
   /* An IEEE 854 infinity has an exponent with the
-     maximum possible value and a mantissa of 0x8000000000000000.
-     It is true with x87. How about others? */
+     maximum possible value and a mantissa of 0x8000000000000000. */
   if ((u->ieee.exponent & 0x7fff) == 0x7fff &&
       u->ieee.mantissa0 == 0x80000000 && u->ieee.mantissa1 == 0)
     return u->ieee.negative ? -1 : 1;

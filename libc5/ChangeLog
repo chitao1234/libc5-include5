@@ -1,3 +1,68 @@
+Sat Nov 18 18:17:19 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.2.14 is released.
+
+	* <_G_config.h>: change verion to 5.2.14.
+
+	* elf/libc/jump.params: set version to 5.2.14.
+
+	* sysdeps/linux/i386/gmon/Makefile (PROFILE_OPT_CFLAGS): add
+	  -ffixed-ecx.
+
+	* gcc/Makefile (INCLUDES): add $(SYSTEM_INC_CFLAGS).
+
+	* libio/ChangeLog.new: update.
+
+	* libio/ChangeLog: cosmetic changes for libg++ 2.7.1.
+
+Sat Nov 18 14:47:30 1995  H.J. Lu (hjl@nynexst.com)
+
+	* libio/printf-parse.h: initialize spec if necessary.
+
+	* libio/iovfprintf.c: comment out unnecessary memset ()
+	  calls.
+
+	* <i386/ieeefp.h> (i387_float):
+	* <m68k/ieeefp.h> (m68881_float): new. moved from <ieee754.h>.
+
+	* <ieee854.h>: add unsigned int one:1 for ieee_nan.
+
+	* <ieee754.h>: include <arch/ieeefp.h>.
+
+	* sysdeps/ieee854/__isinfl.c:
+	* sysdeps/ieee854/__isqnanl.c:
+	* sysdeps/ieee854/__issnanl.c:
+	* sysdeps/ieee854/__isnanl.c: modified.
+
+	* sysdeps/linux/i386/math/Makefile (SRC1S): removed
+	  __isinf.c and __isnan.c.
+
+	* sysdeps/linux/i386/math/__isinf.c:
+	* sysdeps/linux/i386/math/__isnan.c: removed.
+
+	* sysdeps/linux/m68k/math/Makefile (SRC1S): removed
+	  __isinf.c __isnan.c __isnanl.c.
+
+	* sysdeps/linux/m68k/math/__isinf.c:
+	* sysdeps/linux/m68k/math/__isnan.c:
+	* sysdeps/linux/m68k/math/__isnanl.c: removed.
+
+	* stdlib/strtod.c: fix the expenont limit with leading
+	  zeros.
+
+Fri Nov 17 15:50:41 1995  Claus_Heine@ac2.maus.de (Claus Heine)
+
+	* stdlib/strtod.c: checking leading zeros before normalization.
+
+Thu Nov 16 13:12:46 1995  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
+
+	* sysdeps/linux/m68k/math/__infnanl.c: Return NaN if error is
+	  not ERANGE or -ERANGE.
+
+	* <m68k/fpu_control.h>: Correct previous change: make _FPU_IEEE
+	  non-zero so that __setfpucw does not replace it by
+	  _FPU_DEFAULT.
+
 Tue Nov 14 23:30:05 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.13 is released.

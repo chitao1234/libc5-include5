@@ -483,6 +483,8 @@ INTERNAL (STRTOF) (nptr, endptr, group)
 	++dig_no;
       }
 
+  assert (lead_zero != -1);
+
   /* Remember start of exponent (if any).  */
   expp = cp;
 
@@ -502,11 +504,18 @@ INTERNAL (STRTOF) (nptr, endptr, group)
 
       if (isdigit (c))
 	{
+	  int exp_limit;
+
+	  /* Get the exponent limit. */
+	  exp_limit = exp_negative ?
+		-MIN_10_EXP + MANT_DIG - int_no :
+		MAX_10_EXP - int_no + lead_zero;
+
 	  do
 	    {
-	      if ((!exp_negative && exponent * 10 + int_no > MAX_10_EXP)
-		  || (exp_negative
-		      && exponent * 10 + int_no > -MIN_10_EXP + MANT_DIG))
+	      exponent *= 10;
+	      
+	      if (exponent > exp_limit)
 		/* The exponent is too large/small to represent a valid
 		   number.  */
 		{
@@ -526,7 +535,6 @@ INTERNAL (STRTOF) (nptr, endptr, group)
 		  /* NOTREACHED */
 		}
 
-	      exponent *= 10;
 	      exponent += c - '0';
 	      c = *++cp;
 	    }
@@ -559,6 +567,15 @@ INTERNAL (STRTOF) (nptr, endptr, group)
   if (dig_no == 0)
     return 0.0;
 
+  if (lead_zero)
+  {
+    /* Find the decimal point */
+    while (*startp != decimal) startp++;
+    startp += lead_zero + 1;
+    exponent -= lead_zero;
+    dig_no -= lead_zero;
+  }
+
   /* Now we have the number of digits in total and the integer digits as well
      as the exponent and its sign.  We can decide whether the read digits are
      really integer digits or belong to the fractional part; i.e. we normalize
@@ -575,15 +592,6 @@ INTERNAL (STRTOF) (nptr, endptr, group)
       errno = ERANGE;
       return negative ? -FLOAT_HUGE_VAL : FLOAT_HUGE_VAL;
     }
-
-  if (lead_zero)
-  {
-    /* Find the decimal point */
-    while (*startp != decimal) startp++;
-    startp += lead_zero + 1;
-    exponent -= lead_zero;
-    dig_no -= lead_zero;
-  }
 
   if (exponent < MIN_10_EXP - (DIG + 1))
     {

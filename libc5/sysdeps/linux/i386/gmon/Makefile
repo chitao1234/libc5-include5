@@ -13,7 +13,7 @@ override CHECKER=false
 # That is fake for SUBDIR.
 JUMP_LIB=libgmon
 
-PROFILE_OPT_CFLAGS=-O6
+PROFILE_OPT_CFLAGS=-O6 -ffixed-ecx
 
 include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules

@@ -125,6 +125,11 @@ parse_one_spec (const unsigned char *format, size_t posn,
     /* We treat "%%" as a special specification.  It has no data type
        and its format string includes one '%'.  */
     {
+      spec->prec_arg = 0;
+      spec->data_arg = 0;
+      spec->data_arg_type = 0;
+      spec->ndata_args = 0;
+
       spec->width_arg = -1;
       spec->prec_arg = -1;
       spec->info.spec = '\0';
