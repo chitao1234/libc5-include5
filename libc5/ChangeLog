@@ -1,3 +1,21 @@
+Fri May 30 21:06:03 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.33 is released.
+
+	* <_G_config.h>: change version to 5.4.33.
+
+	* elf/libc/jump.params: set version to 5.4.33.
+
+	* release.libc: update.
+
+Fri May 30 19:18:32 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* sysdeps/linux/glibcstat.h: new, from glibc 2.
+
+	* sysdeps/linux/_fxstat.c:
+	* sysdeps/linux/_lxstat.c:
+	* sysdeps/linux/_xstat.c: add glibc compatibility.
+
 Fri May 30 07:56:13 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.32 is released.
