@@ -49,6 +49,12 @@ static char sccsid[] = "@(#)syslog.c	8.4 (Berkeley) 3/18/94";
  *
  * Author: Eric Allman
  * Modified to use UNIX domain IPC by Ralph Campbell
+ * Patched March 12, 1996 by A. Ian Vogelesang <vogelesang@hdshq.com>
+ *  - to correct the handling of message & format string truncation,
+ *  - to visibly tag truncated records to facilitate
+ *    investigation of such Bad Things with grep, and,
+ *  - to correct the handling of case where "write"
+ *    returns after writing only part of the message.
  */
 
 #include <sys/types.h>
@@ -71,6 +77,7 @@ static char sccsid[] = "@(#)syslog.c	8.4 (Berkeley) 3/18/94";
 #include <stdarg.h>
 #include <paths.h>
 #include <stdio.h>
+#include <ctype.h>
 
 
 #if defined(_REENTRENT) || defined(_THREAD_SAFE)
@@ -109,6 +116,11 @@ static int	LogStat = 0;		/* status bits, set by openlog() */
 static const char *LogTag = "syslog";	/* string to tag the entry with */
 static int	LogFacility = LOG_USER;	/* default facility code */
 static int	LogMask = 0xff;		/* mask of priorities to be logged */
+
+/* #define TRUNCATED "[truncated by syslog.c] "
+*/
+#define TRUNCATED "[truncated] " /* AIV */
+static void prepend(char *buf, int bufsize, char *tag);
 
 static void 
 closelog_intern(int to_default)
@@ -149,8 +161,10 @@ vsyslog(pri, fmt, ap)
 {
 	register int cnt;
 	register char *p;
+	char *last_chr;
 	time_t now;
 	int fd, saved_errno;
+	int sz, rc;
 	char tbuf[2048], fmt_cpy[1024],*stdp;
 
 	saved_errno = errno;
@@ -187,6 +201,7 @@ vsyslog(pri, fmt, ap)
 	if (LogTag) {
 		*p++ = ':';
 		*p++ = ' ';
+		*p = '\0';
 	}
 
 	/* Substitute error message for %m. */
@@ -195,18 +210,49 @@ vsyslog(pri, fmt, ap)
 		char *strerror();
 
 		/* We have to make sure we don't overrun fmt_cpy. */
-		for (t1 = fmt_cpy; (ch = *fmt) != '\0' && t1<fmt_cpy+sizeof(fmt_cpy); ++fmt)
+		for (t1 = fmt_cpy; ((ch=*fmt)!='\0') && (t1<(fmt_cpy+(sizeof(fmt_cpy)-1))); ++fmt) {
+			if (ch == '%' && fmt[1] == '%') {
+				if (t1<(fmt_cpy+(sizeof(fmt_cpy)-2))) {
+					*t1++='%'; *t1++='%'; fmt++;
+					continue;
+				} else {
+					/* flag message as truncated to alert the good guys */
+					prepend(tbuf, sizeof(tbuf), TRUNCATED); 
+					for (; *p; ++p);
+					break;
+				}
+			} 
 			if (ch == '%' && fmt[1] == 'm') {
 				++fmt;
-				t1 += snprintf(t1, sizeof(fmt_cpy)-(t1-fmt_cpy),
-					       "%s", strerror(saved_errno));
+				sz=sizeof(fmt_cpy)-(t1-fmt_cpy);
+				rc=snprintf(t1, sz, "%s", strerror(saved_errno));
+				if ((-1==rc) || (rc>sz)) {
+					/* flag message as truncated to alert the good guys */
+					prepend(tbuf, sizeof(tbuf), TRUNCATED); 
+					for (; *p; ++p);
+					for (; *t1; t1++);
+					break;
+				}
+				for (; *t1; t1++);
 			}
 			else
 				*t1++ = ch;
+		}
 		*t1 = '\0';
+		if (ch!=0) {
+			/* flag message as truncated to alert the good guys */
+			prepend(tbuf, sizeof(tbuf), TRUNCATED); 
+			for (; *p; ++p);
+		}
 	}
 
-	p += vsnprintf(p, sizeof(tbuf)-(p-tbuf), fmt_cpy, ap);
+	sz=sizeof(tbuf)-(p-tbuf);
+	rc=vsnprintf(p, sz, fmt_cpy, ap);
+	if ((-1==rc) || (rc>sz)) {
+		/* flag message as truncated to alert the good guys */
+		prepend(tbuf, sizeof(tbuf), TRUNCATED); 
+	}
+	for(; *p; p++);
 	cnt = p - tbuf;
 
 	/* Output to stderr if requested. */
@@ -225,16 +271,23 @@ vsyslog(pri, fmt, ap)
 	/* Output the message to the local logger. */
 #if 1
 	/* Use NUL as a message delimiter. */
-	if (write(LogFile, tbuf, cnt + 1) >= 1)
+	p=tbuf; last_chr=tbuf+cnt;
+	do {
+		rc=write(LogFile, p, ((last_chr-p)+1));
+		if (rc<0) {
+			if ((errno==EAGAIN) || (errno==EINTR))
+				rc=0;
+			else {
+				closelog_intern(0);
+				break;
+			}
+		}
+		p+=rc;
+	} while (p<=last_chr);
+	if (p>last_chr) 
 	{
-	        UNLOCK();
+		UNLOCK();
 		return;
-	}
-	else
-	{
-		/* If the write fails, we try to reconnect it next
-		 * time. */
-		closelog_intern (0);
 	}
 #else
 	if (write(LogFile, tbuf, cnt) >= 0) {
@@ -326,4 +379,52 @@ setlogmask(pmask)
 		LogMask = pmask;
 	UNLOCK();
 	return (omask);
+}
+
+static void prepend(char *buf, int bufsize, char *tag) {
+
+	/* Prepends "tag" to the beginning of the data in "buf" 
+	   right after the priority (if present) and the timestamp
+	   (if present) shifting existing contents to the right 
+	   to make room, and truncating any characters which may 
+	   get shifted off the end of "buf". If the tag is already
+	   there, we return without doing anything.
+	   A. Ian Vogelesang <vogelesang@hdshq.com> March 7/96 */
+
+	/* bufsize is total size of buf, including terminating null */
+	/* tag must be null-terminated string */
+
+	int taglen,bufleft;
+	char *p;
+	register char *q;
+
+	if ((NULL==buf) || (NULL==tag)) return;
+	taglen=strlen(tag);
+	if (0==taglen) return;
+
+	p=buf;
+
+	if ((p[0]=='<') && isdigit(p[1])) {
+		if (p[2]=='>') p+=3;
+		else if (isdigit(p[2]))
+			if (p[3]=='>') p+=4;
+			else if (isdigit(p[3]) && (p[4]=='>')) p+=5;
+	}
+	if (isalpha(p[0]) && isalpha(p[1]) && isalpha(p[2]) && \
+	    (' '==p[3]) && ((' '==p[4]) || isdigit(p[4])) && isdigit(p[5]) && \
+	    (' '==p[6]) && isdigit(p[7]) && isdigit(p[8]) && \
+	    (':'==p[9]) && isdigit(p[10]) && isdigit(p[11]) && \
+	    (':'==p[12]) && isdigit(p[13]) && isdigit(p[14]) && \
+	    (' '==p[15]) ) p+=16;
+	bufleft=bufsize-(p-buf);
+	if (taglen>=(bufleft-1)) {
+		bcopy(tag,p,(bufleft-1));
+		*(p+(bufleft-1))='\0';
+		return;
+	}
+	if (0==bcmp(p,tag,taglen)) return;
+	*(p+(bufleft-1)-taglen)='\0';
+	for (q=index(p,'\0'); q>=p; q--) *(q+taglen)=*q;
+	bcopy(tag,p,taglen);
+	return;
 }

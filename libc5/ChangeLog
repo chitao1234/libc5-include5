@@ -1,3 +1,5 @@
+Fri Apr 12 23:36:46 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
 	* version 5.3.10 is released.
 
 	* <_G_config.h>: change verion to 5.3.10.
@@ -5,6 +7,30 @@
 	* elf/libc/jump.params: set version to 5.3.10.
 
 	* elf/libm/jump.params: set version to 5.0.6.
+
+Fri Apr 12 22:57:52 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* release.libc: new.
+
+	* <sys/sysctl.h>: new.
+
+	* sysdeps/linux/Makefile (SRC1S): add sysctl.c.
+
+	* sysdeps/linux/sysctl.c: new.
+
+Wed Apr 10 19:26:05 1996  "A. Ian Vogelesang" <vogelesang@hdshq.com>
+
+	* misc/syslog.c: "syslog.c" begins by copying the format string
+	  you provide to a temporary buffer called "fmt_cpy".  It does
+	  this in order to expand any "%m" substrings found, replacing
+	  them with the strerror() string version of the current errno.
+	  - the patch added to 5.2.18 of libc added a check to make
+	    sure fmt_cpy was not being overrun while the format
+	    string was being copied over.
+
+Wed Apr 10 19:18:25 1996  WE Metzenthen <billm@euler.maths.monash.edu.au>
+
+	* libio/printf_fp.c (bignum_size): increase the size.
 
 Tue Apr  9 23:33:08 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
