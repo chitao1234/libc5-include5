@@ -55,7 +55,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)res_comp.c	8.1 (Berkeley) 6/4/93";
-static char rcsid[] = "$Id: res_comp.c,v 1.5 1996/10/04 22:52:52 hjl Exp $";
+static char rcsid[] = "$Id: res_comp.c,v 1.6 1996/10/14 18:13:30 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/param.h>
@@ -69,19 +69,10 @@ static char rcsid[] = "$Id: res_comp.c,v 1.5 1996/10/04 22:52:52 hjl Exp $";
 #include <string.h>
 
 #ifdef __ELF__
-#ifdef __GNUC__
-int    __dn_skipname( const u_char *, const u_char * )
-    __attribute__ ((weak));
-void   __putshort   (register u_int16_t, register u_char * )
-    __attribute__ ((weak));
-void   __putlong    ( register u_int32_t, register u_char * )
-    __attribute__ ((weak));
-#else
 #pragma weak dn_skipname = __dn_skipname
 #pragma weak putlong = __putlong
 #pragma weak putshort = __putshort
 #endif	/* __ELF__ */
-#endif   /* __GNUC__ */
 
 #ifdef __STDC__
 int         dn_expand    ( const u_char *, const u_char *, const u_char *,

@@ -55,7 +55,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)res_query.c	8.1 (Berkeley) 6/4/93";
-static char rcsid[] = "$Id: res_query.c,v 1.7 1996/10/04 22:52:52 hjl Exp $";
+static char rcsid[] = "$Id: res_query.c,v 1.8 1996/10/14 18:13:31 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/param.h>
@@ -97,11 +97,7 @@ int      res_query        ();
 int h_errno;
   
 #ifdef __ELF__
-#ifdef __GNUC__
-char    *__hostalias (const char *) __attribute__ ((weak));
-#else
 #pragma weak hostalias = __hostalias
-#endif
 #endif
 
 /*

@@ -43,10 +43,6 @@ static char sccsid[] = "@(#)rexec.c	8.1 (Berkeley) 6/4/93";
 
 extern void ruserpass( const char *, char **, char ** );
 
-#ifndef __GNUC__
-#pragma weak sockaddr_in = sockaddr
-#endif
-
 int	rexecoptions;
   
 int

@@ -28,7 +28,7 @@ DEFUN(strncasecmp, (s1, s2, n),
     return 0;
 
   for (; n--; p1++, p2++) {
-   if ((ret = (c1 = tolower(*p1))) - tolower(*p2)) return ret;
+   if ((ret = (c1 = tolower(*p1)) - tolower(*p2))) return ret;
    if (c1 == '\0') break;
   }
   return (0);

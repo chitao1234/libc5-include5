@@ -55,7 +55,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)res_debug.c	8.1 (Berkeley) 6/4/93";
-static char rcsid[] = "$Id: res_debug.c,v 1.6 1996/10/04 22:52:52 hjl Exp $";
+static char rcsid[] = "$Id: res_debug.c,v 1.7 1996/10/14 18:13:30 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/param.h>
@@ -103,9 +103,9 @@ const   char *p_class        ( int )
 const   char *p_type         ( int )
     __attribute__ ((weak, alias ("__p_type")));
 const u_char *p_rr           ( const u_char *, const u_char *, FILE * )
-    __attribute__ ((weak, alias ("__p_pr")));
+    __attribute__ ((weak, alias ("__p_rr")));
 const u_char *p_fqname       ( const u_char *, const u_char *, FILE * )
-    __attribute__ ((weak, alias ("__p_fgname")));
+    __attribute__ ((weak, alias ("__p_fqname")));
 const u_char *p_cdname       ( const u_char *, const u_char *, FILE * )
     __attribute__ ((weak, alias ("__p_cdname")));
 const u_char *p_cdnname    ( const u_char *, const u_char *, int, FILE * )

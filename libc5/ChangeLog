@@ -1,3 +1,28 @@
+Mon Oct 14 10:23:22 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.9 is released.
+
+	* <_G_config.h>: change version to 5.4.9.
+
+	* elf/libc/jump.params: set version to 5.4.9.
+
+	* release.libc: update.
+
+Mon Oct 14 10:00:51 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* inet/res_comp.c:
+	* inet/res_debug.c:
+	* inet/res_query.c:
+	* inet/rexec.c: fixed typos.
+
+Mon Oct 14 02:13:44 1996  LeBlanc@mcc.ac.uk
+
+	* time/strftime.c: don't use the add macro for nopad.
+
+Tue Oct  8 23:34:50 1996  Claus_Heine@ac2.maus.de (Claus Heine)
+
+	* string/strncscmp.c: fix a typo.
+
 Fri Oct  4 15:41:43 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.8 is released.

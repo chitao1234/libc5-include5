@@ -345,7 +345,11 @@ DEFUN(strftime, (s, maxsize, format, tp),
 	      }
 
 #ifdef _LIBC
-	    add (maxdigits, printed = sprintf (p, number_fmt, number_value));
+	    if (i + maxdigits >= maxsize)
+		return 0;
+	    printed = sprintf (p, number_fmt, number_value);
+	    i += printed;
+	    p += printed;
 #else
 	    add (maxdigits, sprintf (p, number_fmt, number_value);
 		 printed = strlen (p));
