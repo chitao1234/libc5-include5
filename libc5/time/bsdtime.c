@@ -814,7 +814,7 @@ const int			lastditch;
 	register char *			cp;
 	register int			load_result;
 
-	dstname = '\0';
+	dstname = NULL;
 	stdname = name;
 	if (lastditch) {
 		stdlen = strlen(name);	/* length of standard zone name */
@@ -1374,7 +1374,7 @@ char	*result;
 		"Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 	};
 
-	(void) sprintf(result, "%.3s %.3s%3d %2.2d:%2.2d:%2.2d %d\n",
+	(void) sprintf(result, "%.3s %.3s%3d %02.2d:%02.2d:%02.2d %d\n",
 		wday_name[timeptr->tm_wday],
 		mon_name[timeptr->tm_mon],
 		timeptr->tm_mday, timeptr->tm_hour,

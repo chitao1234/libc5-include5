@@ -106,21 +106,21 @@ initshells( void )
 		free(strings);
 	strings = NULL;
 	if ((fp = fopen(_PATH_SHELLS, "r")) == NULL)
-		return((char **)&okshells);
+		return((char **)okshells);
 	if (fstat(fileno(fp), &statb) == -1) {
 		(void)fclose(fp);
-		return((char **)&okshells);
+		return((char **)okshells);
 	}
 	if ((strings = malloc((unsigned)statb.st_size)) == NULL) {
 		(void)fclose(fp);
-		return((char **)&okshells);
+		return((char **)okshells);
 	}
 	shells = (char **)calloc((unsigned)statb.st_size / 3, sizeof (char *));
 	if (shells == NULL) {
 		(void)fclose(fp);
 		free(strings);
 		strings = NULL;
-		return((char **)&okshells);
+		return((char **)okshells);
 	}
 	sp = shells;
 	cp = strings;
@@ -136,5 +136,5 @@ initshells( void )
 	}
 	*sp = NULL;
 	(void)fclose(fp);
-	return ((char **)&shells);
+	return ((char **)shells);
 }

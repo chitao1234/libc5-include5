@@ -298,8 +298,8 @@ authdes_marshal(auth, xdrs)
 		IXDR_PUT_LONG(ixdr, len);
 	} else {
 /* enum_t ah_cred.oa_flavor */
-		ATTEMPT(xdr_putlong(xdrs, (long *)auth->ah_cred.oa_flavor)); 
-		ATTEMPT(xdr_putlong(xdrs, (long *)len)); 
+		ATTEMPT(xdr_putlong(xdrs, (long *)&auth->ah_cred.oa_flavor)); 
+		ATTEMPT(xdr_putlong(xdrs, (long *)&len)); 
 	}
 	ATTEMPT(xdr_authdes_cred(xdrs, cred));
 
@@ -308,8 +308,8 @@ authdes_marshal(auth, xdrs)
 		IXDR_PUT_LONG(ixdr, AUTH_DES);
 		IXDR_PUT_LONG(ixdr, len);
 	} else {
-		ATTEMPT(xdr_putlong(xdrs, (long *)auth->ah_verf.oa_flavor)); 
-		ATTEMPT(xdr_putlong(xdrs, (long *)len)); 
+		ATTEMPT(xdr_putlong(xdrs, (long *)&auth->ah_verf.oa_flavor)); 
+		ATTEMPT(xdr_putlong(xdrs, (long *)&len)); 
 	}
 	ATTEMPT(xdr_authdes_verf(xdrs, verf));
 	return (TRUE);

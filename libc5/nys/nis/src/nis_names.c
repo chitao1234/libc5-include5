@@ -36,8 +36,6 @@ nis_name nis_local_directory(void)
     char buf[1024];
     int len;
 
-    
-
     if (nis_setup())
 	return NULL;
     
@@ -96,6 +94,56 @@ nis_name nis_local_host(void)
 
     strcpy(sbuf, buf);
     return sbuf;
+}
+
+nis_name nis_local_principal(void)
+{
+  static char principal_name[NIS_MAXNAMELEN + 1];
+  char buf[NIS_MAXNAMELEN + 1];
+  uid_t uid;
+  nis_result *res;
+
+  uid = geteuid ();
+  
+  if (uid != 0)
+    {
+      sprintf(buf, "[auth_name=%d,auth_type=LOCAL],cred.org_dir.%s", 
+              uid, nis_local_directory ());
+      
+      if (buf[strlen(buf)-1] != '.')
+        strcat(buf, ".");
+      
+      res = nis_list(buf, FOLLOW_LINKS+FOLLOW_PATH, NULL, NULL);
+      
+      if (res == NULL) 
+        return "nobody";
+      
+      if (res->status == NIS_SUCCESS) 
+        {
+          if (res->objects.objects_len > 1)
+            {
+              /*
+               * More than one principal with same uid?
+               * something wrong with cred table. Should be unique
+               * Warn user and continue.
+               */
+	      printf ("LOCAL entry for %d in directory %s not unique\n",
+		      uid, nis_local_directory ());
+            }
+          strcpy (principal_name, ENTRY_VAL(res->objects.objects_val, 0));
+          nis_freeresult (res);
+          return principal_name;	  
+        }
+      else
+        {
+          nis_freeresult(res);
+          return "nobody";
+        }
+    }
+  else
+    return nis_local_host ();
+  
+  return "nobody";
 }
 
 

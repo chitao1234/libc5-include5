@@ -52,13 +52,6 @@ nis_error nis_destroygroup(const nis_name);
 void nis_print_group_entry(const nis_name);
 nis_error nis_verifygroup(const nis_name);
 
-
-nis_name
-nis_local_principal(void)
-{
-    return "nobody";
-}
-
 nis_result *
 nis_add_entry(const nis_name name,
 			  const nis_object *object,

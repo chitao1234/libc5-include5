@@ -447,7 +447,7 @@ xdr_opaque(xdrs, cp, cnt)
 #endif
 {
 	register u_int rndup;
-	static caddr_t crud[BYTES_PER_XDR_UNIT];
+	static char crud[BYTES_PER_XDR_UNIT];
 
 	/*
 	 * if no data we are done

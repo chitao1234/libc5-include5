@@ -458,7 +458,7 @@ clnt_broadcast(prog, vers, proc, xargs, argsp, xresults, resultsp, eachresult)
 	recv_again:
 		msg.acpted_rply.ar_verf = _null_auth;
 		msg.acpted_rply.ar_results.where = (caddr_t)&r;
-      msg.acpted_rply.ar_results.proc = (void *)xdr_rmtcallres;
+		msg.acpted_rply.ar_results.proc = xdr_rmtcallres;
 		readfds = mask;
 #ifdef linux
 		timeout = t;

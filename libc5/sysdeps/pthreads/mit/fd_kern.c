@@ -1388,11 +1388,8 @@ int connect(int fd, const struct sockaddr *name, int namelen)
 				  &tmpname, &tmpnamelen)) < OK) && (ret == -ENOTCONN)) {
 
 					/* Get the error, this function should not fail */
-#if 0
-/* Arg 4 should be a 'char *' but 'pthread_run->error' is an 'int'. vch */
 					machdep_sys_getsockopt(fd_table[fd]->fd.i, SOL_SOCKET,
-					  SO_ERROR, pthread_run->error, &tmpnamelen); 
-#endif
+					  SO_ERROR, &pthread_run->error, &tmpnamelen); 
 				}
             } else {
 				SET_ERRNO(-ret);

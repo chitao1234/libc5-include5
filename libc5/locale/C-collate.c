@@ -23,5 +23,18 @@ const struct locale_data _nl_C_LC_COLLATE =
 {
   _nl_C_name,
   NULL, 0, /* no file mapped */
-  0,
+  9,
+  {
+    /* It's still more or less dummy, but at least the first item
+       (nrules) must be present, since it is used by strcoll  */
+    { word: 0 },
+    { string: NULL },
+    { word: 0 },
+    { word: 0 },
+    { string: NULL },
+    { string: NULL },
+    { word: 0 },
+    { string: NULL },
+    { string: NULL }
+  }
 };

@@ -67,7 +67,6 @@ pthread_ssize_t   __pipe_read      (union fd_data, int, void *, size_t,
                                     struct timespec *);
 pthread_ssize_t   __pipe_write     (union fd_data, int, const void *, 
                                     size_t, struct timespec *);
-int               enoclose         (union fd_data dumb1, int dumb2 );
 int               __pipe_close     (struct __pipe *, int);
 static int        __pipe_enosys    (union fd_data, int, ... );
 static int        __pipe_enosys_v  (union fd_data, int,
@@ -173,19 +172,6 @@ pthread_ssize_t __pipe_write(union fd_data fd_data, int flags, const void *buf,
 	return(NOTOK);
 }
 
-/* =========================================================================
- * close()
- *
- * This is a dummy created just to get this file to compile. vch
- *
- */
-
-int enoclose(union fd_data dumb1, int dumb2 )
-{
-	SET_ERRNO(ENOSYS);
-	return(NOTOK);
-}
-
 /* ==========================================================================
  * __pipe_close()
  *
@@ -215,11 +201,7 @@ int __pipe_close(struct __pipe *fd, int flags)
 				fd->wait = NULL;
 				fd->flags |= WR_CLOSED;
 				pthread_sched_prevent();
-#if 0
-/* This is not a proper arg for 'pthread_resched_resume'.  It should be
- * 'enum pthread_state' type. vch */
-				pthread_resched_resume(pthread);
-#endif
+				pthread_sched_other_resume (pthread);
 			} else {
 				/* Should send a signal */
 				fd->flags |= RD_CLOSED;
@@ -272,10 +254,7 @@ static off_t __pipe_enosys_o(union fd_data dumb1, int dumb2, off_t dumb3,
 struct fd_ops fd_ops[] = {
    __pipe_write,         /* write  */
    __pipe_read,          /* read   */
-#if 0
    __pipe_close,         /* close  */
-#endif
-   enoclose,             /* dummy by vch */
    __pipe_enosys,        /* fcntl  */
 	__pipe_enosys_v,      /* readv  */
 	__pipe_enosys_v,      /* writev */

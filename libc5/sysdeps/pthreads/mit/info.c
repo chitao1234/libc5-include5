@@ -35,12 +35,10 @@ dump_thread_info (thread, file)
   /* signals */
   /* wakeup_time */
   /* join */
-#if 0
   fprintf (file, "\tthread @%*lx prio %3d %s",
 	   2 * sizeof (thread), thread,
 	   thread->pthread_priority,
 	   state_names[(int) thread->state]);
-#endif	/* vch */
   /* show where the signal handler gets run */
   if (thread == pthread_run)
     fprintf (file, "\t\t[ME!]");

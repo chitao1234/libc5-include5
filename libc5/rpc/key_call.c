@@ -95,8 +95,8 @@ key_setsecret( secretkey )
 {
 	keystatus status;
 
-	if (!key_call( (u_long)KEY_SET, (void *)xdr_keybuf,
-                   secretkey, (void *)xdr_keystatus, &status )) {
+	if (!key_call( (u_long)KEY_SET, xdr_keybuf, (void *) secretkey,
+		xdr_keystatus, (void *) &status )) {
 		return (-1);
 	}
 	if (status != KEY_SUCCESS) {
@@ -121,8 +121,8 @@ key_encryptsession( remotename, deskey )
 
 	arg.remotename = remotename;
 	arg.deskey = *deskey;
-	if (!key_call((u_long)KEY_ENCRYPT, (void *)xdr_cryptkeyarg,
-                  &arg, (void *)xdr_cryptkeyres, &res)) {
+	if (!key_call((u_long)KEY_ENCRYPT, xdr_cryptkeyarg,
+                  (void *) &arg, xdr_cryptkeyres, (void *) &res)) {
 		return (-1);
 	}
 	if (res.status != KEY_SUCCESS) {
@@ -148,9 +148,8 @@ key_decryptsession( remotename, deskey )
 
 	arg.remotename = remotename;
 	arg.deskey = *deskey;
-	if (!key_call((u_long)KEY_DECRYPT, (void *)xdr_cryptkeyarg,
-					  (caddr_t)&arg, (void *)xdr_cryptkeyres,
-					  (caddr_t)&res))
+	if (!key_call((u_long)KEY_DECRYPT, xdr_cryptkeyarg,
+		(void *)&arg, xdr_cryptkeyres, (void *)&res))
 	{
 		return (-1);
 	}
@@ -220,7 +219,7 @@ key_call( proc, xdr_arg, arg, xdr_rslt, rslt )
 	XDR xdrrslt;
 	FILE *fargs;
 	FILE *frslt;
-	int (*osigchild);
+	int (*osigchild) ();
 	union wait status;
 	int pid;
 	int success;
@@ -229,7 +228,7 @@ key_call( proc, xdr_arg, arg, xdr_rslt, rslt )
 	static char MESSENGER[] = "/usr/etc/keyenvoy";
 
 	success = 1;
-	osigchild = (void *)signal(SIGCHLD, SIG_IGN);
+	osigchild = signal(SIGCHLD, SIG_IGN);
 
 	/*
 	 * We are going to exec a set-uid program which makes our effective uid
@@ -277,7 +276,7 @@ key_call( proc, xdr_arg, arg, xdr_rslt, rslt )
 		debug("wait");
 		success = 0;
 	}
-	(void)signal(SIGCHLD, (void *)osigchild);
+	(void)signal(SIGCHLD, osigchild);
 
 	return (success);
 }

@@ -9,6 +9,7 @@ Sun Oct 20 21:33:23 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 	* release.libc: update.
 
 	* time/bsdtime.c:
+	* sysdeps/pthreads/mit/sleep.c:
 	* sysdeps/pthreads/mit/info.c:
 	* sysdeps/pthreads/mit/fd_pipe.c:
 	* sysdeps/pthreads/mit/fd_kern.c:
@@ -16,7 +17,7 @@ Sun Oct 20 21:33:23 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 	* rpc/pmap_rmt.c:
 	* rpc/key_call.c:
 	* rpc/auth_des.c:
-	* misc/getusersh.c: fix typo.
+	* misc/getusersh.c: fix typos.
 
 Thu Oct 17 22:34:13 1996  Janos Farkas  <chexum@shadow.banki.hu>
 

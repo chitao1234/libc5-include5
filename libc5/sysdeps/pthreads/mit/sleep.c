@@ -60,6 +60,7 @@ struct pthread * pthread_sleep = NULL;
 
 extern void sig_handler_fake          (int);
 extern void pthread_resched_resume    (enum pthread_state);
+extern void pthread_sched_resume    (void);
 
 /*
  * Prototypes.
@@ -367,10 +368,7 @@ int sleep_cancel(struct pthread * pthread)
     }
   }
 
-#if 0
-/* This needs an arg of type 'enum pthread_state'. vch */
   pthread_sched_resume();
-#endif
   pthread->sll = NULL;
   return(rval);
 }
