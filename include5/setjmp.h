@@ -61,7 +61,7 @@ extern void __sigjmp_save __P ((sigjmp_buf __env, int __savemask));
 /* Jump to the environment saved in ENV, making the
    sigsetjmp call there return VAL, or 1 if VAL is 0.
    Restore the signal mask if that sigsetjmp call saved it.  */
-extern __NORETURN void siglongjmp __P ((__const sigjmp_buf __env,
+extern __NORETURN void siglongjmp __P ((sigjmp_buf __env,
 					int __val)) __NORETURN2;
 #endif /* Use POSIX.  */
 
@@ -83,9 +83,9 @@ typedef __jmp_buf jmp_buf;
 
 /* Jump to the environment saved in ENV, making the
    setjmp call there return VAL, or 1 if VAL is 0.  */
-extern __NORETURN void __longjmp __P ((__const __jmp_buf __env,
+extern __NORETURN void __longjmp __P ((__jmp_buf __env,
 				       int __val)) __NORETURN2;
-extern __NORETURN void longjmp __P ((__const jmp_buf __env,
+extern __NORETURN void longjmp __P ((jmp_buf __env,
 				     int __val)) __NORETURN2;
 
 #ifdef	__OPTIMIZE__
@@ -99,7 +99,7 @@ extern int __setjmp __P ((__jmp_buf __env));
 
 
 #ifdef	__USE_BSD
-extern void __NORETURN _longjmp __P ((__const jmp_buf __env,
+extern void __NORETURN _longjmp __P ((jmp_buf __env,
 				      int __val)) __NORETURN2;
 #endif /* Use BSD.  */
 
