@@ -45,7 +45,23 @@
 
 #define omsghdr msghdr
 
-#ifndef __LINUX_UIO_H
+#ifdef __LINUX_UIO_H
+
+#ifdef MSG_PROXY
+
+#ifndef msg_accrights
+#undef msg_control
+#define	msg_accrights		msg_control
+#endif
+
+#ifndef msg_accrightslen
+#undef msg_controllen
+#define msg_accrightslen	msg_controllen
+#endif
+
+#endif
+
+#else
 
 /*
  * Message header for recvmsg and sendmsg calls.

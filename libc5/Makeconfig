@@ -337,8 +337,7 @@ INTERNAL_INC_CFLAGS=-I$(TOPDIR)/internal
 # You can put your system header files in somewhere else. We
 # assume they are in ../include.
 SYSTEM_INC_DIR=$(TOPDIR)/../include
-SYSTEM_INC_CFLAGS:=-nostdinc -I$(SYSTEM_INC_DIR) \
-	-I`$(REALCC) -print-libgcc-file-name | sed -e 's/libgcc.a/include/'`
+SYSTEM_INC_CFLAGS:=-nostdinc -I$(SYSTEM_INC_DIR) -I$(GCC_ARCH_INC_DIR)
 
 BASE_CFLAGS= $(INC_CFLAGS) \
 		$(NEWSTDIOFLAGS) \
@@ -355,7 +354,7 @@ BASE_CFLAGS= $(INC_CFLAGS) \
 
 ifeq ($(OPT_CFLAGS),)
 OPT_CFLAGS= -O6 #-fomit-frame-pointer
-OPT_CFLAGS= -O1 -funroll-loops -g1
+OPT_CFLAGS= -O1 -funroll-loops
 endif
 ifeq ($(PIC_OPT_CFLAGS),)
 PIC_OPT_CFLAGS= -fPIC -O1 -funroll-loops -fomit-frame-pointer
@@ -365,7 +364,7 @@ ifeq ($(DEBUG_OPT_CFLAGS),)
 DEBUG_OPT_CFLAGS=-O -g # -mreg-alloc=d
 endif
 ifeq ($(PROFILE_OPT_CFLAGS),)
-PROFILE_OPT_CFLAGS=-O -pg -g1 # -mreg-alloc=d
+PROFILE_OPT_CFLAGS=-O -pg # -mreg-alloc=d
 endif
 ifeq ($(CHECKER_OPT_CFLAGS),)
 CHECKER_OPT_CFLAGS=-O # -mreg-alloc=d

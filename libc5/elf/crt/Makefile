@@ -101,12 +101,12 @@ realclean clean:
 
 ifeq ($(CANONICAL_TARGET_MACHINE),ix86-linux)
 tm.h: config/i386/linuxelf.h
-	ln -s $? $@
+	ln -sf $? $@
 endif
 
 ifeq ($(CANONICAL_TARGET_MACHINE),m68k-linux)
 tm.h: config/m68k/linux.h
-	ln -s $? $@
+	ln -sf $? $@
 endif
 
 depend:

@@ -55,6 +55,18 @@ int bindresvport(sd, sin)
 #define ENDPORT (IPPORT_RESERVED - 1)
 #define NPORTS	(ENDPORT - STARTPORT + 1)
 
+	i = sizeof(myaddr);
+	if (getsockname(sd, (struct sockaddr *)&myaddr, &i) != 0) 
+		return -1;
+	if(myaddr.sin_family != AF_INET) {
+		errno = EPFNOSUPPORT;
+		return -1;
+	}
+	if(ntohs(myaddr.sin_port) != 0) {
+		errno = EADDRINUSE;
+		return -1;
+	}
+
 	if (sin == (struct sockaddr_in *)0) {
 		sin = &myaddr;
 		bzero(sin, sizeof (*sin));

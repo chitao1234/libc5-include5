@@ -8,9 +8,13 @@ If you got libc-5.4.0.tar.gz, you should also get
 libc-5.4.1.tar.gz since libc-5.4.0-5.4.1.diff.gz doesn't
 have the two missing header files. Sorry for that.
 
+The shared, static and profile libraries are now compiled with -g1
+which can provide minimum information when core dump happens. You
+can strip libc.so.5.4.1 if you want.
+
 Due to the new, improved locale, the Linux C library 5.4.1 is binary
 compatible with libc 5.4.0, but not vice versa. The binaries
-compiled/linked with libc.so.5.4.1 may not run with libc.so.5.4.0. 
+compiled/linked with libc.so.5.4.1 may not run with libc.so.5.3.12.
 
 0. The .rhosts bug is fixed.
 1. A bunch of IEEE Std 1003.1b-1993 functions are added.

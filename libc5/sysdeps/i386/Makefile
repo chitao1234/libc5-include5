@@ -13,7 +13,7 @@ GENERIC_DIR=../generic
 IEEE754_DIR=../ieee754
 IEEE854_DIR=../ieee854
 
-LN=ln -s
+LN=ln -sf
 
 DIRS:= setjmp
 

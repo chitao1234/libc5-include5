@@ -24,7 +24,7 @@ ifeq ($(ELF),true)
 #	  $(MAKE) -C d-link lib;
 
 ifeq ($(OLD_GCC),true)
-LIBGCC=$(ELF_SHARED_DIR)/libgcc/*.o
+LIBGCC=$(ELF_SHARED_DIR)/libgcc.a
 lib::
 	  $(MAKE) -C crt crt
 endif
@@ -34,20 +34,15 @@ lib::
 	  JUMP_PARAMS=$$l/jump.params; \
 	  SHLIB_VERSION=`awk -F= ' { if ($$1 == "Version")  print $$2 }' $$JUMP_PARAMS`; \
 	  MAJOR_VERSION=`echo $$SHLIB_VERSION | sed 's/\..*//'`; \
-	  if [ "1" = "1" ]; then \
-	    $(CC) $(ELF_LDFLAGS) -B$(ELF_SHARED_DIR)/ \
+	  $(CC) $(ELF_LDFLAGS) -B$(ELF_SHARED_DIR)/ \
 		-o $(ELF_SHARED_DIR)/$$l.so.$$SHLIB_VERSION \
 		-Wl,-soname,$$l.so.$$MAJOR_VERSION \
+		-Wl,-whole-archive \
 		`case $$l in \
-		libc) echo $(ELF_SHARED_DIR)/libc$(NYS_DIR_SUFFIX)/*.o $(LIBGCC);;  \
-		libcurses) echo $(ELF_SHARED_DIR)/$$l/*.o $(ELF_SHARED_DIR)/libtermcap.so;; \
-		*) echo $(ELF_SHARED_DIR)/$$l/*.o;; \
-		esac`; \
-	  else \
-	    $(LD) $(ELF_LDFLAGS) -o $(ELF_SHARED_DIR)/$$l.so.$$SHLIB_VERSION \
-		-soname $$l.so.$$MAJOR_VERSION $(CRTBEGIN) \
-		$(ELF_SHARED_DIR)/$$l/*.o $(CRTEND); \
-	  fi; \
+		libc) echo $(ELF_SHARED_DIR)/libc$(NYS_DIR_SUFFIX).a $(LIBGCC);;  \
+		libcurses) echo $(ELF_SHARED_DIR)/$$l*.a $(ELF_SHARED_DIR)/libtermcap.so;; \
+		*) echo $(ELF_SHARED_DIR)/$$l.a;; \
+		esac` -Wl,-no-whole-archive; \
 	  (cd $(ELF_SHARED_DIR); \
 		rm -f $$l.so; \
 		ln -s $$l.so.$$SHLIB_VERSION $$l.so); \

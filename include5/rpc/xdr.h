@@ -98,17 +98,25 @@ enum xdr_op {
  * an operations vector for the paticular implementation (e.g. see xdr_mem.c),
  * and two private fields for the use of the particular impelementation.
  */
-typedef struct {
+typedef struct XDR {
 	enum xdr_op	x_op;		/* operation; fast additional param */
 	struct xdr_ops {
-		bool_t	(*x_getlong)();	/* get a long from underlying stream */
-		bool_t	(*x_putlong)();	/* put a long to " */
-		bool_t	(*x_getbytes)();/* get some bytes from " */
-		bool_t	(*x_putbytes)();/* put some bytes to " */
-		u_int	(*x_getpostn)();/* returns bytes off from beginning */
-		bool_t  (*x_setpostn)();/* lets you reposition the stream */
-		long *	(*x_inline)();	/* buf quick ptr to buffered data */
-		void	(*x_destroy)();	/* free privates of this xdr_stream */
+		bool_t	(*x_getlong) __P ((struct XDR *, long *));
+		/* get a long from underlying stream */
+		bool_t	(*x_putlong) __P ((struct XDR *, long *));
+		/* put a long to " */
+		bool_t	(*x_getbytes) __P ((struct XDR *, caddr_t, int));
+		/* get some bytes from " */
+		bool_t	(*x_putbytes) __P ((struct XDR *, caddr_t, int));
+		/* put some bytes to " */
+		u_int	(*x_getpostn) __P ((struct XDR *));
+		/* returns bytes off from beginning */
+		bool_t  (*x_setpostn) __P ((struct XDR *, u_int));
+		/* lets you reposition the stream */
+		long *	(*x_inline) __P ((struct XDR *, int));
+		/* buf quick ptr to buffered data */
+		void	(*x_destroy) __P ((struct XDR *));
+		/* free privates of this xdr_stream */
 	} *x_ops;
 	caddr_t 	x_public;	/* users' data */
 	caddr_t		x_private;	/* pointer to private data */

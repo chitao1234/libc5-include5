@@ -55,7 +55,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)res_send.c	8.1 (Berkeley) 6/4/93";
-static char rcsid[] = "$Id: res_send.c,v 1.5 1996/04/15 07:30:47 hjl Exp $";
+static char rcsid[] = "$Id: res_send.c,v 1.6 1996/06/05 16:07:39 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 	/* change this to "0"
@@ -174,6 +174,10 @@ res_send_setrhook(hook)
 	Rhook = hook;
 }
 
+#ifdef __ELF__
+#pragma weak __res_isourserver = res_isourserver
+#endif
+
 /* int
  * res_isourserver(ina)
  *	looks up "ina" in _res.ns_addr_list[]
@@ -205,6 +209,10 @@ res_isourserver(inp)
 	}
 	return (ret);
 }
+
+#ifdef __ELF__
+#pragma weak __res_nameinquery = res_nameinquery
+#endif
 
 /* int
  * res_nameinquery(name, type, class, buf, eom)
@@ -242,6 +250,10 @@ res_nameinquery(name, type, class, buf, eom)
 	}
 	return (0);
 }
+
+#ifdef __ELF__
+#pragma weak __res_queriesmatch = res_queriesmatch
+#endif
 
 /* int
  * res_queriesmatch(buf1, eom1, buf2, eom2)

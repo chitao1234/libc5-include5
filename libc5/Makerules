@@ -167,12 +167,12 @@ endif
 
 $(SHARED_DIR)/$(SUBDIR)/%.o: %.c
 	$(CC) $(PIC_CFLAGS) -c $< -o $@
-ifneq ($(LD),true)
-	$(LD) -o $(@D)/$*.out $(LDFLAGS) $@
-endif
-ifneq ($(MV),true)
-	$(MV) $(@D)/$*.out $@
-endif
+#ifneq ($(LD),true)
+#	$(LD) -o $(@D)/$*.out $(LDFLAGS) $@
+#endif
+#ifneq ($(MV),true)
+#	$(MV) $(@D)/$*.out $@
+#endif
 
 $(STATIC_DIR)/$(SUBDIR)/%.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -201,12 +201,12 @@ $(DEBUG_DIR)/$(SUBDIR)/%.o: %.S
 
 $(SHARED_DIR)/$(SUBDIR)/%.o: %.c
 	$(CC) $(PIC_CFLAGS) -c $< -o $@
-ifneq ($(LD),true)
-	$(LD) -o $(@D)/$*.out $(LDFLAGS) $@
-endif
-ifneq ($(MV),true)
-	$(MV) $(@D)/$*.out $@
-endif
+#ifneq ($(LD),true)
+#	$(LD) -o $(@D)/$*.out $(LDFLAGS) $@
+#endif
+#ifneq ($(MV),true)
+#	$(MV) $(@D)/$*.out $@
+#endif
 
 $(STATIC_DIR)/$(SUBDIR)/%.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@

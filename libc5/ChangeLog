@@ -1,8 +1,89 @@
+Wed Jun  5 09:07:28 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.2 is released.
+
+	* <_G_config.h>: change version to 5.4.2.
+
+	* elf/libc/jump.params: set version to 5.4.2.
+
+Tue Jun  4 15:53:48 1996  Jason Merrill <jason@cygnus.com>
+
+	* <rpc/xdr.h> (XDR): add prototype to fields.
+
+Mon Jun  3 19:53:56 1996  Matthias Urlichs <smurf@smurf.noris.de>
+
+	* sysdeps/i386/Makefile (LN): changed to ln -sf.
+
+	* elf/crt/Makefile: change ln -s to ln -sf.
+
+	* inet/bindresvport.c: stop libc from trying to re-bind a
+	  socket that's already bound to something. This is a good
+	  idea if the kernel ever allows multiple bind() calls to
+	  succeed (as mine does; I need that capability for transparent
+	  multihoming).
+
+	* inet/res_send.c (res_isourserver, res_nameinquery): weak
+	  aliases for ELF.
+
+	* rpc/svc_tcp.c:
+	* rpc/svc_udp.c: stop re-binding. It seems to me that there
+	  are a few cases:
+	  - bindresvport modified the sockaddr passed to it. In
+	    that case, the second bind() will also fail.
+	  - bindresport doesn't modify the sockaddr.
+	    - On a kernel which allows multiple bind calls, we are
+	      clobbering the port the socket is bound to.
+	    - On a kernel which doesn't,
+	      - if the socket is not bound, you won't change a thing.
+	      - if it is, you'll fail.
+
+Sun Jun  2 22:48:27 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* Maketargets: use build libc.a for shared ELF library.
+
+	* Makerules: don't copy from static for .S files.
+
+	* elf/Makefile (lib): use -Wl,-whole-archive.
+
+	* gcc/Makefile (libgcc): move libgcc.a to ../elfshared.
+
+Sun Jun  2 17:39:38 1996  Doug Lea (dl@cs.oswego.edu)
+
+	* dl-malloc/malloc.c: update to version 2.6.3f.
+
+Sun Jun  2 11:48:27 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* Makeconfig (OPT_CFLAGS, PROFILE_OPT_CFLAGS):
+	  remove -g1.
+
+	* Makerules: don't do "ld -r -x" for shared libraries. -g1
+	  needs it.
+
+	* Makeconfig (LD, MV): don't set them.
+
+	* pwd/Makefile (SCRS): add lckpwdf.c for NYS.
+
+Thu May 30 15:39:00 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <pthread/mit/sys/compat.h> (msg_accrights, msg_accrightslen): 
+	  change them to msg_control and msg_controllen, respectively.
+
+	* Makeconfig (LD, MV): set them to true for ELF. Needed
+	  by -g1.
+
+Thu May 30 01:46:41 1996  Janos Farkas  <chexum@shadow.banki.hu>
+
+	* configure, Makeconfig: moved gcc architecture-dependent
+ 	header directory detection from compile-time to config-time,
+ 	thus sparing a gcc and sed invocation for every compiled file.
+
+	* configure: added `screen' to the list of the terminals.
+
 Wed May 29 11:20:56 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.1 is released.
 
-	* <_G_config.h>: change verion to 5.4.1.
+	* <_G_config.h>: change version to 5.4.1.
 
 	* elf/libc/jump.params: set version to 5.4.1.
 
@@ -46,7 +127,7 @@ Wed May 22 23:11:40 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.0 is released.
 
-	* <_G_config.h>: change verion to 5.4.0.
+	* <_G_config.h>: change version to 5.4.0.
 
 	* elf/libc/jump.params: set version to 5.4.0.
 
@@ -256,7 +337,7 @@ Wed Apr 24 22:05:14 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.12 is released.
 
-	* <_G_config.h>: change verion to 5.3.12.
+	* <_G_config.h>: change version to 5.3.12.
 
 	* elf/libc/jump.params: set version to 5.3.12.
 
@@ -282,7 +363,7 @@ Mon Apr 15 00:35:02 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.11 is released.
 
-	* <_G_config.h>: change verion to 5.3.11.
+	* <_G_config.h>: change version to 5.3.11.
 
 	* elf/libc/jump.params: set version to 5.3.11.
 
@@ -331,7 +412,7 @@ Fri Apr 12 23:36:46 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.10 is released.
 
-	* <_G_config.h>: change verion to 5.3.10.
+	* <_G_config.h>: change version to 5.3.10.
 
 	* elf/libc/jump.params: set version to 5.3.10.
 

@@ -8,7 +8,7 @@
 
 # The following two are the ANSI sequences for start and end embolden
 case $TERM in
-vt*|ansi*|con*|xterm*|linux*)
+vt*|ansi*|con*|xterm*|linux*|screen*)
   S=[1m
   E=[m
   ;;
@@ -443,4 +443,8 @@ rm -f config.in
 	echo NYSDIR="${NYSDIR}"
 	echo MAKE="${MAKE} NYS=${NYS}" 
   fi
+  # This is duplicated from Makeconfig; beware.
+  REALCC="${HOST_BINDIR}/gcc -V ${GCCVERSION} -b ${TARGET_MACHINE}"
+  echo GCC_ARCH_INC_DIR="`${REALCC} -print-libgcc-file-name |
+    sed -e 's/libgcc.a/include/'`"
 } > config.in

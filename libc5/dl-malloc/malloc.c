@@ -5,7 +5,7 @@
   public domain.  Send questions/comments/complaints/performance data
   to dl@cs.oswego.edu
 
-* VERSION 2.6.3c  Tue May 28 08:13:27 1996  Doug Lea  (dl at gee)
+* VERSION 2.6.3f  Sun Jun  2 17:39:38 1996  Doug Lea  (dl at gee)
   
    Note: There may be an updated version of this malloc obtainable at
            ftp://g.oswego.edu/pub/misc/malloc.c
@@ -100,6 +100,15 @@
             mmap(), the worst case wastage is 8 bytes plus the remainder
             from a system page (the minimal mmap unit); typically 4096 bytes.
 
+* Limitations
+
+    Here are some features that are NOT currently supported
+
+    * No support for 64-bit pointers.
+    * No user-definable hooks for callbacks and the like.
+    * No automated mechanism for fully checking that all accesses
+      to malloced memory stay within their bounds.
+    * No support for compaction.
 
 * Synopsis of compile-time options:
 
@@ -133,6 +142,9 @@
   HAVE_MMAP                 (default: defined as 1)
      Define to non-zero to optionally make malloc() use mmap() to
      allocate very large blocks.  
+  HAVE_MREMAP                 (default: defined as 0 unless Linux libc set)
+     Define to non-zero to optionally make realloc() use mremap() to
+     reallocate very large blocks.  
   malloc_getpagesize        (default: derived from system #includes)
      Either a constant or routine call returning the system page size.
   HAVE_USR_INCLUDE_MALLOC_H (default: NOT defined) 
@@ -306,7 +318,11 @@ void* memcpy(void*, const void*, size_t);
 */
 
 #ifndef HAVE_MREMAP
+#ifdef INTERNAL_LINUX_C_LIB
 #define HAVE_MREMAP 1
+#else
+#define HAVE_MREMAP 0
+#endif
 #endif
 
 #if HAVE_MMAP
@@ -615,6 +631,7 @@ Void_t *(*__morecore)() = __default_morecore_init;
 
 #define MORECORE (*__morecore)
 #define MORECORE_FAILURE 0
+#define MORECORE_CLEARS 1 
 
 #else /* INTERNAL_LINUX_C_LIB */
 
@@ -723,7 +740,7 @@ struct malloc_chunk
   size_t size;               /* Size in bytes, including overhead. */
   struct malloc_chunk* fd;   /* double links -- used only if free. */
   struct malloc_chunk* bk;
-  size_t unused;             /* to pad decl to min chunk size */
+  size_t unused;             /* fake decl to pad out to min chunk size */
 };
 
 typedef struct malloc_chunk* mchunkptr;
@@ -1253,7 +1270,10 @@ static void do_check_inuse_chunk(p) mchunkptr p;
     do_check_free_chunk(prv);
   }
   if (next == top)
+  {
     assert(prev_inuse(next));
+    assert(chunksize(next) >= MINSIZE);
+  }
   else if (!inuse(next))
     do_check_free_chunk(next);
 
@@ -1584,8 +1604,17 @@ static void malloc_extend_top(nb) size_t nb;
 
     if (old_top != initial_top)
     {
+
       /* There must have been an intervening foreign sbrk call. */
       /* A double fencepost is necessary to prevent consolidation */
+
+      /* If not enough space to do this, then user did something very wrong */
+      if (old_top_size < MINSIZE) 
+      {
+        set_head(top, PREV_INUSE); /* will force null return from malloc */
+        return;
+      }
+
       chunk_at_offset(old_top, old_top_size - 2*SIZE_SZ)->size = 
         SIZE_SZ|PREV_INUSE;
       chunk_at_offset(old_top, old_top_size -   SIZE_SZ)->size = 
@@ -1704,13 +1733,19 @@ Void_t* mALLOc(bytes) size_t bytes;
   if (is_small_request(nb))  /* Faster version for small requests */
   {
     idx = smallbin_index(nb); 
-    q = bin_at(idx);
 
     /* No traversal or size check necessary for small bins.  */
-    /* Also scan the next one, since it would have a remainder < MINSIZE */
 
-    if ( ((victim = last(q)) != q) ||
-         (q = next_bin(q), ((victim = last(q)) != q)) )
+    q = bin_at(idx);
+    victim = last(q);
+
+    /* Also scan the next one, since it would have a remainder < MINSIZE */
+    if (victim == q)
+    {
+      q = next_bin(q);
+      victim = last(q);
+    }
+    if (victim != q)
     {
       victim_size = chunksize(victim);
       unlink(victim, bck, fwd);
@@ -1944,7 +1979,7 @@ void fREe(mem) Void_t* mem;
   size_t    prevsz;    /* size of previous contiguous chunk */
   mchunkptr bck;       /* misc temp for linking */
   mchunkptr fwd;       /* misc temp for linking */
-  int       islr;      /* track whther merging with last_remainder */
+  int       islr;      /* track whether merging with last_remainder */
 
   if (mem == 0)                              /* free(0) has no effect */
     return;
@@ -2029,9 +2064,10 @@ void fREe(mem) Void_t* mem;
 
   Realloc algorithm:
 
-    Chunks that were obtained via mmap cannot be extended or shrunk.
-    If their reallocation is for additional space, they are copied.
-    If for less, they are just left alone.
+    Chunks that were obtained via mmap cannot be extended or shrunk
+    unless HAVE_MREMAP is defined, in wchi case mrep is used.
+    Otherwise, if their reallocation is for additional space, they are
+    copied.  If for less, they are just left alone.
 
     Otherwise, if the reallocation is for additional space, and the chunk can be
     extended, it is, else a malloc-copy-free sequence is taken.  There
@@ -2043,19 +2079,12 @@ void fREe(mem) Void_t* mem;
        * Both shifting backwards and extending forward.
        * Extending into newly sbrked space
 
+    Unless the #define REALLOC_ZERO_BYTES_FREES is set, realloc with a
+    size argument of zero (re)allocates a minimum-sized chunk.
 
-    If the reallocation is for less space, and the new request
-    is for a `small' (<512 bytes) size:
-
-       * Unless the #define REALLOC_ZERO_BYTES_FREES
-         is set, realloc with a size argument of zero (re)allocates a
-         minimum-sized chunk.
-       * If there is an available unused chunk that exactly
-         fits the new size, it is moved (copied) there.
-       * If the previous adjacent chunk is unused, it is 
-         slided backward into this space to minimize fragmentation.
-
-    In any case, newly unused space is lopped off and freed.
+    If the reallocation is for less space, and the new request is for
+    a `small' (<512 bytes) size, then the newly unused space is lopped
+    off and freed.
 
     The old unix realloc convention of allowing the last-free'd chunk
     to be used as an argument to realloc is no longer supported.
@@ -2240,37 +2269,6 @@ Void_t* rEALLOc(oldmem, bytes) Void_t* oldmem; size_t bytes;
     return newmem;
   }
 
-  /* if shrinking, replace with exact fit or slide back to cover hole */
-  else if (is_small_request(nb) && oldsize - nb >= MINSIZE)
-  {
-    mchunkptr victim;
-    size_t victim_size;
-    int idx = smallbin_index(nb); 
-    if ( ((victim = last(bin_at(idx)))   != bin_at(idx)) || 
-         ((victim = last(bin_at(idx+1))) != bin_at(idx+1)))
-    {
-      victim_size = chunksize(victim);
-      unlink(victim, bck, fwd);
-      set_inuse_bit_at_offset(victim, victim_size);
-      check_malloced_chunk(victim, nb);
-      newmem = chunk2mem(victim);
-      MALLOC_COPY(newmem, oldmem, nb - SIZE_SZ);
-      fREe(oldmem);
-      return newmem;
-    }
-
-    if (!prev_inuse(oldp)) 
-    {
-      prev = prev_chunk(oldp);
-      prevsize = chunksize(prev);
-      unlink(prev, bck, fwd);
-      newp = prev;
-      newsize += prevsize;
-      newmem = chunk2mem(newp);
-      MALLOC_COPY(newmem, oldmem, nb - SIZE_SZ);
-      goto split;
-    }
-  }
 
  split:  /* split off extra room in old or expanded chunk */
 
@@ -2389,6 +2387,8 @@ Void_t* mEMALIGn(alignment, bytes) size_t alignment; size_t bytes;
     set_head_size(p, leadsize);
     fREe(chunk2mem(p));
     p = newp;
+
+    assert (newsize >= nb && (((size_t)(chunk2mem(p))) % alignment) == 0);
   }
 
   /* Also give back spare room at the end */
@@ -2744,10 +2744,11 @@ int mALLOPt(param_number, value) int param_number; int value;
 
 History:
 
-    V2.6.3a Sun May 19 08:17:58 1996  Doug Lea  (dl at gee)
-      * Realloc: try exact fits and/or slide shrinking requests backwards
+    V2.6.3 Sun May 19 08:17:58 1996  Doug Lea  (dl at gee)
       * Malloc, calloc: add optimizations from Raymond Nijssen
-      * malloc_extend_top: fix mask error
+      * malloc_extend_top: fix mask error that caused wastage after
+        foreign sbrks
+      * Add linux mremap support code from HJ Liu
    
     V2.6.2 Tue Dec  5 06:52:55 1995  Doug Lea  (dl at gee)
       * Integrated most documentation with the code.

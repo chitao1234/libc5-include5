@@ -131,10 +131,7 @@ svcudp_bufcreate(sock, sendsz, recvsz)
 	}
 	bzero((char *)&addr, sizeof (addr));
 	addr.sin_family = AF_INET;
-	if (bindresvport(sock, &addr)) {
-		addr.sin_port = 0;
-		(void)bind(sock, (struct sockaddr *)&addr, len);
-	}
+	(void)bindresvport(sock, &addr);
 	if (getsockname(sock, (struct sockaddr *)&addr, &len) != 0) {
 #if NLS
 		perror(catgets(_libc_cat, RpcMiscSet,
