@@ -1123,7 +1123,7 @@ enum rx_search_return
   rx_search_continuation = -4,
   rx_search_error = -3,
   rx_search_soft_fail = -2,	/* failed by running out of string */
-  rx_search_fail = -1,		/* failed only by reaching failure states */
+  rx_search_fail = -1		/* failed only by reaching failure states */
   /* return values >= 0 indicate the position of a successful match */
 };
 
@@ -1253,6 +1253,9 @@ struct re_pattern_buffer
    * is the same as passing an array of all zeros.
    * The array should contain as many entries as their are subexps in the 
    * regexp.
+   *
+   * For POSIX compatability, when using regcomp and regexec this field
+   * is zeroed and ignored.
    */
   char * syntax_parens;
 
@@ -1752,13 +1755,6 @@ extern void regfree ();
 
 
 
-#ifdef RX_DEBUG
-extern int rx_debug_trace;
-static char * inx_names[];
-static char * efnames [];
-static char * efnames2[];
-#endif
-
 #ifdef RX_WANT_RX_DEFS
 
 struct rx_counter_frame
@@ -2035,6 +2031,8 @@ fastmap_search (rxb, stop, get_burst, app_closure, search_state)
 
   switch (pc)
     {
+    default:
+      return rx_fastmap_error;
     case rx_fastmap_start:
     init_fastmap_sentinal:
       /* For the sake of fast fastmapping, set a sentinal in the fastmap.
@@ -2137,13 +2135,14 @@ fastmap_search (rxb, stop, get_burst, app_closure, search_state)
 	burst_state = get_burst (&search_state->outer_pos, app_closure, stop);
 	switch (burst_state)
 	  {
+	  default:
+	  case rx_get_burst_error:
+	    return rx_fastmap_error;
 	  case rx_get_burst_continuation:
 	    {
 	      pc = rx_fastmap_string_break;
 	      goto return_continuation;
 	    }
-	  case rx_get_burst_error:
-	    return rx_fastmap_error;
 	  case rx_get_burst_ok:
 	    goto init_fastmap_sentinal;
 	  case rx_get_burst_no_more:
@@ -2175,15 +2174,14 @@ fastmap_search (rxb, stop, get_burst, app_closure, search_state)
 #include "lisp.h"
 #include "buffer.h"
 #include "syntax.h"
-/* Emacs uses `NULL' as a predicate.  */
-#undef NULL
-#else  /* not emacs */
+#endif /* emacs */
+
 /* Setting RX_MEMDBUG is useful if you have dbmalloc.  Maybe with similar
  * packages too.
  */
 #ifdef RX_MEMDBUG
 #include <malloc.h>
-#else /* not RX_RX_MEMDBUG */
+#endif /* RX_RX_MEMDBUG */
 
 /* We used to test for `BSTRING' here, but only GCC and Emacs define
  * `BSTRING', as far as I know, and neither of them use this code.  
@@ -2205,7 +2203,7 @@ fastmap_search (rxb, stop, get_burst, app_closure, search_state)
 
 #else /*  HAVE_STRING_H || STDC_HEADERS */
 #include <strings.h>
-#endif   /* not RX_MEMDBUG */
+#endif   /* not (HAVE_STRING_H || STDC_HEADERS) */
 
 #ifdef STDC_HEADERS
 #include <stdlib.h>
@@ -2214,10 +2212,13 @@ char *malloc ();
 char *realloc ();
 #endif /* not STDC_HEADERS */
 
-#endif /* not emacs */
 
 
 
+/* How many characters in the character set.  */
+#define CHAR_SET_SIZE (1 << CHARBITS)
+
+#ifndef emacs
 /* Define the syntax basics for \<, \>, etc.
  * This must be nonzero for the wordchar and notwordchar pattern
  * commands in re_match_2.
@@ -2225,12 +2226,8 @@ char *realloc ();
 #ifndef Sword 
 #define Sword 1
 #endif
-
-/* How many characters in the character set.  */
-#define CHAR_SET_SIZE (1 << CHARBITS)
 #define SYNTAX(c) re_syntax_table[c]
 RX_DECL char re_syntax_table[CHAR_SET_SIZE];
-
 #endif /* not emacs */
 
 
@@ -2359,6 +2356,8 @@ rx_search  (rxb, startpos, range, stop, total_size,
   int pc;
   int test_state;
   struct rx_search_state search_state;
+
+  search_state.free_chunks = 0;
 
   if (!resume_state)
     pc = rx_outer_start;
@@ -2643,8 +2642,8 @@ rx_search  (rxb, startpos, range, stop, total_size,
 	startpos = (  search_state.outer_pos.pos
 		    - search_state.outer_pos.string
 		    + search_state.outer_pos.offset);
-	if (range > 0 && startpos == search_state.outer_pos.search_end)
-	  goto finish;
+/*|*/	if ((range > 0) && (startpos == search_state.outer_pos.search_end))
+/*|*/	  goto finish;
       }
 
       search_state.test_match_resume_pt = rx_test_start;
@@ -2669,8 +2668,8 @@ rx_search  (rxb, startpos, range, stop, total_size,
 	  }
 	search_state.outer_pos.pos += search_state.outer_pos.search_direction;
 	startpos += search_state.outer_pos.search_direction;
-	if (search_state.test_pos.pos < search_state.test_pos.end)
-	 break;
+/*|*/	if (search_state.test_pos.pos < search_state.test_pos.end)
+/*|*/	  break;
       }
       /* do interrupted for entry point... */
     case rx_outer_restore_pos:
@@ -2695,7 +2694,7 @@ rx_search  (rxb, startpos, range, stop, total_size,
       } /* } while (...see below...) */
 
       if ((search_state.outer_pos.search_direction == 1)
-	  ? (startpos < search_state.outer_pos.search_end)
+	  ? (startpos <= search_state.outer_pos.search_end)
 	  : (startpos > search_state.outer_pos.search_end))
 	goto pseudo_do;
 
@@ -2743,7 +2742,6 @@ rx_search  (rxb, startpos, range, stop, total_size,
 	      ? sizeof (regoff_t) * (search_state.num_regs + 1) * 2
 	      : 0));
 	search_state.chunk_bytes = search_state.backtrack_frame_bytes * 64;
-	search_state.free_chunks = 0;
 	search_state.test_ret = rx_test_line_finished;
 	search_state.could_have_continued = 0;
       }  
@@ -2897,18 +2895,12 @@ rx_search  (rxb, startpos, range, stop, total_size,
 	  {
 	    struct rx_superset * setp = search_state.super->contents;
 	    
-#if 0
 	    fprintf (stderr, "%d %d>> %s @ %d (%d)", search_state.line_no,
 		     search_state.backtrack_depth,
 		     inx_names[inx],
 		     (search_state.test_pos.pos - search_state.test_pos.string
-		      + (search_state.test_pos.half == 0 ? 0 : size1)), search_state.c);
+		      + (test_pos.half == 0 ? 0 : size1)), search_state.c);
 	    
-#else
-	    fprintf (stderr, "%d %d>> %s @ (%d)", search_state.line_no,
-		     search_state.backtrack_depth,
-		     inx_names[inx], search_state.c);
-#endif
 	    fprintf (stderr, "   superstet (rx=%d, &=%x: ",
 		     rxb->rx.rx_id, setp);
 	    while (setp)
@@ -3128,8 +3120,9 @@ rx_search  (rxb, startpos, range, stop, total_size,
 			case re_se_syntax:
 			case re_se_not_syntax:
 #ifdef emacs
-			  this release lacks emacs support;
-			  (coming soon);
+			  /* 
+			   * this release lacks emacs support
+			   */
 #endif
 			  break;
 			case re_se_win:
@@ -3384,7 +3377,7 @@ rx_search  (rxb, startpos, range, stop, total_size,
 		 */
 		rx_lock_superstate (&rxb->rx, search_state.super);
 #ifdef RX_DEBUG_0
-		bf->stk_line_no = search_state.line_no;
+		bf->stk_search_state.line_no = search_state.line_no;
 #endif
 		bf->stk_c = search_state.c;
 		bf->stk_test_pos = search_state.test_pos;
@@ -3507,7 +3500,7 @@ rx_search  (rxb, startpos, range, stop, total_size,
 		fprintf (stderr, "+++ %d returns %d (to %d)+++\n",
 			 search_state.line_no,
 			 search_state.test_ret,
-			 bf->stk_line_no);
+			 bf->stk_search_state.line_no);
 #endif
 	      
 	      while (search_state.counter_stack
@@ -3545,7 +3538,7 @@ rx_search  (rxb, startpos, range, stop, total_size,
 	      search_state.super = bf->stk_super;
 	      search_state.c = bf->stk_c;
 #ifdef RX_DEBUG_0
-	      search_state.line_no = bf->stk_line_no;
+	      search_state.line_no = bf->stk_search_state.line_no;
 #endif
 	      
 	      if (rxb->match_regs_on_stack)
