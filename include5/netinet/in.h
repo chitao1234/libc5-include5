@@ -37,7 +37,7 @@ enum
     IPPORT_SMTP = 25,		/* Simple Mail Transfer Protocol.  */
     IPPORT_TIMESERVER = 37,	/* Timeserver service.  */
     IPPORT_NAMESERVER = 42,	/* Domain Name Service.  */
-    IPPROT_WHOIS = 43,		/* Internet Whois service.  */
+    IPPORT_WHOIS = 43,		/* Internet Whois service.  */
     IPPORT_MTP = 57,
 
     IPPORT_TFTP = 69,		/* Trivial File Transfer Protocol.  */

@@ -1,6 +1,12 @@
+Sun Dec 17 23:20:45 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.2.19 is released.
+
 	* <_G_config.h>: change verion to 5.2.19.
 
 	* elf/libc/jump.params: set version to 5.2.19.
+
+	* <sys/mman.h> (MAP_FILE): check if it is defined.
 
 	* Makefile (*_DIR): change malloc-930716 to $(MALLOC) 
 	  (MALLOC): set to dl-malloc.
@@ -10,7 +16,7 @@
 	* dl-malloc/malloc.c (MORECOE): (*__morecore) for
 	  linux, sbrk for others.
 	  (MORECORE_FAILURE): 0 for Linux, -1 for others.
-	  (cfree): only define if __linux__ or __ELF__ is not defined.
+	  (cfree): defined only if __linux__ or __ELF__ is not defined.
 	  (CALLOC): __libc_calloc for linux and calloc for others.
 	  (FREE): __libc_free for linux and free for others.
 	  (MEMALIGN): __libc_memlign for linux and memlign for others.

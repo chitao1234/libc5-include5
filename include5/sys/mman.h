@@ -8,7 +8,9 @@
 #ifndef MAP_ANON
 #define MAP_ANON	MAP_ANONYMOUS	   /* idem */
 #endif
+#ifndef MAP_FILE
 #define MAP_FILE	0x00	   /* The 'normal' way: mapped from file */
+#endif
 
 __BEGIN_DECLS
 

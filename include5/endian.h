@@ -35,7 +35,7 @@ Cambridge, MA 02139, USA.  */
 
 #ifndef __KERNEL__
 
-#ifdef	__USE_BSD
+#if defined (__USE_BSD) && !defined(__STRICT_ANSI__)
 
 #ifndef LITTLE_ENDIAN
 #define	LITTLE_ENDIAN	__LITTLE_ENDIAN
