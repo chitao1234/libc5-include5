@@ -1,3 +1,14 @@
+Sun Jun  4 00:25:41 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.1.1 is released.
+
+	* <_G_config.h>: change verion to 5.1.1.
+
+	* elf/libc/jump.params: set version to 5.1.1.
+
+	* libio/fileops.c (_IO_file_seekoff): check if any pointers
+	  should be moved only when dir != _IO_seek_set.
+	  
 Fri Jun  2 01:47:01 1995  H.J. Lu (hjl@nynexst.com)
 
 	* <_G_config.h>: change verion to 5.1.0.
