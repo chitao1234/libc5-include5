@@ -8,6 +8,12 @@ Fri Mar 29 22:39:18 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* <locale.h>: remove #ifdef __SVR4_I386_ABI_L1__.
 
+        * libio/libioP.h:
+	* libio/filedoalloc.c:
+	* libio/genops.c (ALLOC_BUF): define/use it as
+
+		ALLOC_BUF (buf, size, return)
+
 Wed Mar 27 23:26:10 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* <stdlib.h> (memalign); removed.
@@ -28,11 +34,6 @@ Mon Mar 25 22:38:00 1996  Andreas Schwab <schwab@issan.informatik.uni-dortmund. 
 
 	* sysdeps/linux/m68k/crt/crt0.S: Only set fpcr if different
 	  from default.
-
-Mon Mar 25 22:17:21 1996  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
-
-        * libio/libioP.h (ALLOC_BUF) [__linux__]: Convert error
-	  condition appropriately.
 
 Sat Mar 23 09:54:09 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 

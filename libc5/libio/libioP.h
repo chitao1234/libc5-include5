@@ -393,13 +393,14 @@ extern void (*_IO_cleanup_registration_needed) __P ((void));
 #ifdef __linux__
 #include <sys/mman.h>
 #define FREE_BUF(_B, _S) munmap ((_B), (_S))
-#define ALLOC_BUF(_S) \
-  ({ char *buf = (char*) mmap(0, (_S), PROT_READ|PROT_WRITE, \
-			      MAP_PRIVATE|MAP_ANONYMOUS, -1, 0); \
-     buf == (char *)-1 ? (char *)NULL : buf; })
+#define ALLOC_BUF(_B,_S,_R) _B = (char*) mmap(0, (_S), \
+			    PROT_READ|PROT_WRITE, \
+			    MAP_PRIVATE|MAP_ANONYMOUS, -1, 0); \
+			    if (_B == (char *) -1) return (_R)
 #else
 #define FREE_BUF(_B) free(_B)
-#define ALLOC_BUF(_S) (char*)malloc(_S)
+#define ALLOC_BUF(_B,_S,_R) _B = (char*)malloc(_S); \
+			    if (_B == NULL) return (_R)
 #endif
 
 #ifndef OS_FSTAT
