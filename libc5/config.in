@@ -1,0 +1,16 @@
+STATIC_SHARED=
+MAKE=make
+SPEED=fast
+HOST_ROOTDIR=/usr/gnu
+HOST_BINDIR=/usr/gnu/bin
+TARGET_ROOTDIR=/home/linux
+ifeq ($(ELF), true)
+TARGET_MACHINE=i486-linuxelf
+else
+TARGET_MACHINE=i486-linux
+endif
+TARGET_OS=linux
+TARGET_ARCH=i386
+TARGET_ARCH_486=true
+GCCVERSION=2.6.3-941209
+#GCCVERSION=2.6.3
