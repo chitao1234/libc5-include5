@@ -44,9 +44,11 @@ getservbyport(int port, const char *proto)
 {
 	register struct servent *p;
 
+#if 0
 	/* use value in network byte order because getservent()
 	   returns the p->s_port value in network byte order. */
-	port = htonl (port);
+	port = htons (port);
+#endif
 	setservent(_serv_stayopen);
 	while (p = getservent()) {
 		if (p->s_port != port)

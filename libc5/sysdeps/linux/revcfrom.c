@@ -8,7 +8,7 @@ _syscall2(long,socketcall,int,call,unsigned long *,args);
 /* recv, recvfrom added by bir7@leland.stanford.edu */
 
 int
-recvfrom (int sockfd, void *buffer, int len, unsigned flags,
+recvfrom (int sockfd, void *buffer, size_t len, unsigned flags,
 	struct sockaddr *to, int *tolen)
 {
   unsigned long args[6];

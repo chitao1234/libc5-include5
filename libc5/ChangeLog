@@ -1,3 +1,58 @@
+Sun Jun 25 19:51:46 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 4.7.4 is released.
+
+	* /sysdeps/linux/msgctl.c:
+	* /sysdeps/linux/msgctl.c:
+	* /sysdeps/linux/msgget.c:
+	* /sysdeps/linux/msgget.c:
+	* /sysdeps/linux/msgrcv.c:
+	* /sysdeps/linux/msgrcv.c:
+	* /sysdeps/linux/msgsnd.c:
+	* /sysdeps/linux/msgsnd.c:
+	* /sysdeps/linux/shmat.c:
+	* /sysdeps/linux/shmctl.c:
+	* /sysdeps/linux/shmdt.c:
+	* /sysdeps/linux/shmget.c: add
+
+		#undef asmlinkage
+		#define asmlinkage
+
+	* sysdeps/linux/i386/sigsuspend.c:
+	* <signal.h> (sigprocmask):
+	  (sigsuspend): add __const.
+
+	* sysdeps/linux/revcfrom.c:
+	* sysdeps/linux/recv.c:
+	* sysdeps/linux/send.c:
+	* sysdeps/linux/sendto.c: change len to size_t.
+
+	* sysdeps/linux/accept.c:
+	* sysdeps/linux/connect.c:
+	* sysdeps/linux/bind.c:
+	* <sys/socket.h> (bind): add __const.
+ 
+Sun Jun 25 11:36:17 1995  H.J. Lu (hjl@nynexst.com)
+
+	* sysdeps/Makefile (lib realclean clean depend): stop at the
+	  first error.
+
+	* jump/libc.lite/jump.params:
+	* jump/libc/jump.params: bump up to version 4.7.4.
+ 
+	* <_G_config.h>: update version to 4.7.4.
+
+	* inet/getsrvbypt.c: don't call htons () on port number.
+
+Fri Jun  9 18:01:04 1995  Jonathan Kamens <jik@cam.ov.com>
+
+	* regex/rx.c: check malloc () returns.
+
+Tue Jun  6 17:24:30 1995   Mike Kennedy (kmb1@gate.net) 
+
+	* yp/yplib.c (__yp_check): return 0 if the defalt
+	  domainname is "(none)".
+
 Fri Jun  2 02:04:01 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 4.7.3 is released.

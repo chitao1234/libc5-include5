@@ -6,7 +6,7 @@ static inline
 _syscall2(long,socketcall,int,call,unsigned long *,args);
 
 int
-bind(int sockfd, struct sockaddr *myaddr, int addrlen)
+bind(int sockfd, const struct sockaddr *myaddr, int addrlen)
 {
 	unsigned long args[3];
 

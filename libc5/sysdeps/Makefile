@@ -17,5 +17,5 @@ lib depend realclean clean:
 	@for i in $(DIRS); \
 	do \
 		echo making $@ in $$i; \
-		($(MAKE) -C $$i $@); \
+		($(MAKE) -C $$i $@) || exit 1; \
 	done
