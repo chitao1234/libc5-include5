@@ -1,3 +1,5 @@
+Mon Apr 15 00:35:02 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
 	* version 5.3.11 is released.
 
 	* <_G_config.h>: change verion to 5.3.11.

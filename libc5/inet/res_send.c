@@ -55,7 +55,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)res_send.c	8.1 (Berkeley) 6/4/93";
-static char rcsid[] = "$Id: res_send.c,v 1.4 1996/01/19 22:03:44 hjl Exp $";
+static char rcsid[] = "$Id: res_send.c,v 1.5 1996/04/15 07:30:47 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 	/* change this to "0"
@@ -587,6 +587,11 @@ res_send(buf, buflen, ans, anssiz)
 			n = select(s+1, &dsmask, (fd_set *)NULL,
 				   (fd_set *)NULL, &timeout);
 			if (n < 0) {
+				/* This is for those applications who
+				 * sets to signal hanlder but not
+				 * restarting system calls. */
+				if (errno == EINTR)
+				  goto wait;
 				Perror(stderr, "select", errno);
 				_res_close();
 				goto next_ns;

@@ -66,7 +66,11 @@ SRC2S=	__access.S __chdir.S __chmod.S __chown.S __close.S __dup.S \
 	__prev_fstat.S __prev_lstat.S __prev_stat.S __prev_mknod.S \
 	__prev_ustat.S __socketcall.S __syscall_readv.S \
 	__syscall_writev.S sysinfo.S \
-	getsid.S mlock.S munlock.S mlockall.S munlockall.S mremap.S
+	getsid.S mlock.S munlock.S mlockall.S munlockall.S mremap.S \
+	sched_setparam.S sched_getparam.S sched_setscheduler.S \
+	sched_getscheduler.S sched_yield.S sched_get_priority_max.S \
+	sched_get_priority_min.S sched_rr_get_interval.S fdatasync.S \
+	nanosleep.S
 SRC3S= fstatfs.c statfs.c uname.c __vfork.c vfork.c
 
 SRCS=$(SRC1S) $(SRC2S) $(SRC3S)
