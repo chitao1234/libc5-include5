@@ -2,18 +2,43 @@ Sun Jun 25 19:51:46 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 4.7.4 is released.
 
-	* /sysdeps/linux/msgctl.c:
-	* /sysdeps/linux/msgctl.c:
-	* /sysdeps/linux/msgget.c:
-	* /sysdeps/linux/msgget.c:
-	* /sysdeps/linux/msgrcv.c:
-	* /sysdeps/linux/msgrcv.c:
-	* /sysdeps/linux/msgsnd.c:
-	* /sysdeps/linux/msgsnd.c:
-	* /sysdeps/linux/shmat.c:
-	* /sysdeps/linux/shmctl.c:
-	* /sysdeps/linux/shmdt.c:
-	* /sysdeps/linux/shmget.c: add
+	* <fcntl.h>:
+	* <setjmp.h>: removed __OPTIMIZE__ macros.
+
+	* <endian.h> (LITTLE_ENDIAN, BIG_ENDIAN, PDP_ENDIAN): define
+	  if not defined and __KERNEL__ is not defined.
+
+	* <bytesex.h>: don't inlude <linux/version.h>. need a fixed
+	  kernel >= 1.2.7.
+
+Tue Jun  6 01:20:36 1995   alan@spri.levels.unisa.edu.au (Alan Modra)
+
+	* <sys/syslog.h>: syslog() doesn't have the same *number* of
+	  parameters following the printf type format specifier as
+	  printf() - it generates the first string internally.
+
+	* <bsd/bsd.h>: define BSD_SOURCE the same way as in other .h
+	  files.
+
+Sun Jun 25 10:50:36 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <values.h> (__BITSPERBYTE): rename from BITSPERBYTE.
+	  (__BITS): renamed from BITS.
+	  (BITS): defined as __BITS if not defined.
+	  (BITSPERBYTE): defined as __BITSPERBYTE if not defined.
+
+	* sysdeps/linux/msgctl.c:
+	* sysdeps/linux/msgctl.c:
+	* sysdeps/linux/msgget.c:
+	* sysdeps/linux/msgget.c:
+	* sysdeps/linux/msgrcv.c:
+	* sysdeps/linux/msgrcv.c:
+	* sysdeps/linux/msgsnd.c:
+	* sysdeps/linux/msgsnd.c:
+	* sysdeps/linux/shmat.c:
+	* sysdeps/linux/shmctl.c:
+	* sysdeps/linux/shmdt.c:
+	* sysdeps/linux/shmget.c: add
 
 		#undef asmlinkage
 		#define asmlinkage
@@ -26,6 +51,8 @@ Sun Jun 25 19:51:46 1995  H.J. Lu (hjl@nynexst.com)
 	* sysdeps/linux/recv.c:
 	* sysdeps/linux/send.c:
 	* sysdeps/linux/sendto.c: change len to size_t.
+
+	* <sys/socket.h>: include <sys/types.h>.
 
 	* sysdeps/linux/accept.c:
 	* sysdeps/linux/connect.c:
