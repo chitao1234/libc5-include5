@@ -130,7 +130,7 @@ __libc_readdir_r (DIR * dir, struct dirent * entry, struct dirent ** ret)
 
   /* We copy the dirent entry to entry. */
   memcpy (entry, ((char *)dir->dd_buf) + dir->dd_nextloc,
-	sizeof(struct dirent));
+	((struct dirent *)(((char *)dir->dd_buf)+dir->dd_nextloc))->d_reclen);
   *ret = entry;
 
   /* Am I right? H.J. */

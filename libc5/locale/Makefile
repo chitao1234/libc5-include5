@@ -48,10 +48,10 @@ programs/%-kw.h: programs/%-kw.gperf
 programs: localedef locale
 
 localedef: $(LDEFSRCS:.c=.o) $(PROGLIBS:.c=.o)
-	$(CC) -o $@ $^
+	$(CC) -o $@ $^ -L../elfshared
 
 locale: $(LOCSRCS:.c=.o) $(PROGLIBS:.c=.o)
-	$(CC) -o $@ $^
+	$(CC) -o $@ $^ -L../elfshared
 
 programs/error.o: programs/error.c
 	$(CC) $(CFLAGS) -c programs/error.c -o programs/error.o

@@ -1,3 +1,50 @@
+Sat Jun 20 15:10:37 1998  H.J. Lu  (hjl@gnu.org)
+
+	* version 5.4.46 is released.
+
+	* <_G_config.h>: change version to 5.4.46.
+
+	* elf/libc/jump.params: set version to 5.4.46.
+
+	* release.libc: update.
+
+Fri Jun 19 21:53:24 1998  H.J. Lu  (hjl@gnu.org)
+
+	* <sys/syscall.h> (SYS_syscall_lchown): Alias for SYS_lchown.
+
+	* sysdeps/linux/chown.c: Return old chown, aka new lchown.
+
+	* sysdeps/linux/__lchown.S: Removed.
+
+	* sysdeps/linux/__syscall_lchown.S: New.
+
+	* sysdeps/linux/Makefile (SRC2S): Rename __lchown.S to
+	__syscall_lchown.S.
+
+Fri Jun 19 20:30:06 1998  H.J. Lu  (hjl@gnu.org)
+
+	* rpc/svc_tcp.c (svctcp_recv): Back out the change on Sun Jun
+	  7 09:34:13 1998 by H.J. Lu  (hjl@gnu.org).
+	* rpc/xdr_rec.c (set_input_fragment): Likewise.
+
+Fri Jun 19 01:31:02 1998  Pavel Kankovsky <peak@kerberos.troja.mff.cuni.cz>
+
+	* nys/nsw/src/dns/dns_hosts.c (getanswer): Add safety bandage
+	  for stupid programs trusting h_length. Add handling for CNAME
+	  records in reverse zones.
+
+	* locale/Makefile (localedef): Add -L../elfshared
+	  (locale): Likewise.
+
+Tue Jun 16 08:33:30 1998  Wolfram Gloger <wmglo@dent.med.uni-muenchen.de>
+
+	* dl-malloc/malloc (malloc_extend_top): Fix a mixing
+	  malloc()/free() and sbrk() bug.
+
+Thu Jun 11 12:14:52 1998  Greg Wolodkin <wolodkin@mathworks.com>
+
+	* sysdeps/linux/i386/readdir_r.c: Fix a memory leak.
+
 Sun Jun  7 19:13:05 1998  H.J. Lu  (hjl@gnu.org)
 
 	* version 5.4.45 is released.
@@ -10,8 +57,8 @@ Sun Jun  7 19:13:05 1998  H.J. Lu  (hjl@gnu.org)
 
 Sun Jun  7 09:34:13 1998  H.J. Lu  (hjl@gnu.org)
 
-	* sunrpc/svc_tcp.c (svctcp_recv): Add FreeBSD DoS patch.
-	* sunrpc/xdr_rec.c (set_input_fragment): Likewise.
+	* rpc/svc_tcp.c (svctcp_recv): Add FreeBSD DoS patch.
+	* rpc/xdr_rec.c (set_input_fragment): Likewise.
 
 Tue May 26 05:43:07 1998  Pavel Kankovsky <peak@kerberos.troja.mff.cuni.cz>
 

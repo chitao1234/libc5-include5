@@ -16,5 +16,5 @@ TARGET_ARCH=i386
 TARGET_ARCH_x86=5
 MALLOC=dl-malloc
 OLD_GCC=true
-GCCVERSION=egcs-2.90.28
-GCC_ARCH_INC_DIR=/usr/lib/gcc-lib/i586-unknown-linux-gnulibc1/egcs-2.90.28/include
+GCCVERSION=egcs-2.90.29
+GCC_ARCH_INC_DIR=/usr/lib/gcc-lib/i586-unknown-linux-gnulibc1/egcs-2.90.29/include

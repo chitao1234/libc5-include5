@@ -187,7 +187,8 @@
 #define SYS_rt_sigsuspend	179
 #define SYS_pread		180
 #define SYS_pwrite		181
-#define SYS_chown               182
-#define SYS_syscall_chown       SYS_chown
+#define SYS_chown		182
+#define SYS_syscall_chown	SYS_chown
+#define SYS_syscall_lchown	SYS_lchown
 
 #endif	/* <sys/syscall.h> */

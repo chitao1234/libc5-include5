@@ -22,22 +22,9 @@
 #include <string.h>
 #include <sys/time.h>
 
-extern int __lchown __P ((const char *path, uid_t owner, gid_t group));
-extern int __syscall_chown __P ((const char *path, uid_t owner, gid_t group));
+extern int __syscall_lchown __P ((const char *path, uid_t owner, gid_t group));
 
 int chown (const char *path, uid_t owner, gid_t group)
 {
-    int retval;
-    static int old_kernel = 0;
-
-    if (!old_kernel)
-    {
-	int errno_saved = errno;
-
-	retval = __syscall_chown (path, owner, group);
-	if ( (retval == 0) || (errno != ENOSYS) ) return retval;
-	old_kernel = 1;
-	errno = errno_saved;
-    }
-    return __lchown (path, owner, group);
+  return __syscall_lchown (path, owner, group);
 }
