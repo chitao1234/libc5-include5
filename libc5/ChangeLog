@@ -1,3 +1,30 @@
+Thu May 25 01:36:20 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <pthread.h>:
+	* <pthread/cleanup.h>:
+	* <pthread/cond.h>:
+	* <pthread/debug_out.h>:
+	* <pthread/fd.h>:
+	* <pthread/fd_pipe.h>:
+	* <pthread/kernel.h>:
+	* <pthread/kthread.h>:
+	* <pthread/mutex.h>:
+	* <pthread/prio_queue.h>:
+	* <pthread/pthread_attr.h>:
+	* <pthread/pthread_once.h>:
+	* <pthread/queue.h>:
+	* <pthread/sleep.h>:
+	* <pthread/specific.h>:
+	* <pthread/state.def>:
+	* <pthread/types.h>:
+	* <pthread/unistd.h>:
+	* <pthread/util.h>:
+	* <pthread/version.h>:
+	* <pthread/xtypes.h>: new from the MIT pthreads package
+	  1.60 beta2.
+
+Thu May 25 01:27:35 1995  H.J. Lu (hjl@nynexst.com)
+
 	* db/hash/ndbm.c:
 	* db/hash/hash.c:
 	* db/hash/hash.h (htab): change errno to htab_errno.
