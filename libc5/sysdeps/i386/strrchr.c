@@ -70,7 +70,15 @@ LL(13)	"\torb %%dl,%%dl\n\t"
  * and LL(1).  Of course, if you change the code between here and LL(1),
  * you will need to count code bytes, and modify the following expression.
  */
+#if 0
 	".space -(. - "ASIDENT(strrchr)" + 56) & ("ALIGNTO"-1), 0x90\n"
+#else
+/* Arrgh, gas as at 950624, makes a mistake when evaluating the previous
+ * "correct" expression, and gets the value of "." wrong by 4 due to
+ * resolving "." too early.  Anyway, the following works quite well
+ */
+	".space -(. - "ASIDENT(strrchr)" + 56) & 3, 0x90\n"
+#endif
 
 LL(4)	"\tsubl $4,%2\n"	/* correct missing pointer increments	*/
 LL(41)	"\tsubl $4,%2\n"	/*  (allowing for following +16)	*/
