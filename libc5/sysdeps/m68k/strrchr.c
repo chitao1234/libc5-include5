@@ -42,3 +42,8 @@ DEFUN(strrchr, (s, c), CONST char *s AND int c)
 
   return (char *) found;
 }
+
+#include <gnu-stabs.h>
+#ifdef elf_alias
+elf_alias (strrchr, rindex);
+#endif

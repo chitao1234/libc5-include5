@@ -26,26 +26,16 @@ struct dirent *readdir(DIR * dir)
 
   if (dir->dd_size <= dir->dd_loc) {
     /* read count of directory entries. For now it should be one. */
-#if defined(__PIC__) || defined (__pic__)
-	__asm__ volatile ("pushl %%ebx\n\t"
-			  "movl %%esi,%%ebx\n\t"
-			  "int $0x80\n\t"
-			  "popl %%ebx"
-	:"=a" (result)
-	:"0" (SYS_readdir),"S" (dir->dd_fd),
-	"c" ((long) dir->dd_buf),"d" (count));
-#else
-    __asm__ ("movel %2,d1\n\t"
-	     "movel %3,d2\n\t"
-	     "movel %4,d3\n\t"
-	     "movel %1,d0\n\t"
+    __asm__ ("movel %2,%/d1\n\t"
+	     "movel %3,%/d2\n\t"
+	     "movel %4,%/d3\n\t"
+	     "movel %1,%/d0\n\t"
 	     "trap  #0\n\t"
-	     "movel d0,%0"
+	     "movel %/d0,%0"
 	     : "=g" (result)
 	     : "i" (SYS_readdir), "g" (dir->dd_fd), "g" (dir->dd_buf),
 	       "g" (count)
-	     : "d0", "d1", "d2", "d3" );
-#endif
+	     : "%d0", "%d1", "%d2", "%d3" );
     if (result <= 0) {
       if (result < 0)
 	errno = -result;

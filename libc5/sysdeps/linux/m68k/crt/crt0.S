@@ -48,15 +48,57 @@
  * conjunction with the program executable.
  */
 
+#ifdef __ELF__
+#define _main main
+#define _exit exit
+#define ___libc_init __libc_init
+#define _setlocale setlocale
+#define ___setfpucw __setfpucw
+#define ___fpu_control __fpu_control
+#define ___environ __environ
+#define ____brk_addr ___brk_addr
+#define d0 %D0
+#define d1 %D1
+#define a0 %A0
+#define sp %SP
+#endif
+
 	.file "crt0.S"
 
+#ifdef __ELF__
+	.section .rodata
+	.align 4
+	.type ___null_string,@object
+	.size ___null_string,4
+___null_string:
+	.long .L_shared_dummy__
+.L_shared_dummy__:
+	.asciz ""
+#endif
+
 	.text
+	.globl	___crt_dummy__
+___crt_dummy__:
+#ifndef __ELF__
 __entry:
 /*
  * The first thing we do is try to load the shared library. If that
  * fails, it won't return.
  */
 	jbsr ___load_shared_libraries
+#else
+/* ELF stuff here */
+.globl _start
+.type _start,@function
+_start:
+	/* First locate the start of the environment variables */
+	movel sp@+,d0
+	movel sp,a0
+	pea sp@(4,d0:l:4)
+	movel a0,sp@-
+	movel d0,sp@-
+#endif
+	
 /*
  *	This is important, and was missing from the new version...
  */
@@ -73,6 +115,17 @@ __entry:
 	addql #4,sp
 /* Some functions may be needed. */
 	jbsr  ___libc_init    
+/* Set up the default locale */
+	movel ___null_string,sp@-
+	pea DEFAULT_LOCALE
+	jbsr _setlocale
+	addql #8,sp
+#ifdef ELF_INIT_FINI
+	pea _fini
+	jbsr atexit
+	addql #4,sp
+	jbsr _init
+#endif
 	jbsr  _main
 	movel d0,sp@-
 	jbsr  _exit
@@ -85,15 +138,31 @@ done:
 	trap  #0
 	bras  done
 
+#ifdef __ELF__
 	.align	4
+	.size	_start,.-_start
+	.data
+	.globl	__environ
+	.type	__environ,@object
+	.align	4
+__environ:
+	.long	0
+	.size	__environ,4
+	.weak	environ
+	environ = __environ
+#else
+	.align	2
+___null_string:
+	.long ___shared_dummy__
 ___shared_dummy__:
 	.asciz ""
 	.stabs "___SHARED_LIBRARIES__",25,0,0,___shared_dummy__
 
 	.data
-	.align	4
+	.align	2
 ___shared_dummy1__:
 	.long 0xfeeb1ed3  /* Magic number used by DLL code to make sure this
 			     is a real list */
 
 	.stabs "__SHARABLE_CONFLICTS__",25,0,0,___shared_dummy1__
+#endif

@@ -35,18 +35,18 @@ DEFUN(__longjmp, (env, val), CONST jmp_buf env AND int val)
 
 #if	defined(__HAVE_68881__) || defined(__HAVE_FPU__)
   /* Restore the floating-point registers.  */
-  asm volatile("fmovem%.x %0, fp0-fp7" :
+  asm volatile("fmovem%.x %0, %/fp0-%/fp7" :
 	       /* No outputs.  */ : "g" (env[0].__fpregs[0]));
 #endif
 
   /* Put VAL in D0.  */
-  asm volatile("move%.l %0, d0" : /* No outputs.  */ :
+  asm volatile("move%.l %0, %/d0" : /* No outputs.  */ :
 	       "g" (val == 0 ? 1 : val) : "d0");
 
   asm volatile(/* Restore the data and address registers.  */
-	       "movem%.l %0, d1-d7/a0-a7\n"
+	       "movem%.l %0, %/d1-%/d7/%/a0-%/a7\n"
 	       /* Return to setjmp's caller.  */
-	       "jmp a0@" :
+	       "jmp %/a0@" :
 	       /* No outputs.  */ : "g" (env[0].__dregs[0])
 	       /* We don't bother with the clobbers,
 		  because this code always jumps out anyway.  */
@@ -55,3 +55,8 @@ DEFUN(__longjmp, (env, val), CONST jmp_buf env AND int val)
   /* This call avoids `volatile function does return' warnings.  */
   abort ();
 }
+
+#include <gnu-stabs.h>
+#ifdef elf_alias
+elf_alias (__longjmp, longjmp);
+#endif

@@ -47,7 +47,11 @@ static char sccsid[] = "@(#)gmon.c	5.3 (Berkeley) 5/22/91";
 
 #include "gmon.h"
 
+#ifdef __ELF__
+extern void _mcount();
+#else
 extern void mcount() asm ("mcount");
+#endif
 /* extern */ char *minbrk; /* asm ("_minbrk"); */
 
 /*
@@ -218,7 +222,11 @@ _mcleanup()
 }
 
 void
+#ifdef __ELF__
+_mcount()
+#else
 mcount()
+#endif
 {
 	register char			*selfpc;
 	register unsigned short		*frompcindex;

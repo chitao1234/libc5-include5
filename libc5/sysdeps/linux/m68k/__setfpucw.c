@@ -16,7 +16,7 @@ Library General Public License for more details.  */
 void
 __setfpucw(unsigned long fpu_control)
 {
-  volatile unsigned long fpcr;
+  unsigned long fpcr;
 
   /* If user supplied _fpu_control, use it ! */
   if (!fpu_control)
@@ -25,12 +25,12 @@ __setfpucw(unsigned long fpu_control)
     fpu_control = _FPU_DEFAULT;
   }
   /* Get Floating Point Control Register */
-  __asm__ volatile ("fmovel fpcr,%0" : "=g" (fpcr) : );
+  __asm__ volatile ("fmovel %!,%0" : "=g" (fpcr) : );
   
   /* mask in */
   fpcr &= _FPU_RESERVED;
   fpcr = fpcr | (fpu_control & ~_FPU_RESERVED);
 
   /* set Control Register */
-  __asm__ volatile ("fmovel %0,fpcr" : : "g" (fpcr));
+  __asm__ volatile ("fmovel %0,%!" : : "g" (fpcr));
 }

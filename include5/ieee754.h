@@ -92,4 +92,31 @@ union i387_float
 
 #endif /* __i387__ */
 
+#ifdef __mc68000__
+
+union m68881_float
+{
+  float f;
+
+  /* This is the m68881 single-precision format.  */
+  struct
+    {
+      unsigned int negative:1;
+      unsigned int exponent:8;
+      unsigned int mantissa:23;
+    } m68881;
+  /* This is for extracting information about NaNs.  */
+  struct
+    {
+      unsigned int negative:1;
+      unsigned int exponent:8;
+      unsigned int quiet_nan:1;
+      unsigned int mantissa:22;
+    } m68881_nan;
+};
+
+#define _M68881_FLOAT_BIAS            0x7f   /* added to exp of m68881_float */
+
+#endif /* __mc68000__ */
+
 #endif	/* _IEEE754_H */

@@ -119,10 +119,12 @@ install:
 	  else true; fi; \
 	  cp $(ELF_SHARED_DIR)/$$flib $$so_dir; \
 	  (cd $$so_dir; ln -sf $$flib $$mlib; \
-	   ln -sf $$mlib $$lib); \
+	   case $$l in \
+	   libgdbm) \
+	     ln -sf $$flib libdbm.so.$$SHLIB_VERSION; \
+	     ;; \
+	   esac;); \
 	done
-	(cd $(TARGET_ELF_LIB_DIR); rm -f libdbm.so; \
-	 ln -s libgdbm.so libdbm.so)
 	$(LDCONFIG) -v
 
 else
@@ -158,10 +160,14 @@ install:
 	  fi; \
 	  cp $(ELF_SHARED_DIR)/$$flib $$so_dir; \
 	  (cd $$so_dir; $(RM) -f $$lib; \
-	   ln -sf $$mlib $$lib; ln -sf $$flib $$mlib); \
+	   ln -s $$flib $$mlib; \
+	   case $$l in \
+	   libgdbm) \
+	     $(RM) -f libdbm.so.$$SHLIB_VERSION; \
+	     ln -s $$flib libdbm.so.$$SHLIB_VERSION; \
+	     ;; \
+	   esac;); \
 	done
-	(cd $(TARGET_ELF_LIB_DIR); rm -f libdbm.so; \
-	 ln -s libgdbm.so libdbm.so)
 
 endif
 

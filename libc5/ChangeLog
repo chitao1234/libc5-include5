@@ -1,3 +1,74 @@
+Thu May 18 23:32:11 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.0.9 is released.
+
+	* <_G_config.h>: change verion to 5.0.9.
+
+	* elf/libc/jump.params: set version to 5.0.9.
+
+	* elf/Makefile (install): don't make symlinks for libxxx.so.
+
+Thu May 18 04:49:48 1995  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
+	* Makeconfig: replace `i386' by `$(TARGET_ARCH)' in linker
+	emulation name.
+
+	* sysdeps/generic/rshift.c: new file.
+
+	* sysdeps/m68k/Makefile (SRC1S): add __stpncpy.c, stpcpy.c,
+	strstr.c, __isinf.c, __isinfl.c, __isnan.c, __isnanl.c, add_n.c,
+	addmul_1.c, cmp.c, dbl2mpn.c, divmod.c, divmod_1.c, ldbl2mpn.c,
+	lshift.c, mpn2dbl.c, mpn2flt.c, mpn2ldbl.c, mul.c, mul_1.c,
+	mul_n.c, rshift.c, sub_n.c, submul_1.c, frexp.c
+	* (LINKS): added.
+
+	* sysdeps/m68k/frexp.c:
+	* sysdeps/m68k/mpn2flt.c: new files.
+
+	* <ieee754.h>: define union m68881_float if __mc68000__.
+
+	* sysdeps/linux/m68k/math/__copysign.c:
+	* sysdeps/linux/m68k/math/__drem.c:
+	* sysdeps/linux/m68k/math/__infnan.c:
+	* sysdeps/linux/m68k/math/__rint.c: add weak_alias.
+	
+	* sysdeps/m68k/hton.c:
+	* sysdeps/m68k/strchr.c:
+	* sysdeps/m68k/strrchr.c: add elf_alias.
+
+	* sysdeps/linux/m68k/____sig.S:
+	* sysdeps/linux/m68k/__brk.c:
+	* sysdeps/linux/m68k/__fcntl.c:
+	* sysdeps/linux/m68k/__ioctl.c:
+	* sysdeps/linux/m68k/__open.c:
+	* sysdeps/linux/m68k/__sbrk.c:
+	* sysdeps/linux/m68k/__select.c:
+	* sysdeps/linux/m68k/__setfpucw.c:
+	* sysdeps/linux/m68k/__sigact.c:
+	* sysdeps/linux/m68k/getprio.c:
+	* sysdeps/linux/m68k/libc_exit.c:
+	* sysdeps/linux/m68k/ptrace.c:
+	* sysdeps/linux/m68k/readdir.c:
+	* sysdeps/linux/m68k/sigsuspend.c:
+	* sysdeps/linux/m68k/syscall.c:
+	* sysdeps/linux/m68k/sysdep.h: add ELF support.
+
+	* <m68k/syscall.h>: add ELF support.
+
+	* sysdeps/linux/m68k/crt/Makefile: add targets for ELF.
+
+	* sysdeps/linux/m68k/crt/crt0.S:
+	* sysdeps/linux/m68k/crt/gcrt0.S: add ELF support.
+
+	* sysdeps/linux/m68k/crt/crt1.S:
+	* sysdeps/linux/m68k/crt/crti.S:
+	* sysdeps/linux/m68k/crt/crtn.S:
+	* sysdeps/linux/m68k/crt/gcrt1.S: new for ELF.
+
+	* sysdeps/linux/m68k/gmon/gmon.c: define _mcount if __ELF__
+
+	* sysdeps/linux/m68k/setjmp/__longjmp.c:
+	* sysdeps/linux/m68k/setjmp/__setjmp.c: add ELF support.
+
 Tue May 16 22:34:30 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.0.8 is released.
@@ -66,6 +137,13 @@ Tue May  9 14:13:31 1995  Andreas Schwab  <schwab@issan.informatik.uni-dortmund.
 	* sysdeps/linux/m68k/math/frexp.c: fix typo (__NO_MATH_INLINES).
 
 	* <math.h> (pow10l, pow2l): fix prototype.
+
+	* <m68k/__math.h> (__inline_mathopl): new for long double.
+	  (acosl, asinl, atanl, cosl, sinl, tanl, coshl, sinhl, tanhl,
+	  expl, fabsl, log10l, logl, floorl, sqrtl, __rintl, __expm1l,
+	  rintl, epxm1l, log1pl, atanhl, __dreml, ldexpl, fmodl, frexpl,
+	  powl, ceill, modfl, __isinfl, __isnanl): new inline functions
+	  for long double.
 
 Mon May 15 21:14:42 1995  H.J. Lu (hjl@nynexst.com)
 
@@ -361,7 +439,7 @@ Sat Apr 22 11:04:21 1995  H.J. Lu (hjl@nynexst.com)
 
 Thu Apr 20 00:59:45 1995  H.J. Lu (hjl@nynexst.com)
 
-	* inet/gethstnmd.c (gethostent): new.
+	* inet/gethstnmad.c (gethostent): new.
 	  (_getnishost): modified to take NULL as name and
 	  call yp_first ()/yp_next ().
 

@@ -31,3 +31,8 @@ DEFUN(__copysign, (x, y), double x AND double y)
 
   return x;
 }
+
+#include <gnu-stabs.h>
+#ifdef weak_alias
+weak_alias (__copysign, copysign);
+#endif

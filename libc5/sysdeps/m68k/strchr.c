@@ -144,3 +144,8 @@ DEFUN(strchr, (s, c), CONST char *s AND int c)
 
   return NULL;
 }
+
+#include <gnu-stabs.h>
+#ifdef elf_alias
+elf_alias (strchr, index);
+#endif

@@ -50,3 +50,8 @@ DEFUN(__infnan, (error), int error)
 #endif
     }
 }
+
+#include <gnu-stabs.h>
+#ifdef weak_alias
+weak_alias (__infnan, infnan);
+#endif
