@@ -8,8 +8,8 @@
 
 __BEGIN_DECLS
 
-extern vm86old __P ((struct vm86_struct * __info));
-extern vm86 __P ((unsigned long __subfunction, struct vm86plus_struct * __info));
+extern int vm86old __P ((struct vm86_struct * __info));
+extern int vm86 __P ((unsigned long __subfunction, struct vm86plus_struct * __info));
 
 __END_DECLS
 
