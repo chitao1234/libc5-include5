@@ -13,7 +13,6 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 Library General Public License for more details. */
 
 #include <fp.h>
-#include "mathl.h"
 
 long double
 floorl (long double x)

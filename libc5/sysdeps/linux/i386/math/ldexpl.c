@@ -36,7 +36,6 @@ Cambridge, MA 02139, USA.  */
  */
 
 #include <ansidecl.h>
-#include "mathl.h"
 #include <float.h>
 #include <errno.h>
 #include "ieee854.h"

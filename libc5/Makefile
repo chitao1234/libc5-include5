@@ -92,7 +92,7 @@ install.elf.real:
 	for l in $(ELF_DEBUG_DIR)/lib*.a $(ELF_PROFILE_DIR)/lib*.a; do \
 	   $(REALRANLIB) $(TARGET_ELF_LIBEXTRA_DIR)/`basename $$l`; \
 	done
-	cp $(ELF_DEBUG_DIR)/libc/mcheck-init.o \
+	cp $(ELF_DEBUG_DIR)/libc$(NYS_DIR_SUFFIX)/mcheck-init.o \
 		$(TARGET_ELF_LIBEXTRA_DIR)/libmcheck.a
 	exit 0 || (cd $(TARGET_ELF_LIB_DIR); \
 	 rm -f libdbm.a libcurses.a libtermcap.a; \

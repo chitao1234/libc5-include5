@@ -15,7 +15,6 @@ Library General Public License for more details.  */
 #include <ansidecl.h>
 #include <fp.h>
 #include <errno.h>
-#include "mathl.h"
 
 /* Return the sqrt root of x.  */
 

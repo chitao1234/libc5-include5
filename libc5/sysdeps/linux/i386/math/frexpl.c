@@ -1,4 +1,3 @@
-#include "mathl.h"
 
 #define IBMPC 1
 #define DENORMAL 1

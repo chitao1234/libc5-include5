@@ -257,7 +257,7 @@ int ypconf_unbinddomain(char *domain)
     
     for (i = 0; i < _yp_config->servers; i++)
     {
-	if (_yp_config->server[i].domain &&
+	if (NULL == _yp_config->server[i].domain ||
 	    strcmp(_yp_config->server[i].domain, domain) == 0)
 	{
 	    if (_yp_config->server[i].client)

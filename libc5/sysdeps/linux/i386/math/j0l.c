@@ -75,7 +75,6 @@
 
 /* Copyright 1994 by Stephen L. Moshier (moshier@world.std.com).  */
 
-#include "mathl.h"
 extern long double __polevll ( long double, long double *, int );
 extern long double __p1evll ( long double, long double *, int );
 

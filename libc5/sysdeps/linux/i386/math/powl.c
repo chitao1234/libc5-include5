@@ -12,7 +12,6 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 Library General Public License for more details. */
 
 #include <errno.h>
-#include "mathl.h"
 #include <fpu_control.h>
 #include <fp.h>
     

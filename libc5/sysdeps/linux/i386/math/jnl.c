@@ -30,7 +30,6 @@
 	values of n>1.
 */
 
-#include "mathl.h"
 
 /* long double j0l(), j1l(), y0l(), y1l(); */
 

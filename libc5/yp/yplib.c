@@ -390,13 +390,23 @@ yp_unbind (char *dom)
 }
 
 int
-yp_match (char *indomain, char *inmap, char *inkey, int inkeylen, char **outval, int *outvallen)
+yp_match (char *indomain,
+	  char *inmap,
+	  char *inkey,
+	  int inkeylen,
+	  char **outval,
+	  int *outvallen)
 {
   struct dom_binding *ysd;
   struct ypresp_val yprv;
   struct timeval tv;
   struct ypreq_key yprk;
   int result, tries = 0;
+
+  if (NULL == indomain || '\0' == *indomain ||
+      NULL == inmap || '\0' == *inmap ||
+      NULL == inkey || 0 == inkeylen || '\0' == *inkey)
+    return YPERR_BADARGS;
 
   *outval = NULL;
   *outvallen = 0;
@@ -484,6 +494,10 @@ yp_first (char *indomain, char *inmap, char **outkey, int *outkeylen, char **out
   *outkey = *outval = NULL;
   *outkeylen = *outvallen = 0;
 
+  if (NULL == indomain || '\0' == *indomain ||
+      NULL == inmap || '\0' == *inmap)
+    return YPERR_BADARGS;
+
   again:
   if (__yp_dobind (indomain, &ysd) != 0)
     return YPERR_DOMAIN;
@@ -536,6 +550,11 @@ yp_next (char *indomain, char *inmap, char *inkey, int inkeylen, char **outkey, 
   struct timeval tv;
   int result, tries = 0;
   
+  if (NULL == indomain || '\0' == *indomain ||
+      NULL == inmap || '\0' == *inmap ||
+      NULL == inkey || 0 == inkeylen || '\0' == *inkey)
+    return YPERR_BADARGS;
+
   *outkey = *outval = NULL;
   *outkeylen = *outvallen = 0;
   
@@ -595,6 +614,10 @@ yp_all (char *indomain, char *inmap, struct ypall_callback *incallback)
   u_long status;
   int clnt_sock;
   
+  if (NULL == indomain || '\0' == *indomain ||
+      NULL == inmap || '\0' == *inmap)
+    return YPERR_BADARGS;
+
   if (__yp_dobind (indomain, &ysd) != 0)
     return YPERR_DOMAIN;
   
@@ -635,6 +658,10 @@ yp_order (char *indomain, char *inmap, int *outorder)
   struct timeval tv;
   int result, tries = 0;
   
+  if (NULL == indomain || '\0' == *indomain ||
+      NULL == inmap || '\0' == *inmap)
+    return YPERR_BADARGS;
+
   again:
   if (__yp_dobind (indomain, &ysd) != 0)
     return YPERR_DOMAIN;
@@ -676,6 +703,10 @@ yp_master (char *indomain, char *inmap, char **outname)
   struct timeval tv;
   int result, tries = 0;
   
+  if (NULL == indomain || '\0' == *indomain ||
+      NULL == inmap || '\0' == *inmap)
+    return YPERR_BADARGS;
+
   again:
   if (__yp_dobind (indomain, &ysd) != 0)
     return YPERR_DOMAIN;
@@ -719,6 +750,9 @@ yp_maplist (char *indomain, struct ypmaplist **outmaplist)
   struct timeval tv;
   int result, tries = 0;
   
+  if (NULL == indomain || '\0' == *indomain)
+    return YPERR_BADARGS;
+
   again:
   if (__yp_dobind (indomain, &ysd) != 0)
     return YPERR_DOMAIN;

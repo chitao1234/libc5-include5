@@ -30,7 +30,6 @@ static char sccsid[] = "@(#)lgamma.c	5.3 (Berkeley) 9/22/88";
 
 	Calls log, floor and sin.
 */
-#include "mathl.h"
 long double floorl(long double);
 long double logl(long double);
 long double sinl(long double);

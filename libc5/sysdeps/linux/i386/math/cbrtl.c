@@ -17,7 +17,6 @@
 */
 
 #include <ansidecl.h>
-#include "mathl.h"
 
 /* cbrtl(x)
  * Return cube root of x

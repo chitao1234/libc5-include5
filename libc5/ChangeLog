@@ -1,3 +1,86 @@
+Wed Nov  1 00:56:03 1995  H.J. Lu (hjl@nynexst.com)
+
+	* sysdeps/linux/i386/math/acoshl.c:
+	* sysdeps/linux/i386/math/acosl.c:
+	* sysdeps/linux/i386/math/asinl.c:
+	* sysdeps/linux/i386/math/atanhl.c:
+	* sysdeps/linux/i386/math/cbrtl.c:
+	* sysdeps/linux/i386/math/ceill.c:
+	* sysdeps/linux/i386/math/erfl.c:
+	* sysdeps/linux/i386/math/floorl.c:
+	* sysdeps/linux/i386/math/frexpl.c:
+	* sysdeps/linux/i386/math/j0l.c:
+	* sysdeps/linux/i386/math/j1l.c:
+	* sysdeps/linux/i386/math/jnl.c:
+	* sysdeps/linux/i386/math/ldexpl.c:
+	* sysdeps/linux/i386/math/lgammal.c:
+	* sysdeps/linux/i386/math/log10l.c:
+	* sysdeps/linux/i386/math/log1pl.c:
+	* sysdeps/linux/i386/math/log2l.c:
+	* sysdeps/linux/i386/math/logl.c:
+	* sysdeps/linux/i386/math/modfl.c:
+	* sysdeps/linux/i386/math/powl.c:
+	* sysdeps/linux/i386/math/sqrtl.c: don't include mathl.h.
+
+Wed Nov  1 00:07:18 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <_G_config.h>: change verion to 5.2.11.
+
+	* libio/libioP.h (_IO_blen): fix a typo.
+
+	* <sys/syscall.h>: add SYS_readv and SYS_writev.
+
+	* elf/libc/jump.params: set version to 5.2.11.
+
+	* sysdeps/linux/swapon.S: add the second argument.
+
+	* sysdeps/linux/__adjtime.c: kludge for the older kernels.
+
+	* posix/readv.c:
+	* posix/writev.c: moved to sysdeps/linux.
+
+	* posix/Makefile (SRC1S): remove readv.c and writev.c.
+
+	* sysdeps/linux/readv.c:
+	* sysdeps/linux/writev.c: check system call first.
+
+	* sysdeps/linux/__syscall_readv.S:
+	* sysdeps/linux/__syscall_writev.S: new.
+
+	* sysdeps/linux/Makefile (SRC1S): add readv.c and writev.c.
+	  (SRC2S): add __syscall_readv.S and __syscall_writev.S.
+
+Mon Oct 23 14:57:19 1995  Swen Thuemmler <swen@uni-paderborn.de>
+
+	* Makefile (install): modified for NYS.
+
+	* nys/yp/src/yp_conf.c: 
+	* nys/yp/src/yp_if.c:
+	* yp/yplib.c: modified for NYS.
+
+	* sysdeps/linux/__adjtime.c: modified for modes.
+
+Sun Oct 22 11:28:27 1995  Olaf Flebbe <o.flebbe@science-computing.uni-tuebingen.de>
+
+	* sysdeps/linux/i386/math/sinh.c:
+	* sysdeps/linux/i386/math/tanh.c:
+	* sysdeps/linux/i386/math/sinhl.c:
+	* sysdeps/linux/i386/math/tanhl.c: new.
+		  Use a more stable algorithm
+	* sysdeps/linux/i386/math/__copysignl.c:
+	          New function.
+	* <math.h> Add necessary changes for inlining copysign{,l}.
+
+	* elf/libm/jump.params: set version to 5.0.4.
+
+	* sysdeps/linux/i386/math/Makefile: modified.
+
+	* sysdeps/linux/i386/math/sinh.S:
+	* sysdeps/linux/i386/math/sinhl.S:
+	* sysdeps/linux/i386/math/tanh.S:
+	* sysdeps/linux/i386/math/tanhl.S:
+	* sysdeps/linux/i386/math/mathl.h: removed.
+
 Sun Oct 15 10:33:27 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.10 is released.

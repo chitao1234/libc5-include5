@@ -214,7 +214,10 @@ static void *do_ypcall(const char *domain,
     void *res;
     CLIENT *clh;
     char *address;
+    int tries = 0;
+    int const __yplib_maxtries = 5;
 
+    again:
     if ((*ecode = yp_setup()) != 0)
 	return NULL;
 
@@ -228,6 +231,9 @@ static void *do_ypcall(const char *domain,
     if ((res = (*cfh)(req, clh)) == NULL)
     {
 	*ecode = YPERR_RPC;
+	/* rebind in case of server reboot! */
+	ypconf_unbinddomain(domain);
+	if (tries++ < __yplib_maxtries) goto again;
 	return NULL;
     }
 
@@ -305,6 +311,11 @@ int yp_match(const char *indomain,
     ypresp_val *ypres;
     int code;
 
+    if (NULL == inkey || 0 == inkeylen || '\0' == *inkey ||
+	NULL == inmap || '\0' == *inmap ||
+	NULL == indomain || '\0' == *indomain)
+        return YPERR_BADARGS;
+
     ypreq.domain = (char *) indomain;
     ypreq.map = (char *) inmap;
     ypreq.key.keydat_val = (char *) inkey;
@@ -342,6 +353,10 @@ int yp_first(const char *indomain,
     ypresp_key_val *ypres;
     int code;
     
+
+    if (NULL == indomain || '\0' == *indomain ||
+	NULL == inmap || '\0' == *inmap)
+        return YPERR_BADARGS;
 
     ypreq.domain = (char *) indomain;
     ypreq.map = (char *) inmap;
@@ -392,6 +407,11 @@ int yp_next(const char *indomain,
     ypresp_key_val *ypres;
     int code;
     
+    if (NULL == indomain || '\0' == *indomain ||
+	NULL == inmap || '\0' == *inmap ||
+	NULL == inkey || 0 == inkeylen || '\0' == *inkey)
+        return YPERR_BADARGS;
+
 
     ypreq.domain = (char *) indomain;
     ypreq.map = (char *) inmap;
@@ -527,6 +547,10 @@ int yp_all(char *indomain,
   CLIENT *clnt_handle;
   char *address;
 
+  if (NULL == indomain || '\0' == *indomain ||
+      NULL == inmap || '\0' == *inmap)
+    return YPERR_BADARGS;
+
   if (0 != yp_setup())
     return 1;
 
@@ -563,6 +587,9 @@ int yp_order(char *indomain,
     ypresp_order *ypres;
     int code;
     
+    if (NULL == indomain || '\0' == *indomain ||
+	NULL == inmap || '\0' == *inmap)
+        return YPERR_BADARGS;
 
     ypreq.domain = (char *) indomain;
     ypreq.map = (char *) inmap;
@@ -592,6 +619,9 @@ int yp_master(char *indomain,
     ypresp_master *ypres;
     int code;
     
+    if (NULL == indomain || '\0' == *indomain ||
+	NULL == inmap || '\0' == *inmap)
+        return YPERR_BADARGS;
 
     ypreq.domain = (char *) indomain;
     ypreq.map = (char *) inmap;
@@ -613,5 +643,28 @@ int yp_master(char *indomain,
     return 0;
 }
 
+int yp_maplist(char *indomain,
+	      ypmaplist **outname)
+{
+    ypresp_maplist *ypres;
+    int code;
+    
+    if (NULL == indomain || '\0' == *indomain)
+        return YPERR_BADARGS;
+
+    ypres = (ypresp_maplist *) do_ypcall(indomain,
+					(void * (*)(void *req, CLIENT *clh))
+					&ypproc_master_2, indomain,
+					&code);
+    if (ypres == NULL)
+	return code;
+    
+    if (ypres->stat != YP_TRUE)
+	return ypprot_err(ypres->stat);
+    
+    *outname = ypres->maps;
+
+    return 0;
+}
 
 #endif /* ENABLE_YPEMU */

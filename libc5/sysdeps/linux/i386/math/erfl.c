@@ -140,7 +140,6 @@ Copyright 1984, 1987, 1988, 1992 by Stephen L. Moshier
 Direct inquiries to 30 Frost Street, Cambridge, MA 02140
 */
 
-#include "mathl.h"
 extern long double __polevll ( long double, long double *, int );
 extern long double __p1evll ( long double, long double *, int );
 
