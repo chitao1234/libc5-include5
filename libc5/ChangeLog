@@ -1,3 +1,83 @@
+Wed Jun 28 23:08:54 1995  H.J. Lu (hjl@nynexst.com)
+
+	* sysdeps/linux/Makefile (SRC2S): add __prev_fstat.S
+	  __prev_lstat.S __prev_stat.S __prev_mknod.S __prev_ustat.S
+	  __socketcall.S.
+
+	* sysdeps/linux/__prev_fstat.S:
+	* sysdeps/linux/__prev_lstat.S:
+	* sysdeps/linux/__prev_stat.S:
+	* sysdeps/linux/__prev_mknod.S:
+	* sysdeps/linux/__prev_ustat.S:
+	* sysdeps/linux/__socketcall.S: new.
+
+	* sysdeps/linux/__adjtime.c:
+	* sysdeps/linux/__ntpgttm.c:
+	* sysdeps/linux/__wait.c:
+	* sysdeps/linux/__wait3.c:
+	* sysdeps/linux/__waitpid.c:
+	* sysdeps/linux/_fxstat.c:
+	* sysdeps/linux/_lxstat.c:
+	* sysdeps/linux/_xmknod.c:
+	* sysdeps/linux/_xstat.c:
+	* sysdeps/linux/_xustat.c:
+	* sysdeps/linux/accept.c:
+	* sysdeps/linux/bind.c:
+	* sysdeps/linux/closedir.c:
+	* sysdeps/linux/connect.c:
+	* sysdeps/linux/getpeername.c:
+	* sysdeps/linux/getsockname.c:
+	* sysdeps/linux/getsockopt.c:
+	* sysdeps/linux/listen.c:
+	* sysdeps/linux/listen.c:
+	* sysdeps/linux/opendir.c:
+	* sysdeps/linux/recv.c:
+	* sysdeps/linux/recvfrom.c:
+	* sysdeps/linux/rewinddir.c:
+	* sysdeps/linux/seekdir.c:
+	* sysdeps/linux/send.c:
+	* sysdeps/linux/sendto.c:
+	* sysdeps/linux/setpgrp.c:
+	* sysdeps/linux/setsockopt.c:
+	* sysdeps/linux/shutdown.c:
+	* sysdeps/linux/socket.c:
+	* sysdeps/linux/socketpair.c:
+	* sysdeps/linux/tell.c:
+	* sysdeps/linux/telldir.c: don't use static inline syscall
+	  function if __SVR4_ABI_L1__ is define.
+
+	* <i386/syscall.h>: don't define anything if __SVR4_ABI_L1__
+	  is define.
+
+	* <dlfcn.h> (dlsym): add __const to char *.
+
+	* time/strftime.c ('y'): use tp->tm_year % 100.
+
+Mon Jun 26 21:30:39 1995  H.J. Lu (hjl@nynexst.com)
+
+	* libcurses/jump.params: set Version=1.0.1.
+
+	* libdb/jump.params: set Version=2.0.1.
+
+	* libgdbm/jump.params: set Version=2.0.1.
+
+	* libm/jump.params: set Version=5.0.1.
+
+	* libtermcap/jump.params: set Version=2.0.1.
+
+Mon Jun 26 04:28:44 1995  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
+
+	* sysdeps/linux/glob.c: The function glob() writes beyond array
+	bounds when passed a pattern that contains a trailing slash
+	and either a leading directory part or no metacharacters. When
+	adding back the slash after expansion it is assumed that
+	glob_in_dir allocated enough memory for it. This is not true
+	when the pattern contains no metacharacters. Moreover
+	prefix_array may be called to add back the directory prefix,
+	but this function doesn't allocate enough space either.
+
+Mon Jun 26 04:08:05 1995  H.J. Lu (hjl@nynexst.com)
+
 	* sysdeps/linux/sysdep.h:
 	* sysdeps/linux/syscall.S: no need to save %ebx for pthread.
 	  add support for __SVR4_ABI_L1__.
@@ -79,7 +159,7 @@ Sat Jun 24 00:30:15 1995  H.J. Lu (hjl@nynexst.com)
 	* sysdeps/linux/Makefile (SRC1S): add glob.c, ttyname_r.c,
 	  ttyname.c, getcwd.c and ftw.c. 
 
-	* sysdeps/linux/glib.c: moved from posix/glob.c.
+	* sysdeps/linux/glob.c: moved from posix/glob.c.
 
 	* sysdpes/linux/ttyname_r.c:
 	* sysdpes/linux/ttyname.c:

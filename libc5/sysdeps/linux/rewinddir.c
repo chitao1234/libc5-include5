@@ -6,8 +6,12 @@
 
 #include "dirstream.h"
 
+#ifdef __SVR4_ABI_L1
+#define lseek __lseek
+#else
 static inline
- _syscall3(off_t,lseek,int,fildes,off_t,offset,int,origin)
+_syscall3(off_t,lseek,int,fildes,off_t,offset,int,origin)
+#endif
 
 /*
  * rewinddir() just does an lseek(fd,0,0) - see close for comments

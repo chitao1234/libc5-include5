@@ -214,7 +214,8 @@ static int glob_in_dir __P ((const char *pattern, const char *directory,
 			     int flags,
 			     int (*errfunc) __P ((const char *, int)),
 			     glob_t *pglob));
-static int prefix_array __P ((const char *prefix, char **array, size_t n));
+static int prefix_array __P ((const char *prefix, char **array, size_t n,
+			      int add_slash));
 static int collated_compare __P ((const __ptr_t, const __ptr_t));
 
 /* Do glob searching for PATTERN, placing results in PGLOB.
@@ -339,7 +340,8 @@ glob (pattern, flags, errfunc, pglob)
 	  /* Stick the directory on the front of each name.  */
 	  if (prefix_array (dirs.gl_pathv[i],
 			    &pglob->gl_pathv[oldcount],
-			    pglob->gl_pathc - oldcount))
+			    pglob->gl_pathc - oldcount,
+			    flags & GLOB_MARK))
 	    {
 	      globfree (&dirs);
 	      globfree (pglob);
@@ -394,7 +396,8 @@ glob (pattern, flags, errfunc, pglob)
 	  /* Stick the directory on the front of each name.  */
 	  if (prefix_array (dirname,
 			    &pglob->gl_pathv[oldcount],
-			    pglob->gl_pathc - oldcount))
+			    pglob->gl_pathc - oldcount,
+			    flags & GLOB_MARK))
 	    {
 	      globfree (pglob);
 	      return GLOB_NOSPACE;
@@ -462,12 +465,15 @@ collated_compare (a, b)
 /* Prepend DIRNAME to each of N members of ARRAY, replacing ARRAY's
    elements in place.  Return nonzero if out of memory, zero if successful.
    A slash is inserted between DIRNAME and each elt of ARRAY,
-   unless DIRNAME is just "/".  Each old element of ARRAY is freed.  */
+   unless DIRNAME is just "/".  Each old element of ARRAY is freed.
+   If ADD_SLASH is non-zero, allocate one character more than
+   necessary, so that a slash can be appended later.  */
 static int
-prefix_array (dirname, array, n)
+prefix_array (dirname, array, n, add_slash)
      const char *dirname;
      char **array;
      size_t n;
+     int add_slash;
 {
   register size_t i;
   size_t dirlen = strlen (dirname);
@@ -480,7 +486,7 @@ prefix_array (dirname, array, n)
   for (i = 0; i < n; ++i)
     {
       size_t eltlen = strlen (array[i]) + 1;
-      char *new = (char *) malloc (dirlen + 1 + eltlen);
+      char *new = (char *) malloc (dirlen + 1 + eltlen + (add_slash ? 1 : 0));
       if (new == NULL)
 	{
 	  while (i > 0)
@@ -629,7 +635,7 @@ glob_in_dir (pattern, directory, flags, errfunc, pglob)
       nfound = 1;
       names = (struct globlink *) __alloca (sizeof (struct globlink));
       names->next = NULL;
-      names->name = (char *) malloc (len + 1);
+      names->name = (char *) malloc (len + (flags & GLOB_MARK ? 1 : 0) + 1);
       if (names->name == NULL)
 	goto memory_error;
       memcpy (names->name, pattern, len);

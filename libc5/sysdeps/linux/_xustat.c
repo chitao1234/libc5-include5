@@ -2,8 +2,12 @@
 #include <errno.h>
 #include <sys/stat.h>
 
+#ifdef __SVR4_ABI_L1__
+#define prev_ustat	__prev_ustat
+#else
 static inline
 _syscall2(int,prev_ustat,dev_t,dev, struct ustat *,ustatbuf)
+#endif
 
 int
 _xustat(int version, dev_t dev, struct ustat * ustatbuf)

@@ -17,13 +17,11 @@
 #undef fcntl 
 #undef stat
 
-#if 0
-#include <sys/utsname.h>
-#undef uname
-static inline
-_syscall1(int,uname,struct utsname *,uts)
-#endif
-
+#ifdef __SVR4_ABI_L1__
+#define close	 __close
+#define open	__open
+#define fcntl	 __fcntl
+#else
 static inline
 _syscall1(int,close,int,fd)
 
@@ -32,6 +30,7 @@ _syscall2(int,open,const char *,name,int,flags)
 
 static inline
 _syscall3(int,fcntl,int,fd,int,cmd,long,args)
+#endif
 
 /*
  * opendir just makes an open() call - it return NULL if it fails

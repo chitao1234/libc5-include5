@@ -4,8 +4,12 @@
 #include <limits.h>
 #include <linux/timex.h>
 
+#ifdef __SVR4_ABI_L1__
+#define adjtimex __adjtimex
+#else
 inline static
 _syscall1(int, adjtimex, struct timex *, ntx);
+#endif
 
 #define MAX_SEC	(LONG_MAX / 1000000L - 2)
 #define MIN_SEC	(LONG_MIN / 1000000L + 2)
