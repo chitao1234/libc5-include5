@@ -23,11 +23,11 @@ categories	= ctype messages monetary numeric time collate
 vpath %.c programs
 vpath %.h programs
 
-LDEFSRCS	:= localedef.c $(categories:%=ld-%.c) charmap.c charset.c linereader.c \
-		   locfile.c stringtrans.c
-PROGLIBS	:= simple-hash.c xmalloc.c xstrdup.c error.c euidaccess.c \
-		   group_member.c
-LOCSRCS		:= locale.c
+LDEFSRCS	:= programs/localedef.c $(categories:%=ld-%.c) charmap.c \
+		   charset.c linereader.c locfile.c stringtrans.c
+PROGLIBS	:= simple-hash.c xmalloc.c xstrdup.c programs/error.c \
+		   euidaccess.c group_member.c
+LOCSRCS		:= programs/locale.c
 
 
 GPERF = gperf
@@ -51,3 +51,16 @@ localedef: $(LDEFSRCS:.c=.o) $(PROGLIBS:.c=.o)
 
 locale: $(LOCSRCS:.c=.o) $(PROGLIBS:.c=.o)
 	$(CC) -o $@ $^
+
+programs/error.o: programs/error.c
+	$(CC) $(CFLAGS) -c programs/error.c -o programs/error.o
+
+programs/localedef.o: programs/localedef.c
+	$(CC) $(CFLAGS) -c programs/localedef.c -o programs/localedef.o
+
+programs/locale.o: programs/locale.c
+	$(CC) $(CFLAGS) -c programs/locale.c -o programs/locale.o
+
+programsclean:
+	-rm -f localedef locale programs/localedef.o programs/locale.o\
+	       programs/error.o

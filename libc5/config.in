@@ -12,7 +12,7 @@ endif
 TARGET_OS=linux
 TARGET_ARCH=i386
 TARGET_ARCH_x86=4
-MALLOC=malloc-930716
+MALLOC=dl-malloc
 OLD_GCC=true
 GCCVERSION=2.7.2.l.3
 GCC_ARCH_INC_DIR=/usr/lib/gcc-lib/i486-linux/2.7.2.l.3/include

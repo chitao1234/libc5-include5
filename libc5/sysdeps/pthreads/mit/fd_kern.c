@@ -36,6 +36,13 @@
  *
  *	1.01 93/11/13 proven
  *		-The functions readv() and writev() added.
+ *
+ * Changes:
+ *   96/06/23 schutz@patpserv.epfl.ch
+ *   Changed all the 'msg_accrights(len)' to 'msg_control(len)'.
+ *   This change is due to the changes made when passing from 4.3BSD to 4.4BSD.
+ *   The names in the structure 'msghdr' in file 'socket.h' have changed, but
+ *   fortunately not the functionalities.
  */
 
 #ifndef lint
@@ -1425,10 +1432,10 @@ ssize_t sendmsg_timedwait(int fd, const struct msghdr *msg, int flags,
 	int passed_fd, ret, i;
 
 	/* Handle getting the real file descriptor */
-	for(i = 0; i < (((struct omsghdr *)msg)->msg_accrightslen/sizeof(i)); i++) {
-		passed_fd = *(((int *)((struct omsghdr *)msg)->msg_accrights) + i);
+	for(i = 0; i < (((struct omsghdr *)msg)->msg_controllen/sizeof(i)); i++) {
+		passed_fd = *(((int *)((struct omsghdr *)msg)->msg_control) + i);
 		if ((ret = fd_lock(passed_fd, FD_RDWR, NULL)) == OK) {
-			*(((int *)((struct omsghdr *)msg)->msg_accrights) + i)
+			*(((int *)((struct omsghdr *)msg)->msg_control) + i)
 			  = fd_table[passed_fd]->fd.i;
 			machdep_sys_fcntl(fd_table[passed_fd]->fd.i, F_SETFL, 
 			  fd_table[passed_fd]->flags);
@@ -1694,8 +1701,8 @@ ssize_t recvmsg_timedwait(int fd, struct msghdr *msg, int flags,
 		fd_unlock(fd, FD_READ);
 
 		/* Handle getting the real file descriptor */
-		for (i = 0; i < (((struct omsghdr *)msg)->msg_accrightslen / sizeof(i)); i++) {
-			passed_fd = *(((int *)((struct omsghdr *)msg)->msg_accrights) + i);
+		for (i = 0; i < (((struct omsghdr *)msg)->msg_controllen / sizeof(i)); i++) {
+			passed_fd = *(((int *)((struct omsghdr *)msg)->msg_control) + i);
 			if (!((fd = fd_allocate()) < OK)) {
 				fd_table[fd]->flags = machdep_sys_fcntl(passed_fd, F_GETFL);
 
@@ -1711,7 +1718,7 @@ ssize_t recvmsg_timedwait(int fd, struct msghdr *msg, int flags,
            		} else {
            	    	fd_table[fd]->type = FD_FULL_DUPLEX;
            		}
-				*(((int *)((struct omsghdr *)msg)->msg_accrights) + i) = fd;
+				*(((int *)((struct omsghdr *)msg)->msg_control) + i) = fd;
            		fd_table[fd]->ops = &(__fd_kern_ops);
            		fd_table[fd]->fd.i = passed_fd;
 			} else {

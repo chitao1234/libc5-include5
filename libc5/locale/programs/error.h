@@ -66,4 +66,8 @@ extern unsigned int error_message_count;
    variable controls whether this mode is selected or not.  */
 extern int error_one_per_line;
 
+#ifndef _
+#define _(String) String
+#endif
+
 #endif /* _error_h_ */

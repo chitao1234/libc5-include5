@@ -36,7 +36,6 @@ Boston, MA 02111-1307, USA.  */
 #include "localeinfo.h"
 #include "locales.h"
 
-
 /* Uncomment the following line in the production version. */
 /* #define NDEBUG 1 */
 #include <assert.h>

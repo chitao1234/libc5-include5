@@ -45,9 +45,13 @@ DEFUN(__writev, (fd, vector, count),
 #ifdef MAX_IOVEC
   for (i = 0, bytes = 0; i < count; i += MAX_IOVEC, bytes += bytes_write) {
     bytes_write = __syscall_writev (fd, vector+i, min(count-i,MAX_IOVEC));
-    if (bytes_write < 0) {
-      if (errno != ENOSYS) return bytes_write;
-      else goto nonsyscall; /* probably shouldn't happen */
+    if (bytes_write < 0)
+    {
+      if (bytes > 0)
+        return bytes;
+      if (errno == ENOSYS)
+        goto nonsyscall: /* probably shouldn't happen */
+      return bytes_write;
     }
   }
   return bytes;

@@ -90,15 +90,17 @@ install.elf.real:
 		$(RM) -f $(TARGET_ELF_LIBEXTRA_DIR); \
 		$(MKDIR) $(TARGET_ELF_LIBEXTRA_DIR); \
 	else true; fi
-	cp $(ELF_STATIC_DIR)/lib*.a $(TARGET_ELF_LIB_DIR)
 	for l in $(ELF_STATIC_DIR)/lib*.a; do \
-	   $(REALRANLIB) $(TARGET_ELF_LIB_DIR)/`basename $$l`; \
+	   name=`basename $$l | sed s/$(NYS_DIR_SUFFIX)//` ; \
+	   cp $$l $(TARGET_ELF_LIB_DIR)/$$name ; \
+	   $(REALRANLIB) $(TARGET_ELF_LIB_DIR)/$$name ; \
 	done
-	cp $(ELF_DEBUG_DIR)/lib*.a $(ELF_PROFILE_DIR)/lib*.a \
-		$(ELF_PROFILE_DIR)/*.o $(TARGET_ELF_LIBEXTRA_DIR)
 	for l in $(ELF_DEBUG_DIR)/lib*.a $(ELF_PROFILE_DIR)/lib*.a; do \
-	   $(REALRANLIB) $(TARGET_ELF_LIBEXTRA_DIR)/`basename $$l`; \
+	   name=`basename $$l | sed s/$(NYS_DIR_SUFFIX)//` ; \
+	   cp $$l $(TARGET_ELF_LIBEXTRA_DIR)/$$name ; \
+	   $(REALRANLIB) $(TARGET_ELF_LIBEXTRA_DIR)/$$name ; \
 	done
+	cp $(ELF_PROFILE_DIR)/*.o $(TARGET_ELF_LIBEXTRA_DIR)
 	cp $(ELF_DEBUG_DIR)/libc$(NYS_DIR_SUFFIX)/mcheck-init.o \
 		$(TARGET_ELF_LIBEXTRA_DIR)/libmcheck.a
 	exit 0 || (cd $(TARGET_ELF_LIB_DIR); \

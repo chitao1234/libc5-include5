@@ -15,6 +15,10 @@ ELF=true
 
 include $(TOPDIR)/config.in
 
+ifeq ($(NYS),true)
+NYS_DIR_SUFFIX=-nys
+endif
+
 # That is for new ld.so. Please make sure they are the same as
 # the one used in ld.so package.
 LDSO_ADDR = 62f00000
@@ -264,11 +268,11 @@ JUMP_LIB=libm
 else
 
 ifeq ($(STATIC_LIB),)
-STATIC_LIB=$(STATIC_DIR)/libc.a
+STATIC_LIB=$(STATIC_DIR)/libc$(NYS_DIR_SUFFIX).a
 endif
 
 ifeq ($(SHARED_LIB),)
-SHARED_LIB=$(SHARED_DIR)/libc.a
+SHARED_LIB=$(SHARED_DIR)/libc$(NYS_DIR_SUFFIX).a
 endif
 
 ifeq ($(LIBALIAS),)
@@ -278,15 +282,15 @@ endif
 endif
 
 ifneq ($(DEBUG_LIB),false)
-DEBUG_LIB=$(DEBUG_DIR)/libg.a
+DEBUG_LIB=$(DEBUG_DIR)/libg$(NYS_DIR_SUFFIX).a
 endif
 
 ifneq ($(PROFILE_LIB),false)
-PROFILE_LIB=$(PROFILE_DIR)/libc_p.a
+PROFILE_LIB=$(PROFILE_DIR)/libc_p$(NYS_DIR_SUFFIX).a
 endif
 
 ifneq ($(REENTRENT_LIB),false)
-REENTRENT_LIB=$(REENTRENT_DIR)/libc_r.a
+REENTRENT_LIB=$(REENTRENT_DIR)/libc_r$(NYS_DIR_SUFFIX).a
 endif
 
 # The relative directory from the TOPDIR.

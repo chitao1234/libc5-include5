@@ -33,7 +33,6 @@ Cambridge, MA 02139, USA.  */
 
 #include "localeinfo.h"
 
-
 /* If set print the name of the category.  */
 static int show_category_name;
 
@@ -113,7 +112,7 @@ static struct category category[] =
 
 
 /* Prototypes for local functions.  */
-static void usage (int status) __attribute__ ((noreturn));
+static void usage (int status, char *name) __attribute__ ((noreturn));
 static void write_locales (void);
 static void write_charmaps (void);
 static void show_locale_vars (void);
@@ -179,7 +178,7 @@ main (int argc, char *argv[])
 
   /* Help is requested.  */
   if (do_help)
-    usage (EXIT_SUCCESS);
+    usage (EXIT_SUCCESS, argv[0]);
 
   /* `-a' requests the names of all available locales.  */
   if (do_all != 0)
@@ -214,11 +213,11 @@ main (int argc, char *argv[])
 
 /* Display usage information and exit.  */
 static void
-usage(int status)
+usage(int status, char *name)
 {
   if (status != EXIT_SUCCESS)
     fprintf (stderr, gettext ("Try `%s --help' for more information.\n"),
-             program_invocation_name);
+             name);
   else
     printf(gettext ("\
 Usage: %s [OPTION]... name\n\
@@ -232,7 +231,7 @@ Mandatory arguments to long options are mandatory for short options too.\n\
   -c, --category-name   write names of selected categories\n\
   -k, --keyword-name    write names of selected keywords\n\
 \n\
-"), program_invocation_name);
+"), name);
 
   exit (status);
 }
