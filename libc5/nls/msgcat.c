@@ -1,5 +1,5 @@
 #if 0
-static char rcsid[] = "@(#)$Id: msgcat.c,v 1.1 1995/02/18 05:33:22 hjl Exp $";
+static char rcsid[] = "@(#)$Id: msgcat.c,v 1.1.1.1 1995/02/18 05:33:23 hjl Exp $";
 #endif
 
 /* -*- c++ -*- */
