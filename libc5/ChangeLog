@@ -4,6 +4,8 @@ Sat Jul  1 17:44:06 1995  H.J. Lu (hjl@nynexst.com)
 
 	* libbsd/Makefile (SRC1S): add login.c.
 
+	* sysdeps/linux/__errno_loc.c: fix a typo.
+
 Fri Jun 30 15:00:48 1995  "Mathew G. Monroe" <mmex@shadowland.pc.cc.cmu.edu>
 
 	* libbsd/login.c: new.
