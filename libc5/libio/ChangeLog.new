@@ -1,31 +1,3 @@
-Thu Mar 14 12:32:13 1996  Per Bothner  <bothner@kalessin.cygnus.com>
-      
-	* iosetvbuf.c: fix _IO_file_flags.
-
-Tue Mar 12 20:40:21 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
-
-	* fileops.c: restore the old version as of Wed Dec 20 23:21:47
-	  1995.
-
-Tue Mar 12 12:03:17 1996  Per Bothner  <bothner@kalessin.cygnus.com>
-
-        * fileops.c (_IO_do_write):  Even if to_do==0, must re-set
-	  buffer pointers.  Bug and solution from Luke Blanshard
-	  <luke@cs.wisc.edu>.
-
-Tue Mar 12 07:16:06 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
-
-	* fileops.c (_IO_file_overflow): undo the changes 
-	  made on Wed Dec 20 23:21:47 1995 by H.J. Lu
-	  (hjl@gnu.ai.mit.edu).
-
-Wed Dec 20 23:21:47 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
-
-	* fileops.c (_IO_file_overflow): while preparing fp for write,
-	  set _IO_write_base before _IO_write_ptr if
-	  f->_IO_read_ptr == f->_IO_buf_end && f is not unbuffered nor
-	  line buffered.
-
 Thu Jun  1 20:50:37 1995  H.J. Lu (hjl@fudan)
 
 	* genops.c:
@@ -69,9 +41,6 @@ Thu Jun  1 20:50:37 1995  H.J. Lu (hjl@fudan)
 	  return NULL if errno == ESPIPE when seek failse.
 	  (_IO_file_underflow): set the EOF flag if errno from read
 	  is EAGAIN or EWOULDBLOCK.
-	  (_IO_file_overflow): while preparing fp for write,
-	  set _IO_write_base before _IO_write_ptr if
-	  f->_IO_read_ptr == f->_IO_buf_end.
 
 	* iofclose.c: don't clear fp->_IO_file_flags. malloc/free will
 	  modify it anyway.
