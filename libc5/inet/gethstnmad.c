@@ -22,6 +22,7 @@ static char sccsid[] = "@(#)gethostnamadr.c	6.39 (Berkeley) 1/4/90";
 #include "inetprivate.h"
 #include <syslog.h>
 #include <errno.h>
+#include <netdb.h>
 
 #if defined(USE_OPTIONS_H)
 # include "res_options.h"

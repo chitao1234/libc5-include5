@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: kthread.h,v 1.1 1995/05/25 05:36:51 hjl Exp $
+ * $Id: kthread.h,v 1.2 1995/05/26 04:19:30 hjl Exp $
  *
  * Description : Basic pthread header.
  *
@@ -40,8 +40,8 @@
  *		-Started adding kernel thread support
  */
  
-#ifndef _KTHREAD_H_
-#define	_KTHREAD_H_
+#ifndef _PTHREAD_KTHREAD_H
+#define _PTHREAD_KTHREAD_H
 
 enum kthread_state {
 	KS_RUNNING,
@@ -64,4 +64,4 @@ struct kthread {
  */
 extern struct kthread		  * kthread_link_list;
 
-#endif
+#endif /* _PTHREAD_KTHREAD_H */

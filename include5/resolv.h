@@ -55,7 +55,7 @@
 
 /*
  *	@(#)resolv.h	8.1 (Berkeley) 6/2/93
- *	$Id: resolv.h,v 1.2 1995/05/06 14:23:52 hjl Exp $
+ *	$Id: resolv.h,v 1.3 1995/05/26 04:19:25 hjl Exp $
  */
 
 #ifndef _RESOLV_H_
@@ -183,7 +183,11 @@ typedef res_sendhookact (*res_send_rhook)__P((const struct sockaddr_in *ns,
 					      int anssiz,
 					      int *resplen));
 
+#if 0
 extern struct __res_state _res;
+#else
+#define _res            (*__res_status_location())
+#endif
 
 /* Private routines shared between libc/net, named, nslookup and others. */
 #if 0
@@ -262,6 +266,9 @@ int	 res_queriesmatch __P((const u_char *, const u_char *,
 /* XXX - these last two don't belong in the resolver */
 u_int	 inet_nsap_addr __P((const char *, u_char *, int maxlen));
 char	*inet_nsap_ntoa __P((int, const u_char *, char *ascii));
+
+struct __res_state *__res_status_location __P((void));
+
 __END_DECLS
 
 #endif /* !_RESOLV_H_ */

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: pthread_once.h,v 1.1 1995/05/25 05:36:52 hjl Exp $
+ * $Id: pthread_once.h,v 1.2 1995/05/26 04:19:32 hjl Exp $
  *
  * Description : mutex header.
  *
@@ -37,6 +37,9 @@
  *      -Started coding this file.
  */
  
+#ifndef _PTHREAD_PTHREAD_ONCE_H
+#define _PTHREAD_PTHREAD_ONCE_H
+
 /* New pthread_once structures */
 typedef	struct pthread_once {
 		int					state;
@@ -56,3 +59,4 @@ int     pthread_once  		__P((pthread_once_t *, void (*init_routine)(void)));
 
 __END_DECLS
 	
+#endif /* _PTHREAD_PTHREAD_ONCE_H */

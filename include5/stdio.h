@@ -201,6 +201,17 @@ extern int __overflow __P((struct _IO_FILE*, int));
 #define putchar(c) putc(c, stdout)
 #define getchar() getc(stdin)
 
+#ifdef _POSIX_THREADS
+#define getc_unlocked(fp)	/* to be implemented. */
+#define getchar_unlocked()	getc_unlocked(stdin)
+#define putc_unlocked(x, fp)	/* to be implemented. */
+#define putchar_unlocked(x)	putc_unlocked(x, stdout)
+
+extern void flockfile __P((FILE *));
+extern void funlockfile __P((FILE *));
+extern int ftrylockfile __P((FILE *));
+#endif
+
 __END_DECLS
 
 #endif /*!_STDIO_H*/

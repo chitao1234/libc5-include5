@@ -33,6 +33,9 @@
  *	@(#)unistd.h	5.13 (Berkeley) 6/17/91
  */
 
+#ifndef _PTHREAD_UNISTD_H
+#define _PTHREAD_UNISTD_H
+
 #include <sys/cdefs.h>
 
 __BEGIN_DECLS
@@ -155,5 +158,7 @@ void	 usleep __P((u_int));
 int	 vfork __P((void));
 
 #endif /* !_POSIX_SOURCE */
+
 __END_DECLS
 
+#endif /* _PTHREAD_UNISTD_H */

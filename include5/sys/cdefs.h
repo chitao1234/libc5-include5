@@ -149,4 +149,8 @@ typedef double __long_double_t;
 #define	__END_DECLS
 #endif
 
+#if _MIT_POSIX_THREADS
+#define __CAN_DO_EXTERN_INLINE
+#endif
+
 #endif	 /* sys/cdefs.h */

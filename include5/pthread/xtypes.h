@@ -1,3 +1,6 @@
+#ifndef _PTHREAD_XTYPES_H
+#define _PTHREAD_XTYPES_H
+
 /* If you need any special typedefs for function pointers &c to try
    testing for in configure.in, define them here.  */
 
@@ -11,3 +14,5 @@
    anything here now.  If after working on this code a bit longer we
    don't find anything else to put here, this file should just go
    away.  */
+
+#endif /* _PTHREAD_XTYPES_H */

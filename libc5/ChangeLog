@@ -1,3 +1,106 @@
+Thu May 25 22:16:07 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <_G_config.h>: change verion to 5.0.11.
+
+	* elf/libc/jump.params: set version to 5.0.11.
+
+	* sysdeps/linux/i386/syscall.S: call __errno_location () to
+	  get errno.
+
+	* inet/gethstnmad.c: include <netdb.h>.
+
+	* sysdeps/linux/sysdep.h: define __machdep_sys_xxxx. make
+	  _machdep_sys_xxxx as an alias of __machdep_sys_xxxx. Make 
+	  xxxx/__xxxx as weak aliase of __machdep_sys_xxxx.
+
+	* sysdeps/linux/i386/sigsuspend.c:
+	* sysdeps/linux/i386/libc_exit.c:
+	* sysdeps/linux/i386/__sigact.c:
+	* sysdeps/linux/i386/__selection.c: make __xxx/xxx
+	  as weak aliases of __machdep_sys_xxxx. make
+	  machdep_sys_xxx as an aliase of __machdep_sys_xxxx.
+	  
+	* sysdeps/linux/__fork.S: make __vfork/vfork as weak aliases of
+	  __machdep_sys_fork. make __machdep_sys_vfork and
+	  machdep_sys_vfor as aliases of __machdep_sys_fork.
+
+	* sysdeps/linux/__link.S: make remove as a weak aliase of
+	  __machdep_sys_unlink.
+
+	* inet/herror.c (h_errno): removed.
+
+	* inet/__h_errno_loc.c: new.
+
+	* inet/Makefile (SRC1S): add __h_errno_loc.c and __res_loc.c.
+
+	* <pthread/types.h>: include <pthread/sys/types.h> .
+
+	* <pthread/sys/types.h> (pthread_size_t, pthread_ssize_t,
+	  pthread_ipaddr_type, pthread_ipport_type, pthread_clock_t,
+	  pthread_time_t, pthread_fpos_t, pthread_off_t,
+	  pthread_va_list, pthread_va_list): new.
+
+	* <sys/wait.h>: don't do union wait if _MIT_POSIX_THREADS
+	  is 1.
+
+	* <resolve.h> (__res_status_location): new.
+	  (_res): defined as "(*__res_status_location())".
+
+	* <netdb.h>: add xxxx_r () functions.
+	  (__NETDB_MAXALIASES): defined as 35.
+	  (__NETDB_MAXADDRS): defined as 35.
+	  (__h_errno_location): new.
+	  (h_errno): defined as "(*__h_errno_location ())".
+	  include <stdio.h>.
+	  include <netinet/in.h>.
+
+	* <stdio.h> (flockfile, funlockfile, ftrylockfile,
+	  getc_unlocked, getchar_unlocked, putc_unlocked,
+	  putchar_unlocked): new for _POSIX_THREADS.
+
+	* <time.h> (asctime_r, ctime_r, gmtime_r, localtime_r): new.
+
+	* <errno.h> (pthread_errno):
+	* <sys/socket.h>: include <pthread/posix.h>.
+	* <sys/cdefs.h> (__CAN_DO_EXTERN_INLINE):
+	* <signal.h> (__SIGFILLSET, __SIGEMPTYSET, __SIGADDSET,
+	  __SIGDELSET, __SIGISMEMBER):
+	* <paths.h> (_PATH_PTY), (_PATH_TZDIR), (_PATH_TZFILE): new
+	  if _MIT_POSIX_THREADS is 1.
+
+	* <pthread/sys/timers.h>: new from MIT pthread 1.60 beta 2.
+
+	* <pthread.h> (threaded()): new macro. return 1 if it is MT.
+
+	* sysdeps/pthreads/__pthread_init.c (__pthreaded): set to 1
+	  and make it readonly.
+
+	* linux/pthread_stubs.c (__pthreaded): set to 0, make
+	  it readonly and weak.
+
+	* <pthread/cond.h>:
+	* <pthread/sleep.h>: include <pthread/sys/timers.h>.
+
+	* <pthread/cleanup.h>:
+	* <pthread/cond.h>:
+	* <pthread/debug_out.h>:
+	* <pthread/fd.h>:
+	* <pthread/fd_pipe.h>:
+	* <pthread/kernel.h>:
+	* <pthread/kthread.h>:
+	* <pthread/mutex.h>:
+	* <pthread/prio_queue.h>:
+	* <pthread/pthread_attr.h>:
+	* <pthread/pthread_once.h>:
+	* <pthread/queue.h>:
+	* <pthread/sleep.h>:
+	* <pthread/specific.h>:
+	* <pthread/types.h>:
+	* <pthread/unistd.h>:
+	* <pthread/util.h>:
+	* <pthread/version.h>:
+	* <pthread/xtypes.h>: add #ifndef/#define/#endif.
+
 Thu May 25 01:36:20 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.0.10 is released.

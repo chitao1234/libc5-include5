@@ -107,6 +107,11 @@ extern time_t timelocal __P ((struct tm *__tp));
 
 #endif
 
+extern char	* asctime_r	__P((__const struct tm *, char *));
+extern char	* ctime_r	__P((__const time_t *, char *));
+extern struct tm* gmtime_r	__P((__const time_t *, struct tm *));
+extern struct tm* localtime_r	__P((__const time_t *, struct tm *));
+
 __END_DECLS
 
 #endif

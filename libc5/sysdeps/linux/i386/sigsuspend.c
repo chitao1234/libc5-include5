@@ -1,7 +1,11 @@
 #include <syscall.h>
+#include <gnu-stabs.h>
 #include <sys/signal.h>
 
-int sigsuspend(sigset_t *sigmask)
+#pragma weak sigsuspend = __machdep_sys_sigsuspend
+
+int
+__machdep_sys_sigsuspend(sigset_t *sigmask)
 {
 	int res;
 
@@ -22,3 +26,5 @@ int sigsuspend(sigset_t *sigmask)
 	errno = -res;
 	return -1;
 }
+
+elf_aliase (__machdep_sys_sigsuspend, machdep_sys_sigsuspend);

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: util.h,v 1.1 1995/05/25 05:36:54 hjl Exp $
+ * $Id: util.h,v 1.2 1995/05/26 04:19:34 hjl Exp $
  *
  * Description : Header file for generic utility functions.
  *
@@ -86,4 +86,4 @@ typedef enum Boolean {
 
 #endif
 
-#endif
+#endif /* _PTHREAD_UTIL_H */

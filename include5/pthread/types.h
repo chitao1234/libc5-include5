@@ -1,7 +1,8 @@
-#ifndef pthread_types_h
-#define pthread_types_h
+#ifndef _PTHREAD_TYPES_H
+#define _PTHREAD_TYPES_H
 
 #include <pthread/xtypes.h>
+#include <pthread/sys/types.h>
 #include <pthread/ac-types.h>
 
 #if !defined (pthread_va_list) && defined (__GNUC__)
@@ -28,4 +29,4 @@
 #define pthread_va_list va_list
 #endif
 
-#endif /* pthread_types_h */
+#endif /* _PTHREAD_TYPES_H */

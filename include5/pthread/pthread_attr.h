@@ -29,13 +29,16 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: pthread_attr.h,v 1.1 1995/05/25 05:36:52 hjl Exp $
+ * $Id: pthread_attr.h,v 1.2 1995/05/26 04:19:31 hjl Exp $
  *
  * Description : Basic pthread attributes header.
  *
  *  1.00 93/11/03 proven
  *      -Started coding this file.
  */
+
+#ifndef _PTHREAD_PTHREAD_ATTR_H
+#define _PTHREAD_PTHREAD_ATTR_H
 
 #define _POSIX_THREAD_ATTR_STACKSIZE
 
@@ -120,3 +123,5 @@ int	pthread_attr_setcleanup		__P((pthread_attr_t *, void (*routine)(void *),
 #endif
 		
 __END_DECLS
+
+#endif /* _PTHREAD_PTHREAD_ATTR_H */

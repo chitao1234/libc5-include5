@@ -1,3 +1,6 @@
+#ifndef _PTHREAD_DEBUG_OUT_H
+#define _PTHREAD_DEBUG_OUT_H
+
 /* debug_out.h - macros to use for debugging prints in places where calls
                  to printf() and gang are ill-advised. */
 
@@ -42,3 +45,5 @@
 #define PTHREAD_DEBUG_WriteInt64HeX(X)
 #define PTHREAD_DEBUG_WritePointer(X)
 #endif /* PTHREAD_DEBUGGING */
+
+#endif /* _PTHREAD_DEBUG_OUT_H */

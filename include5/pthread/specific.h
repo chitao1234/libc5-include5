@@ -29,13 +29,16 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: specific.h,v 1.1 1995/05/25 05:36:53 hjl Exp $
+ * $Id: specific.h,v 1.2 1995/05/26 04:19:33 hjl Exp $
  *
  * Description : Thread specific data management header.
  *
  *  1.20 94/03/30 proven
  *      -Started coding this file.
  */
+
+#ifndef _PTHREAD_SPECIFIC_H
+#define _PTHREAD_SPECIFIC_H
 
 #define	PTHREAD_DATAKEYS_MAX		256
 #define _POSIX_THREAD_DESTRUTOR_ITERATIONS	4
@@ -64,3 +67,4 @@ int	pthread_key_delete			__P((pthread_key_t));
 		
 __END_DECLS
 
+#endif /* _PTHREAD_SPECIFIC_H */

@@ -2,8 +2,11 @@
 #include <sys/syscall.h>
 #include <sys/time.h>
 
+#pragma weak __select = __machdep_sys_select
+#pragma weak select = __machdep_sys_select
+
 int
-__select(int nd, fd_set * in, fd_set * out, fd_set * ex, 
+__machdep_sys_select(int nd, fd_set * in, fd_set * out, fd_set * ex, 
 	struct timeval * tv)
 {
 	long __res;
@@ -27,8 +30,6 @@ __select(int nd, fd_set * in, fd_set * out, fd_set * ex,
 
 
 #include <gnu-stabs.h>
-#ifdef weak_alias
-weak_alias (__select, select);
+#ifdef elf_alias
+elf_alias (__machdep_sys_select, machdep_sys_select);
 #endif
-
-

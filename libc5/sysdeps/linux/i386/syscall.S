@@ -22,12 +22,11 @@
 #define SYMBOL_NAME_LABEL(X) _##X##:
 #endif
 
-#define ERRNO SYMBOL_NAME(errno)
+#define ERRNO_LOCATION SYMBOL_NAME(__errno_location)
 
 #ifdef __ELF__
 #define	ENTRY(name)							      \
   .globl SYMBOL_NAME(name);						      \
-  .globl ERRNO;								      \
   .align ALIGN;								      \
   SYMBOL_NAME_LABEL(name)
 #else
@@ -67,7 +66,7 @@
     test %edx,%edx;							      \
     jge	L(Lexit);							      \
     negl %edx;								      \
-    movl ERRNO@GOT(%ebx),%eax;						      \
+    call ERRNO_LOCATION@PLT;						      \
     movl %edx,(%eax);							      \
     movl $-1,%eax;							      \
    LL(Lexit)								      \
@@ -85,10 +84,12 @@
     PUSH_##args								      \
     MOVE_##args								      \
     int $0x80;								      \
-    test %eax, %eax;							      \
+    movl %eax,%edx;							      \
+    test %edx,%edx;							      \
     jge	L(Lexit);							      \
-    negl %eax;								      \
-    movl %eax,ERRNO;							      \
+    negl %edx;								      \
+    call ERRNO_LOCATION;						      \
+    movl %edx,(%eax);							      \
     movl $-1,%eax;							      \
    LL(Lexit)								      \
     POP_##args								      \

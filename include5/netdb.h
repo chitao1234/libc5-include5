@@ -31,7 +31,7 @@
  * SUCH DAMAGE.
  *
  *	@(#)netdb.h	8.1 (Berkeley) 6/2/93
- *      $Id: netdb.h,v 1.1 1995/02/18 05:34:06 hjl Exp $
+ *      $Id: netdb.h,v 1.2 1995/05/26 04:19:24 hjl Exp $
  * -
  * Portions Copyright (c) 1993 by Digital Equipment Corporation.
  *
@@ -57,6 +57,7 @@
 #ifndef _NETDB_H_
 #define _NETDB_H_
 
+#include <stdio.h>
 #include <paths.h>
 
 #define _PATH_HEQUIV	__PATH_ETC_INET"/hosts.equiv"
@@ -113,12 +114,52 @@ struct rpcent {
 	int	r_number;	/* rpc program number */
 };
 
+#define __NETDB_MAXALIASES	35
+#define __NETDB_MAXADDRS	35
+
+/* For the answer from gethostbyname_r(), gethostbyaddr_r(), or
+ * gethostent_r(). */
+struct	hostent_answer {
+	struct hostent	host;
+	char		*name;
+	char		*host_aliases[__NETDB_MAXALIASES];
+	char		*h_addr_ptrs[__NETDB_MAXADDRS + 1];
+	char		hostbuf[_G_BUFSIZ + 1];
+	struct in_addr	host_addr;
+};
+
+/* For the answer from getnetbyname_r(), getnetbyaddr_r(), or getnetent_r(). */
+struct	netent_answer {
+	struct netent	net;
+	char		line[_G_BUFSIZ+1];
+	char		*net_aliases[__NETDB_MAXALIASES];
+};
+
+/* For the answer from getservbyname_r(), getservbyport_r(), or
+ * getservent_r(). */
+struct	servent_answer {
+	struct servent	serv;
+	char		line[_G_BUFSIZ+1];
+	char		*serv_aliases[__NETDB_MAXALIASES];
+};
+
+/* For the answer from getprotobyname_r(), getprotobynumber_r(), or
+ * getprotoent_r(). */
+struct	protoent_answer {
+	struct protoent	proto;
+	char		line[_G_BUFSIZ+1];
+	char		*proto_aliases[__NETDB_MAXALIASES];
+};
+
 /*
  * Error return codes from gethostbyname() and gethostbyaddr()
  * (left in extern int h_errno).
  */
-
+#if 0
 extern int h_errno;
+#else
+#define h_errno		(*__h_errno_location ())
+#endif
 
 #define	NETDB_INTERNAL -1 /* see errno */
 #define	NETDB_SUCCESS   0 /* no problem */
@@ -159,6 +200,45 @@ void		setnetent __P((int));
 void		setprotoent __P((int));
 void		setservent __P((int));
 void		setrpcent __P((int));
+
+void		endhostent_r __P((FILE **));
+void		endnetent_r __P((FILE **));
+void		endprotoent_r __P((FILE **));
+void		endservent_r __P((FILE **));
+struct hostent	*gethostbyaddr_r __P((const char *, int, int,
+				      struct hostent_answer *));
+struct hostent	*gethostbyname_r __P((const char *, struct hostent_answer *));
+struct hostent	*gethostent_r __P((struct hostent_answer *, FILE **));
+struct netent	*getnetbyaddr_r __P((long, int, struct netent_answer *));
+struct netent	*getnetbyname_r __P((const char *, struct netent_answer *));
+struct netent	*getnetent_r __P((struct netent_answer *, FILE **));
+struct protoent	*getprotobyname_r __P((const char *,
+				       struct protoent_answer *));
+struct protoent	*getprotobynumber_r __P((int, struct protoent_answer *));
+struct protoent	*getprotoent_r __P((struct protoent_answer *, FILE **));
+struct servent	*getservbyname_r __P((const char *, const char *,
+				      struct servent_answer *));
+struct servent	*getservbyport_r __P((int, const char *,
+				      struct servent_answer *));
+struct servent	*getservent_r __P((struct servent_answer *, FILE **));
+void		sethostent_r __P((FILE **));
+void		setnetent_r __P((FILE **));
+void		setprotoent_r __P((FILE **));
+void		setservent_r __P((FILE **));
+struct netent	*getnetbyaddr_r_file __P((long, int, struct netent_answer *,
+					  FILE **));
+struct netent	*getnetbyname_r_file __P((const char *, struct netent_answer *,
+					  FILE **));
+struct protoent	*getprotobyname_r_file __P((const char *,
+					    struct protoent_answer *,
+					    FILE **));
+struct protoent	*getprotobynumber_r_file __P((int, struct protoent_answer *,
+					      FILE **));
+struct servent	*getservbyname_r_file __P((const char *, const char *,
+					   struct servent_answer *, FILE **));
+struct servent	*getservbyport_r_file __P((int, const char *,
+					   struct servent_answer *, FILE **));
+int *__h_errno_location __P((void));
 
 __END_DECLS
 

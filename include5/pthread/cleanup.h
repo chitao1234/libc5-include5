@@ -29,13 +29,16 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: cleanup.h,v 1.1 1995/05/25 05:36:49 hjl Exp $
+ * $Id: cleanup.h,v 1.2 1995/05/26 04:19:27 hjl Exp $
  *
  * Description : cleanup header.
  *
  *  1.20 94/02/13 proven
  *      -Started coding this file.
  */
+
+#ifndef _PTHREAD_CLEANUP_H
+#define _PTHREAD_CLEANUP_H
 
 /*
  * New cleanup structures
@@ -57,3 +60,4 @@ void    pthread_cleanup_pop    	__P((int execute));
 
 __END_DECLS
 	
+#endif /* _PTHREAD_CLEANUP_H */

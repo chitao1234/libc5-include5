@@ -29,13 +29,16 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: fd_pipe.h,v 1.1 1995/05/25 05:36:51 hjl Exp $
+ * $Id: fd_pipe.h,v 1.2 1995/05/26 04:19:29 hjl Exp $
  *
  * Description : The new fast ITC pipe header.
  *
  *  1.00 93/08/14 proven
  *      -Started coding this file.
  */
+
+#ifndef _PTHREAD_FD_PIPE_H
+#define _PTHREAD_FD_PIPE_H
 
 struct __pipe {
 	semaphore			lock;
@@ -52,3 +55,4 @@ struct __pipe {
 #define	RD_CLOSED		0x01
 #define WR_CLOSED		0x02
 
+#endif /* _PTHREAD_FD_PIPE_H */

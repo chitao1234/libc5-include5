@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: version.h,v 1.1 1995/05/25 05:36:54 hjl Exp $
+ * $Id: version.h,v 1.2 1995/05/26 04:19:34 hjl Exp $
  *
  * Description : Header file for programs that what to KNOW the version.
  *
@@ -40,4 +40,5 @@
 #define _PTHREAD_VERSION_H	1
 #define _PTHREAD_VERSION_M	60
 #define _PTHREAD_VERSION_P	0
-#endif
+
+#endif /* _PTHREAD_VERSION_H */

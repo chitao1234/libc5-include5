@@ -29,13 +29,16 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: prio_queue.h,v 1.1 1995/05/25 05:36:52 hjl Exp $
+ * $Id: prio_queue.h,v 1.2 1995/05/26 04:19:31 hjl Exp $
  *
  * Description : Priority functions.
  *
  *  1.00 94/09/19 proven
  *      -Started coding this file.
  */
+
+#ifndef _PTHREAD_PRIO_QUEUE_H
+#define _PTHREAD_PRIO_QUEUE_H
 
 /*
  * Static queue initialization values.
@@ -71,3 +74,5 @@ struct pthread *pthread_prio_queue_deq
 								__P((struct pthread_prio_queue *));
 
 __END_DECLS
+
+#endif /* _PTHREAD_PRIO_QUEUE_H */

@@ -55,7 +55,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 static char sccsid[] = "@(#)res_init.c	8.1 (Berkeley) 6/7/93";
-static char rcsid[] = "$Id: res_init.c,v 1.3 1995/05/06 14:12:41 hjl Exp $";
+static char rcsid[] = "$Id: res_init.c,v 1.4 1995/05/26 04:18:56 hjl Exp $";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/param.h>
@@ -83,11 +83,12 @@ static u_int32_t net_mask __P((struct in_addr));
 # define isascii(c) (!(c & 0200))
 #endif
 
+#if 0
 /*
  * Resolver state default settings.
  */
-
 struct __res_state _res = {0};
+#endif
 
 /*
  * Set up default settings.  If the configuration file exist, the values

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: fd.h,v 1.1 1995/05/25 05:36:50 hjl Exp $
+ * $Id: fd.h,v 1.2 1995/05/26 04:19:28 hjl Exp $
  *
  * Description : Basic fd header.
  *
@@ -39,6 +39,9 @@
  *	1.01 93/11/13 proven
  *		-The functions readv() and writev() added
  */
+
+#ifndef _PTHREAD_FD_H
+#define _PTHREAD_FD_H
 
 /*
  * New pthread types.
@@ -120,3 +123,5 @@ __BEGIN_DECLS
 #endif
 
 __END_DECLS
+
+#endif /* _PTHREAD_FD_H */

@@ -53,7 +53,8 @@ __BEGIN_DECLS
 
 /* g++ in gcc 2.6.1 doesn't work. Maybe 2.7.x. H.J. */
 #if !defined (__GNUC__) || defined (__cplusplus) || \
-	 __GNUC__ < 2 || (__GNUC__ == 2 && __GNUC_MINOR__ < 6)
+	 __GNUC__ < 2 || (__GNUC__ == 2 && __GNUC_MINOR__ < 6) || \
+	 (defined(_MIT_POSIX_THREADS) && _MIT_POSIX_THREADS > 0)
 #define	__WAIT_STATUS	__ptr_t
 #define	__WAIT_STATUS_DEFN	__ptr_t
 #else

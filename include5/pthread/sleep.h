@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: sleep.h,v 1.1 1995/05/25 05:36:53 hjl Exp $
+ * $Id: sleep.h,v 1.2 1995/05/26 04:19:32 hjl Exp $
  *
  * Description : sleep header.
  *
@@ -37,9 +37,12 @@
  *      -Started coding this file.
  */
  
+#ifndef _PTHREAD_SLEEP_H
+#define _PTHREAD_SLEEP_H
+
 #if defined(PTHREAD_KERNEL)
 
-#include <timers.h>
+#include <pthread/sys/timers.h>
 
 /*
  * New functions
@@ -62,3 +65,5 @@ void	sleep_schedule			  __P((struct timespec *, struct timespec *));
 __END_DECLS
 	
 #endif
+
+#endif /* _PTHREAD_SLEEP_H */

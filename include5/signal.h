@@ -153,4 +153,12 @@ extern __sighandler_t
 
 __END_DECLS
 
+#if _MIT_POSIX_THREADS
+#define __SIGFILLSET		0xffffffff
+#define __SIGEMPTYSET		0
+#define __SIGADDSET(s,n)	((*s) |= (1 << ((n) - 1)))
+#define __SIGDELSET(s,n)	((*s) &= ~(1 << ((n) - 1)))
+#define __SIGISMEMBER(s,n)	((*s) & (1 << ((n) - 1)))
+#endif
+
 #endif /* _SIGNAL_H */

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: mutex.h,v 1.1 1995/05/25 05:36:51 hjl Exp $
+ * $Id: mutex.h,v 1.2 1995/05/26 04:19:31 hjl Exp $
  *
  * Description : mutex header.
  *
@@ -37,6 +37,9 @@
  *      -Started coding this file.
  */
  
+#ifndef _PTHREAD_MUTEX_H
+#define _PTHREAD_MUTEX_H
+
 /*
  * New mutex structures
  */
@@ -100,3 +103,4 @@ int     pthread_mutex_destroy   __P((pthread_mutex_t *));
 
 __END_DECLS
 	
+#endif /* _PTHREAD_MUTEX_H */

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: kernel.h,v 1.1 1995/05/25 05:36:51 hjl Exp $
+ * $Id: kernel.h,v 1.2 1995/05/26 04:19:29 hjl Exp $
  *
  * Description : mutex header.
  *
@@ -37,6 +37,9 @@
  *      -Started coding this file.
  */
  
+#ifndef _PTHREAD_KERNEL_H
+#define _PTHREAD_KERNEL_H
+
 /*
  * Defines only for the pthread user kernel.
  */
@@ -61,3 +64,5 @@ extern struct pthread_prio_queue  *	pthread_current_prio_queue;
 extern volatile int					pthread_kernel_lock;
 
 #endif
+
+#endif /* _PTHREAD_KERNEL_H */

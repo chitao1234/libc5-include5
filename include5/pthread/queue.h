@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: queue.h,v 1.1 1995/05/25 05:36:52 hjl Exp $
+ * $Id: queue.h,v 1.2 1995/05/26 04:19:32 hjl Exp $
  *
  * Description : mutex header.
  *
@@ -37,6 +37,9 @@
  *      -Started coding this file.
  */
  
+#ifndef _PTHREAD_QUEUE_H
+#define _PTHREAD_QUEUE_H
+
 /*
  * New queue structures
  */
@@ -65,3 +68,5 @@ struct pthread *pthread_queue_get    __P((struct pthread_queue *));
 struct pthread *pthread_queue_deq    __P((struct pthread_queue *));
 
 __END_DECLS
+
+#endif /* _PTHREAD_QUEUE_H */

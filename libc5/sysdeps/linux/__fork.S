@@ -22,7 +22,15 @@ SYSCALL__ (fork, 0)
 	ret
 
 #ifdef __ELF__
-.globl __vfork; __vfork=__fork
+.global __machdep_sys_vfork
+__machdep_sys_vfork=__machdep_sys_fork
 
-.globl vfork; vfork=__fork
+.global machdep_sys_vfork
+machdep_sys_vfork=__machdep_sys_fork
+
+.weak __vfork
+__vfork=__machdep_sys_fork
+
+.weak vfork
+vfork=__machdep_sys_fork
 #endif

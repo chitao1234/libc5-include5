@@ -22,5 +22,7 @@ __pthread_void ()
   return;
 }
 
-/* It will be only changed once before thread starts by libpthreads. */
-int __pthreaded = 0;
+#pragma weak __pthreaded
+
+/* It should never be changed. */
+const int __pthreaded = 0;

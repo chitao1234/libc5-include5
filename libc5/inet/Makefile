@@ -22,13 +22,15 @@ SRCS = gethstnmad.c getnetbyad.c getnetbynm.c getnetent.c \
 	inet_lnaof.c inet_mkadr.c inet_net.c inet_netof.c \
 	inet_ntoa.c rcmd.c res_comp.c res_debug.c res_init.c \
 	res_mkquery.c res_query.c res_send.c rexec.c ruserpass.c \
-	sethostent.c bindresvport.c nsap_addr.c
+	sethostent.c bindresvport.c nsap_addr.c \
+	__h_errno_loc.c __res_loc.c
 else
 SRCS= herror.c rexec.c rcmd.c ruserpass.c bindresvport.c \
 	inet_lnaof.c inet_mkadr.c inet_net.c inet_netof.c inet_ntoa.c \
 	inet_addr.c \
 	res_comp.c res_debug.c res_init.c res_mkquery.c res_send.c \
-	res_query.c nsap_addr.c
+	res_query.c nsap_addr.c \
+	__h_errno_loc.c __res_loc.c
 endif
 ASMS= $(SRCS:.c=.s) 
 OBJS= $(SRCS:.c=.o)

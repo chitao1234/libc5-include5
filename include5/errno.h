@@ -45,4 +45,8 @@ __END_DECLS
 
 #define errno	(*__errno_location ())
 
+#if _MIT_POSIX_THREADS
+#define pthread_errno(x)        pthread_run->error_p =(x)
+#endif
+
 #endif

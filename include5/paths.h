@@ -95,4 +95,11 @@
 
 #define _PATH_RWHODIR	"/var/spool/rwho"
 
+#if _MIT_POSIX_THREADS
+/* For the MIT pthreads */
+#define _PATH_PTY	"/dev/"
+#define _PATH_TZDIR	"/usr/lib/zoneinfo"
+#define _PATH_TZFILE	"/usr/lib/zoneinfo/localtime"
+#endif
+
 #endif /* !_PATHS_H_ */

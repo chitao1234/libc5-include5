@@ -5,8 +5,11 @@
 extern void ___sig_restore();
 extern void ___masksig_restore();
 
+#pragma weak __sigaction = __machdep_sys_sigaction
+#pragma weak sigaction = __machdep_sys_sigaction
+
 int
-__sigaction(int sig,struct sigaction * new, struct sigaction * old)
+__machdep_sys_sigaction(int sig,struct sigaction * new, struct sigaction * old)
 {
 	if (new) {
 		if (new->sa_flags & SA_NOMASK)
@@ -33,6 +36,6 @@ __sigaction(int sig,struct sigaction * new, struct sigaction * old)
 }
 
 #include <gnu-stabs.h>
-#ifdef weak_alias
-weak_alias (__sigaction, sigaction);
+#ifdef elf_alias
+elf_alias (__machdep_sys_sigaction, machdep_sys_sigaction);
 #endif

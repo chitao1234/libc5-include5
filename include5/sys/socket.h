@@ -4,6 +4,10 @@
 #include <features.h>
 #include <linux/socket.h>
 
+#ifdef _MIT_POSIX_THREADS
+#include <pthread/posix.h>
+#endif
+
 __BEGIN_DECLS
 
 /* Create a new socket of type TYPE in domain DOMAIN, using

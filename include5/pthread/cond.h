@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: cond.h,v 1.1 1995/05/25 05:36:50 hjl Exp $
+ * $Id: cond.h,v 1.2 1995/05/26 04:19:28 hjl Exp $
  *
  * Description : mutex header.
  *
@@ -37,7 +37,10 @@
  *      -Started coding this file.
  */
 
-#include <timers.h>
+#ifndef _PTHREAD_COND_H
+#define _PTHREAD_COND_H
+
+#include <pthread/sys/timers.h>
 
 /*
  * New cond structures
@@ -93,3 +96,4 @@ int     pthread_cond_destroy   	__P((pthread_cond_t *));
 
 __END_DECLS
 	
+#endif /* _PTHREAD_COND_H */

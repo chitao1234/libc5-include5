@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: pthread.h,v 1.1 1995/05/25 05:30:42 hjl Exp $
+ * $Id: pthread.h,v 1.2 1995/05/26 04:19:25 hjl Exp $
  *
  * Description : Basic pthread header.
  *
@@ -256,5 +256,10 @@ int			pthread_getschedparam		__P((pthread_t pthread, int * policy,
 #endif
 
 __END_DECLS
+
+extern int __pthreaded;
+
+/* Used to test if we are MT or not. */
+#define threaded()	__pthreaded
 
 #endif
