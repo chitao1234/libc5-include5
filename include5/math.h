@@ -219,16 +219,17 @@ extern __CONSTVALUE double y1  __P ((double __x)) __CONSTVALUE2;
 /* Return the Bessel function of X of the second kind of order N.  */
 extern __CONSTVALUE double yn  __P ((int __n, double __x)) __CONSTVALUE2;
 
+#if !defined (__mc68000__) || defined (__NO_MATH_INLINES)
 extern __CONSTVALUE __long_double_t acosl __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t asinl __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t atanl __P ((__long_double_t __x));
-extern __CONSTVALUE __long_double_t atan2l __P ((__long_double_t __y, __long_double_t __x));
 extern __CONSTVALUE __long_double_t cosl __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t sinl __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t tanl __P ((__long_double_t __x));
-extern __CONSTVALUE __long_double_t hypotl __P ((__long_double_t __x, __long_double_t __y)) __CONSTVALUE2;
+#endif /* m68k inlines */
 extern __CONSTVALUE __long_double_t acoshl __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t asinhl __P ((__long_double_t __x));
+#if !defined (__mc68000__) || defined (__NO_MATH_INLINES)
 extern __CONSTVALUE __long_double_t atanhl __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t coshl __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t sinhl __P ((__long_double_t __x));
@@ -242,6 +243,9 @@ extern __CONSTVALUE __long_double_t log10l __P ((__long_double_t __x));
 extern __long_double_t modfl __P ((__long_double_t __value, __long_double_t * __ip));
 extern __CONSTVALUE __long_double_t powl __P ((__long_double_t __x, __long_double_t __y));
 extern __CONSTVALUE __long_double_t sqrtl __P ((__long_double_t __x));
+#endif /* m68k inlines */
+extern __CONSTVALUE __long_double_t atan2l __P ((__long_double_t __y, __long_double_t __x));
+extern __CONSTVALUE __long_double_t hypotl __P ((__long_double_t __x, __long_double_t __y)) __CONSTVALUE2;
 
 extern __CONSTVALUE __long_double_t erfl __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t erfcl __P ((__long_double_t __x));
@@ -253,12 +257,12 @@ extern __CONSTVALUE __long_double_t y1l __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t jnl __P ((int __n, __long_double_t __x));
 extern __CONSTVALUE __long_double_t ynl __P ((int __n, __long_double_t __x));
 extern __CONSTVALUE __long_double_t cbrtl __P ((__long_double_t __x));
+#if !defined (__mc68000__) || defined (__NO_MATH_INLINES)
 extern __CONSTVALUE __long_double_t log1pl __P ((__long_double_t __x));
 extern __CONSTVALUE __long_double_t log2l __P ((__long_double_t __x));
-extern __CONSTVALUE __long_double_t pow2l __P ((__long_double_t __x, __long_double_t __y));
-extern __CONSTVALUE __long_double_t pow10l __P ((__long_double_t __x, __long_double_t __y));
+extern __CONSTVALUE __long_double_t pow2l __P ((__long_double_t __x));
+extern __CONSTVALUE __long_double_t pow10l __P ((__long_double_t __x));
 
-#if !defined(__mc68000__) || defined (__NO_MATH_INLINES)
 /* Smallest integral value not less than X.  */
 extern __CONSTVALUE __long_double_t ceill __P ((__long_double_t __x)) __CONSTVALUE2;
 

@@ -12,7 +12,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 Library General Public License for more details. */
 
 #include <ansidecl.h>
-#define _NO_MATH_INLINES
+#define __NO_MATH_INLINES
 #include <math.h>
 
 /*  Stores binary exponent of d in e, and returns whole fraction of d
@@ -22,12 +22,12 @@ double
 DEFUN (frexp, (d, e),
        double d AND int *e)
 {
-  return __m81_u (frexp) (d, e);
+  return __frexp (d, e);
 }
 
 double
 DEFUN (ldexp, (x, exp),
        double x AND int exp)
 {
-  return __m81_u (ldexp) (x, exp);
+  return __ldexp (x, exp);
 }

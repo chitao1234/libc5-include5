@@ -14,6 +14,6 @@ signal (int sig, __sighandler_t handler)
 }
 
 #include <gnu-stabs.h>
-#ifdef elf_aliasb
+#ifdef elf_alias
 elf_alias (signal, ssignal);
 #endif

@@ -51,7 +51,7 @@ __asm__(
 	"testb $0xff,(%1)\n\t"
 	"jz " LF(2) "\n\t"
 	"incl %0\n\t"
-	"decl %%ecx\n\t"
+	"xorl $3,%%ecx\n\t"
 	"jz " LF(1) "\n\t"
 	"testb $0xff,(%1,%0)\n\t"
 	"jz " LF(2) "\n\t"
@@ -75,8 +75,7 @@ LL(1)	"\tsubl $16,%0\n\t"
 
 	ALIGN "\n"
 #else
-	"\tnop; nop; nop; nop; nop\n\t"
-	"nop; nop; nop; nop\n"
+	"\tnop; nop; nop; nop\n"
 LL(1)   "\tsubl $16,%0\n"
 #endif
 

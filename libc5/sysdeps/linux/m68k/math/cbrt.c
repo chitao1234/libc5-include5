@@ -43,7 +43,7 @@ G =  3.57142857142857150787e-01; /* 5/14      = 0x3FD6DB6D, 0xB6DB6DB7 */
 
 /* Define n0 1 for little endian */
 /* Define n0 0 for big endian machines */
-#define n0 1
+#define n0 0
 
 double DEFUN( cbrt, (x), double x) 
 {

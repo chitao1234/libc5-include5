@@ -32,7 +32,7 @@ DEFUN(execlp, (file), CONST char *file AND CONST char *arg DOTS)
   register unsigned int i;
   va_list args;
 
-  va_start(args, file);
+  va_start(args, arg);
   argv[0] = arg;
   for (i = 0; argv[i++] != NULL;)
     {

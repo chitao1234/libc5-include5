@@ -1,3 +1,81 @@
+Mon May 15 04:56:54 1995  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
+
+	* posix/execlp.c: fix a typo in va_start ().
+
+Tue May  9 14:13:31 1995  Andreas Schwab  <schwab@issan.informatik.uni-dortmund.de>
+
+	* sysdeps/linux/m68k/math/Makefile (SRC1S): add __polevll.c,
+ 	  __infnanl.c, acosl.c, acoshl.c, asinl.c, atanhl.c, ceill.c,
+ 	  erfl.c, floorl.c, frexpl.c, j0l.c, j1l.c, jnl.c, lgammal.c,
+ 	  logl.c, log10l.c, log1pl.c, powl.c, sqrtl.c, asinhl.c, atanl.c,
+ 	  atan2l.c, cosl.c, coshl.c, expl.c, expm1l.c, fabsl.c, fmodl.c,
+ 	  hypotl.c, sinl.c, sinhl.c, tanl.c, tanhl.c, cbrtl.c, modfl.c,
+ 	  log2l.c, fpclassifyf.c, __isnanl.c.
+
+	* sysdeps/linux/m68k/math/fp.h:
+	* sysdeps/linux/m68k/math/__copysignl.c:
+	* sysdeps/linux/m68k/math/__infnanl.c:
+	* sysdeps/linux/m68k/math/__isinfl.c:
+	* sysdeps/linux/m68k/math/__isnanl.c:
+	* sysdeps/linux/m68k/math/__polevll.c:
+	* sysdeps/linux/m68k/math/acoshl.c:
+	* sysdeps/linux/m68k/math/acosl.c:
+	* sysdeps/linux/m68k/math/asinhl.c:
+	* sysdeps/linux/m68k/math/asinl.c:
+	* sysdeps/linux/m68k/math/atan2l.c:
+	* sysdeps/linux/m68k/math/atanhl.c:
+	* sysdeps/linux/m68k/math/atanl.c:
+	* sysdeps/linux/m68k/math/cbrtl.c:
+	* sysdeps/linux/m68k/math/ceill.c:
+	* sysdeps/linux/m68k/math/coshl.c:
+	* sysdeps/linux/m68k/math/cosl.c:
+	* sysdeps/linux/m68k/math/erfl.c:
+	* sysdeps/linux/m68k/math/expl.c:
+	* sysdeps/linux/m68k/math/expm1l.c:
+	* sysdeps/linux/m68k/math/fabsl.c:
+	* sysdeps/linux/m68k/math/floorl.c:
+	* sysdeps/linux/m68k/math/fmodl.c:
+	* sysdeps/linux/m68k/math/fpclassifyf.c:
+	* sysdeps/linux/m68k/math/frexpl.c:
+	* sysdeps/linux/m68k/math/hypotl.c:
+	* sysdeps/linux/m68k/math/j0l.c:
+	* sysdeps/linux/m68k/math/j1l.c:
+	* sysdeps/linux/m68k/math/jnl.c:
+	* sysdeps/linux/m68k/math/lgammal.c:
+	* sysdeps/linux/m68k/math/log10l.c:
+	* sysdeps/linux/m68k/math/log1pl.c:
+	* sysdeps/linux/m68k/math/log2l.c:
+	* sysdeps/linux/m68k/math/logl.c:
+	* sysdeps/linux/m68k/math/modfl.c:
+	* sysdeps/linux/m68k/math/powl.c:
+	* sysdeps/linux/m68k/math/sinhl.c:
+	* sysdeps/linux/m68k/math/sinl.c:
+	* sysdeps/linux/m68k/math/sqrtl.c:
+	* sysdeps/linux/m68k/math/tanhl.c:
+	* sysdeps/linux/m68k/math/tanl.c: new for long double.
+
+	* sysdeps/linux/m68k/math/cbrt.c (n0): change to big endian.
+	* sysdeps/linux/m68k/math/frexp.c: fix typo (__NO_MATH_INLINES).
+
+	* <math.h> (pow10l, pow2l): fix prototype.
+
+Mon May 15 21:14:42 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <_G_config.h>: change verion to 5.0.8.
+
+	* elf/libc/jump.params: set version to 5.0.8.
+
+	* inet/Makefile (SRCS): remove duplicated NYS files.
+
+	* sysdeps/linux/signal.c: fix a typo.
+
+	* sysdeps/linux/i386/crt/crt0.S: call setlocale () only if
+	  CALL_DEFAULT_LOCALE is defined.
+
+Wed May 10 21:04:04 1995  Ulrich Drepper  <drepper@gnu.ai.mit.edu>
+
+	* sysdeps/i386/strlen.c: fix a bug.
+
 Sun May  7 17:37:01 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.0.7 is released.
