@@ -53,6 +53,11 @@ DEFUN(getpwnam, (name), register CONST char *name)
   register FILE *stream;
   register struct passwd *p;
 
+#ifdef YP
+  if (name[0] == '-' || name[0] == '+')
+    return NULL;
+#endif
+
   if (info == NULL)
     {
       info = __pwdalloc();
