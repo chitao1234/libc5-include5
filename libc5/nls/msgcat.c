@@ -1,5 +1,5 @@
 #if 0
-static char rcsid[] = "@(#)$Id: msgcat.c,v 1.6 1996/10/04 22:53:05 hjl Exp $";
+static char rcsid[] = "@(#)$Id: msgcat.c,v 1.7 1997/03/15 04:03:04 hjl Exp $";
 #endif
 
 /* -*- c++ -*- */
@@ -141,13 +141,13 @@ catopen( const char *name, int type )
 	if (stat(catpath, &sbuf)) return(NLERR);
     } else {
 #if BROKEN_SETLOCALE
-	if ((lang = (char *) getenv("LANG")) == NULL) lang = "C";
+	if ((lang = (char *) getenv ("LANG")) == NULL) lang = "C";
 #else
 	/* Query the locale from the previous setlocale call in msgcat-libc.c*/
 	if ((lang = (char *) setlocale(LC_MESSAGES,(char *) NULL)) == NULL)
 		lang="C";
 #endif
-	if ((nlspath = (char *) getenv("NLSPATH")) == NULL) {
+	if ((nlspath = (char *) getenv ("NLSPATH")) == NULL) {
 #if OLD_NLS_PATHS
 	    nlspath = "/nlslib/%L/%N.cat:/nlslib/%N/%L";
 #else

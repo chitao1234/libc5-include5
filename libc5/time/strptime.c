@@ -119,9 +119,9 @@ DEFUN (strptime, (buf, format, tm),
 	  /* Match day of week.  */
 	  for (cnt = 0; cnt < 7; ++cnt)
 	    {
-	      if (match_string (_NL_CURRENT (LC_TIME, ABDAY_1 + cnt), rp))
-		break;
 	      if (match_string (_NL_CURRENT (LC_TIME, DAY_1 + cnt), rp))
+		break;
+	      if (match_string (_NL_CURRENT (LC_TIME, ABDAY_1 + cnt), rp))
 		break;
 	    }
 	  if (cnt == 7)
@@ -135,9 +135,9 @@ DEFUN (strptime, (buf, format, tm),
 	  /* Match month name.  */
 	  for (cnt = 0; cnt < 12; ++cnt)
 	    {
-	      if (match_string (_NL_CURRENT (LC_TIME, ABMON_1 + cnt), rp))
-		break;
 	      if (match_string (_NL_CURRENT (LC_TIME, MON_1 + cnt), rp))
+		break;
+	      if (match_string (_NL_CURRENT (LC_TIME, ABMON_1 + cnt), rp))
 		break;
 	    }
 	  if (cnt == 12)

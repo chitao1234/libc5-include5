@@ -24,6 +24,7 @@ Cambridge, MA 02139, USA.  */
 
 #undef	_ASSERT_H
 #undef	assert
+#undef  assert_perror
 
 #endif /* assert.h	*/
 

@@ -1,3 +1,37 @@
+Fri Mar 14 20:01:08 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.24 is released.
+
+	* <_G_config.h>: change version to 5.4.24.
+
+	* elf/libc/jump.params: set version to 5.4.24.
+
+	* release.libc: update.
+
+Wed Mar 12 22:13:44 1997  alan@spri.levels.unisa.edu.au (Alan Modra)
+
+	* time/strptime.c: Fix abbreviated/full names. Reported by
+	Steven Gribble <gribble@cs.Berkeley.EDU>.
+
+Wed Mar 12 20:40:45 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* inet/gethstnmad.c (_gethtbyname): return the complete aliase
+	list no matter what.
+
+Sun Mar  9 07:32:37 1997  "Marty Leisner" <leisner@sdsp.mc.xerox.com>
+
+	* sysdeps/linux/__lseek.S: define __CHECK_RETURN_ADDR.
+
+Thu Feb 27 08:07:07 1997  David van Leeuwen <vanleeuwen@tm.tno.nl>
+
+	* sysdeps/linux/_errlist.c (ENOMEDIUM, EMEDIUMTYPE): new.
+
+Fri Feb 21 13:28:23 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* <assert.h>: undefine assert_perror first.
+
+	* posix/putenv.c: update from glibc 2.0.2.
+
 Fri Feb 14 19:41:54 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.23 is released.

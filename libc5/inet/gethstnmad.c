@@ -1333,6 +1333,9 @@ again:
  *  alias field contains that name, and the name field contains the primary
  *  name of the host. Unlike dns, however, this behavior will still take place
  *  even if the alias applies only to one of the interfaces.
+ *
+ *	I changed to return aliase list no matter what. H.J.
+ *
  *  - determining a "local" address to put first is dependant on the netmask
  *  being such that the least significant network bit is more significant
  *  than any host bit. Only strange netmasks will violate this.
@@ -1359,6 +1362,8 @@ _gethtbyname(char *name)
 	static struct hostent ht;
 	static char *aliases[MAXALIASES];
 	static char namebuf[MAXHOSTNAMELEN];
+	static char aliasebuf[BUFSIZ+1];
+	int gap = aliasebuf - hostbuf;
 
 	hap = ht_addr_ptrs;
 	lhap = loc_addr_ptrs;
@@ -1384,7 +1389,9 @@ _gethtbyname(char *name)
 			for (cp = p->h_aliases; *cp != 0; cp++)
 				if (strcasecmp(*cp, name) == 0){
 					found++;
+#if 0
 					aliases[0]=name;
+#endif
 					/*
 					 * This should not overflow, but it is
 					 * better to be safe than sorry.
@@ -1393,6 +1400,22 @@ _gethtbyname(char *name)
 						       sizeof(namebuf));
 					namebuf[sizeof(namebuf)-1] = 0;
 				}
+
+		cp = p->h_aliases;
+		if (found && aliases[0] == NULL && *cp)
+		{
+			int i;
+
+			memcpy (aliasebuf, hostbuf, sizeof(aliasebuf));
+			for (i = 0; *cp != 0 &&
+				i < sizeof (aliases) / sizeof (aliases [0]) - 1;
+				i++, cp++)
+			{
+				aliases [i] = *cp + gap;
+			}
+			aliases [i] = NULL;
+		}
+
 		if (strcasecmp(p->h_name, localname) == 0)
 			localfound++;
 		else

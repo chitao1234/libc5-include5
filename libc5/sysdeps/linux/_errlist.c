@@ -130,6 +130,8 @@ CONST char *CONST _sys_errlist[] = {
 	"Is a named type file", 		/* EISNAM */
 	"Remote I/O error", 			/* EREMOTEIO */
 	"Quota exceeded", 			/* EDQUOT */
+	"No medium found",			/* ENOMEDIUM */
+	"Wrong medium type",			/* EMEDIUMTYPE */
 	NULL
 };
 
