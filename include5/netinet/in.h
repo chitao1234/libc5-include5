@@ -20,6 +20,7 @@ the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.  */
 #define	_NETINET_IN_H	1
 #include <features.h>
 
+#include <endian.h>
 #include <sys/socket.h>
 
 __BEGIN_DECLS

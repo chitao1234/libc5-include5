@@ -53,7 +53,16 @@ endif
 endif
 endif
 
-all: lib
+all: include lib
+
+include:
+	$(MAKE) -C $(INCLUDE_DIR) $@
+
+install.include:
+	$(MAKE) -C $(INCLUDE_DIR) install
+
+install.clean:
+	$(MAKE) -C $(INCLUDE_DIR) clean
 
 lib:
 	set -e; for i in $(DIRS); do \
@@ -67,7 +76,7 @@ depend:
 		$(MAKE) -C $$i $@; \
 	done
 
-clean realclean:
+clean realclean: clean.include
 	$(RM) -f core *.o *.s *.sa *.so.* *.a verify.out
 	$(RM) -rf $(OBJS_DIRS)
 	for i in $(CLEAN_DIRS); do \
@@ -75,7 +84,7 @@ clean realclean:
 	   $(MAKE) -C $$i $@; \
 	done
 
-install: install.elf
+install: install.include install.elf
 
 install.elf:
 	$(MAKE) -C elf install ELF=true
