@@ -1,6 +1,7 @@
 #include <syscall.h>
 #include <errno.h>
 #include <sys/stat.h>
+#include <gnu-stabs.h>
 
 #ifdef __SVR4_I386_ABI_L1__
 #define prev_fstat	__prev_fstat
@@ -41,5 +42,7 @@ _fxstat(int version, int fd, struct stat * statbuf)
     return -1;
   }
 }
+
+elf_alias (_fxstat, __fxstat);
 
 #endif

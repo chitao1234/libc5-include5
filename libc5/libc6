@@ -21,15 +21,6 @@ right most of time. I have learned it the hard way :-(.
       version number. We also need to provide a way to update the
       symbolic link for binary releases.
 
-   b. When you boot Linux, only the root partition is mounted. We have
-      to put the dynamic linker, libc.so.6 or any other shared libraries
-      used before all partitions are mounted have to be installed
-      in /lib.
-
-   c. How to install glibc under /usr for Linux is not properly treated.
-      Also I am not sure if anyone has in touch with the Linux
-      filesystem standard people for data file locations.
-
 2. There are still many namespace pollutions in glibc. They should be
    fixed.
 
@@ -47,7 +38,7 @@ For the Linux C library 6, I want the followings:
 3. I'd also like to be able to generate consistent binary releases
    for Linux/x86 or any other architectures Linux supports. 
 
-4. I want to add the missing ones which are in libc 5, like regexp.h.
+4. I want to add the missing ones which are in libc 5.
 
 5. I want to get rid of <rpcsvc/rnusers.h> which doesn't exist under
    Solaris 2.5. <rpcsvc/rusers.h> in libc 5 covers both the old
@@ -57,12 +48,11 @@ For the Linux C library 6, I want the followings:
 
 6. I want a different malloc as an option under Linux, which will
    be as good as the one from Doug Lea in libc 5 and also thread-safe.
-   I am looking at 2 options right now, Doug's 64-bit version of his
-   32-bit malloc which is in libc 5 and the new one from Wolfram Gloger
+   I will use the new thread safe malloc from Wolfram Gloger
    <Wolfram.Gloger@dent.med.uni-muenchen.de>. I was told Wolfram's
-   would be used in glibc 2 when it was ready. I want to use Doug's
-   64-bit malloc before Wolfram's is done to reduce possibilities
-   of buggy applications linked with the shared C library.
+   would be used in glibc 2 when it was ready. I am running the
+   new malloc from Wolfram now. If it is not in glibc 2.0, I will
+   release the Linux C library 6.0 with it.
 
 Before I call glibc 2 as libc 6, I will try to build a complete Linux
 system from source code myself with it. I am starting with a Debian
@@ -96,4 +86,4 @@ Thanks.
 
 H.J. Lu
 hjl@gnu.ai.mit.edu
-12/17/96
+11/27/96

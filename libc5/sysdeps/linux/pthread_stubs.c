@@ -1,16 +1,30 @@
 #include <libc-lock.h>
 
-#pragma weak pthread_mutex_lock = __pthread_success
-#pragma weak pthread_mutex_unlock =__pthread_success
-#pragma weak pthread_cond_wait = __pthread_success
-#pragma weak pthread_cond_signal = __pthread_success
-#pragma weak ftrylockfile = __pthread_success
+#pragma weak pthread_cond_broadcast = __pthread_0
+#pragma weak pthread_cond_destroy = __pthread_0
+#pragma weak pthread_cond_init = __pthread_0
+#pragma weak pthread_cond_signal = __pthread_0
+#pragma weak pthread_cond_wait = __pthread_0
+#pragma weak pthread_equal = __pthread_1
+#pragma weak pthread_mutex_destroy =__pthread_0
+#pragma weak pthread_mutex_init =__pthread_0
+#pragma weak pthread_mutex_lock = __pthread_0
+#pragma weak pthread_mutex_unlock =__pthread_0
+#pragma weak pthread_self = __pthread_0
+#pragma weak ftrylockfile = __pthread_0
 
-int __pthread_success ( void );
+int __pthread_1 ( void );
+int __pthread_0 ( void );
 void __pthread_void ( void );
 
 int
-__pthread_success ()
+__pthread_1 ()
+{
+  return 1;
+}
+
+int
+__pthread_0 ()
 {
   return 0;
 }
