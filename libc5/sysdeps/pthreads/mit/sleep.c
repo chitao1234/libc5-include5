@@ -262,6 +262,7 @@ void __sleep(struct timespec * time_to_sleep)
   time_to_sleep->tv_nsec = pthread_run->wakeup_time.tv_nsec;
 }
 
+#if 0
 /* ==========================================================================
  * nanosleep()
  */
@@ -277,6 +278,7 @@ unsigned int nanosleep(unsigned int nseconds)
   }
   return(nseconds);
 }
+#endif
 
 /* ==========================================================================
  * usleep()

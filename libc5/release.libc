@@ -1,5 +1,9 @@
 Hi, Gals and Guys,
 
+1. A bunch of IEEE Std 1003.1b-1993 functions are added.
+2. nanosleep () is commented out in sysdeps/pthreads/mit/sleep.c due to
+   the conflict with IEEE Std 1003.1b-1993.
+
 Important Notes:
 
 0. libieee.a is removed. The default is IEEE now.

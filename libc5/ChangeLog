@@ -8,6 +8,9 @@ Mon Apr 15 00:35:02 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 Mon Apr 15 00:13:31 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
+	* sysdeps/pthreads/mit/sleep.c (nanosleep): commented out,
+	  conflict with IEEE Std 1003.1b-1993.
+
 	* <time.h>: include <sys/time.h>.
 
 	* README: fix my address.
