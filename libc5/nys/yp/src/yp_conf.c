@@ -162,7 +162,7 @@ struct yp_conf *ypconf_read(char *path)
 	    {
 		ncp->server[ncp->servers].address = strdup(tmp2);
 		
-		if (*tmp3)
+		if (tmp3)
 		    ncp->server[ncp->servers].domain = strdup(tmp3);
 		else
 		    ncp->server[ncp->servers].domain = NULL;

@@ -142,7 +142,7 @@ vfprintf (FILE *s, const char *format, va_list ap)
 #define workend (&work_buffer[sizeof (work_buffer) - 1])
 
   /* End of leading constant string.  */
-  const char *lead_str_end;
+  const unsigned char *lead_str_end;
 
   /* Points to next format specifier.  */
   const unsigned char *end_of_spec;
@@ -177,7 +177,8 @@ vfprintf (FILE *s, const char *format, va_list ap)
   f = lead_str_end = find_spec (format);
 
   /* Write the literal text before the first format.  */
-  outstring (format, lead_str_end - format);
+  outstring ((const unsigned char *) format,
+	     lead_str_end - (const unsigned char *) format);
 
   /* If we have only to print a string terminate now.  */
   if (*f == '\0')
@@ -322,7 +323,7 @@ vfprintf (FILE *s, const char *format, va_list ap)
 	case '*':	/* Entry point from outer switch.  */
 	  /* We have the width in an parameter.  */
 	  {
-	    const char *tmp;	/* Temporary value.  */
+	    const unsigned char *tmp;	/* Temporary value.  */
 
 	    tmp = ++f;
 	    if (isdigit (*tmp) && read_int (&tmp) && *tmp == '$')
@@ -350,7 +351,7 @@ vfprintf (FILE *s, const char *format, va_list ap)
 	  ++f;
 	  if (*f == '*')
 	    {
-	      const char *tmp;	/* Temporary value.  */
+	      const unsigned char *tmp;	/* Temporary value.  */
 
 	      tmp = ++f;
 	      if (isdigit (*tmp) && read_int (&tmp) > 0 && *tmp == '$')
@@ -623,18 +624,40 @@ vfprintf (FILE *s, const char *format, va_list ap)
 	do_g_specifier: do_G_specifier:
 	  {
 	    /* Floating-point number.  This is handled by printf_fp.c.  */
-	     extern int __printf_fp __P ((FILE *,
-					const struct printf_info *,
-					const void **const));
+	    extern int __printf_fp __P ((FILE *, const struct printf_info *,
+					 const void **const));
+	    struct printf_info info = { prec: prec,
+					width: width,
+					spec: spec,
+					is_long_double: is_long_double,
+					is_short: is_short,
+					is_long: is_long,
+					alt: alt,
+					space: space,
+					left: left,
+					showsign: showsign,
+					group: group,
+					pad: pad };
+	    const void *ptr;
+	    int function_done;
+
 	    function = __printf_fp;
 
 	    if (is_long_double)
 	      the_arg.pa_long_double = va_arg (ap, long double);
 	    else
 	      the_arg.pa_double = va_arg (ap, double);
-	    goto use_function;
+
+	    ptr = (const void *) &the_arg;
+
+	    function_done = (*function) (s, &info, &ptr);
+	    if (function_done < 0)
+	      /* Error in print handler.  */
+	      return -1;
+
+	    done += function_done;
 	  }
-	  /* NOTREACHED */
+	  break;
 
 	case 'c':	/* Entry point from outer switch.  */
 	do_c_specifier:
@@ -761,41 +784,9 @@ vfprintf (FILE *s, const char *format, va_list ap)
 
 	default:	/* Entry point from outer switch.  */
 	do_unknown:
-	  {
-	    int function_done;
-
-	    function = (__printf_function_table == NULL ? NULL :
-			__printf_function_table[spec]);
-
-	    if (function == NULL)
-	      function = printf_unknown;
-
-	  use_function:
-	    {
-	      /* XXX wieviele Argumente ??? */
-	      struct printf_info info = { prec: prec,
-					  width: width,
-					  spec: spec,
-					  is_long_double: is_long_double,
-					  is_short: is_short,
-					  is_long: is_long,
-					  alt: alt,
-					  space: space,
-					  left: left,
-					  showsign: showsign,
-					  group: group,
-					  pad: pad };
-	      const void *ptr = (const void *) &the_arg;
-
-	      function_done = (*function) (s, &info, &ptr);
-	      if (function_done < 0)
-		/* Error in print handler.  */
-		return -1;
-
-	      done += function_done;
-	    }
-	  }
-	  break;
+	  /* These special need not be handle in the efficient loop.  */
+	  goto do_positional;
+	  /* NOTREACHED */
 	}
 
       f = find_spec ((end_of_spec = ++f));
@@ -880,7 +871,7 @@ do_positional:
 	  }
 
 	/* Parse the format specifier.  */
-	nargs += parse_one_spec (f, nargs, &specs[nspecs], &max_ref_arg);
+	nargs += parse_one_spec (f, nargs, &specs[nspecs], &max_ref_arg, NULL);
       }
 
     /* Determine the number of arguments the format string consumes.  */
@@ -956,7 +947,7 @@ do_positional:
     /* Now walk through all format specifiers and process them.  */
     for (; nspecs_done < nspecs; ++nspecs_done)
       {
-	printf_function *function; /* Pointer to special printing function.  */
+	printf_function function; /* Pointer to special printing function.  */
 	union
 	{
 	  unsigned long long int longlong;
@@ -1193,9 +1184,8 @@ do_positional:
 	  case 'G':
 	    {
 	      /* Floating-point number.  This is handled by printf_fp.c.  */
-	     extern int __printf_fp __P ((FILE *,
-					const struct printf_info *,
-					const void **const));
+	      extern int __printf_fp __P ((FILE *, const struct printf_info *,
+					   const void **const));
 	      function = __printf_fp;
 	      goto use_function2;
 	    }

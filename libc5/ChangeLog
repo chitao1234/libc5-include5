@@ -1,3 +1,28 @@
+Tue Jan 23 23:49:37 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.3.3 is released.
+
+	* <_G_config.h>: change verion to 5.3.3.
+
+	* elf/libc/jump.params: set version to 5.3.3.
+
+	* stdlib/strtod.c (MPN_VAR): clear the array. 
+
+Tue Jan 23 17:59:56 1996  Ulrich Drepper <drepper@myware.rz.uni-karlsruhe.de>
+
+	* <printf.h>:
+	* libio/stdio/printf-prs.c:
+	* libio/printf-parse.h:
+	* libio/iovfprintf.c: midifications.
+
+Tue Jan 23 17:30:41 1996  Swen Thuemmler <swen@uni-paderborn.de>
+
+	* yp/src/yp_conf.c: fix parsing of /etc/yp.conf.
+
+	* nys/nsw/src/compat/compat_passwd.c: from Walter Misar
+	  <misar@rbg.informatik.th-darmstadt.de> for getpwuid() was not
+	  duplicated for NYS.
+
 Mon Jan 22 22:05:47 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.2 is released.

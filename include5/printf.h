@@ -1,4 +1,4 @@
-/* Copyright (C) 1991, 1992, 1993, 1995 Free Software Foundation, Inc.
+/* Copyright (C) 1991, 1992, 1993, 1995, 1996 Free Software Foundation, Inc.
 This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -13,7 +13,7 @@ Library General Public License for more details.
 
 You should have received a copy of the GNU Library General Public
 License along with the GNU C Library; see the file COPYING.LIB.  If
-not, write to the, 1992 Free Software Foundation, Inc., 675 Mass Ave,
+not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
 #ifndef	_PRINTF_H
@@ -28,9 +28,7 @@ __BEGIN_DECLS
 #define	__need_size_t
 #include <stddef.h>
 
-#include <stdarg.h>		/* Need va_list.  */
-
-
+#if 0
 struct printf_info
 {
   int prec;			/* Precision.  */
@@ -46,28 +44,56 @@ struct printf_info
   unsigned int group:1;		/* ' flag.  */
   char pad;			/* Padding character.  */
 };
-
+#else
+struct printf_info
+{
+  int prec;			/* Precision.  */
+  int width;			/* Width.  */
+  unsigned char spec;		/* Format letter.  */
+  unsigned int is_long_double;	/* L flag.  */
+  unsigned int is_short;	/* h flag.  */
+  unsigned int is_long;		/* l flag.  */
+  unsigned int alt;		/* # flag.  */
+  unsigned int space;		/* Space flag.  */
+  unsigned int left;		/* - flag.  */
+  unsigned int showsign;	/* + flag.  */
+  unsigned int group;		/* ' flag.  */
+  char pad;			/* Padding character.  */
+};
+#endif
 
 /* Type of a printf specifier-handler function.
    STREAM is the FILE on which to write output.
    INFO gives information about the format specification.
-   Arguments can be read from ARGS.
+   ARGS is a vector of pointers to the argument data;
+   the number of pointers will be the number returned
+   by the associated arginfo function for the same INFO.
+
    The function should return the number of characters written,
    or -1 for errors.  */
 
-typedef int (*printf_function) __P ((FILE * __stream,
-				  __const struct printf_info * __info,
-				  const void **const __args));
-typedef int (*printf_arginfo_function) __P ((__const struct printf_info * __info,
-					  size_t __n,
-					  int *__argtypes));
+typedef int (*printf_function) __P ((FILE *__stream,
+				     __const struct printf_info *__info,
+				     __const void **__const __args));
 
-/* Register FUNC to be called to format SPEC specifiers.
-   ARGINFO, if not NULL, is a function used by `parse_printf_format'
-   to determine how many arguments a SPEC conversion requires,
-   and what their types are.  */
-extern int register_printf_function __P ((int __spec, printf_function __func,
+/* Type of a printf specifier-arginfo function.
+   INFO gives information about the format specification.
+   N, ARGTYPES, and return value are as for printf_parse_format.  */
+
+typedef int (*printf_arginfo_function) __P ((__const struct printf_info *__info,
+					     size_t __n,
+					     int *__argtypes));
+
+
+/* Register FUNC to be called to format SPEC specifiers; ARGINFO must be
+   specified to determine how many arguments a SPEC conversion requires and
+   what their types are, even if your program never calls
+   `parse_printf_format'.  */
+
+extern int register_printf_function __P ((int __spec,
+					  printf_function __func,
 					  printf_arginfo_function __arginfo));
+
 
 /* Parse FMT, and fill in N elements of ARGTYPES with the
    types needed for the conversions FMT specifies.  Returns
@@ -83,6 +109,7 @@ extern int register_printf_function __P ((int __spec, printf_function __func,
 extern size_t parse_printf_format __P ((__const char *__fmt,
 					size_t __n,
 					int *__argtypes));
+
 
 /* Codes returned by `parse_printf_format' for basic types.
 

@@ -1,5 +1,5 @@
 /* Internal header for parsing printf format strings.
-Copyright (C) 1995 Free Software Foundation, Inc.
+Copyright (C) 1995, 1996 Free Software Foundation, Inc.
 This file is part of th GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -20,6 +20,7 @@ Cambridge, MA 02139, USA.  */
 #include <ctype.h>
 #include <printf.h>
 #include <string.h>
+#include <stdarg.h>
 #include <stddef.h>
 
 #define NDEBUG 1
@@ -30,50 +31,54 @@ Cambridge, MA 02139, USA.  */
 #define MIN(a,b)	({typeof(a) _a = (a); typeof(b) _b = (b);	      \
 			  _a < _b ? _a : _b; })
 
-struct printf_spec
-  {
-    /* Information parsed from the format spec.  */ 
-    struct printf_info info;
-
-    /* Pointers into the format string for the end of this format
-       spec and the next (or to the end of the string if no more).  */
-    const unsigned char *end_of_fmt, *next_fmt;
-
-    /* Position of arguments for precision and width, or -1 if `info' has
-       the constant value.  */
-    int prec_arg, width_arg;
-
-    int data_arg;		/* Position of data argument.  */
-    int data_arg_type;		/* Type of first argument.  */
-    /* Number of arguments consumed by this format specifier.  */
-    size_t ndata_args;
-  };
-
-
 /* The various kinds off arguments that can be passed to printf.  */
 union printf_arg
-  {
-    unsigned char pa_char;
-    short int pa_short_int;
-    int pa_int;
-    long int pa_long_int;
-    long long int pa_long_long_int;
-    unsigned short int pa_u_short_int;
-    unsigned int pa_u_int;
-    unsigned long int pa_u_long_int;
-    unsigned long long int pa_u_long_long_int;
-    float pa_float;
-    double pa_double;
-    long double pa_long_double;
-    const char *pa_string;
-    void *pa_pointer;
-  };
+{
+  unsigned char pa_char;
+  short int pa_short_int;
+  int pa_int;
+  long int pa_long_int;
+  long long int pa_long_long_int;
+  unsigned short int pa_u_short_int;
+  unsigned int pa_u_int;
+  unsigned long int pa_u_long_int;
+  unsigned long long int pa_u_long_long_int;
+  float pa_float;
+  double pa_double;
+  long double pa_long_double;
+  const char *pa_string;
+  void *pa_pointer;
+};
+
+
+struct printf_spec
+{
+  /* Information parsed from the format spec.  */
+  struct printf_info info;
+
+  /* Pointers into the format string for the end of this format spec
+     and the next (or to the end of the string if no more).  */
+  const unsigned char *end_of_fmt, *next_fmt;
+
+  /* Position of arguments for precision and width, or -1 if `info'
+     has the constant value.  */
+  int prec_arg, width_arg;
+
+
+  int data_arg;			/* Position of data argument.  */
+  int data_arg_type;		/* Type of first argument.  */
+  /* Number of arguments consumed by this format specifier.  */
+  size_t ndata_args;
+
+  /* Room for one parameter.  */
+  union printf_arg the_arg;
+};
 
 
 /* Read a simple integer from a string and update the string pointer.
    It is assumed that the first character is a digit.  */
 static inline unsigned int
-read_int (const unsigned char * *pstr)
+read_int (const unsigned char **pstr)
 {
   unsigned int retval = **pstr - '0';
 
@@ -107,7 +112,7 @@ find_spec (const char *format)
 
 
 /* This is defined in reg-printf.c.  */
-extern printf_arginfo_function __printf_arginfo_table [];
+extern printf_arginfo_function __printf_arginfo_table[];
 
 
 /* FORMAT must point to a '%' at the beginning of a spec.  Fills in *SPEC
@@ -115,23 +120,15 @@ extern printf_arginfo_function __printf_arginfo_table [];
    consumed.  At most MAXTYPES - POSN types are filled in TYPES.  Return
    the number of args consumed by this spec; *MAX_REF_ARG is updated so it
    remains the highest argument index used.  */
-static inline size_t
+static inline int
 parse_one_spec (const unsigned char *format, size_t posn,
-		struct printf_spec *spec, size_t *max_ref_arg)
+		struct printf_spec *spec, size_t *max_ref_arg, va_list *app)
 {
   unsigned int n;
   size_t nargs = 0;
 
   /* Skip the '%'.  */
   ++format;
-
-#ifdef CHECKER
-  /* The spec structure has unused data due to packing.  However, gcc
-     tends to fetch things larger than required, causing checker to
-     issue uninitialized memory reads.  Clear the structure to fix
-     that problem. */
-  memset(spec, 0, sizeof(*spec));
-#endif
 
   /* Clear information structure.  */
   spec->data_arg = -1;
@@ -223,6 +220,7 @@ parse_one_spec (const unsigned char *format, size_t posn,
 	{
 	  /* Not in a positional parameter.  Consume one argument.  */
 	  spec->width_arg = posn++;
+
 	  ++nargs;
 	  format = begin;	/* Step back and reread.  */
 	}
@@ -268,12 +266,6 @@ parse_one_spec (const unsigned char *format, size_t posn,
       else
 	/* "%.?" is treated like "%.0?".  */
 	spec->info.prec = 0;
-
-#if 0
-      /* If there was a precision specified, ignore the 0 flag and always
-	 pad with spaces.  */
-      spec->info.pad = ' ';
-#endif
     }
 
   /* Check for type modifiers.  */
@@ -316,8 +308,7 @@ parse_one_spec (const unsigned char *format, size_t posn,
 
   /* Get the format specification.  */
   spec->info.spec = *format++;
-  if (__printf_arginfo_table != NULL &&
-      __printf_arginfo_table[spec->info.spec] != NULL)
+  if (__printf_arginfo_table[spec->info.spec] != NULL)
     /* We don't try to get the types for all arguments if the format
        uses more than one.  The normal case is covered though.  */
     spec->ndata_args = (*__printf_arginfo_table[spec->info.spec])
@@ -373,15 +364,14 @@ parse_one_spec (const unsigned char *format, size_t posn,
 	  spec->ndata_args = 0;
 	  break;
 	}
+    }
 
-      if (spec->data_arg == -1 && spec->ndata_args > 0) 
-	{
-	  /* There are args consumed, but no positional spec.
-	     Use the next sequential arg position.  */
-	  spec->data_arg = posn;
-	  posn += spec->ndata_args;
-	  nargs += spec->ndata_args;
-	}
+  if (spec->data_arg == -1 && spec->ndata_args > 0)
+    {
+      /* There are args consumed, but no positional spec.
+	 Use the next sequential arg position.  */
+      spec->data_arg = posn;
+      nargs += spec->ndata_args;
     }
 
   if (spec->info.spec == '\0')
