@@ -18,6 +18,7 @@ Cambridge, MA 02139, USA.  */
 
 #include <ansidecl.h>
 #include <errno.h>
+#include <math.h>
 
 /* Deal with an infinite or NaN result.
    If ERROR is ERANGE, result is +Inf;

@@ -1,3 +1,61 @@
+Mon Jan 22 22:05:47 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.3.2 is released.
+
+	* <_G_config.h>: change verion to 5.3.2.
+
+	* elf/libc/jump.params: set version to 5.3.2.
+
+Mon Jan 22 21:17:26 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* libio/libioP.c (ALLOC_BUF): use valloc instead of malloc.
+
+	* libio/_itoa.h (_litoa): removed.
+
+	* libio/_itoa.c (_litoa): removed.
+	  (_itoa): performance improvement.
+
+	* libio/iovfprintf.c: fix parse_one_spec call arguments.
+	  (vfprintf): add aliase for libio.
+	  (f, end_of_spec): changed it to unsigned char *.
+	  (printf_unknown):
+	  (__printf_fp): declared as function, not pointer.
+	  (__printf_function_table): declared as a pointer.
+	  (function): declared as a printf_function, not pointer.
+
+Mon Jan 22 23:05:46 1996  Olaf Flebbe <O.Flebbe@science-computing.uni-tuebing>
+
+	* sysdeps/linux/i386/math/test-math.c:
+	* sysdeps/linux/i386/math//mtst/libm.c: Removed.
+
+	* sysdeps/linux/i386/math/__infnanl.c:
+	* sysdeps/linux/i386/math/cbrtl.c:
+	* sysdeps/linux/i386/math/ceill.c: Added <math.h>.
+
+Mon Jan 22 15:55:21 1996  Bo Johansson <bo.johansson@mbox2.swipnet.se>
+
+	* inet/gethstnmad.c: change the overlapping strcpy () to
+	  memmove ().
+
+Sun Jan 14 17:51:09 1996  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
+
+	* libio/iovfscanf.c (inchar, conv_error, input_error,
+	  memory_error): Add cast to void to avoid gcc warning.
+	  (iovfscanf): Rewrite character class parsing to make
+	  it more efficient.
+
+Fri Jan 12 13:40:01 1996  Roland McGrath  <roland@churchy.gnu.ai.mit.edu>
+
+	* libio/iovfscanf.c (%[): Grok ] and - as first char in set,
+	  not terminator nor separator on empty set.
+
+Sat Jan 20 09:46:46 1996  Ulrich Drepper <drepper@myware.rz.uni-karlsruhe.de>
+
+	* libio/iovfprintf.c: performance improvement.
+
+	* libio/_itoa.h (_itoa_word): new.
+	  (_itoa): performance improvement.
+	  
 Fri Jan 19 13:57:32 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.3.1 is released.

@@ -391,7 +391,11 @@ extern void (*_IO_cleanup_registration_needed) __P ((void));
 #endif
 
 #define FREE_BUF(_B) free(_B)
+#ifdef __linux__
+#define ALLOC_BUF(_S) (char*)valloc(_S)
+#else
 #define ALLOC_BUF(_S) (char*)malloc(_S)
+#endif
 
 #ifndef OS_FSTAT
 #define OS_FSTAT fstat

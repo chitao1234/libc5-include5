@@ -330,7 +330,7 @@ init_services()
 
 			for (cp=buf; cp && *cp && isspace(*cp); cp++);
 			if  (cp && *cp) {
-			strcpy(buf,cp);
+			memmove(buf, cp, strlen(cp) + 1);
 			if (checkbuf(buf, CMD_ORDER)) {
 				cp = strpbrk(buf, " \t");
 				if (!cp 

@@ -1,5 +1,5 @@
 /* Internal function for converting integers to ASCII.
-Copyright (C) 1994 Free Software Foundation, Inc.
+Copyright (C) 1994, 1995, 1996 Free Software Foundation, Inc.
 This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -21,54 +21,39 @@ Cambridge, MA 02139, USA.  */
 #define _ITOA_H
 #include <sys/cdefs.h>
 
-extern const char _itoa_lower_digits[], _itoa_upper_digits[];
-
 /* Convert VALUE into ASCII in base BASE (2..36).
    Write backwards starting the character just before BUFLIM.
    Return the address of the first (left-to-right) character in the number.
    Use upper case letters iff UPPER_CASE is nonzero.  */
 
-extern char *_litoa __P ((unsigned long long int value, char *buflim,
+extern char *_itoa __P ((unsigned long long int value, char *buflim,
 			 unsigned int base, int upper_case));
 
-extern char *_itoa __P ((unsigned int value, char *buflim,
-			 unsigned int base, int upper_case));
-
-#if defined (__GNUC__) && defined (__OPTIMIZE__)
-extern __inline char *
-_litoa (unsigned long long int value, char *buflim,
-       unsigned int base, int upper_case)
+static inline char *_itoa_word (unsigned long value, char *buflim,
+				unsigned int base, int upper_case)
 {
-  /* Base-36 digits for numbers.  */
+  extern const char _itoa_upper_digits[], _itoa_lower_digits[];
   const char *digits = upper_case ? _itoa_upper_digits : _itoa_lower_digits;
+  char *bp = buflim;
 
-  register char *bp = buflim;
-
-  while (value > 0)
+  switch (base)
     {
-      *--bp = digits[value % base];
-      value /= base;
-    }
+#define SPECIAL(Base)							      \
+    case Base:								      \
+      do								      \
+	*--bp = digits[value % Base];					      \
+      while ((value /= Base) != 0);					      \
+      break
 
+      SPECIAL (10);
+      SPECIAL (16);
+      SPECIAL (8);
+    default:
+      do
+	*--bp = digits[value % base];
+      while ((value /= base) != 0);
+    }
   return bp;
 }
-extern __inline char *
-_itoa (unsigned int value, char *buflim,
-       unsigned int base, int upper_case)
-{
-  /* Base-36 digits for numbers.  */
-  const char *digits = upper_case ? _itoa_upper_digits : _itoa_lower_digits;
-
-  register char *bp = buflim;
-
-  while (value > 0)
-    {
-      *--bp = digits[value % base];
-      value /= base;
-    }
-
-  return bp;
-}
-#endif
 
 #endif	/* itoa.h */
