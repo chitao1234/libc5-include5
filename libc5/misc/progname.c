@@ -1,4 +1,4 @@
-/* Copyright (C) 1992, 1993, 1994 Free Software Foundation, Inc.
+/* Copyright (C) 1992, 1993, 1994, 1995 Free Software Foundation, Inc.
 This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -16,17 +16,19 @@ License along with the GNU C Library; see the file COPYING.LIB.  If
 not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
+#if defined(HAVE_GNU_LD) || defined (__ELF__)
+
 #include <ansidecl.h>
 #include <string.h>
 #ifdef __linux__
-#ifndef HAVE_GNU_LD
-#define HAVE_GNU_LD
-#endif
-#endif
 #include <gnu-stabs.h>
+#endif
 
-char *program_invocation_name;
-char *program_invocation_short_name;
+/* These must be initialized data definitions.  Common definitions satisfy
+   references to these variables, but do not cause the whole file to be
+   linked in, and so omit the set-up function.  */
+char *program_invocation_name = NULL;
+char *program_invocation_short_name = NULL;
 
 static void
 DEFUN(set_progname, (argc, argv, envp),
@@ -49,6 +51,6 @@ DEFUN(set_progname, (argc, argv, envp),
   (void) &set_progname;		/* Avoid "defined but not used" warning.  */
 }
 
-#ifdef HAVE_GNU_LD
 text_set_element (__libc_subinit, set_progname);
+
 #endif

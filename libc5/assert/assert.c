@@ -56,9 +56,12 @@ DEFUN(__assert_fail, (assertion, file, line, function),
   abort ();
 }
 
-#ifdef	HAVE_GNU_LD
+#if defined(HAVE_GNU_LD) || defined (__ELF__)
 
 #include <string.h>
+#ifdef __linux__
+#include <gnu-stabs.h>
+#endif
 
 static void
 DEFUN(set_progname, (argc, argv, envp),

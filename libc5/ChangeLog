@@ -1,3 +1,45 @@
+Sat Jun 24 00:30:15 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.1.3 is released.
+
+	* inet/getsrvbypt.c (getservbyport): don't call htons ().
+
+	* misc/program.c: updated from glibc and modified for Linux.
+
+	* <assert.h>: updated from assert/assert.h.
+
+	* Makefile (DEPEND_DIRS, CLEAN_DIRS, DIRS): add assert.
+
+	* assert/Makefile: new.
+
+	* assert/assert.c: modified for Linux.
+
+	* assert/assert.h: moved to <assert.h>.
+
+	* sysdeps/pthreads/mit/fd_kern.c: don't use d_namlen in
+	  struct dirent.
+
+	* sysdeps/linux/Makefile (SRC1S): add glob.c, ttyname_r.c,
+	  ttyname.c, getcwd.c and ftw.c. 
+
+	* sysdeps/linux/glib.c: moved from posix/glob.c.
+
+	* sysdpes/linux/ttyname_r.c:
+	* sysdpes/linux/ttyname.c:
+	* sysdeps/linux/getcwd.c:
+	* sysdeps/linux/ftw.c: new. modified for linux.
+
+	* posix/Makefile (SRC1S): remove glob.c ttyname_r.c, ttyname.c
+	  and getcwd.c.
+
+	* io/Makefile (SRC1S): remove ftw.c.
+
+	* posix/glob.c:
+	* posix/ttyname_r.c:
+	* posix/ttyname.c:
+	* posix/getcwd.c:
+	* io/ftw.c: moved to sysdeps/linux.
+
 	* sysdeps/linux/dirstream.h (DIR): add dd_getdents.
 
 	* sysdeps/linux/i386/readdir.c: restore the old one and use
@@ -29,8 +71,13 @@
 		#undef asmlinkage
 		#define asmlinkage
 
-	* /sysdeps/linux/phony.c: define phony lstat, fstat, stat and
-	  mknod.
+	* sysdeps/linux/Makefile (SRC1S): add __getdirentries.c and
+	  phony.c.
+
+	* sysdeps/linux/__getdirentries.c: new from glibc.
+
+	* sysdeps/linux/phony.c: new, define phony lstat, fstat,
+	  stat and mknod.
 
 Tue Jun 20 01:41:19 1995  alan@spri.levels.unisa.edu.au (Alan Modra)
 

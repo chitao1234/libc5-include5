@@ -18,12 +18,11 @@ DIRS:=
 
 SRC1S= cfmakeraw.c cfsetget.c clock.c confstr.c ctermid.c cuserid.c \
 	execl.c execle.c execlp.c execv.c execvp.c \
-	fnmatch.c getcwd.c getenv.c \
-	getopt.c getopt1.c glob.c killpg.c mktemp.c \
+	fnmatch.c getenv.c \
+	getopt.c getopt1.c killpg.c mktemp.c \
 	putenv.c raise.c readv.c sleep.c system.c tcdrain.c \
 	tcflow.c tcflush.c tcgetpgrp.c tcsendbrk.c \
-	tcsetattr.c tcsetpgrp.c ttyname.c writev.c \
-	ttyname_r.c
+	tcsetattr.c tcsetpgrp.c writev.c
 SRC2S= environ.c execve.c fork.c fpathconf.c getegid.c geteuid.c \
 	getgid.c getgrps.c getpid.c getppid.c getuid.c pathconf.c \
 	setgid.c setsid.c setuid.c sysconf.c \

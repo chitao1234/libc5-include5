@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: fd_kern.c,v 1.1 1995/06/11 00:21:36 hjl Exp $";
+static const char rcsid[] = "$Id: fd_kern.c,v 1.2 1995/06/24 04:31:39 hjl Exp $";
 #endif
 
 #include <pthread.h>
@@ -808,9 +808,6 @@ isatty_basic (int fd)
 }
 
 
-#define d_fileno d_ino
-#define d_namlen d_reclen
-
 /* Return the pathname of the terminal FD is open on, or NULL on errors.
    The returned storage is good only until the next call to this function.  */
 static inline char *
@@ -822,6 +819,7 @@ ttyname_r_basic (int fd, char *name, int namelen)
   ino_t myino;
   DIR *dirstream;
   struct dirent *d;
+  int d_namlen;
 
   if (__machdep_sys_fstat (fd, &st) < 0)
     return NULL;
@@ -836,15 +834,16 @@ ttyname_r_basic (int fd, char *name, int namelen)
   name[sizeof (dev) - 1] = '/';
   
   while ((d = readdir (dirstream)) != NULL)
-    if (d->d_fileno == myino)
+    if (d->d_ino == myino)
       {
+	d_namlen = strlen (d->d_name) + 1;
 #if 0
 	/* It should never happend. */
-	if (sizeof (dev) + d->d_namlen + 1 > namelen)
+	if (sizeof (dev) + d_namlen > namelen)
 	   rerturn NULL;
 #endif
 
-	(void) memcpy (&name[sizeof (dev)], d->d_name, d->d_namlen + 1);
+	(void) memcpy (&name[sizeof (dev)], d->d_name, d_namlen);
 	if (stat (name, &st) == 0 && st.st_dev == mydev)
 	  {
 	    (void) closedir (dirstream);

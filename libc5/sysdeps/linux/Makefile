@@ -41,7 +41,8 @@ SRC1S= __bsd_sig.c __flock.c __fpathconf.c __getdtsz.c \
 	set-init.c __llseek.c _strerror.c $(OPT_SRC1S) \
 	__errno_loc.c pthread_stubs.c closedir.c dirfd.c \
 	opendir.c rewinddir.c seekdir.c telldir.c morecore.c \
-	phony.c
+	phony.c __getdirentries.c ttyname.c ttyname_r.c getcwd.c \
+	ftw.c glob.c
 SRC2S=	__access.S __chdir.S __chmod.S __chown.S __close.S __dup.S \
 	__dup2.S __execve.S __fchmod.S __fchdir.S __fchown.S __fcntl.S \
 	__fork.S __fstatfs.S __getegid.S __geteuid.S \
