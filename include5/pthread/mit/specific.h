@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: specific.h,v 1.2 1995/07/01 19:58:50 hjl Exp $
+ * specific.h,v 1.2 1995/07/01 19:58:50 hjl Exp
  *
  * Description : Thread specific data management header.
  *
@@ -49,23 +49,19 @@
  * New thread specific key type.
  */
 struct pthread_key {
-	pthread_mutex_t			mutex;
-	long					count;
-	void 					(*destructor)();
+  pthread_mutex_t mutex;
+  long count;
+  void (*destructor) __P((void *));
 };
 
 typedef int pthread_key_t;
 
-/*
- * New functions
- */
-
 __BEGIN_DECLS
 
-int	pthread_key_create			__P((pthread_key_t *, void (*routine)(void *)));
-int	pthread_setspecific			__P((pthread_key_t, const void *));
-void *pthread_getspecific		__P((pthread_key_t));
-int	pthread_key_delete			__P((pthread_key_t));
+extern int pthread_key_create __P((pthread_key_t *, void (*routine)(void *)));
+extern int pthread_setspecific __P((pthread_key_t, const void *));
+extern void *pthread_getspecific __P((pthread_key_t));
+extern int pthread_key_delete __P((pthread_key_t));
 		
 __END_DECLS
 

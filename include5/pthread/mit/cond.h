@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: cond.h,v 1.2 1995/07/01 19:58:46 hjl Exp $
+ * cond.h,v 1.2 1995/07/01 19:58:46 hjl Exp
  *
  * Description : mutex header.
  *
@@ -50,10 +50,15 @@
 enum pthread_cond_type {
 	COND_TYPE_FAST,
 	COND_TYPE_STATIC_FAST,
+	COND_TYPE_COUNTING_FAST,
 	COND_TYPE_METERED,
 	COND_TYPE_DEBUG, /* Debug conds will have lots of options */
 	COND_TYPE_MAX
 };
+
+#define PTHREAD_CONDTYPE_FAST          1
+#define PTHREAD_CONDTYPE_RECURSIVE     2
+#define PTHREAD_CONDTYPE_DEBUG         4
 
 typedef struct pthread_cond {
 	enum pthread_cond_type	c_type;

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: sleep.h,v 1.1 1995/06/11 00:26:00 hjl Exp $
+ * sleep.h,v 1.1 1995/06/11 00:26:00 hjl Exp
  *
  * Description : sleep header.
  *
@@ -44,23 +44,19 @@
 
 #include <pthread/mit/sys/timers.h>
 
-/*
- * New functions
- */
-static inline int machdep_gettimeofday(struct timespec * current_time)
-{
-	struct timeval current_real_time;
-	int ret;
-
-	ret = gettimeofday(&current_real_time, NULL); 
-	TIMEVAL_TO_TIMESPEC((&current_real_time), current_time);
-	return(ret);
-}
-
 __BEGIN_DECLS
 
-int     machdep_gettimeofday 	  __P((struct timespec *));
-void	sleep_schedule			  __P((struct timespec *, struct timespec *));
+extern void sleep_schedule __P((struct timespec *, struct timespec *));
+
+static __inline__ int machdep_gettimeofday(struct timespec * current_time)
+{
+  struct timeval current_real_time;
+  int ret;
+
+  ret = gettimeofday(&current_real_time, NULL); 
+  TIMEVAL_TO_TIMESPEC((&current_real_time), current_time);
+  return(ret);
+}
 
 __END_DECLS
 	

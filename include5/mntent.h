@@ -68,6 +68,12 @@
 #define	MNTOPT_QUIET		"quiet"		/* ??? */
 
 /* swap specific options */
+
+/* options common to ext, ext2, minix, xiafs, sysv, xenix, coherent */
+#define MNTOPT_NOQUOTA		"noquota"	/* don't use any quota on this partition */
+#define MNTOPT_USRQUOTA		"usrquota"	/* use userquota on this partition */
+#define MNTOPT_GRPQUOTA		"grpquota"	/* use groupquota on this partition */
+
 /* none defined yet */
 
 __BEGIN_DECLS

@@ -8,6 +8,15 @@ typedef struct getquota_args getquota_args;
 bool_t xdr_getquota_args();
 
 
+struct ext_getquota_args {
+	char *gqa_pathp;
+	int gqa_type;
+	int gqa_id;
+};
+typedef struct ext_getquota_args ext_getquota_args;
+bool_t xdr_ext_getquota_args();
+
+
 struct rquota {
 	int rq_bsize;
 	bool_t rq_active;
@@ -49,4 +58,7 @@ bool_t xdr_getquota_rslt();
 extern getquota_rslt *rquotaproc_getquota_1();
 #define RQUOTAPROC_GETACTIVEQUOTA ((u_long)2)
 extern getquota_rslt *rquotaproc_getactivequota_1();
+#define EXT_RQUOTAVERS ((u_long)2)
+extern getquota_rslt *rquotaproc_getquota_2();
+extern getquota_rslt *rquotaproc_getactivequota_2();
 

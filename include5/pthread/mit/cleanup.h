@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: cleanup.h,v 1.2 1995/07/01 19:58:46 hjl Exp $
+ * cleanup.h,v 1.2 1995/07/01 19:58:46 hjl Exp
  *
  * Description : cleanup header.
  *
@@ -46,9 +46,9 @@
  * New cleanup structures
  */
 struct pthread_cleanup {
-	struct pthread_cleanup	*next;
-	void 					(*routine)();
-	void 					*routine_arg;		
+  struct pthread_cleanup *next;
+  void (*routine)__P((void *));
+  void *routine_arg;		
 };
 
 /*
@@ -57,8 +57,10 @@ struct pthread_cleanup {
 
 __BEGIN_DECLS
 
-int     pthread_cleanup_push	__P((void (*routine)(void *), void *routine_arg));
-void    pthread_cleanup_pop    	__P((int execute));
+extern int
+pthread_cleanup_push __P((void (*routine)(void *), void *routine_arg));
+
+extern void pthread_cleanup_pop __P((int execute));
 
 __END_DECLS
 	

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: pthread_attr.h,v 1.2 1995/07/01 19:58:49 hjl Exp $
+ * pthread_attr.h,v 1.2 1995/07/01 19:58:49 hjl Exp
  *
  * Description : Basic pthread attributes header.
  *
@@ -45,48 +45,44 @@
 
 #define _POSIX_THREAD_ATTR_STACKSIZE
 
-#define	PTHREAD_STACK_DEFAULT		65536
+#define	PTHREAD_STACK_DEFAULT 65536
 
 /* flags */
-#define	PTHREAD_DETACHED			0x1
-#define PTHREAD_SCOPE_SYSTEM		0x2
-#define PTHREAD_INHERIT_SCHED		0x4
-#define PTHREAD_NOFLOAT				0x8
+#define	PTHREAD_DETACHED	0x1
+#define PTHREAD_SCOPE_SYSTEM	0x2
+#define PTHREAD_INHERIT_SCHED	0x4
+#define PTHREAD_NOFLOAT		0x8
 
-#define	PTHREAD_CREATE_DETACHED		PTHREAD_DETACHED
-#define	PTHREAD_CREATE_JOINABLE		0
-#define PTHREAD_SCOPE_PROCESS		0
-#define PTHREAD_EXPLICIT_SCHED		0
+#define	PTHREAD_CREATE_DETACHED	PTHREAD_DETACHED
+#define	PTHREAD_CREATE_JOINABLE	0
+#define PTHREAD_SCOPE_PROCESS	0
+#define PTHREAD_EXPLICIT_SCHED	0
 
 /*
  * New pthread attribute types.
  */
 enum schedparam_policy {
-	SCHED_RR,
-	SCHED_IO,
-	SCHED_FIFO,
-	SCHED_OTHER
+  SCHED_RR,
+  SCHED_IO,
+  SCHED_FIFO,
+  SCHED_OTHER
 };
 
 struct pthread_attr {
-	enum schedparam_policy	schedparam_policy;
-	int						prio;
+  enum schedparam_policy schedparam_policy;
+  int prio;
 
-	int						flags;
-	void *					arg_attr;
-	void 					(*cleanup_attr)();
-	void *					stackaddr_attr;
-	size_t					stacksize_attr;
+  int flags;
+  void *arg_attr;
+  void (*cleanup_attr) __P((void *));
+  void *stackaddr_attr;
+  size_t stacksize_attr;
 };
 
 struct sched_param {
-	int						prio;
-	void *					no_data;
+  int prio;
+  void *no_data;
 };
-
-/*
- * New functions
- */
 
 __BEGIN_DECLS
 
@@ -94,34 +90,36 @@ __BEGIN_DECLS
 
 typedef struct pthread_attr * pthread_attr_t;
 
-int pthread_attr_create			__P((pthread_attr_t *));
-int pthread_attr_delete			__P((pthread_attr_t *));
+extern int pthread_attr_create __P((pthread_attr_t *));
+extern int pthread_attr_delete __P((pthread_attr_t *));
 
 #else
 
 typedef struct pthread_attr pthread_attr_t;
 
-int	pthread_attr_init			__P((pthread_attr_t *));
-int	pthread_attr_destroy		__P((pthread_attr_t *));
-int	pthread_attr_setstacksize	__P((pthread_attr_t *, size_t));
-int	pthread_attr_getstacksize	__P((pthread_attr_t *, size_t *));
-int	pthread_attr_setstackaddr	__P((pthread_attr_t *, void *));
-int	pthread_attr_getstackaddr	__P((pthread_attr_t *, void **));
-int	pthread_attr_setdetachstate	__P((pthread_attr_t *, int ));
-int	pthread_attr_getdetachstate	__P((pthread_attr_t *, int *));
-int	pthread_attr_setscope		__P((pthread_attr_t *, int ));
-int	pthread_attr_getscope		__P((pthread_attr_t *, int *));
-int	pthread_attr_setinheritsched __P((pthread_attr_t *, int ));
-int	pthread_attr_getinheritsched __P((pthread_attr_t *, int *));
-int	pthread_attr_setschedpolicy __P((pthread_attr_t *, int ));
-int	pthread_attr_getschedpolicy __P((pthread_attr_t *, int *));
-int	pthread_attr_setschedparam 	__P((pthread_attr_t *, struct sched_param *));
-int	pthread_attr_getschedparam 	__P((pthread_attr_t *, struct sched_param *));
+extern int pthread_attr_init __P((pthread_attr_t *));
+extern int pthread_attr_destroy __P((pthread_attr_t *));
+extern int pthread_attr_setstacksize __P((pthread_attr_t *, size_t));
+extern int pthread_attr_getstacksize __P((pthread_attr_t *, size_t *));
+extern int pthread_attr_setstackaddr __P((pthread_attr_t *, void *));
+extern int pthread_attr_getstackaddr __P((pthread_attr_t *, void **));
+extern int pthread_attr_setdetachstate __P((pthread_attr_t *, int ));
+extern int pthread_attr_getdetachstate __P((pthread_attr_t *, int *));
+extern int pthread_attr_setscope __P((pthread_attr_t *, int ));
+extern int pthread_attr_getscope __P((pthread_attr_t *, int *));
+extern int pthread_attr_setinheritsched __P((pthread_attr_t *, int ));
+extern int pthread_attr_getinheritsched __P((pthread_attr_t *, int *));
+extern int pthread_attr_setschedpolicy __P((pthread_attr_t *, int ));
+extern int pthread_attr_getschedpolicy __P((pthread_attr_t *, int *));
+extern int pthread_attr_setschedparam __P((pthread_attr_t *,
+                                           struct sched_param *));
+extern int pthread_attr_getschedparam __P((pthread_attr_t *,
+                                           struct sched_param *));
 
-int	pthread_attr_setfloatstate	__P((pthread_attr_t *, int ));
-int	pthread_attr_getfloatstate	__P((pthread_attr_t *, int *));
-int	pthread_attr_setcleanup		__P((pthread_attr_t *, void (*routine)(void *),
-								  void *));
+extern int pthread_attr_setfloatstate __P((pthread_attr_t *, int ));
+extern int pthread_attr_getfloatstate __P((pthread_attr_t *, int *));
+extern int pthread_attr_setcleanup __P((pthread_attr_t *,
+                                        void (*routine)(void *), void *));
 
 #endif
 		

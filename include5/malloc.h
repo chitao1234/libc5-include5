@@ -109,6 +109,36 @@ struct mstats
 /* Pick up the current statistics. */
 extern struct mstats mstats __P ((void));
 
+/* These are for malloc from Doug Lea, dl@cs.oswego.edu. */
+extern int malloc_trim __P((size_t __pad));
+extern size_t malloc_usable_size __P((void * __mem));
+extern void malloc_stats __P((void));
+
+struct mallinfo
+{
+  int arena;    /* total space allocated from system */
+  int ordblks;  /* number of available chunks */
+  int smblks;   /* unused -- always zero */
+  int hblks;    /* unused -- always zero */
+  int hblkhd;   /* unused -- always zero */
+  int usmblks;  /* unused -- always zero */
+  int fsmblks;  /* unused -- always zero */
+  int uordblks; /* total allocated space */
+  int fordblks; /* available (unallocated) space */
+  int keepcost; /* unused -- always zero */
+};
+
+extern struct mallinfo mallinfo __P((void));
+
+extern int mallopt __P((int __param, int __val));
+/* Valid param_number values. */
+#ifndef M_TRIM_THRESHOLD
+#define M_TRIM_THRESHOLD	-1
+#endif
+#ifndef M_TOP_PAD
+#define M_TOP_PAD		-2
+#endif
+
 __END_DECLS
 
 
