@@ -1,3 +1,10 @@
+Wed Dec 20 23:21:47 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* fileops.c (_IO_file_overflow): while preparing fp for write,
+	  set _IO_write_base before _IO_write_ptr if
+	  f->_IO_read_ptr == f->_IO_buf_end && f is not unbuffered nor
+	  line buffered.
+
 Thu Jun  1 20:50:37 1995  H.J. Lu (hjl@fudan)
 
 	* genops.c:

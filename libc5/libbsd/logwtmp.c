@@ -33,7 +33,7 @@
 
 #if defined(LIBC_SCCS) && !defined(lint)
 /* from: static char sccsid[] = "@(#)logwtmp.c	8.1 (Berkeley) 6/4/93"; */
-static char *rcsid = "$Id: logwtmp.c,v 1.3 1995/09/28 04:01:25 hjl Exp $";
+static char *rcsid = "logwtmp.c,v 1.3 1995/09/28 04:01:25 hjl Exp";
 #endif /* LIBC_SCCS and not lint */
 
 #include <sys/types.h>

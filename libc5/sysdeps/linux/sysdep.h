@@ -27,7 +27,11 @@ Cambridge, MA 02139, USA.  */
 	.weak alias; \
 	alias=__libc_##orig
 
+/*
 #ifdef _POSIX_THREADS
+*/
+
+#if 1
 
 #ifdef PTHREAD_KERNEL
 

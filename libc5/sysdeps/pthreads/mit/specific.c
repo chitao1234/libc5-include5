@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: specific.c,v 1.1 1995/06/11 00:21:42 hjl Exp $";
+static const char rcsid[] = "specific.c,v 1.1 1995/06/11 00:21:42 hjl Exp";
 #endif
 
 #include <errno.h>

@@ -332,7 +332,8 @@ DEFUN(_IO_file_overflow, (f, ch),
 	  _IO_setg (f, f->_IO_buf_base, f->_IO_buf_base, f->_IO_buf_base);
 	}
       /* Otherwise must be currently reading. */
-      if (f->_IO_read_ptr == f->_IO_buf_end)
+      if (!(f->_flags & (_IO_LINE_BUF+_IO_UNBUFFERED)) &&
+	f->_IO_read_ptr == f->_IO_buf_end)
       {
         f->_IO_write_base = f->_IO_write_ptr;
         f->_IO_write_ptr = f->_IO_read_ptr;

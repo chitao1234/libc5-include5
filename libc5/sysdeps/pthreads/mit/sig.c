@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: sig.c,v 1.6 1995/10/15 15:10:46 hjl Exp $";
+static const char rcsid[] = "sig.c,v 1.6 1995/10/15 15:10:46 hjl Exp";
 #endif
 
 #include <errno.h>
@@ -50,11 +50,8 @@ static sigset_t pending_signals;
 
 struct pthread_sigvec {
 	void 							(*vector)();
-	enum pthread_sig_flags {
-		PTHREAD_SIG_DFL    = (long)SIG_DFL,
-		PTHREAD_SIG_IGN	   = (long)SIG_IGN,
-		PTHREAD_SIG_SIGNAL = (long)2
-	} flags;
+	sigset_t						mask;
+	int								flags;
 } pthread_sigvec[SIGMAX];
 
 /* ==========================================================================
@@ -66,6 +63,11 @@ int pthread_sig_register(int sig)
 {
 	struct pthread ** pthread_ptr, * pthread;
 	int ret; 
+
+	/*
+	 * If we have a siginfo structure and the signal is synchronous then
+	 * only deliver the signal to the current thread.
+	 */
 
 	/* Check waiting threads for delivery */
 	for (pthread_ptr = &pthread_sigwait; (*pthread_ptr);
@@ -112,7 +114,7 @@ int pthread_sig_register(int sig)
 	}
 
 	sigaddset(&pending_signals, sig);
-	return 0;
+	return(0);
 }
 
 /* ==========================================================================
@@ -120,9 +122,11 @@ int pthread_sig_register(int sig)
  *
  * Assumes the kernel is locked.
  */
-int pthread_sig_process()
+void pthread_sig_process()
 {
-	int i;
+	sigset_t mask, omask;
+	void (*vector)();
+	int i, j;
 
 	for (i = 1; i < SIGMAX; i++) {
 		if (sigismember(&(pthread_run->sigpending), i)) {
@@ -130,33 +134,51 @@ int pthread_sig_process()
 				sigdelset(&(pthread_run->sigpending), i);
 				pthread_run->sigcount--;
 
-				if (pthread_sigvec[i].flags == PTHREAD_SIG_IGN) {
+				if (pthread_sigvec[i].vector == SIG_IGN) {
 					continue;
 				} 
-				if (pthread_sigvec[i].flags == PTHREAD_SIG_DFL) {
+				if (pthread_sigvec[i].vector == SIG_DFL) {
 					/* Set the signal handler to default */
 					signal(i, SIG_DFL);
 					kill(getpid(), i);
+					sigemptyset(&mask);
+					sigaddset(&mask, i);
+					machdep_sys_sigprocmask(SIG_UNBLOCK, &mask, &omask); 
 					signal(i, sig_handler_real);
 					continue;
 				} 
 
-				if (pthread_sigvec[i].flags == PTHREAD_SIG_SIGNAL) {
+				{
+					sigset_t omask;
+
+					sigemptyset(&omask);
+					/* Save old mask */
+					for (j = 1; j < SIGMAX; j++) {
+						if (sigismember(&(pthread_run->sigmask), j)) {
+							if (sigismember(&(pthread_sigvec[i].mask), j)) 
+								sigaddset(&(pthread_run->sigmask), j);
+							sigaddset(&omask, j);
+						}
+					}
 					/* The signal is masked while handling the signal */
 					sigaddset(&(pthread_run->sigmask), i);
 
-					/* Allow interrupts during a signal */
+					/* 
+					 * Allow interrupts during a signal, 
+					 * but not a change in the vector 
+					 */
+					vector = pthread_sigvec[i].vector;
 					if (--pthread_kernel_lock) {
 						PANIC();
 					}
-					pthread_sigvec[i].vector(i);
+					vector(i);
 					pthread_kernel_lock++;
-					sigdelset(&(pthread_run->sigmask), i);
+
+					memcpy(&(pthread_run->sigmask), &omask, sizeof(omask));
 				}
 			}
 		}
 	}
-	return 0; /* ????? */
 }
 
 /* ==========================================================================
@@ -180,46 +202,48 @@ int pthread_sigmask(int how, const sigset_t *set, sigset_t * oset)
 		}
 	}
 
-	switch(how) {
-	case SIG_BLOCK:
-		for (i = 1; i < SIGMAX; i++) {
-			if (sigismember(set, i)) {
-				sigaddset(&(pthread_run->sigmask), i);
-			}
-		}
-		break;
-	case SIG_UNBLOCK:
-		pthread_sched_prevent();
-		for (i = 1; i < SIGMAX; i++) {
-			if (sigismember(set, i)) {
-				sigdelset(&(pthread_run->sigmask), i);
-				if (sigismember(&pending_signals, i)) {
-					sigaddset(&(pthread_run->sigpending), i);
-					sigdelset(&pending_signals, i);
-					pthread_run->sigcount++;
+	if (set) {
+		switch(how) {
+		case SIG_BLOCK:
+			for (i = 1; i < SIGMAX; i++) {
+				if (sigismember(set, i)) {
+					sigaddset(&(pthread_run->sigmask), i);
 				}
 			}
-		}
-		pthread_sched_resume();
-		break;
-	case SIG_SETMASK:
-		sigfillset(&(pthread_run->sigmask));
-		pthread_sched_prevent();
-		for (i = 1; i < SIGMAX; i++) {
-			if (! sigismember(set, i)) {
-				sigdelset(&(pthread_run->sigmask), i);
-				if (sigismember(&pending_signals, i)) {
-					sigaddset(&(pthread_run->sigpending), i);
-					sigdelset(&pending_signals, i);
-					pthread_run->sigcount++;
+			break;
+		case SIG_UNBLOCK:
+			pthread_sched_prevent();
+			for (i = 1; i < SIGMAX; i++) {
+				if (sigismember(set, i)) {
+					sigdelset(&(pthread_run->sigmask), i);
+					if (sigismember(&pending_signals, i)) {
+						sigaddset(&(pthread_run->sigpending), i);
+						sigdelset(&pending_signals, i);
+						pthread_run->sigcount++;
+					}
 				}
 			}
+			pthread_sched_resume();
+			break;
+		case SIG_SETMASK:
+			sigfillset(&(pthread_run->sigmask));
+			pthread_sched_prevent();
+			for (i = 1; i < SIGMAX; i++) {
+				if (! sigismember(set, i)) {
+					sigdelset(&(pthread_run->sigmask), i);
+					if (sigismember(&pending_signals, i)) {
+						sigaddset(&(pthread_run->sigpending), i);
+						sigdelset(&pending_signals, i);
+						pthread_run->sigcount++;
+					}
+				}
+			}
+			pthread_sched_resume();
+			break;
+		default:
+			SET_ERRNO(EINVAL);
+			return(NOTOK);
 		}
-		pthread_sched_resume();
-		break;
-	default:
-		SET_ERRNO(EINVAL);
-		return(NOTOK);
 	}
 	return(OK);
 }
@@ -270,35 +294,6 @@ int sigwait(const sigset_t * set, int * sig)
 }
 
 /* ==========================================================================
- * sigpending()   : started Thu 14 1995                        Peter Himmler
- */
-int sigpending(sigset_t * set)
-{
-	int i;
-
-  	/* to be save ... */
-  	sigemptyset(set);
-
-  	pthread_sched_prevent();
-
-	/* no pending signal (what about the kernel signals?  All right? ) */
-  	if (pthread_run->sigcount == 0) {
-		pthread_sched_resume();
-		return (OK);
-	}
-	for (i = 1; i < SIGMAX; i++) 
-  	  	/* Check personal pending/blocking signals */
-    		if ( sigismember( &(pthread_run->sigpending) , i ) 
-		    &&  sigismember( &(pthread_run->sigmask), i ) ) {
-      			sigdelset(&(pthread_run->sigpending), i);
-      			sigaddset(set,i);
-		 }
-  	pthread_sched_resume();
-  	return (OK);
-}
-
-
-/* ==========================================================================
  * raise()
  */
 int raise(int sig)
@@ -312,21 +307,26 @@ int raise(int sig)
 int	sigsuspend(const sigset_t * mask)
 {
 	int ret_sig, ret;
-	sigset_t om;
+	sigset_t nm, om;
 
-	sigfillset(&om);
+	sigfillset(&nm);
 	for(ret_sig = 1; ret_sig < SIGMAX; ret_sig++) {
 		if (sigismember(mask, ret_sig)) {
-			sigdelset(&om, ret_sig);
+			sigdelset(&nm, ret_sig);
 		}
 	}
-	if ((ret = sigwait(&om, &ret_sig)) == OK) {
-		pthread_sigmask(SIG_UNBLOCK, mask, &om);
+	pthread_sigmask(SIG_BLOCK, &nm, &om);
+	if ((ret = sigwait(&nm, &ret_sig)) == OK) {
+		sigemptyset(&nm);
+		sigaddset(&nm, ret_sig);
 		pthread_kill(pthread_self(), ret_sig);
-		pthread_sigmask(SIG_BLOCK, &om, NULL);
+		pthread_sigmask(SIG_UNBLOCK, &nm, NULL);
+		/* There is a race condition here, it's not worth worring about */
+		pthread_sigmask(SIG_BLOCK, &nm, NULL);
 		SET_ERRNO(EINTR);
-		return(NOTOK);
+		ret = NOTOK;
 	}
+	pthread_sigmask(SIG_SETMASK, &om, NULL);
 	return(ret);
 }
 
@@ -336,19 +336,36 @@ int	sigsuspend(const sigset_t * mask)
 int pthread_signal(int sig, void (*dispatch)(int))
 {
 	if ((sig > 0) && (sig < SIGMAX)) {
-		/* Yes, I'm switching of a function ptr */
-		switch ((long)dispatch) {
-		case PTHREAD_SIG_IGN: 
-		case PTHREAD_SIG_DFL: 
-			pthread_sigvec[sig].flags = (long)dispatch;
-			break;
-		default:
-			pthread_sigvec[sig].flags = PTHREAD_SIG_SIGNAL;
-			pthread_sigvec[sig].vector = dispatch;
-			break;
+		pthread_sigvec[sig].vector = dispatch;
+		sigemptyset(&(pthread_sigvec[sig].mask));
+		pthread_sigvec[sig].flags = 0;
+		return(OK);
+	}
+	return(NOTOK);
+}
+
+/* ==========================================================================
+ * pthread_sigprocmask()
+ */
+int pthread_sigaction(int sig, const struct sigaction * act, 
+  struct sigaction * oact)
+{
+	if ((sig > 0) && (sig < SIGMAX)) {
+		if (oact) {
+			memcpy(&(oact->sa_mask), &(pthread_sigvec[sig].mask), 
+			  sizeof(sigset_t));
+			oact->sa_handler = pthread_sigvec[sig].vector;
+			oact->sa_flags = pthread_sigvec[sig].flags;
+		}
+		if (act) {
+			memcpy(&(pthread_sigvec[sig].mask), &(act->sa_mask), 
+			  sizeof(sigset_t));
+			pthread_sigvec[sig].vector = act->sa_handler;
+			pthread_sigvec[sig].flags = act->sa_flags;
 		}
 		return(OK);
 	}
+	SET_ERRNO(EINVAL);
 	return(NOTOK);
 }
 
@@ -367,23 +384,21 @@ int pthread_signal(int sig, void (*dispatch)(int))
 #undef sigismember
 #undef sigaction
 
+static const sigset_t __sigemptyset = __SIGEMPTYSET;
 int sigemptyset(sigset_t *set)
 {
-	*set = __SIGEMPTYSET;
+	*set = __sigemptyset;
 	return (0);
 }
 
+static const sigset_t __sigfillset = __SIGFILLSET;
 int sigfillset(sigset_t * set)
 {
-	*set = __SIGFILLSET;
+	*set = __sigfillset;
 	return (0);
 }
 
-#ifdef hpux
-#define _MAXIMUM_SIG (SIGMAX+1)
-#else
 #define _MAXIMUM_SIG NSIG
-#endif /* hpux */
 
 int sigaddset(sigset_t *set, int signo)
 {
@@ -414,23 +429,38 @@ int sigismember(const sigset_t *set, int signo)
 	return(__SIGISMEMBER(set, signo));
 }
 
-int sigaction(int __sig, struct sigaction *__act, struct sigaction *__oldact)
+/* ==========================================================================
+ * sigpending()   : started Thu 14 1995                        Peter Himmler
+ */
+int sigpending(sigset_t * set)
 {
-  if ((__sig > 0) && (__sig < SIGMAX)) {
+	int i;
 
-    if (__oldact) __oldact->sa_handler = pthread_sigvec[__sig].vector;
+  	/* to be save ... */
+  	sigemptyset(set);
 
-    pthread_sigvec[__sig].flags = PTHREAD_SIG_SIGNAL;
-    pthread_sigvec[__sig].vector = __act->sa_handler;
+  	pthread_sched_prevent();
 
-    return OK;
-  }
-  return NOTOK;
+	/* no pending signal (what about the kernel signals?  All right? ) */
+  	if (pthread_run->sigcount == 0) {
+		pthread_sched_resume();
+		return (OK);
+	}
+	for (i = 1; i < SIGMAX; i++) 
+  	  	/* Check personal pending/blocking signals */
+    		if ( sigismember( &(pthread_run->sigpending) , i ) 
+		    &&  sigismember( &(pthread_run->sigmask), i ) ) {
+      			sigdelset(&(pthread_run->sigpending), i);
+      			sigaddset(set,i);
+		 }
+  	pthread_sched_resume();
+  	return (OK);
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)
 #include <gnu-stabs.h>
 #ifdef elf_alias
+elf_alias (sigaction, pthread_sigaction);
 elf_alias (sigprocmask, __sigprocmask);
 #endif
 #endif

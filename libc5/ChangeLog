@@ -1,3 +1,103 @@
+Fri Dec 22 00:49:55 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.3.0 is released.
+
+	* <_G_config.h>: change verion to 5.3.0.
+
+	* elf/libc/jump.params: set version to 5.3.0.
+
+Thu Dec 21 23:08:20 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* libio/iovfscanf.c: after skip spaces, check if (c == fc).
+
+	* sysdeps/linux/sysdep.h: changed
+
+		#ifdef _POSIX_THREADS
+
+	  to
+		#if 1
+
+	* sysdeps/pthreads/inet/Makefile:
+	* sysdeps/pthreads/libio/Makefile:
+	* sysdeps/pthreads/linux/Makefile:
+	* sysdeps/pthreads/linux/i386/Makefile:
+	* sysdeps/pthreads/linux/m68k/Makefile:
+	* sysdeps/pthreads/malloc/Makefile:
+	* sysdeps/pthreads/mit/Makefile:
+	* sysdeps/pthreads/mit/linux/i386/Makefile:
+	* sysdeps/pthreads/mit/linux/m68k/Makefile:
+	  (BASE_CFLAGS): add $(PTHREAD_CFLAGS) 
+	  (STATIC_LIB): removed.
+	  (SHARED_LIB): changed to libpthreads.a.
+
+	* sysdeps/linux/dirstream.h: check _POSIX_THREADS for pthreads
+	  stuff.
+
+	* Makeconfig (BASE_CFLAGS): remove $(PTHREAD_CFLAGS).
+
+Thu Dec 21 21:38:40 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* README: update.
+
+	* Makefile (*_DIR): add $(LIBGCC).
+	  (LIBGCC): set to gcc if OLD_GCC is true.
+
+	* configure (OLD_GCC, MALLOC): ask user.
+
+	* Makefile (MALLOC): moved to configure/config.in.
+
+	* elf/Makefile (lib):  go into crt if LD_GCC is true.
+	  (LIBGCC): set to $(ELF_SHARED_DIR)/libgcc/*.o if OLD_GCC
+	  is true.
+	  include $(LIBGCC) for building libc.so.
+
+Wed Dec 20 23:21:47 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* libio/fileops.c (_IO_file_overflow): while preparing fp for
+	  write, set _IO_write_base before _IO_write_ptr if
+	  f->_IO_read_ptr == f->_IO_buf_end && f is not unbuffered nor
+	  line buffered.
+
+	* elf/Makefile (install): change permsion to 755.
+
+	* <malloc.h>: update for Doug Lea's mallloc.
+
+	* <arpa/nameser.h> (____BYTE_ORDER, __XXXXXX_ENDIAN): add
+	  the leading "__".
+
+	* <sys/procfs.h>: modified for gdb-951206.
+
+Wed Dec 20 00:51:54 1995  Peter Himmler <himmler@sparcy.mayn.de>
+
+	* <mntent.h>:
+	* <rpcsvc/rquota.h>:
+	* <rpcsvc/rquota.x>: added quota support.
+
+Sun Dec 17 14:57:11 1995  Sean McNeil <sean@mcneil.com>
+
+	* <pthread/mit/cleanup.h>:
+	* <pthread/mit/cond.h>:
+	* <pthread/mit/fd.h>:
+	* <pthread/mit/pthread_attr.h>:
+	* <pthread/mit/sleep.h>:
+	* <pthread/mit/specific.h>:
+	* sysdeps/pthreads/mit/__pthread_init.c:
+	* sysdeps/pthreads/mit/cleanup.c:
+	* sysdeps/pthreads/mit/cond.c:
+	* sysdeps/pthreads/mit/dump_state.c:
+	* sysdeps/pthreads/mit/fd.c:
+	* sysdeps/pthreads/mit/fd_kern.c:
+	* sysdeps/pthreads/mit/pthread_kill.c:
+	* sysdeps/pthreads/mit/sig.c:
+	* sysdeps/pthreads/mit/signal.c:
+	* sysdeps/pthreads/mit/sleep.c: update.
+
+	* sysdeps/pthreads/mit/condattr.c: new.
+
+	* sysdeps/pthreads/mit/Makefile (SRC1S): add condattr.c.
+
+	* elf/libpthreads/jump.params: set version to 1.60.4.
+
 Sun Dec 17 23:20:45 1995  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.2.19 is released.

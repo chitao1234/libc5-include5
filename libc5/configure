@@ -27,6 +27,8 @@ STATIC_SHARED=
 SPEED=fast
 BAD_GCCVERSION="Invalid gcc version"
 LIBGCC=`gcc --print-libgcc-file-name`
+MALLOC=malloc-930716
+OLD_GCC=true
 
 # We have to do that to make sure we have the right configuration.
 (cd gcc; rm -f config.h  hconfig.h tconfig.h tm.h)
@@ -135,6 +137,30 @@ getresponse ()
     ;;
   esac
   fi
+
+  TMP=g
+  MALLOC=`response "GNU malloc-93076/dl-malloc (GNU default) g/d" "${TMP}"`
+  case i${MALLOC}x in
+  igx)
+    MALLOC=malloc-930716
+    ;;
+  *)
+    MALLOC=dl-malloc
+    ;;
+  esac
+
+  TMP=o
+  OLD_GCC=`response "Old/new gcc (old default) o/n" "${TMP}"`
+
+  case i${OLD_GCC}x in
+  iox)
+    OLD_GCC=true
+    ;;
+  *)
+    OLD_GCC=false
+    ;;
+  esac
+
 }
 
 showdefaults ()
@@ -161,6 +187,12 @@ showdefaults ()
     echo "Build option is ${S}save space${E}."
   fi
   echo "GNU \`make' executable is ${S}${MAKE}${E}"
+  echo "Use ${S}${MALLOC}${E}"
+  if [ x${OLD_GCC} = x"true" ]; then
+    echo "Use ${S}old gcc${E}."
+  else
+    echo "Use ${S}new gcc with the crtbegin[S]/crtend[S].o patch${E}."
+  fi
   echo "Root path to installation dirs is ${S}${TARGET_ROOTDIR}${E}"
   if [ x${NYS} != x -a x${NYSDIR} != x ]; then
     echo "Build a NYS libc from ${S}${NYSDIR}${E}."
@@ -403,6 +435,8 @@ rm -f config.in
   echo TARGET_OS="${TARGET_OS}"
   echo TARGET_ARCH="${TARGET_ARCH}"
   echo TARGET_ARCH_x86="${TARGET_ARCH_x86}"
+  echo MALLOC="${MALLOC}"
+  echo OLD_GCC="${OLD_GCC}"
   echo GCCVERSION="${GCCVERSION}"
   if [ x${NYS} != x -a x${NYSDIR} != x ]; then
 	echo NYS="${NYS}"

@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: signal.c,v 1.3 1995/09/13 02:10:30 hjl Exp $";
+static const char rcsid[] = "signal.c,v 1.3 1995/09/13 02:10:30 hjl Exp";
 #endif
 
 #include <pthread.h>
@@ -65,7 +65,11 @@ struct timeval __fd_kern_wait_timeout = { 0, 0 };
 /*
  * Global for user-kernel lock, and blocked signals
  */
-static volatile	sigset_t sig_to_process;
+
+static sig_atomic_t signum_to_process[SIGMAX + 1] = { 0, };
+static sig_atomic_t sig_to_process = 0;
+
+/* static volatile	sigset_t sig_to_process; */
 static volatile	int	sig_count = 0;
 
 static void sig_handler(int signal);
@@ -75,7 +79,7 @@ void sig_resume(void);
 
 /* Make this global so BROKEN signal semantics can restart signals */
 #if defined(SA_RESTART) || defined(SA_RESETHAND)
-	struct sigaction act;
+struct sigaction act;
 #endif
 
 /* ==========================================================================
@@ -89,84 +93,106 @@ void sig_resume(void);
  */
 static void context_switch()
 {
-	struct pthread **current, *next, *last, **dead;
+  struct pthread **current, *next, *last, **dead;
 
-	if (pthread_run->state == PS_RUNNING) {
-		/* Put current thread back on the queue */
-		pthread_prio_queue_enq(pthread_current_prio_queue, pthread_run);
-	}
+  if (pthread_run->state == PS_RUNNING) {
+    /* Put current thread back on the queue */
+    pthread_prio_queue_enq(pthread_current_prio_queue, pthread_run);
+  }
 
-	/* save floating point registers if necessary */
-	if (!(pthread_run->attr.flags & PTHREAD_NOFLOAT)) {
-		machdep_save_float_state(pthread_run);
-	}
-	/* save state of current thread */
-	if (machdep_save_state()) {
-		return;
-	}
+  /* save floating point registers if necessary */
+  if (!(pthread_run->attr.flags & PTHREAD_NOFLOAT)) {
+    machdep_save_float_state(pthread_run);
+  }
+  /* save state of current thread */
+  if (machdep_save_state()) {
+    return;
+  }
 
-	/* Poll all fds */
-	fd_kern_poll();
+  /* Poll all fds */
+  fd_kern_poll();
 
-	/* Remove dead threads */
-	for (dead = &pthread_dead; *dead; ) {
-		if ((*dead) == pthread_run) {
-			dead = &((*dead)->next);
-			continue;
-		}
-		if ((*dead)->attr.flags & PTHREAD_DETACHED) {
-			if (!((*dead)->attr.stackaddr_attr)) {
-				free (machdep_pthread_cleanup(&((*dead)->machdep_data)));
-			}
-			for (current = &pthread_link_list; (*current) != (*dead);
-			  current = &((*current)->pll));
-			*dead = (*current)->next;
-			next = (*current)->pll;
-			free (*current);
-			*current = next;
-		} else {
-			dead = &((*dead)->next);
-		}
-	}
-
-	last = pthread_run;
-
-context_switch_reschedule:;
-	/* Are there any threads to run */
-	if (pthread_run = pthread_prio_queue_deq(pthread_current_prio_queue)) {
-		/* restore floating point registers if necessary */
-		if (!(pthread_run->attr.flags & PTHREAD_NOFLOAT)) {
-			machdep_restore_float_state();
-		}
-        /* restore state of new current thread */
-		machdep_restore_state();
-        return;
+  /* Remove dead threads */
+  for (dead = &pthread_dead; *dead; ) {
+    if ((*dead) == pthread_run) {
+      dead = &((*dead)->next);
+      continue;
     }
+    if ((*dead)->attr.flags & PTHREAD_DETACHED) {
+      if (!((*dead)->attr.stackaddr_attr)) {
+        free (machdep_pthread_cleanup(&((*dead)->machdep_data)));
+      }
+      for (current = &pthread_link_list; (*current) != (*dead);
+           current = &((*current)->pll));
+      *dead = (*current)->next;
+      next = (*current)->pll;
+      free (*current);
+      *current = next;
+    } else {
+      dead = &((*dead)->next);
+    }
+  }
 
-	/* Are there any threads at all */
-	for (next = pthread_link_list; next; next = next->pll) {
-		if (next->state != PS_DEAD) {
-			/*
-			 * Do a wait, timeout is set to a hour unless we get an interrupt
-			 * before the select in wich case it polls and returns. 
-			 */
-			fd_kern_wait();
+  last = pthread_run;
 
-			/* Check for interrupts, but ignore SIGVTALR */
-			sigdelset((sigset_t *)&sig_to_process, SIGVTALRM); 
+ context_switch_reschedule:;
+  /* Are there any threads to run */
+  if (pthread_run = pthread_prio_queue_deq(pthread_current_prio_queue)) {
+    /* restore floating point registers if necessary */
+    if (!(pthread_run->attr.flags & PTHREAD_NOFLOAT)) {
+      machdep_restore_float_state();
+    }
+    /* restore state of new current thread */
+    machdep_restore_state();
+    return;
+  }
 
-			if (SIG_ANY(sig_to_process)) {
-				/* Process interrupts */
-			    pthread_run = last;
-				sig_handler(0); 
-				pthread_run = NULL;
-			}
+  /* Are there any threads at all */
+  for (next = pthread_link_list; next; next = next->pll) {
+    if (next->state != PS_DEAD) {
+      sigset_t sig_to_block, oset;
 
-			goto context_switch_reschedule;
-		}
-	}
-	pthread_run = last;
-	exit(0);
+      sigfillset(&sig_to_block);
+
+      /*
+       * Check sig_to_process before calling fd_kern_wait, to handle
+       * things like zero timeouts to select() which would register
+       * a signal with the sig_handler_fake() call.
+       *
+       * This case should ignore SIGVTALRM
+       */
+      machdep_sys_sigprocmask(SIG_BLOCK, &sig_to_block, &oset);
+      signum_to_process[SIGVTALRM] = 0;
+      if (sig_to_process) {
+        /* Process interrupts */
+        /*
+         * XXX pthread_run should not be set places where it
+         *  core dumps should be fixed to check pthread_run
+         */
+        sig_handler(0);
+      } else {
+        machdep_sys_sigprocmask(SIG_UNBLOCK, &sig_to_block, &oset);
+        /*
+         * Do a wait, timeout is set to a hour unless we get an 
+         * intr. before the select in wich case it polls.
+         */
+        fd_kern_wait();
+        machdep_sys_sigprocmask(SIG_BLOCK, &sig_to_block, &oset);
+        /* Check for interrupts, but ignore SIGVTALR */
+        signum_to_process[SIGVTALRM] = 0;
+        if (sig_to_process) {
+          /* Process interrupts */
+          sig_handler(0); 
+        }
+      }
+      machdep_sys_sigprocmask(SIG_UNBLOCK, &sig_to_block, &oset); 
+      goto context_switch_reschedule;
+    }
+  }
+
+  /* There are no threads alive. */
+  pthread_run = last;
+  exit(0);
 }
 
 #if !defined(HAVE_SYSCALL_SIGSUSPEND) && defined(HAVE_SYSCALL_SIGPAUSE)
@@ -176,7 +202,7 @@ context_switch_reschedule:;
  */ 
 int machdep_sys_sigsuspend(sigset_t * set)
 {
-	return(machdep_sys_sigpause(* set));
+  return(machdep_sys_sigpause(* set));
 }
 
 #endif
@@ -188,15 +214,15 @@ int machdep_sys_sigsuspend(sigset_t * set)
  */
 void sig_handler_pause()
 {
-	sigset_t sig_to_block, sig_to_pause, oset;
+  sigset_t sig_to_block, sig_to_pause, oset;
 
-	sigfillset(&sig_to_block);
-	sigemptyset(&sig_to_pause);
-	machdep_sys_sigprocmask(SIG_BLOCK, &sig_to_block, &oset);
-	if (!(SIG_ANY(sig_to_process))) {
-		machdep_sys_sigsuspend(&sig_to_pause);
-	}
-	machdep_sys_sigprocmask(SIG_UNBLOCK, &sig_to_block, &oset);
+  sigfillset(&sig_to_block);
+  sigemptyset(&sig_to_pause);
+  machdep_sys_sigprocmask(SIG_BLOCK, &sig_to_block, &oset);
+  if (!sig_to_process) {
+    machdep_sys_sigsuspend(&sig_to_pause);
+  }
+  machdep_sys_sigprocmask(SIG_UNBLOCK, &sig_to_block, &oset);
 }
 
 /* ==========================================================================
@@ -211,8 +237,8 @@ void sig_handler_pause()
  */
 void context_switch_done()
 {
-	sigdelset((sigset_t *)&sig_to_process, SIGVTALRM);
-	set_thread_timer();
+  signum_to_process[SIGVTALRM] = 0;
+  set_thread_timer();
 }
 
 /* ==========================================================================
@@ -222,27 +248,27 @@ void context_switch_done()
  */
 static void set_thread_timer()
 {
-	static int last_sched_attr = SCHED_RR;
+  static int last_sched_attr = SCHED_RR;
 
-	switch (pthread_run->attr.schedparam_policy) {
-	case SCHED_RR:
-		machdep_set_thread_timer(&(pthread_run->machdep_data));
-		break;
-	case SCHED_FIFO:
-		if (last_sched_attr != SCHED_FIFO) {
-			machdep_unset_thread_timer(NULL);
-		}
-		break;
-	case SCHED_IO:
-		if ((last_sched_attr != SCHED_IO) && (!sig_count)) {
-			machdep_set_thread_timer(&(pthread_run->machdep_data));
-		}
-		break;
-	default:
-		machdep_set_thread_timer(&(pthread_run->machdep_data));
-		break;
-	} 
-    last_sched_attr = pthread_run->attr.schedparam_policy;
+  switch (pthread_run->attr.schedparam_policy) {
+  case SCHED_RR:
+    machdep_set_thread_timer(&(pthread_run->machdep_data));
+    break;
+  case SCHED_FIFO:
+    if (last_sched_attr != SCHED_FIFO) {
+      machdep_unset_thread_timer(NULL);
+    }
+    break;
+  case SCHED_IO:
+    if ((last_sched_attr != SCHED_IO) && (!sig_count)) {
+      machdep_set_thread_timer(&(pthread_run->machdep_data));
+    }
+    break;
+  default:
+    machdep_set_thread_timer(&(pthread_run->machdep_data));
+    break;
+  } 
+  last_sched_attr = pthread_run->attr.schedparam_policy;
 }
 
 /* ==========================================================================
@@ -250,17 +276,17 @@ static void set_thread_timer()
  */
 static inline void sigvtalrm() 
 {
-	if (sig_count) {
-		sigset_t sigall, oset;
+  if (sig_count) {
+    sigset_t sigall, oset;
 
-		sig_count = 0;
+    sig_count = 0;
 
-		/* Unblock all signals */
-		sigemptyset(&sigall);
-		machdep_sys_sigprocmask(SIG_SETMASK, &sigall, &oset); 
-	}
-	context_switch();
-	context_switch_done();
+    /* Unblock all signals */
+    sigemptyset(&sigall);
+    machdep_sys_sigprocmask(SIG_SETMASK, &sigall, &oset); 
+  }
+  context_switch();
+  context_switch_done();
 }
 
 /* ==========================================================================
@@ -268,12 +294,74 @@ static inline void sigvtalrm()
  */
 static inline void sigdefault(int sig)
 {
-	int ret;
+  int ret;
 
-	ret = pthread_sig_register(sig);
-	if (pthread_run && (ret > pthread_run->pthread_priority)) {
-		sigvtalrm();
-	}
+  ret = pthread_sig_register(sig);
+  if (pthread_run && (ret > pthread_run->pthread_priority)) {
+    sigvtalrm();
+  }
+}
+
+/* ==========================================================================
+ * sig_handler_switch()
+ */
+static inline void sig_handler_switch(int sig)
+{
+  int ret;
+
+  switch(sig) {
+  case 0:
+    break;
+  case SIGVTALRM:
+    sigvtalrm();
+    break;
+  case SIGALRM:
+    signum_to_process[SIGALRM] = 0;
+    switch (ret = sleep_wakeup()) {
+    default:
+      if (pthread_run && (ret > pthread_run->pthread_priority)) {
+        sigvtalrm();
+      }
+    case 0:
+      break;
+    case NOTOK:
+      /* Do the registered action, no threads were sleeping */
+      sigdefault(sig);
+      break;
+    } 
+    break;
+  case SIGCHLD:
+    signum_to_process[SIGCHLD] = 0;
+    switch (ret = wait_wakeup()) {
+    default:
+      if (pthread_run && (ret > pthread_run->pthread_priority)) {
+        sigvtalrm();
+      }
+    case 0:
+      break;
+    case NOTOK:
+      /* Do the registered action, no threads were waiting */
+      sigdefault(sig);
+      break;
+    } 
+    break;
+#ifdef SIGINFO
+  case SIGINFO:
+    pthread_dump_info ();
+    /* Then fall through, invoking the application's
+       signal handler after printing our info out.
+
+       I'm not convinced that this is right, but I'm not
+       100% convinced that it is wrong, and this is how
+       Chris wants it done...  */
+#endif
+
+  default:
+    /* Do the registered action */
+    signum_to_process[sig] = 0;
+    sigdefault(sig);
+    break;
+  }
 }
 
 /* ==========================================================================
@@ -286,77 +374,21 @@ static inline void sigdefault(int sig)
  */
 static void sig_handler(int sig)
 {
-	int ret;
+  if (pthread_kernel_lock != 1) {
+    PANIC();
+  }
 
-	if (pthread_kernel_lock != 1) {
-		PANIC();
-	}
+  if (sig) { 
+    sig_handler_switch(sig);
+  }
 
-sig_handler_top:;
-
-	switch(sig) {
-	case 0:
-		break;
-	case SIGVTALRM:
-		sigvtalrm();
-		break;
-	case SIGALRM:
-		sigdelset((sigset_t *)&sig_to_process, SIGALRM);
-		switch (ret = sleep_wakeup()) {
-		default:
-			if (pthread_run && (ret > pthread_run->pthread_priority)) {
-				sigvtalrm();
-			}
-		case 0:
-			break;
-		case NOTOK:
-			/* Do the registered action, no threads were sleeping */
-			sigdefault(sig);
-			break;
-		} 
-		break;
-	case SIGCHLD:
-		sigdelset((sigset_t *)&sig_to_process, SIGCHLD);
-		switch (ret = wait_wakeup()) {
-		default:
-			if (pthread_run && (ret > pthread_run->pthread_priority)) {
-				sigvtalrm();
-			}
-		case 0:
-			break;
-		case NOTOK:
-			/* Do the registered action, no threads were waiting */
-			sigdefault(sig);
-			break;
-		} 
-		break;
-
-#ifdef SIGINFO
-	case SIGINFO:
-		pthread_dump_info ();
-		/* Then fall through, invoking the application's
-		   signal handler after printing our info out.
-
-		   I'm not convinced that this is right, but I'm not
-		   100% convinced that it is wrong, and this is how
-		   Chris wants it done...  */
-#endif
-
-	default:
-		/* Do the registered action */
-		sigdelset((sigset_t *)&sig_to_process, sig);
-		sigdefault(sig);
-		break;
-	}
-
-	/* Determine if there are any other signals */
-	if (SIG_ANY(sig_to_process)) {
-		for (sig = 1; sig <= SIGMAX; sig++) {
-			if (sigismember((sigset_t *)&sig_to_process, sig)) {
-				goto sig_handler_top;
-			}
-		}
-	}
+  while (sig_to_process) {
+    for (sig_to_process = 0, sig = 1; sig <= SIGMAX; sig++) {
+      if (signum_to_process[sig]) {
+        sig_handler_switch(sig);
+      }
+    }
+  }
 }
 
 /* ==========================================================================
@@ -367,26 +399,27 @@ sig_handler_top:;
  */
 void sig_handler_real(int sig)
 {
-	/* Get around systems with BROKEN signal handlers */
-#if defined(SA_RESETHAND)
-	__sigaction(sig, &act, NULL);
+  /* Get around systems with BROKEN signal handlers */
+#if defined(SA_RESETHAND) || defined(SA_RESTART)
+  sigaction(sig, &act, NULL);
 #endif /* SA_RESETHAND */
 
-	if (pthread_kernel_lock) {
-		__fd_kern_wait_timeout.tv_sec = 0;
-		sigaddset((sigset_t *)&sig_to_process, sig);
-		return;
-	}
-	pthread_kernel_lock++;
+  if (pthread_kernel_lock) {
+    __fd_kern_wait_timeout.tv_sec = 0;
+    signum_to_process[sig] = 1;
+    sig_to_process = 1;
+    return;
+  }
+  pthread_kernel_lock++;
 
-	sig_count++;
-	sig_handler(sig);
+  sig_count++;
+  sig_handler(sig);
 
-	/* Handle any signals the current thread might have just gotten */
-	if (pthread_run && pthread_run->sigcount) {
-		pthread_sig_process();
-	}
-	pthread_kernel_lock--;
+  /* Handle any signals the current thread might have just gotten */
+  if (pthread_run && pthread_run->sigcount) {
+    pthread_sig_process();
+  }
+  pthread_kernel_lock--;
 }
 
 /* ==========================================================================
@@ -394,20 +427,21 @@ void sig_handler_real(int sig)
  */
 void sig_handler_fake(int sig)
 {
-	if (pthread_kernel_lock) {
-		sigaddset((sigset_t *)&sig_to_process, sig);
-		return;
-	}
-	pthread_kernel_lock++;
-	sig_handler(sig);
-	while (!(--pthread_kernel_lock)) {
-		if (SIG_ANY(sig_to_process)) {
-			pthread_kernel_lock++;
-			sig_handler(0);
-		} else {
-			break;
-		}
-	}
+  if (pthread_kernel_lock) {
+    signum_to_process[sig] = 1;
+    sig_to_process = 1;
+    return;
+  }
+  pthread_kernel_lock++;
+  sig_handler(sig);
+  while (!(--pthread_kernel_lock)) {
+    if (sig_to_process) {
+      pthread_kernel_lock++;
+      sig_handler(0);
+    } else {
+      break;
+    }
+  }
 }
 
 /* ==========================================================================
@@ -418,30 +452,29 @@ void sig_handler_fake(int sig)
  */
 pthread_sched_other_resume(struct pthread * pthread)
 {
-	pthread->state = PS_RUNNING;
-	pthread_prio_queue_enq(pthread_current_prio_queue, pthread);
+  pthread->state = PS_RUNNING;
+  pthread_prio_queue_enq(pthread_current_prio_queue, pthread);
 
-	if (pthread->pthread_priority > pthread_run->pthread_priority) {
-		if (pthread_kernel_lock == 1) {
-			sig_handler(SIGVTALRM);
-		}
-	}
+  if (pthread->pthread_priority > pthread_run->pthread_priority) {
+    if (pthread_kernel_lock == 1) {
+      sig_handler(SIGVTALRM);
+    }
+  }
 
-	/* Only bother if we are truely unlocking the kernel */
-	while (!(--pthread_kernel_lock)) {
-		if (SIG_ANY(sig_to_process)) {
-			pthread_kernel_lock++;
-			sig_handler(0);
-		} else {
-			if (pthread_run && pthread_run->sigcount) {
-				pthread_kernel_lock++;
-				pthread_sig_process();
-				pthread_kernel_lock--;
-			}
-			break;
-		}
-	}
-	return 0; /* ????? */
+  /* Only bother if we are truly unlocking the kernel */
+  while (!(--pthread_kernel_lock)) {
+    if (sig_to_process) {
+      pthread_kernel_lock++;
+      sig_handler(0);
+      continue;
+    } 
+    if (pthread_run && pthread_run->sigcount) {
+      pthread_kernel_lock++;
+      pthread_sig_process();
+      continue;
+    }
+    break;
+  }
 }
 
 /* ==========================================================================
@@ -452,23 +485,23 @@ pthread_sched_other_resume(struct pthread * pthread)
  */
 void pthread_resched_resume(enum pthread_state state)
 {
-	pthread_run->state = state;
-	sig_handler(SIGVTALRM);
+  pthread_run->state = state;
+  sig_handler(SIGVTALRM);
 
-	/* Only bother if we are truely unlocking the kernel */
-	while (!(--pthread_kernel_lock)) {
-		if (SIG_ANY(sig_to_process)) {
-			pthread_kernel_lock++;
-			sig_handler(0);
-		} else {
-			if (pthread_run && pthread_run->sigcount) {
-				pthread_kernel_lock++;
-				pthread_sig_process();
-				pthread_kernel_lock--;
-			}
-			break;
-		}
-	}
+  /* Only bother if we are truely unlocking the kernel */
+  while (!(--pthread_kernel_lock)) {
+    if (sig_to_process) {
+      pthread_kernel_lock++;
+      sig_handler(0);
+      continue;
+    } 
+    if (pthread_run && pthread_run->sigcount) {
+      pthread_kernel_lock++;
+      pthread_sig_process();
+      continue;
+    }
+    break;
+  }
 }
 
 /* ==========================================================================
@@ -476,20 +509,20 @@ void pthread_resched_resume(enum pthread_state state)
  */
 void pthread_sched_resume()
 {
-	/* Only bother if we are truely unlocking the kernel */
-	while (!(--pthread_kernel_lock)) {
-		if (SIG_ANY(sig_to_process)) {
-			pthread_kernel_lock++;
-			sig_handler(0);
-		} else {
-			if (pthread_run && pthread_run->sigcount) {
-				pthread_kernel_lock++;
-				pthread_sig_process();
-				pthread_kernel_lock--;
-			}
-			break;
-		}
-	}
+  /* Only bother if we are truely unlocking the kernel */
+  while (!(--pthread_kernel_lock)) {
+    if (sig_to_process) {
+      pthread_kernel_lock++;
+      sig_handler(0);
+      continue;
+    }
+    if (pthread_run && pthread_run->sigcount) {
+      pthread_kernel_lock++;
+      pthread_sig_process();
+      continue;
+    }
+    break;
+  }
 }
 
 /* ==========================================================================
@@ -497,7 +530,7 @@ void pthread_sched_resume()
  */
 void pthread_sched_prevent(void)
 {
-	pthread_kernel_lock++;
+  pthread_kernel_lock++;
 }
 
 /* ==========================================================================
@@ -509,53 +542,62 @@ void pthread_sched_prevent(void)
  * SIGALRM		(IS POSIX) so some special handling will be
  * 				necessary to fake SIGALRM signals
  */
+#ifndef SIGINFO
+#define SIGINFO 0
+#endif
 void sig_init(void)
 {
-	int sig_init[] = { SIGCHLD, SIGALRM, SIGVTALRM, 0 };
-	int i, j;
+  static const int sig_init[] = { SIGCHLD, SIGALRM, SIGVTALRM, SIGINFO, 0 };
+  static const int sig_ign[] = { SIGKILL, SIGSTOP, 0 };
+  int i, j;
 
 #if defined(SA_RESTART) || defined(SA_RESETHAND)
-	act.sa_handler = sig_handler_real;
-	sigemptyset(&(act.sa_mask));
+  act.sa_handler = sig_handler_real;
+  sigemptyset(&(act.sa_mask));
 #if defined(SA_RESTART)
-	act.sa_flags = SA_RESTART;
+  act.sa_flags = SA_RESTART;
 #else /* !SA_RESTART */
 #if !defined(hpux)
-	act.sa_flags = SA_RESETHAND;
+  act.sa_flags = SA_RESETHAND;
 #else /* hpux */
-	act.sa_flags = 0;
+  act.sa_flags = 0;
 #endif /* !hpux */
 #endif /* SA_RESTART */
 #endif /* SA_RESTART || SA_RESETHAND */
 
-	/* Initialize the important signals */
-	for (i = 0; sig_init[i]; i++) {
+  /* Initialize the important signals */
+  for (i = 0; sig_init[i]; i++) {
 
 #if defined(SA_RESTART) || defined(SA_RESETHAND)
-		if (__sigaction(sig_init[i], &act, NULL)) {
+    if (sigaction(sig_init[i], &act, NULL)) {
 #else
-		if (signal(sig_init[i], sig_handler_real)) { 
+    if (signal(sig_init[i], sig_handler_real)) { 
 #endif
-			PANIC();
-		}
-	}
+      PANIC();
+    }
+  }
 
-	/* Initialize the rest of the signals */
-	for (j = 0; j < SIGMAX; j++) {
-		for (i = 0; sig_init[i]; i++) {
-			if (sig_init[i] == j) {
-				goto sig_next;
-			}
-		}
-		pthread_signal(j, SIG_DFL);
-		
+  /* Initialize the rest of the signals */
+  for (j = 1; j < SIGMAX; j++) {
+    for (i = 0; sig_init[i]; i++) {
+      if (sig_init[i] == j) {
+        goto sig_next;
+      }
+    }
+    /* Because Solaris 2.4 can't deal -- proven */
+    for (i = 0; sig_ign[i]; i++) {
+      if (sig_ign[i] == j) {
+        goto sig_next;
+      }
+    }
+    pthread_signal(j, SIG_DFL);
+
 #if defined(SA_RESTART) || defined(SA_RESETHAND)
-		__sigaction(j, &act, NULL);
+    sigaction(j, &act, NULL);
 #else
-		signal(j, sig_handler_real);
+    signal(j, sig_handler_real);
 #endif
 
-		sig_next:;
-	}
+  sig_next:;
+  }
 }
-

@@ -23,8 +23,11 @@ ifeq ($(ELF),true)
 #lib::
 #	  $(MAKE) -C d-link lib;
 
-#lib::
-#	  $(MAKE) -C crt crt
+ifeq ($(OLD_GCC),true)
+LIBGCC=$(ELF_SHARED_DIR)/libgcc/*.o
+lib::
+	  $(MAKE) -C crt crt
+endif
 
 lib::
 	for l in $(BUILD_ELFLIBS); do \
@@ -36,7 +39,7 @@ lib::
 		-o $(ELF_SHARED_DIR)/$$l.so.$$SHLIB_VERSION \
 		-Wl,-soname,$$l.so.$$MAJOR_VERSION \
 		`case $$l in \
-		libc) echo $(ELF_SHARED_DIR)/libc$(NYS_DIR_SUFFIX)/*.o;;  \
+		libc) echo $(ELF_SHARED_DIR)/libc$(NYS_DIR_SUFFIX)/*.o $(LIBGCC);;  \
 		libcurses) echo $(ELF_SHARED_DIR)/$$l/*.o $(ELF_SHARED_DIR)/libtermcap.so;; \
 		*) echo $(ELF_SHARED_DIR)/$$l/*.o;; \
 		esac`; \
@@ -119,6 +122,7 @@ install:
 	     mv $$flib backup/$$flib.$$$$); \
 	  else true; fi; \
 	  cp $(ELF_SHARED_DIR)/$$flib $$so_dir; \
+	  chmod 755 $$so_dir/$$flib; \
 	  (cd $(TARGET_ELF_SO_EXTRA_DIR); \
 	   case $$l in \
 	   libc|libm) \

@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: fd_kern.c,v 1.6 1995/09/13 02:10:28 hjl Exp $";
+static const char rcsid[] = "fd_kern.c,v 1.6 1995/09/13 02:10:28 hjl Exp";
 #endif
 
 #include <pthread.h>
@@ -1791,7 +1791,7 @@ int setsockopt(int fd, int level, int optname, const void * optval, int optlen)
 {
    int ret;
 
-   if ((ret = fd_lock(fd, FD_RDWR)) == OK) {
+   if ((ret = fd_lock(fd, FD_RDWR, NULL)) == OK) {
      	if ((ret = machdep_sys_setsockopt(fd_table[fd]->fd.i, level,
 		  optname, optval, optlen)) < OK) {
 			SET_ERRNO(-ret);
@@ -1813,7 +1813,7 @@ int getsockopt(int fd, int level, int optname, void * optval, int * optlen)
 {
    int ret;
 
-   if ((ret = fd_lock(fd, FD_RDWR)) == OK) {
+   if ((ret = fd_lock(fd, FD_RDWR, NULL)) == OK) {
      	if ((ret = machdep_sys_getsockopt(fd_table[fd]->fd.i, level,
 		  optname, optval, optlen)) < OK) {
 			SET_ERRNO(-ret);
@@ -1835,7 +1835,7 @@ int getpeername(int fd, struct sockaddr * peer, int * paddrlen)
 {
    int ret;
 
-   if ((ret = fd_lock(fd, FD_READ)) == OK) {
+   if ((ret = fd_lock(fd, FD_READ, NULL)) == OK) {
      	if ((ret = machdep_sys_getpeername(fd_table[fd]->fd.i, 
 		  peer, paddrlen)) < OK) {
 			SET_ERRNO(-ret);

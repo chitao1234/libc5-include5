@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: cleanup.c,v 1.1 1995/06/11 00:21:35 hjl Exp $";
+static const char rcsid[] = "cleanup.c,v 1.1 1995/06/11 00:21:35 hjl Exp";
 #endif
 
 #include <pthread.h>
@@ -48,20 +48,20 @@ static const char rcsid[] = "$Id: cleanup.c,v 1.1 1995/06/11 00:21:35 hjl Exp $"
  */
 int pthread_cleanup_push(void (*routine)(void *), void *routine_arg)
 {
-	struct pthread_cleanup *new;
-	int ret;
+  struct pthread_cleanup *new;
+  int ret;
 
-	if ((new = (struct pthread_cleanup*)malloc(sizeof(struct pthread_cleanup)))) {
-		new->routine = routine;
-		new->routine_arg = routine_arg;
-		new->next = pthread_run->cleanup;
+  if ((new = (struct pthread_cleanup*)malloc(sizeof(struct pthread_cleanup)))){
+    new->routine = routine;
+    new->routine_arg = routine_arg;
+    new->next = pthread_run->cleanup;
 
-		pthread_run->cleanup = new;
-		ret = OK;
-	} else {
-		ret = ENOMEM;
-	}
-	return(ret);
+    pthread_run->cleanup = new;
+    ret = OK;
+  } else {
+    ret = ENOMEM;
+  }
+  return(ret);
 }
 
 /* ==========================================================================
@@ -69,14 +69,14 @@ int pthread_cleanup_push(void (*routine)(void *), void *routine_arg)
  */
 void pthread_cleanup_pop(int execute)
 {
-	struct pthread_cleanup *old;
+  struct pthread_cleanup *old;
 
-	if ((old = pthread_run->cleanup)) {
-		pthread_run->cleanup = old->next;
-		if (execute) {
-			old->routine(old->routine_arg);
-		}
-		free(old);
-	}
+  if ((old = pthread_run->cleanup)) {
+    pthread_run->cleanup = old->next;
+    if (execute) {
+      old->routine(old->routine_arg);
+    }
+    free(old);
+  }
 }
 

@@ -25,7 +25,9 @@ Cambridge, MA 02139, USA.  */
 #define	_DIRSTREAM_H	1
 
 #include <dirent.h>
+#ifdef _POSIX_THREADS
 #include <pthread.h>
+#endif
 
 /* For now, syscall readdir () only supports one entry at a time. It
  * will be changed in the future.
@@ -62,7 +64,11 @@ struct DIR {
   enum {unknown, have_getdents, no_getdents} dd_getdents;
 
   /* lock */
+#ifdef _POSIX_THREADS
   pthread_mutex_t *dd_lock;
+#else
+  void *dd_lock;
+#endif
 };				/* stream data from opendir() */
 
 #ifdef __ELF__

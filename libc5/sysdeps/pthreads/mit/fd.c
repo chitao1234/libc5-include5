@@ -39,7 +39,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: fd.c,v 1.4 1995/09/11 02:26:36 hjl Exp $";
+static const char rcsid[] = "fd.c,v 1.4 1995/09/11 02:26:36 hjl Exp";
 #endif
 
 #include <pthread.h>
@@ -51,7 +51,7 @@ static const char rcsid[] = "$Id: fd.c,v 1.4 1995/09/11 02:26:36 hjl Exp $";
 #include <stdarg.h>
 #include <fcntl.h>
 #include <errno.h>
-#include <pthread/mit/posix.h>
+#include <memory.h>
 
 /*
  * These first functions really should not be called by the user.
@@ -133,38 +133,35 @@ int fd_check_entry(unsigned int entry)
  */
 void fd_init(void)
 {
-	int i;
+  if ((dtablesize = machdep_sys_getdtablesize()) < 0) {
+    /* Can't figure out the table size. */
+    PANIC();
+  }
 
-	if ((dtablesize = machdep_sys_getdtablesize()) < 0) {
-		/* Can't figure out the table size. */
-		PANIC();
-	}
+  /* This is again temporary and can be bumped up if necessary. */
+  if (dtablesize > 1024) {
+    dtablesize = 1024;
+  }
 
-	/* This is again temporary and can be bumped up if necessary. */
-	if (dtablesize > 1024) {
-		dtablesize = 1024;
-	}
+  if ((fd_table = (struct fd_table_entry **)
+       malloc(sizeof(struct fd_table_entry) * dtablesize))) {
+    memset(fd_table, 0, sizeof(struct fd_table_entry) * dtablesize);
+    if (fd_check_entry(0) == OK) {
+      return;
+    }
+  }
 
-	if (fd_table = (struct fd_table_entry **)malloc(
-	  sizeof(struct fd_table_entry) * dtablesize)) {
-		memset(fd_table, 0, sizeof(struct fd_table_entry) * dtablesize);
-		if (fd_check_entry(0) == OK) {
-			return;
-		}
-	}
-
-	/*
-	 * There isn't enough memory to allocate a fd table at init time.
-	 * This is a problem.
-	 */
-	PANIC();
-
+  /*
+   * There isn't enough memory to allocate a fd table at init time.
+   * This is a problem.
+   */
+  PANIC();
 }
 
 /* ==========================================================================
  * fd_allocate()
  */
-int fd_allocate()
+int fd_allocate(void)
 {
 	pthread_mutex_t * mutex;
 	int i;
@@ -198,89 +195,69 @@ int fd_allocate()
 }
 
 /* ==========================================================================
- * fd_free()
+ * fd_basic_basic_unlock()
  *
- * Assumes fd is locked and owner by pthread_run
- * Don't clear the queues, fd_unlock will do that.
+ * The real work of unlock without the locking of fd_table[fd].lock.
  */
-int fd_free(int fd)
+void fd_basic_basic_unlock(struct fd_table_entry * entry, int lock_type)
 {
-	struct fd_table_entry *fd_valid;
-	int ret;
+	struct pthread *pthread;
 
-	if (ret = --fd_table[fd]->count) {
-		/* Separate pthread queue into two distinct queues. */
-		fd_valid = fd_table[fd];
-		fd_table[fd] = fd_table[fd]->next;
-		fd_valid->next = fd_table[fd]->next;
+	if (entry->r_owner == pthread_run) {
+		if ((entry->type == FD_HALF_DUPLEX) ||
+	      (entry->type == FD_TEST_HALF_DUPLEX) ||
+		  (lock_type == FD_READ) || (lock_type == FD_RDWR)) {
+			if (entry->r_lockcount == 0) {
+				if ((pthread = pthread_queue_deq(&entry->r_queue))) {
+					pthread_sched_prevent();
+					entry->r_owner = pthread;
+ 					if ((SET_PF_DONE_EVENT(pthread)) == OK) {
+						pthread_sched_other_resume(pthread);
+					} else {
+						pthread_sched_resume();
+					}
+				} else {
+					entry->r_owner = NULL;
+   	    		}
+			} else {
+				entry->r_lockcount--;
+			}
+		}
 	}
 
-	fd_table[fd]->type 	= FD_NIU;
-	fd_table[fd]->fd.i 	= NOTOK;
-	fd_table[fd]->next 	= NULL;
-	fd_table[fd]->flags = 0;
-	fd_table[fd]->count = 0;
-	return(ret);
+	if (entry->w_owner == pthread_run) {
+		if ((entry->type != FD_HALF_DUPLEX) &&
+	      (entry->type != FD_TEST_HALF_DUPLEX) &&
+		  ((lock_type == FD_WRITE) || (lock_type == FD_RDWR))) {
+			if (entry->w_lockcount == 0) {
+				if ((pthread = pthread_queue_deq(&entry->w_queue))) {
+					pthread_sched_prevent();
+					entry->w_owner = pthread;
+ 					if ((SET_PF_DONE_EVENT(pthread)) == OK) {
+						pthread_sched_other_resume(pthread);
+					} else {
+						pthread_sched_resume();
+					}
+				} else {
+					entry->w_owner = NULL;
+        		}
+			} else {
+				entry->w_lockcount--;
+			}
+		}
+	}
 }
 
 /* ==========================================================================
  * fd_basic_unlock()
- * 
- * The real work of unlock without the locking of fd_table[fd].lock.
  */
 void fd_basic_unlock(int fd, int lock_type)
 {
-	struct pthread *pthread;
-
-	if (fd_table[fd]->r_owner == pthread_run) {
-		if ((fd_table[fd]->type == FD_HALF_DUPLEX) ||
-	      (fd_table[fd]->type == FD_TEST_HALF_DUPLEX) ||
-		  (lock_type == FD_READ) || (lock_type == FD_RDWR)) {
-			if (fd_table[fd]->r_lockcount == 0) {
-				if (pthread = pthread_queue_deq(&fd_table[fd]->r_queue)) {
-					pthread_sched_prevent();
-					fd_table[fd]->r_owner = pthread;
- 					if ((SET_PF_DONE_EVENT(pthread)) == OK) {
-						pthread_sched_other_resume(pthread);
-					} else {
-						pthread_sched_resume();
-					}
-				} else {
-					fd_table[fd]->r_owner = NULL;
-   	    		}
-			} else {
-				fd_table[fd]->r_lockcount--;
-			}
-		}
-	}
-
-	if (fd_table[fd]->w_owner == pthread_run) {
-		if ((fd_table[fd]->type != FD_HALF_DUPLEX) &&
-	      (fd_table[fd]->type != FD_TEST_HALF_DUPLEX) &&
-		  ((lock_type == FD_WRITE) || (lock_type == FD_RDWR))) {
-			if (fd_table[fd]->w_lockcount == 0) {
-				if (pthread = pthread_queue_deq(&fd_table[fd]->w_queue)) {
-					pthread_sched_prevent();
-					fd_table[fd]->w_owner = pthread;
- 					if ((SET_PF_DONE_EVENT(pthread)) == OK) {
-						pthread_sched_other_resume(pthread);
-					} else {
-						pthread_sched_resume();
-					}
-				} else {
-					fd_table[fd]->w_owner = NULL;
-        		}
-			} else {
-				fd_table[fd]->w_lockcount--;
-			}
-		}
-	}
+	fd_basic_basic_unlock(fd_table[fd], lock_type);
 }
 
 /* ==========================================================================
  * fd_unlock()
- * If there is a lock count then the function fileunlock will do
- * the unlocking, just return.
  */
 void fd_unlock(int fd, int lock_type)
 {
@@ -288,7 +265,7 @@ void fd_unlock(int fd, int lock_type)
 
 	mutex = &(fd_table[fd]->mutex);
 	pthread_mutex_lock(mutex);
-	fd_basic_unlock(fd, lock_type);
+	fd_basic_basic_unlock(fd_table[fd], lock_type);
 	pthread_mutex_unlock(mutex);
 }
 
@@ -301,122 +278,120 @@ void fd_unlock(int fd, int lock_type)
 int fd_basic_lock(unsigned int fd, int lock_type, pthread_mutex_t * mutex, 
   struct timespec * timeout)
 {
-	semaphore *plock;
-
-	switch (fd_table[fd]->type) {
-	case FD_NIU:
-		/* If not in use return EBADF error */
-		return(NOTOK);
-		break;
-	case FD_NT:
-		/*
-		 * If not tested, test it and see if it is valid 
-		 * If not ok return EBADF error 
-		 */
-		fd_kern_init(fd);
-		if (fd_table[fd]->type == FD_NIU) {
-			return(NOTOK);
-		}
-		break;
-	case FD_TEST_HALF_DUPLEX:
-	case FD_TEST_FULL_DUPLEX:
-		/* If a parent process reset the fd to its proper state */
-		if (!fork_lock) {
-			/* It had better be a kernel fd */
-			fd_kern_reset(fd);
-		}
-		break;
-	default:
-		break;
-	}
-
-	if ((fd_table[fd]->type == FD_HALF_DUPLEX) ||
-      (fd_table[fd]->type == FD_TEST_HALF_DUPLEX) ||
-	  (lock_type == FD_READ) || (lock_type == FD_RDWR)) {
-		if (fd_table[fd]->r_owner) {
-			if (fd_table[fd]->r_owner != pthread_run) {
-				pthread_sched_prevent();
-   	    		pthread_queue_enq(&fd_table[fd]->r_queue, pthread_run);
-				SET_PF_WAIT_EVENT(pthread_run);
-				pthread_mutex_unlock(mutex);
-	
-				if (timeout) {
-					/* get current time */
-					struct timespec current_time;
-					machdep_gettimeofday(&current_time);
-					sleep_schedule(&current_time, timeout);
-
-					/* Reschedule will unlock pthread_run */
-					pthread_resched_resume(PS_FDLR_WAIT);
-					pthread_mutex_lock(mutex);
-
-					/* If we're the owner then we have to cancel the sleep */
-					if (fd_table[fd]->r_owner != pthread_run) {
-						CLEAR_PF_DONE_EVENT(pthread_run);
-						SET_ERRNO(ETIMEDOUT);
-						return(NOTOK);
-					}
-					sleep_cancel(pthread_run);
-				} else {
-					/* Reschedule will unlock pthread_run */
-					pthread_resched_resume(PS_FDLR_WAIT);
-					pthread_mutex_lock(mutex);
-				}
-				CLEAR_PF_DONE_EVENT(pthread_run);
-			} else {
-				fd_table[fd]->r_lockcount++;
-			}
-		}
-		fd_table[fd]->r_owner = pthread_run;
-	}
-	if ((fd_table[fd]->type != FD_HALF_DUPLEX) &&
-      (fd_table[fd]->type != FD_TEST_HALF_DUPLEX) &&
-	  ((lock_type == FD_WRITE) || (lock_type == FD_RDWR))) {
-		if (fd_table[fd]->w_owner) {
-			if (fd_table[fd]->w_owner != pthread_run) {
-				pthread_sched_prevent();
-   	    		pthread_queue_enq(&fd_table[fd]->w_queue, pthread_run);
-				SET_PF_WAIT_EVENT(pthread_run);
-				pthread_mutex_unlock(mutex);
-	
-				if (timeout) {
-					/* get current time */
-					struct timespec current_time;
-					machdep_gettimeofday(&current_time);
-					sleep_schedule(&current_time, timeout);
-
-					/* Reschedule will unlock pthread_run */
-					pthread_resched_resume(PS_FDLR_WAIT);
-					pthread_mutex_lock(mutex);
-
-					/* If we're the owner then we have to cancel the sleep */
-					if (fd_table[fd]->w_owner != pthread_run) {
-						if (lock_type == FD_RDWR) {
-							/* Unlock current thread */
-							fd_basic_unlock(fd, FD_READ);
-						}
-						CLEAR_PF_DONE_EVENT(pthread_run);
-						SET_ERRNO(ETIMEDOUT);
-						return(NOTOK);
-					}
-					sleep_cancel(pthread_run);
-				} else {
-					/* Reschedule will unlock pthread_run */
-					pthread_resched_resume(PS_FDLR_WAIT);
-					pthread_mutex_lock(mutex);
-				}
-				CLEAR_PF_DONE_EVENT(pthread_run);
-			} else {
-				fd_table[fd]->w_lockcount++;
-			}
-		}
-		fd_table[fd]->w_owner = pthread_run;
-	}
-	if (!fd_table[fd]->count) {
-		fd_basic_unlock(fd, lock_type);
-        return(NOTOK);
+  switch (fd_table[fd]->type) {
+  case FD_NIU:
+    /* If not in use return EBADF error */
+    return(NOTOK);
+    break;
+  case FD_NT:
+    /*
+     * If not tested, test it and see if it is valid 
+     * If not ok return EBADF error 
+     */
+    fd_kern_init(fd);
+    if (fd_table[fd]->type == FD_NIU) {
+      return(NOTOK);
     }
-	return(OK);
+    break;
+  case FD_TEST_HALF_DUPLEX:
+  case FD_TEST_FULL_DUPLEX:
+    /* If a parent process reset the fd to its proper state */
+    if (!fork_lock) {
+      /* It had better be a kernel fd */
+      fd_kern_reset(fd);
+    }
+    break;
+  default:
+    break;
+  }
+
+  if ((fd_table[fd]->type == FD_HALF_DUPLEX) ||
+      (fd_table[fd]->type == FD_TEST_HALF_DUPLEX) ||
+      (lock_type == FD_READ) || (lock_type == FD_RDWR)) {
+    if (fd_table[fd]->r_owner) {
+      if (fd_table[fd]->r_owner != pthread_run) {
+        pthread_sched_prevent();
+        pthread_queue_enq(&fd_table[fd]->r_queue, pthread_run);
+        SET_PF_WAIT_EVENT(pthread_run);
+        pthread_mutex_unlock(mutex);
+
+        if (timeout) {
+          /* get current time */
+          struct timespec current_time;
+          machdep_gettimeofday(&current_time);
+          sleep_schedule(&current_time, timeout);
+
+          /* Reschedule will unlock pthread_run */
+          pthread_resched_resume(PS_FDLR_WAIT);
+          pthread_mutex_lock(mutex);
+
+          /* If we're the owner then we have to cancel the sleep */
+          if (fd_table[fd]->r_owner != pthread_run) {
+            CLEAR_PF_DONE_EVENT(pthread_run);
+            SET_ERRNO(ETIMEDOUT);
+            return(NOTOK);
+          }
+          sleep_cancel(pthread_run);
+        } else {
+          /* Reschedule will unlock pthread_run */
+          pthread_resched_resume(PS_FDLR_WAIT);
+          pthread_mutex_lock(mutex);
+        }
+        CLEAR_PF_DONE_EVENT(pthread_run);
+      } else {
+        fd_table[fd]->r_lockcount++;
+      }
+    }
+    fd_table[fd]->r_owner = pthread_run;
+  }
+  if ((fd_table[fd]->type != FD_HALF_DUPLEX) &&
+      (fd_table[fd]->type != FD_TEST_HALF_DUPLEX) &&
+      ((lock_type == FD_WRITE) || (lock_type == FD_RDWR))) {
+    if (fd_table[fd]->w_owner) {
+      if (fd_table[fd]->w_owner != pthread_run) {
+        pthread_sched_prevent();
+        pthread_queue_enq(&fd_table[fd]->w_queue, pthread_run);
+        SET_PF_WAIT_EVENT(pthread_run);
+        pthread_mutex_unlock(mutex);
+
+        if (timeout) {
+          /* get current time */
+          struct timespec current_time;
+          machdep_gettimeofday(&current_time);
+          sleep_schedule(&current_time, timeout);
+
+          /* Reschedule will unlock pthread_run */
+          pthread_resched_resume(PS_FDLR_WAIT);
+          pthread_mutex_lock(mutex);
+
+          /* If we're the owner then we have to cancel the sleep */
+          if (fd_table[fd]->w_owner != pthread_run) {
+            if (lock_type == FD_RDWR) {
+              /* Unlock current thread */
+              fd_basic_unlock(fd, FD_READ);
+            }
+            CLEAR_PF_DONE_EVENT(pthread_run);
+            SET_ERRNO(ETIMEDOUT);
+            return(NOTOK);
+          }
+          sleep_cancel(pthread_run);
+        } else {
+          /* Reschedule will unlock pthread_run */
+          pthread_resched_resume(PS_FDLR_WAIT);
+          pthread_mutex_lock(mutex);
+        }
+        CLEAR_PF_DONE_EVENT(pthread_run);
+      } else {
+        fd_table[fd]->w_lockcount++;
+      }
+    }
+    fd_table[fd]->w_owner = pthread_run;
+  }
+  if (!fd_table[fd]->count) {
+    fd_basic_unlock(fd, lock_type);
+    return(NOTOK);
+  }
+  return(OK);
 }
 
 /* ==========================================================================
@@ -426,7 +401,6 @@ int fd_basic_lock(unsigned int fd, int lock_type, pthread_mutex_t * mutex,
 
 int fd_lock(unsigned int fd, int lock_type, struct timespec * timeout)
 {
-	struct timespec current_time;
 	pthread_mutex_t *mutex;
 	int error;
 
@@ -440,6 +414,34 @@ int fd_lock(unsigned int fd, int lock_type, struct timespec * timeout)
 		pthread_mutex_unlock(mutex);
 	}
 	return(error);
+}
+
+/* ==========================================================================
+ * fd_free()
+ *
+ * Assumes fd is locked and owner by pthread_run
+ * Don't clear the queues, fd_unlock will do that.
+ */
+struct fd_table_entry * fd_free(int fd)
+{
+	struct fd_table_entry *fd_valid;
+
+    fd_valid = NULL;
+	fd_table[fd]->r_lockcount = 0;
+	fd_table[fd]->w_lockcount = 0;
+	if (--fd_table[fd]->count) {
+		fd_valid = fd_table[fd];
+		fd_table[fd] = fd_table[fd]->next;
+		fd_valid->next = fd_table[fd]->next;
+		/* Don't touch queues of fd_valid */
+	}
+
+	fd_table[fd]->type 	= FD_NIU;
+	fd_table[fd]->fd.i 	= NOTOK;
+	fd_table[fd]->next 	= NULL;
+	fd_table[fd]->flags = 0;
+	fd_table[fd]->count = 0;
+	return(fd_valid);
 }
 
 
@@ -473,7 +475,7 @@ ssize_t read(int fd, void *buf, size_t nbytes)
 /* ==========================================================================
  * readv_timedwait()
  */
-int readv_timedwait(int fd, const struct iovec *iov, size_t iovcnt,
+int readv_timedwait(int fd, const struct iovec *iov, int iovcnt,
   struct timespec * timeout)
 {
 	int ret;
@@ -521,7 +523,7 @@ ssize_t write(int fd, const void * buf, size_t nbytes)
 /* ==========================================================================
  * writev_timedwait()
  */
-int writev_timedwait(int fd, const struct iovec *iov, size_t iovcnt,
+int writev_timedwait(int fd, const struct iovec *iov, int iovcnt,
   struct timespec * timeout)
 {
 	int ret;
@@ -547,14 +549,14 @@ int writev(int fd, const struct iovec *iov, size_t iovcnt)
  */
 off_t lseek(int fd, off_t offset, int whence)
 {
-	int ret;
+  int ret;
 
-	 if ((ret = fd_lock(fd, FD_RDWR, NULL)) == OK) {
-     	ret = fd_table[fd]->ops->seek(fd_table[fd]->fd,
-		  fd_table[fd]->flags, offset, whence); 
-        fd_unlock(fd, FD_RDWR);
-    }
-    return(ret);
+  if ((ret = fd_lock(fd, FD_RDWR, NULL)) == OK) {
+    ret = fd_table[fd]->ops->seek(fd_table[fd]->fd,
+                                  fd_table[fd]->flags, offset, whence); 
+    fd_unlock(fd, FD_RDWR);
+  }
+  return(ret);
 }
 
 /* ==========================================================================
@@ -576,6 +578,7 @@ off_t lseek(int fd, off_t offset, int whence)
  */
 int close(int fd)
 {
+	struct fd_table_entry * entry;
 	pthread_mutex_t *mutex;
 	union fd_data realfd;
 	int ret, flags;
@@ -610,19 +613,28 @@ int close(int fd)
 			case FD_TEST_HALF_DUPLEX:
 				realfd = fd_table[fd]->fd;
 				flags = fd_table[fd]->flags;
-				if (fd_free(fd) == OK) {
+				if ((entry = fd_free(fd)) == NULL) {
      				ret = fd_table[fd]->ops->close(realfd, flags);
+				} else {
+					/* There can't be any others waiting for fd. */
+					pthread_mutex_unlock(&entry->mutex);
+					/* Note: entry->mutex = mutex */
+					mutex = &(fd_table[fd]->mutex);
 				}
 				pthread_mutex_unlock(mutex);
 				break;
 			default:
 				ret = fd_basic_lock(fd, FD_RDWR, mutex, NULL);
 				if (ret == OK) {
-					pthread_mutex_unlock(mutex);
 					realfd = fd_table[fd]->fd;
 					flags = fd_table[fd]->flags;
-					if (fd_free(fd) == OK) {
+					pthread_mutex_unlock(mutex);
+					if ((entry = fd_free(fd)) == NULL) {
      					ret = fd_table[fd]->ops->close(realfd, flags);
+					} else {
+						fd_basic_basic_unlock(entry, FD_RDWR);
+						pthread_mutex_unlock(&entry->mutex);
+						/* Note: entry->mutex = mutex */
 					}
 					fd_unlock(fd, FD_RDWR);
 				} else {
@@ -656,12 +668,14 @@ static inline void fd_basic_dup(int fd, int newfd)
 /* ==========================================================================
  * dup2()
  *
- * Always lock the lower number fd first to avoid deadlocks.
- * newfd must be locked by hand so it can be closed if it is open,
- * or it won't be opened while dup is in progress.
+ * Note: Always lock the lower number fd first to avoid deadlocks.
+ * Note: Leave the newfd locked. It will be unlocked at close() time.
+ * Note: newfd must be locked by hand so it can be closed if it is open,
+ * 		 or it won't be opened while dup is in progress.
  */
 int dup2(fd, newfd)
 {
+	struct fd_table_entry * entry;
 	pthread_mutex_t *mutex;
 	union fd_data realfd;
 	int ret, flags;
@@ -675,13 +689,45 @@ int dup2(fd, newfd)
 
 				/* Is it inuse */
 				if (fd_basic_lock(newfd, FD_RDWR, mutex, NULL) == OK) {
-					/* free it and check close status */
-					flags = fd_table[newfd]->flags;
 					realfd = fd_table[newfd]->fd;
-					if (fd_free(newfd) == OK) {
-     					ret = fd_table[newfd]->ops->close(realfd, flags);
+					flags = fd_table[newfd]->flags;
+					/* free it and check close status */
+					if ((entry = fd_free(newfd)) == NULL) {
+						entry = fd_table[newfd];
+     					entry->ops->close(realfd, flags);
+						if (entry->r_queue.q_next) {
+							if (fd_table[fd]->next) {
+						  		fd_table[fd]->r_queue.q_last->next = 
+							      entry->r_queue.q_next;
+							} else {
+						  		fd_table[fd]->r_queue.q_next = 
+							      entry->r_queue.q_next;
+							}
+							fd_table[fd]->r_queue.q_last = 
+							  entry->r_queue.q_last;
+						}
+						if (entry->w_queue.q_next) {
+							if (fd_table[fd]->next) {
+						  		fd_table[fd]->w_queue.q_last->next = 
+							      entry->w_queue.q_next;
+							} else {
+						  		fd_table[fd]->w_queue.q_next = 
+							      entry->w_queue.q_next;
+							}
+							fd_table[fd]->w_queue.q_last = 
+							  entry->w_queue.q_last;
+						}
+						entry->r_queue.q_next = NULL;
+						entry->w_queue.q_next = NULL;
+						entry->r_queue.q_last = NULL;
+						entry->w_queue.q_last = NULL;
+						entry->r_owner = NULL;
+						entry->w_owner = NULL;
+						ret = OK;
 					} else {
-						/* Lots of work to do */
+						fd_basic_basic_unlock(entry, FD_RDWR);
+						pthread_mutex_unlock(&entry->mutex);
+						/* Note: entry->mutex = mutex */
 					}
 				}
 				fd_basic_dup(fd, newfd);
@@ -691,23 +737,54 @@ int dup2(fd, newfd)
 			/* Need to lock the newfd by hand */
 			mutex = &(fd_table[newfd]->mutex);
 			pthread_mutex_lock(mutex);
+
 			if ((ret = fd_lock(fd, FD_RDWR, NULL)) == OK) {
 				/* Is newfd inuse */
 				if ((ret = fd_basic_lock(newfd, FD_RDWR, mutex, NULL)) == OK) {
-					/* free it and check close status */
-					flags = fd_table[newfd]->flags;
 					realfd = fd_table[newfd]->fd;
-					if (fd_free(newfd) == OK) {
-   		  				ret = fd_table[newfd]->ops->close(realfd, flags);
+					flags = fd_table[newfd]->flags;
+					/* free it and check close status */
+					if ((entry = fd_free(newfd)) == NULL) {
+						entry = fd_table[newfd];
+   		  				entry->ops->close(realfd, flags);
+						if (entry->r_queue.q_next) {
+							if (fd_table[fd]->next) {
+						  		fd_table[fd]->r_queue.q_last->next = 
+							      entry->r_queue.q_next;
+							} else {
+						  		fd_table[fd]->r_queue.q_next = 
+							      entry->r_queue.q_next;
+							}
+							fd_table[fd]->r_queue.q_last = 
+							  entry->r_queue.q_last;
+						}
+						if (entry->w_queue.q_next) {
+							if (fd_table[fd]->next) {
+						  		fd_table[fd]->w_queue.q_last->next = 
+							      entry->w_queue.q_next;
+							} else {
+						  		fd_table[fd]->w_queue.q_next = 
+							      entry->w_queue.q_next;
+							}
+							fd_table[fd]->w_queue.q_last = 
+							  entry->w_queue.q_last;
+						}
+						entry->r_queue.q_next = NULL;
+						entry->w_queue.q_next = NULL;
+						entry->r_queue.q_last = NULL;
+						entry->w_queue.q_last = NULL;
+						entry->r_owner = NULL;
+						entry->w_owner = NULL;
+						ret = OK;
 					} else {
-						/* Lots of work to do */
+						fd_basic_basic_unlock(entry, FD_RDWR);
+						pthread_mutex_unlock(&entry->mutex);
+						/* Note: entry->mutex = mutex */
 					}
-
 					fd_basic_dup(fd, newfd);
 				}
 				fd_unlock(fd, FD_RDWR);
 			}
-			pthread_mutex_unlock(mutex);
 		}
 	} else {
 		ret = NOTOK;

@@ -36,10 +36,18 @@ make install.lite	# install the light version of the shared a.out
 
 Any other switches are used at your own risk :-).
 
-The reentrent C library is built along with the static C library.
+There are two mallocs, GNU malloc (malloc-930716) and malloc from Doug
+Lea (dl-malloc). malloc-930716 is well tested and dl-malloc has
+better performance.
 
+If OLD_GCC is not set to "true", libgcc, crtbegin[S]/crtend[S].o will
+be removed from the Linux C library. You can use the ones compiled
+from the gcc source with my patch, gcc-ss-951216-linux.diff.gz. I have
+sent in my patch for gcc. I hope it will get into the official source
+tree soon.
+				
 Thanks.
 
 H.J.
 hjl@nynexst.com
-12/15/95
+12/22/95

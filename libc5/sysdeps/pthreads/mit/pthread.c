@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: pthread.c,v 1.1 1995/06/11 00:21:38 hjl Exp $";
+static const char rcsid[] = "pthread.c,v 1.1 1995/06/11 00:21:38 hjl Exp";
 #endif
 
 #include <stdlib.h>
@@ -44,6 +44,15 @@ static const char rcsid[] = "$Id: pthread.c,v 1.1 1995/06/11 00:21:38 hjl Exp $"
 #include <signal.h>
 #include <errno.h>
 #include <string.h>
+
+/* ==========================================================================
+ * sched_yield()
+ */
+int sched_yield()
+{
+	sig_handler_fake(SIGVTALRM);
+	return(OK);
+}
 
 /* ==========================================================================
  * pthread_yield()
@@ -125,17 +134,24 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
   void * (*start_routine)(void *), void *arg)
 {
 	pthread_t new_thread;
+        pthread_size_t pthread_pagesize = getpagesize();
 	long nsec = 100000000;
 	void *stack;
+	size_t size;
 
 	if (new_thread = (pthread_t)malloc(sizeof(struct pthread))) {
 
 		if (! attr) { attr = &pthread_attr_default; }
 
 		/* Get a stack, if necessary */
-		if ((stack = attr->stackaddr_attr) ||
-		  (stack = (void *)malloc(attr->stacksize_attr))) {
+		stack = attr->stackaddr_attr;
+		if (!stack) {
+			size = ((attr->stacksize_attr - 1) / pthread_pagesize + 2)
+				* pthread_pagesize;
+			stack = (void *)malloc(size);
+		}
 
+		if (stack) {
 			machdep_pthread_create(&(new_thread->machdep_data),
 			  start_routine, arg, attr->stacksize_attr, stack, nsec);
 
@@ -155,17 +171,19 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
 
 			/* Initialize signalmask */
 			new_thread->sigmask = pthread_run->sigmask;
-			new_thread->sigpending = __SIGEMPTYSET;
+			sigemptyset(&(new_thread->sigpending));
 			new_thread->sigcount = 0;
 
 			pthread_queue_init(&(new_thread->join_queue));
 			new_thread->specific_data = NULL;
+			new_thread->specific_data_count = 0;
 			new_thread->cleanup = NULL;
 			new_thread->queue = NULL;
 			new_thread->next = NULL;
 			new_thread->flags = 0;
 
 			new_thread->error_p = NULL;
+			new_thread->sll = NULL;
 
 			pthread_sched_prevent();
 

@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: queue.c,v 1.1 1995/06/11 00:21:40 hjl Exp $";
+static const char rcsid[] = "queue.c,v 1.1 1995/06/11 00:21:40 hjl Exp";
 #endif
 
 #include <pthread.h>

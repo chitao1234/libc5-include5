@@ -36,7 +36,7 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: __pthread_init.c,v 1.3 1995/08/05 05:07:03 hjl Exp $";
+static const char rcsid[] = "__pthread_init.c,v 1.3 1995/08/05 05:07:03 hjl Exp";
 #endif
 
 #include <stdlib.h>
@@ -57,16 +57,6 @@ static const char rcsid[] = "$Id: __pthread_init.c,v 1.3 1995/08/05 05:07:03 hjl
 /* This is used by the linker to put on the constructor list. */
 static void __pthread_init (void) __attribute__ ((constructor));
 
-const int __pthreaded = 1;
-
-#if 0
-static void
-__pthread_init ()
-{
-  pthread_init ();
-}
-#endif
-
 extern int errno;
 
 /* ==========================================================================
@@ -80,54 +70,54 @@ extern int errno;
 static void
 __pthread_init(void)
 {
-	struct machdep_pthread machdep_data = MACHDEP_PTHREAD_INIT;
+  struct machdep_pthread machdep_data = MACHDEP_PTHREAD_INIT;
 
-	/* Only call this once */
-	if (pthread_initial) {
-		return;
-	}
+  /* Only call this once */
+  if (pthread_initial) {
+    return;
+  }
 
-	/* Initialize the first thread */
-	if ((pthread_initial = (pthread_t)malloc(sizeof(struct pthread))) &&
-	  (pthread_current_prio_queue = (struct pthread_prio_queue *)
-	  malloc(sizeof(struct pthread_prio_queue)))) {
-		memcpy(&(pthread_initial->machdep_data), &machdep_data, 
-		  sizeof(machdep_data));
-		pthread_initial->pthread_priority = PTHREAD_DEFAULT_PRIORITY;
-		pthread_initial->state = PS_RUNNING;
+  /* Initialize the first thread */
+  if ((pthread_initial = (pthread_t)malloc(sizeof(struct pthread))) &&
+      (pthread_current_prio_queue = (struct pthread_prio_queue *)
+       malloc(sizeof(struct pthread_prio_queue)))) {
+    memcpy(&(pthread_initial->machdep_data), &machdep_data, 
+           sizeof(machdep_data));
+    pthread_initial->pthread_priority = PTHREAD_DEFAULT_PRIORITY;
+    pthread_initial->state = PS_RUNNING;
 
-		pthread_queue_init(&(pthread_initial->join_queue));
-		pthread_initial->cleanup = NULL;
-		pthread_initial->queue = NULL;
-		pthread_initial->next = NULL;
-		pthread_initial->pll = NULL;
-		pthread_initial->flags = 0;
+    pthread_queue_init(&(pthread_initial->join_queue));
+    pthread_initial->cleanup = NULL;
+    pthread_initial->queue = NULL;
+    pthread_initial->next = NULL;
+    pthread_initial->pll = NULL;
+    pthread_initial->flags = 0;
 
-		/* Ugly errno hack */
-		pthread_initial->error_p = &errno;
-		pthread_initial->error = 0;
+    /* Ugly errno hack */
+    pthread_initial->error_p = &errno;
+    pthread_initial->error = 0;
 
-		pthread_prio_queue_init(pthread_current_prio_queue);
-		pthread_link_list = pthread_initial;
-		pthread_run = pthread_initial;
+    pthread_prio_queue_init(pthread_current_prio_queue);
+    pthread_link_list = pthread_initial;
+    pthread_run = pthread_initial;
 
-		/* XXX can I assume the mask and pending siganl sets are empty. */
-		pthread_initial->sigmask = __SIGEMPTYSET;
-		pthread_initial->sigpending = __SIGEMPTYSET;
-		pthread_initial->sigcount = 0;
+    /* XXX can I assume the mask and pending siganl sets are empty. */
+    pthread_initial->sigmask = __SIGEMPTYSET;
+    pthread_initial->sigpending = __SIGEMPTYSET;
+    pthread_initial->sigcount = 0;
 
-		/* Initialize the signal handler. */
-		sig_init();
+    /* Initialize the signal handler. */
+    sig_init();
 
-		/* Initialize the fd table. */
-		fd_init();
+    /* Initialize the fd table. */
+    fd_init();
 
-		/* Start the scheduler */
-		machdep_set_thread_timer(&(pthread_run->machdep_data));
+    /* Start the scheduler */
+    machdep_set_thread_timer(&(pthread_run->machdep_data));
 
-		return;
-	}
-	PANIC();
+    return;
+  }
+  PANIC();
 }
 
 /* That is used by libio */

@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: dump_state.c,v 1.1 1995/06/11 00:21:35 hjl Exp $
+ * dump_state.c,v 1.1 1995/06/11 00:21:35 hjl Exp
  *
  * Description : Bogus debugging output routines.
  *
@@ -47,12 +47,12 @@
  */
 
 void
-pthread_dump_state()
+pthread_dump_state(void)
 {
   pthread_t thread;
 
   for (thread = pthread_link_list; thread; thread = thread->pll) {
-    printf("Thread %lx", thread);
+    printf("Thread %lx", (unsigned long)thread);
     if (thread == pthread_initial)
       printf("*");
     if (thread == pthread_run)

@@ -351,8 +351,7 @@ BASE_CFLAGS= $(INC_CFLAGS) \
 		$(WFLAGS) \
 		$(CHARFLAGS) \
 		$(INTERNAL_INC_CFLAGS) \
-		$(SYSTEM_INC_CFLAGS) \
-		$(PTHREAD_CFLAGS)
+		$(SYSTEM_INC_CFLAGS)
 
 ifeq ($(OPT_CFLAGS),)
 OPT_CFLAGS= -O6 #-fomit-frame-pointer

@@ -10,36 +10,34 @@ ifeq ($(NYS),true)
 NYS_DIR_SUFFIX=-nys
 endif
 
-# Choose a malloc package.
-# Malloc from  Doug Lea (dl@cs.oswego.edu)
-MALLOC=dl-malloc
 #
-# Malloc from Mike Haertel, mike@cs.uoregon.edu
-#MALLOC=malloc-930716
+ifeq ($(OLD_GCC),true)
+LIBGCC=gcc
+endif
 
 DEPEND_DIRS= assert bsd cvt ctype des dirent \
 	grp inet io libio locale login malloc math misc \
 	mntent netgroup posix pwd regex rpc setjmp signal stdlib \
 	string sysdeps time ufc libbsd \
-	$(MALLOC) $(YPDIR) $(NLSDIR)
+	$(LIBGCC) $(MALLOC) $(YPDIR) $(NLSDIR)
 
 CLEAN_DIRS= assert bsd cvt ctype des dirent \
 	grp inet io libio locale login malloc math misc \
 	mntent netgroup posix pwd regex rpc setjmp signal stdlib \
 	string sysdeps time ufc libbsd \
-	$(MALLOC) $(YPDIR) $(NLSDIR) sbin
+	$(LIBGCC) $(MALLOC) $(YPDIR) $(NLSDIR) sbin
 
 ifeq ($(CHECKER),true)
 DIRS= assert bsd cvt ctype des dirent grp inet io \
 	libio locale login math misc mntent netgroup posix pwd regex \
 	rpc setjmp signal stdlib string sysdeps termcap time ufc \
-	libbsd $(YPDIR) $(NLSDIR)
+	libbsd $(LIBGCC) $(MALLOC) $(YPDIR) $(NLSDIR)
 else
 ifeq ($(ELF),true)
 DIRS= assert bsd cvt ctype des dirent grp inet io libbsd libio \
 	locale login \
 	math misc mntent netgroup posix pwd regex rpc setjmp signal \
-	stdlib string sysdeps time ufc malloc $(MALLOC) \
+	stdlib string sysdeps time ufc malloc $(LIBGCC) $(MALLOC) \
 	$(YPDIR) $(NLSDIR) elf
 else
 ifeq ($(MATH),true)
@@ -48,7 +46,7 @@ else
 DIRS= assert bsd cvt ctype des dirent grp inet io \
 	libio locale login malloc math misc mntent netgroup posix \
 	pwd regex rpc setjmp signal stdlib string sysdeps \
-	time ufc libbsd $(MALLOC)  $(YPDIR) $(NLSDIR)
+	time ufc libbsd $(LIBGCC) $(MALLOC)  $(YPDIR) $(NLSDIR)
 endif
 endif
 endif

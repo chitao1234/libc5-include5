@@ -36,13 +36,12 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: cond.c,v 1.3 1995/09/13 02:10:27 hjl Exp $";
+static const char rcsid[] = "cond.c,v 1.4 1995/12/22 05:50:29 hjl Exp";
 #endif
 
 #include <sys/time.h>
 #include <pthread.h>
 #include <stdlib.h>
-#include <pthread/mit/sys/timers.h>
 #include <errno.h>
 
 /* ==========================================================================
@@ -89,6 +88,7 @@ int pthread_cond_init(pthread_cond_t *cond, const pthread_condattr_t *cond_attr)
 
 	switch (type) {
 	case COND_TYPE_FAST:
+	case COND_TYPE_COUNTING_FAST: 
 		break;
 	case COND_TYPE_DEBUG:
 		pthread_mutex_lock(&pthread_cond_debug_mutex);
@@ -109,7 +109,7 @@ int pthread_cond_init(pthread_cond_t *cond, const pthread_condattr_t *cond_attr)
 		pthread_mutex_unlock(&pthread_cond_debug_mutex);
         break;
     case COND_TYPE_STATIC_FAST:
-	default:
+    default:
         return(EINVAL);
         break;
 	}
@@ -131,6 +131,7 @@ int pthread_cond_destroy(pthread_cond_t *cond)
 	/* Only check if cond is of type other than fast */
 	switch(cond->c_type) {
 	case COND_TYPE_FAST:
+	case COND_TYPE_COUNTING_FAST: 
 		break;
     case COND_TYPE_DEBUG:
         if (pthread_queue_get(&(cond->c_queue))) {
@@ -172,11 +173,11 @@ int pthread_cond_wait(pthread_cond_t *cond, pthread_mutex_t *mutex)
 	case COND_TYPE_DEBUG: 
 		pthread_mutex_lock(&pthread_cond_debug_mutex);
 		if (pthread_cond_is_debug(cond) == NOTOK) {
-			pthread_mutex_lock(&pthread_cond_debug_mutex);
+			pthread_mutex_unlock(&pthread_cond_debug_mutex);
 			pthread_sched_resume();
 			return(EINVAL);
 		}
-		pthread_mutex_lock(&pthread_cond_debug_mutex);
+		pthread_mutex_unlock(&pthread_cond_debug_mutex);
 
 	/*
 	 * Fast condition variables do not check for any error conditions.
@@ -193,6 +194,23 @@ int pthread_cond_wait(pthread_cond_t *cond, pthread_mutex_t *mutex)
 		rval = pthread_mutex_lock(mutex);
 		return(rval);
 		break;
+	case COND_TYPE_COUNTING_FAST: 
+		{
+		int count = mutex->m_data.m_count;
+
+		pthread_queue_enq(&cond->c_queue, pthread_run);
+		pthread_mutex_unlock(mutex);
+		mutex->m_data.m_count = 1;
+
+		SET_PF_WAIT_EVENT(pthread_run);
+		/* Reschedule will unlock pthread_run */
+		pthread_resched_resume(PS_COND_WAIT);
+		CLEAR_PF_DONE_EVENT(pthread_run);
+		rval = pthread_mutex_lock(mutex);
+		mutex->m_data.m_count = count;
+		return(rval);
+		break;
+		}
 	default:
 		rval = EINVAL;
 		break;
@@ -207,7 +225,7 @@ int pthread_cond_wait(pthread_cond_t *cond, pthread_mutex_t *mutex)
 int pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex,
   const struct timespec * abstime)
 {
-	struct timespec current_time, new_time;
+	struct timespec current_time;
 	int rval = OK;
 	
 	pthread_sched_prevent();
@@ -217,11 +235,11 @@ int pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex,
 	case COND_TYPE_DEBUG: 
 		pthread_mutex_lock(&pthread_cond_debug_mutex);
 		if (pthread_cond_is_debug(cond) == NOTOK) {
-			pthread_mutex_lock(&pthread_cond_debug_mutex);
+			pthread_mutex_unlock(&pthread_cond_debug_mutex);
 			pthread_sched_resume();
 			return(EINVAL);
 		}
-		pthread_mutex_lock(&pthread_cond_debug_mutex);
+		pthread_mutex_unlock(&pthread_cond_debug_mutex);
 
 	/*
 	 * Fast condition variables do not check for any error conditions.
@@ -253,6 +271,36 @@ int pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex,
 		pthread_mutex_lock(mutex);
 		return(rval);
 		break;
+	case COND_TYPE_COUNTING_FAST: 
+		{
+		int count = mutex->m_data.m_count;
+
+		/* Set pthread wakeup time*/
+		pthread_run->wakeup_time.ts_sec = abstime->ts_sec;
+		pthread_run->wakeup_time.ts_nsec = abstime->ts_nsec;
+
+		/* Install us on the sleep queue */
+		sleep_schedule (&current_time, &(pthread_run->wakeup_time));
+
+		pthread_queue_enq(&cond->c_queue, pthread_run);
+		SET_PF_WAIT_EVENT(pthread_run);
+		pthread_mutex_unlock(mutex);
+
+		/* Reschedule will unlock pthread_run */
+		pthread_resched_resume(PS_COND_WAIT);
+
+		/* Remove ourselves from sleep queue. If we fail then we timedout */
+        if (sleep_cancel(pthread_run) == NOTOK) {
+			SET_ERRNO(ETIMEDOUT);
+			rval = ETIMEDOUT;
+		}
+
+		CLEAR_PF_DONE_EVENT(pthread_run);
+		pthread_mutex_lock(mutex);
+		mutex->m_data.m_count = count;
+		return(rval);
+		break;
+		}
 	default:
 		rval = EINVAL;
 		break;
@@ -274,15 +322,15 @@ int pthread_cond_signal(pthread_cond_t *cond)
 	case COND_TYPE_DEBUG: 
 		pthread_mutex_lock(&pthread_cond_debug_mutex);
 		if (pthread_cond_is_debug(cond) == NOTOK) {
-			pthread_mutex_lock(&pthread_cond_debug_mutex);
+			pthread_mutex_unlock(&pthread_cond_debug_mutex);
 			pthread_sched_resume();
 			return(EINVAL);
 		}
-		pthread_mutex_lock(&pthread_cond_debug_mutex);
+		pthread_mutex_unlock(&pthread_cond_debug_mutex);
 
 	case COND_TYPE_FAST: 
 	case COND_TYPE_STATIC_FAST:
-		if (pthread = pthread_queue_deq(&cond->c_queue)) {
+		if ((pthread = pthread_queue_deq(&cond->c_queue))) {
  			if ((SET_PF_DONE_EVENT(pthread)) == OK) {
 				pthread_sched_other_resume(pthread);
 			} else {
@@ -315,19 +363,19 @@ int pthread_cond_broadcast(pthread_cond_t *cond)
 	case COND_TYPE_DEBUG: 
 		pthread_mutex_lock(&pthread_cond_debug_mutex);
 		if (pthread_cond_is_debug(cond) == NOTOK) {
-			pthread_mutex_lock(&pthread_cond_debug_mutex);
+			pthread_mutex_unlock(&pthread_cond_debug_mutex);
 			pthread_sched_resume();
 			return(EINVAL);
 		}
-		pthread_mutex_lock(&pthread_cond_debug_mutex);
+		pthread_mutex_unlock(&pthread_cond_debug_mutex);
 
 	case COND_TYPE_FAST: 
 	case COND_TYPE_STATIC_FAST:
-		if (pthread = pthread_queue_deq(&cond->c_queue)) {
+		if ((pthread = pthread_queue_deq(&cond->c_queue))) {
 			pthread->state = PS_RUNNING;
 			high_pthread = pthread;
 
-			while (pthread = pthread_queue_deq(&cond->c_queue)) {
+			while ((pthread = pthread_queue_deq(&cond->c_queue))) {
 				if (pthread->pthread_priority > 
 				  high_pthread->pthread_priority) {
 					low_pthread = high_pthread;

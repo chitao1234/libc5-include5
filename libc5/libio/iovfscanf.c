@@ -249,7 +249,7 @@ __vfscanf (FILE *s, const char *format, va_list argptr)
 	      skip_space = 0;
 	    }
 
-	  else if (c == fc)
+	  if (c == fc)
 	    (void) inchar ();
 	  else
 	    conv_error ();

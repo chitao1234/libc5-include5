@@ -36,33 +36,38 @@
  */
 
 #ifndef lint
-static const char rcsid[] = "$Id: pthread_kill.c,v 1.1 1995/06/11 00:21:39 hjl Exp $";
+static const char rcsid[] = "pthread_kill.c,v 1.2 1995/12/22 05:50:32 hjl Exp";
 #endif
 
 #include <pthread.h>
+#include <signal.h>
 
 /* ==========================================================================
  * pthread_kill()
  */
 int pthread_kill(struct pthread * pthread, int sig)
 {
-	pthread_sched_prevent();
+  pthread_sched_prevent();
 
-	/* Check who is the current owner of pthread */
-/*	if (pthread->kthread != pthread_run->kthread) { */
-	if (0) {
-	} else {
-		if (pthread->state == PS_SIGWAIT) {
-			if (sigismember(pthread->data.sigwait, sig)) {
-				*(int *)(pthread->ret) = sig;
-				pthread_sched_other_resume(pthread);
-				return(OK);
-			}
-		}
-		sigaddset(&(pthread->sigpending), sig);
-		pthread->sigcount++;
-	} 
+  if (pthread->state == PS_SIGWAIT) {
+    if (sigismember(pthread->data.sigwait, sig)) {
+      *(int *)(pthread->ret) = sig;
+      pthread_sched_other_resume(pthread);
+      return(OK);
+    }
+  }
 
-	pthread_sched_resume();
-	return(OK);
+#if 0
+  pthread->next = pthread_dead;
+  pthread_dead  = pthread;
+  pthread->state = PS_DEAD;
+#endif
+
+  if (sig != SIGABRT) {
+    sigaddset(&(pthread->sigpending), sig);
+    pthread->sigcount++;
+  }
+
+  pthread_sched_resume();
+  return(OK);
 }
