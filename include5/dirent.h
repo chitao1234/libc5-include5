@@ -43,8 +43,21 @@ __BEGIN_DECLS
 #endif
 #endif
 
+#ifdef DIRENT_ILLEGAL_ACCESS
+
+/* Use it at your own risk. */
+typedef struct DIR
+{
+  /* file descriptor */
+  int dd_fd;
+} DIR;
+
+#else
+
 /* The internal is hidden from the user. */
 typedef struct DIR DIR;
+
+#endif
 
 
 /* Open a directory stream on NAME.
