@@ -1,4 +1,4 @@
-/* Copyright (C) 1991, 1992, 1995 Free Software Foundation, Inc.
+/* Copyright (C) 1991, 1992 Free Software Foundation, Inc.
 This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -43,11 +43,11 @@ enum
   _ISpunct = 1 << 6,		/* Punctuation.  */
   _NOgraph = 1 << 7,		/* Printing but nongraphical.  */
   _ISblank = 1 << 8,		/* Blank (usually SPC and TAB).  */
-  _ISalpha = 1 << 9,		/* Alphabetic.  */
-  _ISxdigit = 1 << 10,		/* Hexadecimal numeric.  */
-  _ISgraph = 1 << 11,		/* Graphical.  */
-  _ISprint = 1 << 12,		/* Printing.  */
-  _ISalnum = _ISalpha|_ISdigit	/* Alphanumeric.  */
+  _ISalpha = _ISupper | _ISlower,	/* Alphabetic.  */
+  _ISalnum = _ISalpha | _ISdigit,	/* Alphanumeric.  */
+  _ISxdigit = _ISdigit | _IShex,/* Hexadecimal numeric.  */
+  _ISgraph = _ISalnum | _ISpunct,	/* Graphical.  */
+  _ISprint = _ISgraph | _NOgraph/* Printing.  */
 };
 
 /* These are defined in localeinfo.c.
@@ -84,7 +84,7 @@ __exctype (isspace);
 __exctype (isupper);
 __exctype (isxdigit);
 
-#ifdef	__USE_POSIX2
+#ifdef	__USE_GNU
 __exctype (isblank);
 #endif
 
@@ -127,7 +127,7 @@ __exctype (_tolower);
 #define	isupper(c)	__isctype((c), _ISupper)
 #define	isxdigit(c)	__isctype((c), _ISxdigit)
 
-#ifdef	__USE_POSIX2
+#ifdef	__USE_GNU
 #define	isblank(c)	__isctype((c), _ISblank)
 #endif
 
