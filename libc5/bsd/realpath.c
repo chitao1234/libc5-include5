@@ -83,11 +83,16 @@ char resolved_path [];
 #define HAVE_GETCWD
 #ifdef HAVE_GETCWD
 # if PATH_MAX > 1024
+#  if 0
 		int size = (__get_linux_kernel_version () <
 			(GET_LINUX_KERNEL_VERSION (2) |
 			GET_LINUX_KERNEL_PATCHLEVEL (1))) ?
 			1023 : PATH_MAX - 1;
-		getcwd(new_path, size);
+#  else
+		/* It doesn't work since we may be called with
+		   PATH_MAX = 1024. */
+		getcwd(new_path, 1024 -1);
+#  endif
 # else
 		getcwd(new_path, PATH_MAX - 1);
 # endif

@@ -44,9 +44,14 @@ DEFUN(getwd, (buf), char *buf)
   /* This is very tricky. People may use a larger PATH_MAX compiled
      on a newer kernel under an older kernel. H.J. */
 #if PATH_MAX > 1024
+# if 0
   size = (__get_linux_kernel_version () <
 	(GET_LINUX_KERNEL_VERSION (2) |
 	GET_LINUX_KERNEL_PATCHLEVEL (1))) ? 1024 : PATH_MAX;
+# else
+   /* It doesn't work since we may be called with PATH_MAX = 1024. */
+  size = 1024;
+# endif
 #else
   size = PATH_MAX;
 #endif

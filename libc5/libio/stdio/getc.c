@@ -1,5 +1,6 @@
 #include "libioP.h"
 #include "stdio.h"
+#include <gnu-stabs.h>
 
 #undef getc
 
@@ -18,6 +19,9 @@ getc( FILE *stream )
   return _IO_getc (stream);
 #endif
 }
+
+#undef _IO_getc
+elf_alias (getc, _IO_getc);
 
 #if 0
 #ifndef _LIBPTHREAD
