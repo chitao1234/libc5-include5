@@ -838,6 +838,49 @@ getanswer(answer, anslen, qname, qclass, qtype)
 }
 
 struct hostent *
+gethostent ()
+{
+  int cc;
+  struct hostent *hp;
+  extern struct hostent *_gethtent ();
+
+  if (!service_done)
+    init_services();
+
+  for (cc = 0; service_order[cc] != SERVICE_NONE &&
+	cc <= SERVICE_MAX; cc++)
+  {
+    switch (service_order[cc])
+    {
+      case SERVICE_BIND:
+	break;
+
+      case SERVICE_HOSTS:
+	hp = _gethtent ();
+	if (h_addr_ptrs[1] && reorder)
+	  reorder_addrs(hp);
+	if (hp)
+	  return hp;
+	h_errno = HOST_NOT_FOUND;
+	break;
+
+#ifdef NIS
+      case SERVICE_NIS:
+	hp = _getnishost(NULL, "hosts.byname");
+	if (h_addr_ptrs[1] && reorder)
+	  reorder_addrs(hp);
+	if (hp)
+	  return hp;
+	h_errno = HOST_NOT_FOUND;
+	break;
+#endif /* NIS */
+
+    }
+  }
+  return ((struct hostent *) NULL);
+}
+
+struct hostent *
 gethostbyname(const char *name)
 {
 	querybuf buf;
@@ -1320,15 +1363,38 @@ _getnishost(name, map)
 	register char *cp, *dp, **q;
 	char *result;
 	int resultlen;
+	static int first = 1;
 	static struct hostent h;
 	static char *domain = (char *)NULL;
+	static char *keyname;
+	static int keylen;
 
 	if (domain == (char *)NULL)
 		if (yp_get_default_domain (&domain))
 			return ((struct hostent *)NULL);
 
-	if (yp_match(domain, map, name, strlen(name), &result, &resultlen))
+	if (name)
+	{
+	  if (yp_match(domain, map, name, strlen(name), &result, &resultlen))
 		return ((struct hostent *)NULL);
+	}
+	else
+	{
+	  /* If it is the first. */
+	  if (first)
+	  {
+	    if (yp_first(domain, map, &keyname, &keylen, &result,
+		&resultlen))
+	      return ((struct hostent *)NULL);
+	    first = 0;
+	  }
+	  else
+	  {
+	    if (yp_next (domain, map, keyname, keylen, &keyname,
+		&keylen, &result, &resultlen))
+	      return ((struct hostent *)NULL);
+	  }
+	}
 
 	if (cp = index(result, '\n'))
 		*cp = '\0';
