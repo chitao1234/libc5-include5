@@ -1,4 +1,4 @@
-Sun Apr  6 23:02:09 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+Tue Apr  8 08:02:39 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.26 is released.
 
@@ -8,8 +8,15 @@ Sun Apr  6 23:02:09 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* release.libc: update.
 
+Tue Apr  8 07:32:49 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
 	* libio/genops.c (_IO_flush_all_linebuffered): don't flush on
 	a read-only stream.
+
+Tue Apr  8 06:47:24 1997  jpmg@eng.cam.ac.uk
+
+	* sysdeps/linux/__fpathconf.c: return -1 for
+	_POSIX_CHOWN_RESTRICTED on NFS.
 
 Tue Apr  1 17:53:39 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
