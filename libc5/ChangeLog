@@ -1,5 +1,7 @@
 Thu May 25 01:36:20 1995  H.J. Lu (hjl@nynexst.com)
 
+	* version 5.0.10 is released.
+
 	* <pthread.h>:
 	* <pthread/cleanup.h>:
 	* <pthread/cond.h>:
@@ -30,8 +32,6 @@ Thu May 25 01:27:35 1995  H.J. Lu (hjl@nynexst.com)
 	* db/hash/hash.h (htab): change errno to htab_errno.
 
 	* misc/Makefile (SRC2S): remove errno.S.
-
-	* /usr/include/pthread: new.
 
 	* sysdeps/Makefile (DIRS): add pthreads.
 
