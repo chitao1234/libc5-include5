@@ -24,7 +24,7 @@ override SHARED_LIB=$(SHARED_DIR)/libpthread.a
 DIRS:= i386
 
 # libpthreads
-SRC1S=	_fxstat.c closedir.c dirent.c
+SRC1S=	_fxstat.c dirent.c
 
 # We get them from LINUX_SYSCALL_DIR
 VPATH=../../linux
