@@ -63,8 +63,6 @@ DEFUN(getpwnam, (name), register CONST char *name)
     return(NULL);
   while ((p = __pwdread(stream, info)) != NULL)
     {
-      if (!strcmp(p->pw_name, name))
-        break;
 #ifdef YP
       if (NULL == stored_pwd)
 	stored_pwd = __nis_alloc_pwd_args();
@@ -120,6 +118,8 @@ DEFUN(getpwnam, (name), register CONST char *name)
           break;
         }
 #endif;
+      if (0 == strcmp(p->pw_name, name))
+        break;
     }
   (void) fclose(stream);
   return(p);

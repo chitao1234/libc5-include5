@@ -583,9 +583,11 @@ void _dl_boot(int args){
 		continue;
 	      };
 	      if(!(tpnt1 = _dl_load_shared_library(_dl_symbol_tables, lpnt))) {
-		_dl_printf("Unable to load shared library %s\n",
+		_dl_printf("Unable to load shared library %s\n", lpnt);
+#if 0
 		tcurr->loadaddr+tcurr->dynamic_info[DT_STRTAB] + 
 			    dpnt->d_un.d_val);
+#endif
 		_dl_exit(12);
 	      };
 	      rpnt->next = 

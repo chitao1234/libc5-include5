@@ -259,6 +259,8 @@ struct elf_resolve * _dl_load_elf_shared_library(char * libname, int flag){
   tpnt = _dl_check_hashed_files(libname);
   if(tpnt) return tpnt;
 
+_dl_printf("try: %s\n", libname);
+
   libaddr = 0;
   infile = _dl_open(libname, O_RDONLY);
   if(infile < 0)

@@ -139,7 +139,7 @@ $ #45 Original Message:(Level 2 not synchronized)
 # Stufe 2 nicht synchronisiert
 
 $ #46 Original Message:(Level 3 halted)
-# Stufe 3 angeahlten
+# Stufe 3 angehalten
 
 $ #47 Original Message:(Level 3 reset)
 # Stufe 3 zurückgesetzt

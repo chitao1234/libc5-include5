@@ -116,11 +116,10 @@ getresponse ()
 
   if [ x${NYSDIR} != x ]; then
   TMP=n
-  NYS=`response "Build a NYS libc from ${NYSDIR} (y default)  y/n" "${TMP}"`
+  NYS=`response "Build a NYS libc from ${NYSDIR} (n default)  y/n" "${TMP}"`
   case i${NYS}x in
   iyx)
     NYS=true
-    ( cd jump/libc-nys; ./genfuncs )
     ;;
   *)
     NYS=

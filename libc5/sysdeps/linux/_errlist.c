@@ -129,6 +129,7 @@ CONST char *CONST _sys_errlist[] = {
 	"No XENIX semaphores available", 	/* ENAVAIL */
 	"Is a named type file", 		/* EISNAM */
 	"Remote I/O error", 			/* EREMOTEIO */
+	"Quota exceeded", 			/* EDQUOT */
 	NULL
 };
 
