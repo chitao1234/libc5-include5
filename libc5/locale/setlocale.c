@@ -26,6 +26,9 @@ Boston, MA 02111-1307, USA.  */
 
 #include "localeinfo.h"
 
+/* For X11R6 libraries compiled with glibc 2. */
+#pragma weak _Xsetlocale = setlocale
+
 extern char *__libc_secure_getenv(const char *);
 extern void _nl_free_locale (const struct locale_data *);
 extern void _nl_free_locale_file_list( int );

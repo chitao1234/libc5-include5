@@ -2,10 +2,10 @@
 #ifndef _G_config_h
 #define _G_config_h
 
-#define _LINUX_C_LIB_VERSION		"5.4.37"
+#define _LINUX_C_LIB_VERSION		"5.4.38"
 #define _LINUX_C_LIB_VERSION_MAJOR	5
 #define _LINUX_C_LIB_VERSION_MINOR	4
-#define _LINUX_C_LIB_VERSION_SUBMINOR	37
+#define _LINUX_C_LIB_VERSION_SUBMINOR	38
 
 #define _G_LIB_VERSION "2.7.2"
 
