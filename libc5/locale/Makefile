@@ -6,6 +6,9 @@ TOPDIR=..
 include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules
 
+localedir=/usr/share/locale
+i18ndir=/usr/share/i18n
+
 BASE_CFLAGS := -I. -DLOCALE_PATH='"$(localedir)"' \
 	    -DCHARMAP_PATH='"$(i18ndir)/charmap"' \
 	    -DLOCSRCDIR='"$(i18ndir)/locales"' -DHAVE_CONFIG_H \

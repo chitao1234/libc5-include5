@@ -9,6 +9,9 @@ Fri Apr 26 00:47:30 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 	* sysdeps/linux/mmap.c (__mmap): renamed from mmap.
 	  (mmap): make it as a weak alias for __mmap ().
 
+	* locale/Makefile (localedir): set to /usr/share/locale.
+	  (i18ndir): set to /usr/share/i18n.
+
 Fri Apr  19 01:25:17  Ulrich Drepper  <drepper@cygnus.com>
 
 	* Makefile (DEPEND_DIRS, CLEAN_DIRS, DIRS): add xstring
