@@ -24,7 +24,7 @@
 #
 
 OBJS=	nis_xalloc.o nis_clnt.o nis_xdr.o nis_if.o nis_conf.o nis_names.o \
-	nis_alloc.o nis_print.o nis_utils.o nis_error.o \
+	nis_alloc.o nis_print.o nis_utils.o nis_error.o nis_subr.o \
 	nis_dummy.o
 
 ifdef NYS_LIBC

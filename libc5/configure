@@ -66,6 +66,11 @@ getresponse ()
   TARGET_ARCH=`response "Build 386, 486, 586 or m68k library code 3/4/5/m" "${TMP}"`
 
   case i${TARGET_ARCH} in
+  i6)
+    TARGET_MACHINE=i586-linux
+    TARGET_ARCH_x86=5;
+    TARGET_ARCH=i386;
+    ;;
   i5)
     TARGET_MACHINE=i586-linux
     TARGET_ARCH_x86=5;
@@ -325,6 +330,10 @@ get_target_info ()
       fi
       TARGET_OS=linux
       case $TARGET_MACHINE in
+      *686*)
+	TARGET_ARCH_x86=5
+	TARGET_ARCH=i386
+	;;
       *586*)
 	TARGET_ARCH_x86=5
 	TARGET_ARCH=i386
@@ -372,6 +381,10 @@ get_host_info ()
      TARGET_ARCH=i386
      ;;
     *586*)
+     TARGET_ARCH_x86=5
+     TARGET_ARCH=i386
+     ;;
+    *686*)
      TARGET_ARCH_x86=5
      TARGET_ARCH=i386
      ;;

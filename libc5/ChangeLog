@@ -1,3 +1,47 @@
+Tue Sep 24 11:22:39 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.7 is released.
+
+	* <_G_config.h>: change version to 5.4.7.
+
+	* elf/libc/jump.params: set version to 5.4.7.
+
+	* release.libc: update.
+
+Mon Sep 23 17:11:08 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* locale/setlocale.c: don't delete partial locale.
+
+	* lcoale/loadlocale.c (_nl_free_locale): deleted.
+
+	* locale/localeinfo.h:
+	* locale/findlocale.c:
+	* locale/setlocale.c: undo the change of Fri Sep 20 14:10:05
+	  1996 by H.J. Lu (hjl@gnu.ai.mit.edu).
+
+Mon Sep 23 15:53:19 1996  Ross Alexander <rossa@stimpy.math.auckland.ac.nz>
+
+	* configure: add 686 support.
+
+Mon Sep 23 05:03:52 1996 "Piet W. Plomp" <piet@idefix.icce.rug.nl>
+
+	* inet/gethstnmad.c: prototype fix.
+
+Sun Sep 22 09:48:18 1996  Thorsten Kukuk  <kukuk@vt.uni-paderborn.de>
+
+	* nys/nis/src/nis_if.c (nis_add, nis remove, nis_modify) : New
+	* nys/nis/src/nis_dummy.c (nis_local_principal) : 
+	                          give "nobody" back, not a pointer to NULL.
+	* nys/nis/src/nis_dummy.c (nis_add, nis_remove, nis_modify) : Removed
+	* nys/nis/src/nis_names.c (nis_local_group): 
+	                          Fixed, expand the group to a fully 
+				  quallified NIS+ name
+	* nys/nis/src/nis_alloc.c (nis_destroy_object): New
+	* nys/nis/src/nis_alloc.c (nis_clone_object): New
+	* nys/nis/src/nis_subr.c: New file	
+	* nys/nis/src/Makefile: Add nis_subr.o to OBJS
+	* nys/nis/include/rpcsvc/nislib.h: Add prototypes for nis_subr.c
+
 Fri Sep 20 14:10:05 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.6 is released.

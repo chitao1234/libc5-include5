@@ -21,6 +21,9 @@
 ** Cambridge, MA 02139, USA.
 **
 ** Author: Peter Eriksson <pen@signum.se>
+**
+** 22.9.1996 : Added nis_add, nis_remove, nis_modify
+**             Thorsten Kukuk <kukuk@uni-paderborn.de>
 */
 
 #include "config.h"
@@ -239,6 +242,69 @@ nis_result *nis_lookup(nis_name name, u_long flags)
     }
 
     return res;
+}
+
+
+nis_result *nis_add(const nis_name name, const nis_object *obj)
+{
+  nis_result *res;
+  struct ns_request nsreq;
+    
+  if (nis_setup())
+    return NULL;
+  
+  nsreq.ns_name = name;
+  
+  nsreq.ns_object.ns_object_len = 1;
+  nsreq.ns_object.ns_object_val = nis_clone_object(obj,NULL);
+  
+  res = _nis_call((_nis_cbf_t) nis_add_3, &nsreq, 0);
+  
+  nis_destroy_object(nsreq.ns_object.ns_object_val);
+  
+  return res;
+}
+
+
+nis_result *nis_remove(const nis_name name, const nis_object *obj)
+{
+  nis_result *res;
+  struct ns_request nsreq;
+    
+  if (nis_setup())
+    return NULL;
+  
+  nsreq.ns_name = name;
+  
+  nsreq.ns_object.ns_object_len = 1;
+  nsreq.ns_object.ns_object_val = nis_clone_object(obj,NULL);
+  
+  res = _nis_call((_nis_cbf_t) nis_remove_3, &nsreq, 0);
+  
+  nis_destroy_object(nsreq.ns_object.ns_object_val);
+  
+  return res;
+}
+
+
+nis_result *nis_modify(const nis_name name, const nis_object *obj)
+{
+  nis_result *res;
+  struct ns_request nsreq;
+    
+  if (nis_setup())
+    return NULL;
+  
+  nsreq.ns_name = name;
+  
+  nsreq.ns_object.ns_object_len = 1;
+  nsreq.ns_object.ns_object_val = nis_clone_object(obj,NULL);
+  
+  res = _nis_call((_nis_cbf_t) nis_modify_3, &nsreq, 0);
+  
+  nis_destroy_object(nsreq.ns_object.ns_object_val);
+  
+  return res;
 }
 
 

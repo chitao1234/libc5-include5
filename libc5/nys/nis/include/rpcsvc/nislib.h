@@ -44,6 +44,10 @@ extern nis_result *nis_next_entry(const nis_name name, netobj *key);
 
 extern void nis_freeresult(nis_result *res);
 
+extern name_pos nis_dir_cmp(const nis_name, const nis_name);
+extern nis_name nis_domain_of(const nis_name);
+extern nis_name nis_leaf_of(const nis_name);
+extern nis_name nis_name_of(const nis_name);
 extern nis_name nis_local_directory(void);
 extern nis_name nis_local_host(void);
 extern nis_name nis_local_group(void);

@@ -1311,6 +1311,16 @@ nis_dupobject(nis_object *ob)
 }
 
 
+nis_object *
+nis_clone_object(nis_object *src, nis_object *dest)
+{
+  if(dest == NULL)
+    return nis_dupobject(src);
+  else
+    return nis_copyobject(dest,src);
+}
+
+
 void
 nis_cleanobject(nis_object *ob)
 {
@@ -1360,6 +1370,12 @@ void
 nis_freeobject(nis_object *ob)
 {
     nis_freeobjects(ob, 1);
+}
+
+void 
+nis_destroy_object(nis_object *obj) 
+{
+   nis_freeobjects(obj,1);
 }
 
 

@@ -34,9 +34,6 @@
 #include "nis_conf.h"
 #include "xalloc.h"
 
-nis_result *nis_add(const nis_name, const nis_object *);
-nis_result *nis_remove(const nis_name, const nis_object *);
-nis_result *nis_modify(const nis_name, const nis_object *);
 nis_result *nis_add_entry(const nis_name, const nis_object *, const u_long);
 nis_result *nis_remove_entry(const nis_name, const u_long);
 nis_result *nis_modify_entry(const nis_name, const nis_object *, const u_long);
@@ -59,29 +56,7 @@ nis_error nis_verifygroup(const nis_name);
 nis_name
 nis_local_principal(void)
 {
-    return NULL;
-}
-
-
-nis_result *
-nis_add(const nis_name name,
-        const nis_object *obj)
-{
-    return NULL;
-}
-
-nis_result *
-nis_remove(const nis_name name,
-           const nis_object *obj)
-{
-    return NULL;
-}
-
-nis_result *
-nis_modify(const nis_name name,
-           const nis_object *obj)
-{
-    return NULL;
+    return "nobody";
 }
 
 nis_result *

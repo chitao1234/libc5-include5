@@ -101,7 +101,28 @@ nis_name nis_local_host(void)
 
 nis_name nis_local_group(void)
 {
-    return getenv("NIS_GROUP");
+  static char default_group[NIS_MAXNAMELEN];
+  char *cptr;
+  
+  if ((cptr=getenv("NIS_GROUP"))==NULL)
+    return "";
+
+  if (strlen(cptr) >= sizeof(default_group))
+    return "";
+  
+  strcpy(default_group, cptr);
+  if (default_group[strlen(default_group)-1] != '.') 
+    {
+      cptr = nis_local_directory();
+      if(strlen(default_group)+strlen(cptr) + 1 < sizeof(default_group))
+        {
+          strcat(default_group,".");
+          strcat(default_group,cptr);
+        }
+      else   
+        return "";
+    }
+  return default_group;
 }
 
 
