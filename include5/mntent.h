@@ -15,6 +15,7 @@
 #define MNTTYPE_ISO9660		"iso9660"	/* ISO CDROM file system */
 #define MNTTYPE_MINIX		"minix"		/* MINIX file system */
 #define MNTTYPE_MSDOS		"msdos"		/* MS-DOS file system */
+#define	MNTTYPE_VFAT		"vfat"		/* VFAT (Win95) file system */
 #define MNTTYPE_SYSV		"sysv"		/* System V file system */
 #define MNTTYPE_UMSDOS		"umsdos"	/* U MS-DOS file system */
 #define MNTTYPE_XENIX		"xenix"		/* Xenix file system */
