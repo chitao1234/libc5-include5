@@ -24,6 +24,8 @@ Cambridge, MA 02139, USA.  */
 #include <limits.h>
 #ifdef __linux__
 #include <sys/vfs.h>
+#include <linux/socket.h>
+#include <linux/nfs_fs.h>
 #endif
 
 
@@ -101,7 +103,21 @@ DEFUN(__fpathconf, (fd, name), int fd AND int name)
 
     case _PC_CHOWN_RESTRICTED:
 #ifdef	_POSIX_CHOWN_RESTRICTED
+# ifdef __linux__
+      { 
+	struct statfs buf;
+	if (__fstatfs (fd, &buf) < 0) return -1;
+	else {
+	  if (buf.f_type == NFS_SUPER_MAGIC) {
+	    errno = EINVAL;
+	    return -1;
+	  } else
+	    return _POSIX_CHOWN_RESTRICTED;
+	}
+      }
+# else
       return _POSIX_CHOWN_RESTRICTED;
+# endif
 #else
       return -1;
 #endif
