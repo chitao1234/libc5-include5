@@ -1,4 +1,4 @@
-Sun Jan  5 13:18:38 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+Sat Jan 11 11:20:04 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.20 is released.
 
@@ -7,6 +7,9 @@ Sun Jan  5 13:18:38 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 	* elf/libc/jump.params: set version to 5.4.20.
 
 	* release.libc: update.
+
+	* rpc/xdr.c (xdr_string): return FALSE if the
+	  pointer is NULL for XDR_ENCODE.
 
 Sun Jan  5 01:26:54 1997  Greg Stark <gsstark@mit.edu>
 
