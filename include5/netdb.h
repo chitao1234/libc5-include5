@@ -31,7 +31,7 @@
  * SUCH DAMAGE.
  *
  *	@(#)netdb.h	8.1 (Berkeley) 6/2/93
- *      $Id: netdb.h,v 1.1 1995/02/18 05:34:06 hjl Exp $
+ *      $Id: netdb.h,v 1.1.1.1 1995/02/18 05:34:07 hjl Exp $
  * -
  * Portions Copyright (c) 1993 by Digital Equipment Corporation.
  *
