@@ -1,3 +1,42 @@
+	* version 5.2.10 is released.
+
+Sun Oct 15 10:33:27 1995  H.J. Lu (hjl@nynexst.com)
+
+	* inet/gethstnmad.c (gethostbyname): break if res_search ()
+	  fails.
+	  (h_errno): set to NETDB_SUCCESS if not return NULL.
+
+	* inet/res_send.c (res_send): check EINTR from select () and
+	  restart.
+
+	* Makefile (install): copy mcheck-init.o as libmcheck.a.
+
+Sat Oct  7 16:33:52 1995  Jim Van Zandt <jrv@vanzandt.mv.com>
+
+	* misc/hsearch.c:
+	* misc/hsearch.3: add the self-extending feature. The programs
+	  which uses this feature may not run on other systems.
+
+Sat Oct  7 06:44:22 1995  Wes Cowley <wcowley@cftnet.com>
+
+	* <sys/socket.h>: add "struct msghdr;".
+
+Fri Oct  6 00:06:05 1995  Sean McNeil <sean@mcneil.com>
+
+	* sysdeps/pthreads/mit/sig.c: modifications.
+
+Thu Jan 19 02:20:04 1995  Roland McGrath  <roland@churchy.gnu.ai.mit.edu>
+
+	* malloc/mcheck-init.c: Remove GNU ld hacks.
+	  (__malloc_initialize_hook): Initialize this hook to
+	  turn_on_mcheck.
+	* malloc/malloc.c (__malloc_initialize_hook): New hook variable.
+	  (initialize): Call the hook if set.
+	* malloc/malloc.h (__malloc_initialize_hook): Declare new hook
+	  variable.
+
+Mon Oct  2 22:22:00 1995  H.J. Lu (hjl@nynexst.com)
+
 	* <sys/syscall.h>: add SYS_msync.
 
 Thu Sep 14 03:51:56 1995  urlichs@test.smurf.noris.de (Matthias Urlichs)
