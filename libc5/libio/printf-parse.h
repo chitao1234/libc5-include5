@@ -382,7 +382,7 @@ parse_one_spec (const unsigned char *format, size_t posn,
 	      spec->data_arg_type = PA_STRING;
 	      break;
 	    case 'p':
-	      spec->data_arg_type = PA_POINTER;
+	      spec->data_arg_type = PA_POINTER | PA_FLAG_PTR;
 	      break;
 	    case 'n':
 	      /* FIXME: this assumes pointers to all integer types

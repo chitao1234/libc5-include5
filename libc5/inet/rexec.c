@@ -55,6 +55,7 @@ rexec(ahost, rport, name, pass, cmd, fd2p)
 	char c;
 	u_short port;
 	struct hostent *hp;
+	static char savename[256];
 
 #if NLS
 	libc_nls_init();
@@ -70,8 +71,11 @@ rexec(ahost, rport, name, pass, cmd, fd2p)
 #endif
 		return (-1);
 	}
-	*ahost = hp->h_name;
-	ruserpass(hp->h_name, &name, &pass);
+	sin.sin_family = hp->h_addrtype;
+	sin.sin_port = rport;
+	memcpy ((caddr_t)&sin.sin_addr, hp->h_addr, hp->h_length);
+	strncpy((*ahost = savename), hp->h_name, sizeof(savename) -1);
+	ruserpass(*ahost, &name, &pass);
 retry:
 	s = socket(AF_INET, SOCK_STREAM, 0);
 	if (s < 0) {
@@ -84,9 +88,6 @@ retry:
 #endif
 		return (-1);
 	}
-	sin.sin_family = hp->h_addrtype;
-	sin.sin_port = rport;
-	bcopy(hp->h_addr, (caddr_t)&sin.sin_addr, hp->h_length);
 	if (connect(s, (struct sockaddr *)&sin, sizeof(sin)) < 0) {
 		if (errno == ECONNREFUSED && timo <= 16) {
 			(void) close(s);
@@ -94,7 +95,7 @@ retry:
 			timo *= 2;
 			goto retry;
 		}
-		perror(hp->h_name);
+		perror(*ahost);
 		return (-1);
 	}
 	if (fd2p == 0) {

@@ -69,8 +69,7 @@ TOPDIR=..
 include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules
 
-DIRS=	dns/src \
-	nsw/src \
+DIRS=	nsw/src \
 	yp/src \
 	nis/src \
 	nsw/src/nsw \

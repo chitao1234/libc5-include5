@@ -1,3 +1,53 @@
+Sat May  6 11:05:46 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.0.6 is released.
+
+	* <_G_config.h>: change verion to 5.0.6.
+
+	* elf/libc/jump.params: set version to 5.0.6.
+
+	* nys/dns/include/arpa/nameser.h: removed.
+
+	* inet/res_init.c (_res): initialized to 0.
+	  (res_init): set _res.options to RES_DEFAULT if RES_INIT
+	  is not set.
+
+Fri May  5 14:07:17 1995  Steve Losen (losen@delphi.com)
+
+	* inet/rexec.c (rexec):
+
+		1) rexec() calls gethostbyname()
+		2) rexec() calls ruserpass()
+		3) ruserpass() calls gethostbyname() which destroys the
+		   struct hostent returned in step 1.
+		4) rexec() uses the destroyed struct hostent.
+ 
+Tue May  2 13:04:55 1995  Charles Lopes  <tjarls@infm.ulst.ac.uk>
+
+	* inet/res_opts.h:
+	* inet/res_mkqry.c:
+	* nys/dns/include/resolv.h: removed.
+
+	* inet/res_mkquery.c: renamed from res_mkqry.c and pdate from
+	  bind-4.9.3BETA17.
+
+	* inet/res_options.h: new from bind-4.9.3BETA17.
+
+	* inet/gethstnmad.c: include "res_options.h" instead of
+	  "res_opts.h".
+
+	* inet/res_init.c:
+	* inet/res_send.c:
+	* inet/res_query.c:
+	* inet/res_debug.c:
+	* inet/res_comp.c:
+	* <resolv.h>:
+	* <arpa/nameser.h>: update from bind-4.9.3BETA17.
+
+Fri May  5 06:28:25 1995  Martin Pirker <pirker@eiunix.tuwien.ac.at>
+
+	* libio/printf-parse.h ('p'): OR PA_FLAG_PTR.
+
 Thu May  4 00:34:22 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.0.5 is released.
