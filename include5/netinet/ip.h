@@ -1,9 +1,10 @@
 #ifndef _NETINET_IP_H
 #define _NETINET_IP_H
 
+#include <features.h>
 #include <linux/ip.h>
 
-#ifdef __BSD_SOURCE
+#ifdef _BSD_SOURCE
 
 /*
  *	BSD has the following structure

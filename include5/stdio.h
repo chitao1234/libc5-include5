@@ -83,8 +83,6 @@ typedef _IO_fpos_t fpos_t;
  * libio/iotempname.c for details. */
 #define TMP_MAX 238328
 
-#define L_ctermid     9
-#define L_cuserid     9
 #define P_tmpdir      "/tmp"
 #define L_tmpnam      20
 
@@ -205,6 +203,16 @@ extern FILE *fdopen __P((int, __const char *));
 extern int fileno __P((FILE*));
 extern FILE* popen __P((__const char*, __const char*));
 extern int pclose __P((FILE*));
+
+#define L_ctermid     9
+#define L_cuserid     9
+
+/* Return the name of the controlling terminal. */
+extern char *ctermid __P((char *__buf));
+
+/* get character login name of the user. */
+extern char *cuserid __P((char * __buf));
+
 #endif
 
 extern int __underflow __P((struct _IO_FILE*));

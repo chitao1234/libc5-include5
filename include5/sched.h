@@ -33,7 +33,7 @@ extern int sched_setscheduler __P((pid_t __pid, int __policy,
 extern int sched_getscheduler __P((pid_t __pid));
 extern int sched_yield __P((void));
 extern int sched_get_priority_max __P((int __policy));
-extern int sched_get_priority_min _P((int __policy));
+extern int sched_get_priority_min __P((int __policy));
 extern int sched_rr_get_interval __P((pid_t __pid,
 		struct timespec *interval));
 

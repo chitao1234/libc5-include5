@@ -439,11 +439,15 @@ extern __pid_t vfork __P ((void));
 
 #endif /* Use BSD. */
 
+#if 0
+
 /* get character login name of the user. */
 extern char *cuserid __P((char * __buf));
 
 /* Return the name of the controlling terminal. */
 extern char *ctermid __P((char *__buf));
+
+#endif
 
 /* Return the pathname of the terminal FD is open on, or NULL on errors.
    The returned storage is good only until the next call to this function.  */
