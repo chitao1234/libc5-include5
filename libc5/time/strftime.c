@@ -317,7 +317,11 @@ DEFUN(strftime, (s, maxsize, format, tp),
 	  DO_NUMBER (2, tp->tm_mday);
 
 	case 'e':		/* GNU extension: %d, but blank-padded.  */
+#if 0
 	  DO_NUMBER_NOPAD (2, tp->tm_mday);
+#else
+	  DO_NUMBER (2, tp->tm_mday);
+#endif
 
 	  /* All numeric formats set MAXDIGITS and NUMBER_VALUE and then
 	     jump to one of these two labels.  */
