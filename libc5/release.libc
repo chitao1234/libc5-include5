@@ -1,5 +1,10 @@
 Hi, Gals and Guys,
 
+I would like to release libc 5.4.27 to public in a day or 2. But
+I was told libc 5.4.26 doesn't work with shadow-970211. I couldn't
+reproduce the problem. I'd like to hear the results of libc 5.4.27
+and shadow-970211 before I release 5.4.27 to public. Thanks.
+
 glibc's putenv () was used in libc 5.4.23 which breaks many TeX
 binaries. You have to re-compile them with -DSMART_PUTENV. Otherwise
 they won't work. Please see kpathsea/xputenv.c in those packages for
