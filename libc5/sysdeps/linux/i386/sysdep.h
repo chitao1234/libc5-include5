@@ -57,27 +57,15 @@ Cambridge, MA 02139, USA.  */
 
 #ifdef PTHREAD_KERNEL
 
-#if defined(__PIC__) || defined (__pic__)
+#ifdef __SVR4_ABI_L1__
+
 #define	PSEUDO(name, syscall_name, args)				      \
   .text;								      \
   ENTRY (name)								      \
-    pushl %ebp;								      \
-    movl %esp,%ebp;							      \
-    PUSH_##args								      \
-    call L(L5);								      \
-   LL(L5)								      \
-    popl %ebx;								      \
-    addl $_GLOBAL_OFFSET_TABLE_+[.-L(L4)],%ebx;				      \
-    pushl %ebx;								      \
-    movl $SYS_##syscall_name, %eax;					      \
-    MOVE_##args								      \
-    int $0x80;								      \
-    popl %ebx;								      \
-    POP_##args 								      \
-    movl %ebp,%esp;							      \
-    popl %ebp;
+    movl $(SYS_##syscall_name), %eax;					      \
+    lcall $0x7,$0
 
-#else
+#else /* __SVR4_ABI_L1__ */
 
 #define	PSEUDO(name, syscall_name, args)				      \
   .text;								      \
@@ -92,13 +80,38 @@ Cambridge, MA 02139, USA.  */
     movl %ebp,%esp;							      \
     popl %ebp;
  
-#endif
+#endif /* __SVR4_ABI_L1__ */
 
 #else /* PTHREAD_KERNEL */
 
 #define ERRNO_LOCATION SYMBOL_NAME(__errno_location)
 
 #if defined(__PIC__) || defined (__pic__)
+
+#ifdef __SVR4_ABI_L1__
+
+#define	PSEUDO(name, syscall_name, args)				      \
+  .text;								      \
+  ENTRY (name)								      \
+    movl $(SYS_##syscall_name), %eax;					      \
+    lcall $0x7,$0
+    movl %eax,%edx;							      \
+    test %edx,%edx;							      \
+    jge	L(Lexit);							      \
+    negl %edx;								      \
+    pushl %edx;								      \
+    call L(L4);								      \
+   LL(L4)								      \
+    popl %ebx;								      \
+    addl $_GLOBAL_OFFSET_TABLE_+[.-L(L4)],%ebx;				      \
+    call ERRNO_LOCATION@PLT;						      \
+    popl %edx;								      \
+    movl %edx,(%eax);							      \
+    movl $-1,%eax;							      \
+   LL(Lexit)
+
+#else /* __SVR4_ABI_L1__ */
+
 #define	PSEUDO(name, syscall_name, args)				      \
   .text;								      \
   ENTRY (name)								      \
@@ -128,7 +141,29 @@ Cambridge, MA 02139, USA.  */
     movl %ebp,%esp;							      \
     popl %ebp;
 
-#else
+#endif /* __SVR4_ABI_L1__ */
+
+#else /* PIC */
+
+#ifdef __SVR4_ABI_L1__
+
+#define	PSEUDO(name, syscall_name, args)				      \
+  .text;								      \
+  ENTRY (name)								      \
+    movl $(SYS_##syscall_name), %eax;					      \
+    lcall $0x7,$0
+    movl %eax,%edx;							      \
+    test %edx,%edx;							      \
+    jge	L(Lexit);							      \
+    negl %edx;								      \
+    pushl %edx;								      \
+    call ERRNO_LOCATION;						      \
+    popl %edx;								      \
+    movl %edx,(%eax);							      \
+    movl $-1,%eax;							      \
+   LL(Lexit)
+
+#else /* __SVR4_ABI_L1__ */
 
 #define	PSEUDO(name, syscall_name, args)				      \
   .text;								      \
@@ -153,7 +188,9 @@ Cambridge, MA 02139, USA.  */
     movl %ebp,%esp;							      \
     popl %ebp;
  
-#endif
+#endif /* __SVR4_ABI_L1__ */
+
+#endif /* PIC */
 
 #endif /* PTHREAD_KERNEL */
 
