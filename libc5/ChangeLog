@@ -1,3 +1,87 @@
+	* sysdeps/pthread/Makefile (SRC1S): add mutex_malloc.c.
+
+	* <pthread/mit/mutex.h> (__pthread_mutex_malloc,
+	  __pthread_mutex_free): new prototypes.
+
+	* sysdeps/pthread/mit/mutex_malloc.c:
+	* sysdeps/linux/pthread_stubs.c:
+	  (__pthread_mutex_malloc): new. return a malloced mutex.
+	  (__pthread_mutex_free): free a malloced mutex.
+
+Fri Jun  9 18:01:04 1995  Jonathan Kamens <jik@cam.ov.com> 
+
+	* regex/rx.c: check malloc () returns.
+
+Mon Jun 12 21:39:02 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <endian.h> (LITTLE_ENDIAN, BIG_ENDIAN, PDP_ENDIAN): define
+	  if not defined and __KERNEL__ is not defined,
+
+	* <bytesex.h>: don't inlude <linux/version.h>. need a fixed
+	  kernel >= 1.2.7.
+
+Thu Jun  8 09:44:04 1995  Swen Thuemmler (swen@uni-paderborn.de)
+
+	* inet/Makefile: add
+
+		ifeq ($(NYS),true)
+		YPFLAGS=-DYP
+		endif
+
+Mon Jun 12 20:38:13 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <values.h> (BITS): fix a typo.
+
+	* sysdeps/linux/Makefile (SRC1S): add morecore.c.
+
+	* sysdeps/linux/morecore.c: restored from
+	  sysdeps/linux/i386/morecore.c. call  __init_brk ().
+
+	* sysdeps/linux/i386/Makefile (SRC1S):
+	* sysdeps/linux/m68k/Makefile (SRC1S): remove morecore.c and
+	  add __init_brk.c.
+
+	* sysdeps/linux/i386/morecore.c:
+	* sysdeps/linux/m68k/morecore.c: removed.
+
+	* sysdeps/linux/i386/__brk.c (__brk_addr): call __init_brk ()
+	  first.
+
+	* sysdeps/linux/i386/__init_brk.c: new, initialize
+	  ___brk_addr if it is zero.
+
+	* sysdeps/linux/m68k/__init_brk.c: new.
+	* sysdeps/linux/m68k/__brk.c (__brk_addr): call __init_brk ()
+	  first. are they ok?
+
+	* <sys/file.h>: check before define L_XXX and LOCK_XX.
+
+	* <sys/syscall.h> (SYS_syscall_flock): new as 143.
+
+	* sysdeps/linux/__flock.c: call __syscall_flock () first.
+
+	* sysdeps/linux/Makefile (SRC2S): add __syscall_flock.S.
+
+Sun Jun 11 05:00:09 1995  andy@keo.kvaerner.no (Andrew Walker)
+
+	* <sys/syscall.h> (SYS_flock): new as 143.
+
+	* sysdeps/linux/__syscall_flock.S: new.
+
+Wed Jun  7 12:42:47 1995  Jonathan Kamens (jik@cam.ov.com)
+
+	* io/lockf.c (lockf): set F_WRLCK for lock test.
+	  lockf is always relative to the current file position.
+
+Sun Jun 11 17:57:01 1995  H.J. Lu (hjl@nynexst.com)
+
+	* <_G_config.h>: change verion to 5.1.3.
+
+	* elf/libc/jump.params: set version to 5.1.3.
+
+	* sysdeps/linux/i386/crt/crt0.S:
+	* sysdeps/linux/i386/crt/gcrt0.S: remove call to brk (0);
+
 Sat Jun 10 20:17:14 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.1.2 is released.

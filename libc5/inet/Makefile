@@ -7,6 +7,10 @@ TOPDIR=..
 include $(TOPDIR)/Makeconfig
 include $(TOPDIR)/Makerules
 
+ifeq ($(NYS),true)
+YPFLAGS=-DYP
+endif
+
 ifeq ($(YP),true)
 VSCFLAGS=-DNIS
 endif

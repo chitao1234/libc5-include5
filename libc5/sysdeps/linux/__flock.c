@@ -1,4 +1,4 @@
-/* Copyright (C) 1993 Free Software Foundation, Inc.
+/* Copyright (C) 1993, 1995 Free Software Foundation, Inc.
 This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -29,6 +29,15 @@ DEFUN(__flock, (fd, operation), int fd AND int operation)
 {
   struct flock flock;
   int cmd;
+
+#ifdef __linux__
+  /* We try the system call first. */
+  cmd = __syscall_flock (fd, operation);
+  if (cmd == 0 || (cmd < 0 && errno != ENOSYS))
+  {
+    return cmd;
+  }
+#endif
 
   switch (operation & ~LOCK_NB) {
   case LOCK_SH:

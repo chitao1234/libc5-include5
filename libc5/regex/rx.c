@@ -1038,9 +1038,11 @@ rexp_node (rx, type)
   struct rexp_node *n;
 
   n = (struct rexp_node *)malloc (sizeof (*n));
-  bzero (n, sizeof (*n));
   if (n)
-    n->type = type;
+    {
+      bzero (n, sizeof (*n));
+      n->type = type;
+    }
   return n;
 }
 
@@ -1835,6 +1837,11 @@ hash_cons_se_prog (rx, memo, car, cdr)
       {
 	struct rx_se_list * consed;
 	consed = (struct rx_se_list *) malloc (sizeof (*consed));
+	if (! consed)
+	  {
+	    free ((char *)it);
+	    return 0;
+	  }
 	*consed = template;
 	it->data = (void *)consed;
       }
@@ -5114,20 +5121,25 @@ rx_compile (pattern, size, syntax, rxb)
 		    = rx_mk_r_side_effect (&rxb->rx,
 					   (rx_side_effect)re_se_pushback);
 		  rx_Bitset cs = rx_cset (&rxb->rx);
-		  struct rexp_node * lit_t = rx_mk_r_cset (&rxb->rx, cs);
-		  struct rexp_node * fake_state
-		    = rx_mk_r_concat (&rxb->rx, pushback, lit_t);
-		  struct rexp_node * phase2
-		    = rx_mk_r_concat (&rxb->rx, checker, fake_state);
-		  struct rexp_node * popper
-		    = rx_mk_r_side_effect (&rxb->rx,
+		  struct rexp_node * lit_t;
+		  struct rexp_node * fake_state;
+		  struct rexp_node * phase2;
+		  struct rexp_node * popper;
+		  struct rexp_node * star;
+		  struct rexp_node * a;
+		  struct rexp_node * whole_thing;
+
+		  if (! cs)
+		    return REG_ESPACE;
+		  lit_t = rx_mk_r_cset (&rxb->rx, cs);
+		  fake_state = rx_mk_r_concat (&rxb->rx, pushback, lit_t);
+		  phase2 = rx_mk_r_concat (&rxb->rx, checker, fake_state);
+		  popper = rx_mk_r_side_effect (&rxb->rx,
 					   (rx_side_effect)re_se_poppos);
-		  struct rexp_node * star
-		    = rx_mk_r_2phase_star (&rxb->rx, inner_exp, phase2);
-		  struct rexp_node * a
-		    = rx_mk_r_concat (&rxb->rx, pusher, star);
-		  struct rexp_node * whole_thing
-		    = rx_mk_r_concat (&rxb->rx, a, popper);
+		  star = rx_mk_r_2phase_star (&rxb->rx, inner_exp, phase2);
+		  a = rx_mk_r_concat (&rxb->rx, pusher, star);
+		  whole_thing = rx_mk_r_concat (&rxb->rx, a, popper);
+
 		  if (!(pusher && star && pushback && lit_t && fake_state
 			&& lit_t && phase2 && checker && popper
 			&& a && whole_thing))
@@ -5727,19 +5739,22 @@ rx_compile (pattern, size, syntax, rxb)
 			= rx_mk_r_side_effect (&rxb->rx,
 					       (rx_side_effect)re_se_pushback);
 		      rx_Bitset cs = rx_cset (&rxb->rx);
-		      struct rexp_node * lit_t
-			= rx_mk_r_cset (&rxb->rx, cs);
-		      struct rexp_node * phase2
-			= rx_mk_r_concat (&rxb->rx, pushback, lit_t);
-		      struct rexp_node * loop
-			= rx_mk_r_2phase_star (&rxb->rx, phase1, phase2);
-		      struct rexp_node * push_n_loop
-			= rx_mk_r_concat (&rxb->rx, push0, loop);
-		      struct rexp_node * final_test
-			= rx_mk_r_side_effect (&rxb->rx,
+		      struct rexp_node * lit_t;
+		      struct rexp_node * phase2;
+		      struct rexp_node * loop;
+		      struct rexp_node * push_n_loop;
+		      struct rexp_node * final_test;
+		      struct rexp_node * full_exp;
+
+		      if (! cs)
+			return REG_ESPACE;
+		      lit_t = rx_mk_r_cset (&rxb->rx, cs);
+		      phase2 = rx_mk_r_concat (&rxb->rx, pushback, lit_t);
+		      loop = rx_mk_r_2phase_star (&rxb->rx, phase1, phase2);
+		      push_n_loop = rx_mk_r_concat (&rxb->rx, push0, loop);
+		      final_test = rx_mk_r_side_effect (&rxb->rx,
 					       (rx_side_effect)end_se);
-		      struct rexp_node * full_exp
-			= rx_mk_r_concat (&rxb->rx, push_n_loop, final_test);
+		      full_exp = rx_mk_r_concat (&rxb->rx, push_n_loop, final_test);
 
 		      if (!(push0 && start_one_iter && phase1
 			    && pushback && lit_t && phase2

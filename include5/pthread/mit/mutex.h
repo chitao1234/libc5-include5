@@ -29,7 +29,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF 
  * SUCH DAMAGE.
  *
- * $Id: mutex.h,v 1.1 1995/06/11 00:25:58 hjl Exp $
+ * $Id: mutex.h,v 1.2 1995/06/18 19:20:47 hjl Exp $
  *
  * Description : mutex header.
  *
@@ -100,6 +100,9 @@ int     pthread_mutex_lock      __P((pthread_mutex_t *));
 int     pthread_mutex_unlock    __P((pthread_mutex_t *));
 int     pthread_mutex_trylock   __P((pthread_mutex_t *));
 int     pthread_mutex_destroy   __P((pthread_mutex_t *));
+
+pthread_mutex_t *__pthread_mutex_malloc __P((const pthread_mutexattr_t *));
+void __pthread_mutex_free __P((pthread_mutex_t *));
 
 __END_DECLS
 	

@@ -24,7 +24,7 @@ Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
   /* Rename the above to __BITS so it doesn't intrude on users' namespace? */
 
 #ifndef BITS
-#define BITS(type) __BITS(type
+#define BITS(type) __BITS(type)
 #endif
 
 #ifndef BITSPERBYTE

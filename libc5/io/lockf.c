@@ -28,9 +28,16 @@ lockf (int fd, int cmd, off_t len)
 {
   struct flock fl;
 
+  /* lockf is always relative to the current file position.  */
+  fl.l_whence = SEEK_CUR;
+  fl.l_start = 0;
+
+  fl.l_len = len;
+
   switch (cmd)
     {
     case F_TEST:
+      fl.l_type = F_WRLCK;
       /* Test the lock: return 0 if FD is unlocked or locked by this process;
 	 return -1, set errno to EACCES, if another process holds the lock.  */
       if (fcntl (fd, F_GETLK, &fl) < 0)
@@ -57,12 +64,6 @@ lockf (int fd, int cmd, off_t len)
       errno = EINVAL;
       return -1;
     }
-
-  /* lockf is always relative to the current file position.  */
-  fl.l_whence = SEEK_CUR;
-  fl.l_start = 0;
-
-  fl.l_len = len;
 
   return fcntl (fd, cmd, &fl);
 }

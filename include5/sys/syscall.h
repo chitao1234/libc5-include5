@@ -142,5 +142,7 @@
 #define	SYS_setfsuid		138
 #define	SYS_setfsgid		139
 #define	SYS__llseek		140
+#define SYS_flock		143
+#define SYS_syscall_flock	143
 
 #endif	/* <sys/syscall.h> */

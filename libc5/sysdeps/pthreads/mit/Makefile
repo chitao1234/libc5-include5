@@ -27,7 +27,7 @@ SRC1S= __pthread_init.c _exit.c cleanup.c cond.c dump_state.c \
 	mutex.c mutexattr.c prio_queue.c process.c pthread.c \
 	pthread_attr.c pthread_detach.c pthread_join.c pthread_kill.c \
 	pthread_once.c queue.c schedparam.c select.c sig.c signal.c \
-	sleep.c specific.c wait.c
+	sleep.c specific.c wait.c mutex_malloc.c
 
 SRCS=$(SRC1S) $(SRC2S)
 ASMS= $(SRC1S:.c=.s) $(SRC2S:.c=.s)

@@ -6,7 +6,7 @@
 #include <sys/types.h>
 
 #ifdef _MIT_POSIX_THREADS
-#include <pthread/posix.h>
+#include <pthread/mit/posix.h>
 #endif
 
 __BEGIN_DECLS
