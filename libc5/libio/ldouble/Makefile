@@ -18,4 +18,12 @@ ASMS= $(SRC1S:.c=.s) $(SCR2S:.c=.s)
 OBJS= $(SRC1S:.c=.o)
 ALIASES= $(SRC2S:.c=.o)
 
+lib:: linux.h floatio.h
+
+floatio.h: ../floatio.h
+	ln -s ../floatio.h .
+
+linux.h: ../linux.h
+	ln -s ../linux.h .
+
 include $(TOPDIR)/Maketargets

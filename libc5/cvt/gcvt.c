@@ -10,7 +10,7 @@ gcvt(double number, size_t ndigit, char *buf)
 {
 	int sign, decpt;
 	register char *p1, *p2;
-	register i;
+	register int i;
 
 	p1 = ecvt(number, ndigit, &decpt, &sign);
 	p2 = buf;
@@ -18,7 +18,11 @@ gcvt(double number, size_t ndigit, char *buf)
 		*p2++ = '-';
 	for (i=ndigit-1; i>0 && p1[i]=='0'; i--)
 		ndigit--;
-	if ((decpt >= 0 && decpt-ndigit > 4)
+	/* We have to do that. Since ndigit is unsigned if
+	 * decpt < ndigit, decpt - ndigit will be negative
+	 * which is invalid for unsigned. */
+	i = (int) ndigit;
+	if ((decpt >= 0 && decpt - i > 4)
 	 || (decpt < 0 && decpt < -3)) { /* use E-style */
 		decpt--;
 		*p2++ = *p1++;
