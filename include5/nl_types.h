@@ -38,7 +38,6 @@ up-to-date.  Many thanks.
 #include <features.h>
 
 typedef	long	nl_catd;
-typedef long	nl_item;
 
 /* These should be publicly available */
 

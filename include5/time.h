@@ -61,6 +61,9 @@ struct tm {
 	int tm_wday;
 	int tm_yday;
 	int tm_isdst;
+	/* Those are for future use. */
+	long int __tm_gmtoff__;
+	__const char *__tm_zone__;
 };
 
 #define	__isleap(year)	\

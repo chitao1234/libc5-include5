@@ -4,6 +4,7 @@
 #include <linux/ioctl.h>
 #include <features.h>
 #include <termios.h>
+#include <sys/socketio.h>
 
 __BEGIN_DECLS
 

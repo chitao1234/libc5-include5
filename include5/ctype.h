@@ -1,4 +1,4 @@
-/* Copyright (C) 1991, 1992 Free Software Foundation, Inc.
+/* Copyright (C) 1991, 1992, 1993, 1995 Free Software Foundation, Inc.
 This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
@@ -27,46 +27,64 @@ Cambridge, MA 02139, USA.  */
 
 __BEGIN_DECLS
 
-/* These are all the characteristics of characters.  All the
-   interdependencies (such as that an alphabetic is an uppercase or a
-   lowercase) are here.  If there get to be more than
-   (sizeof (unsigned short int) * CHAR_BIT) distinct characteristics,
-   many things must be changed that use `unsigned short int's.  */
+/* These are all the characteristics of characters.
+   If there get to be more than 16 distinct characteristics,
+   many things must be changed that use `unsigned short int's.
+
+   The characteristics are stored always in network byte order (big
+   endian).  We define the bit value interpretations here dependent on the
+   machine's byte order.  */
+
+#include <endian.h>
+#if __BYTE_ORDER == __BIG_ENDIAN
+#define _ISbit(bit)	(1 << bit)
+#else /* __BYTE_ORDER == __LITTLE_ENDIAN */
+#define _ISbit(bit)	(bit < 8 ? ((1 << bit) << 8) : ((1 << bit) >> 8))
+#endif
+
 enum
 {
-  _ISupper = 1 << 0,		/* UPPERCASE.  */
-  _ISlower = 1 << 1,		/* lowercase.  */
-  _IScntrl = 1 << 2,		/* Control character.  */
-  _ISdigit = 1 << 3,		/* Numeric.  */
-  _ISspace = 1 << 4,		/* Whitespace.  */
-  _IShex = 1 << 5,		/* A - F, a - f.  */
-  _ISpunct = 1 << 6,		/* Punctuation.  */
-  _NOgraph = 1 << 7,		/* Printing but nongraphical.  */
-  _ISblank = 1 << 8,		/* Blank (usually SPC and TAB).  */
-  _ISalpha = _ISupper | _ISlower,	/* Alphabetic.  */
-  _ISalnum = _ISalpha | _ISdigit,	/* Alphanumeric.  */
-  _ISxdigit = _ISdigit | _IShex,/* Hexadecimal numeric.  */
-  _ISgraph = _ISalnum | _ISpunct,	/* Graphical.  */
-  _ISprint = _ISgraph | _NOgraph/* Printing.  */
+  _ISupper = _ISbit (0),	/* UPPERCASE.  */
+  _ISlower = _ISbit (1),	/* lowercase.  */
+  _ISalpha = _ISbit (2),	/* Alphabetic.  */
+  _ISdigit = _ISbit (3),	/* Numeric.  */
+  _ISxdigit = _ISbit (4),	/* Hexadecimal numeric.  */
+  _ISspace = _ISbit (5),	/* Whitespace.  */
+  _ISprint = _ISbit (6),	/* Printing.  */
+  _ISgraph = _ISbit (7),	/* Graphical.  */
+  _ISblank = _ISbit (8),	/* Blank (usually SPC and TAB).  */
+  _IScntrl = _ISbit (9),	/* Control character.  */
+  _ISpunct = _ISbit (10),	/* Punctuation.  */
+
+  /* The following are defined in POSIX.2 as being combinations of the
+     classes above.  */
+  _ISalnum = _ISalpha | _ISdigit	/* Alphanumeric.  */
 };
 
-/* These are defined in localeinfo.c.
-   The declarations here must match those in localeinfo.h.  */
+/* These are defined in ctype-info.c.
+   The declarations here must match those in localeinfo.h.
+
+   These point into arrays of 384, so they can be indexed by any `unsigned
+   char' value [0,255]; by EOF (-1); or by any `signed char' value
+   [-128,-1).  ANSI requires that the ctype functions work for `unsigned
+   char' values and for EOF; we also support negative `signed char' values
+   for broken old programs.  The case conversion arrays are of `int's
+   rather than `unsigned char's because tolower (EOF) must be EOF, which
+   doesn't fit into an `unsigned char'.  */
 extern __const unsigned short int *__ctype_b;	/* Characteristics.  */
-extern __const unsigned char *__ctype_tolower;	/* Case conversions.  */
-extern __const unsigned char *__ctype_toupper;	/* Case conversions.  */
+extern __const int *__ctype_tolower; /* Case conversions.  */
+extern __const int *__ctype_toupper; /* Case conversions.  */
 
-#define	__isctype(c, type)	(__ctype_b[c] & (unsigned short int) type)
+#define	__isctype(c, type) \
+  (__ctype_b[(int) (c)] & (unsigned short int) type)
 
-#define	__isascii(c)	(((c) & (1 << 7)) == 0)
-#define	__toascii(c)	((c) & 0x7f)
+#define	__isascii(c)	(((c) & (1 << 7)) == 0)	/* If high bit is set.  */
+#define	__toascii(c)	((c) & 0x7f) /* Mask off high bit.  */
 
-#define	__tolower(c)	__ctype_tolower[c]
-#define	__toupper(c)	__ctype_toupper[c]
+#define	__tolower(c)	((int) __ctype_tolower[(int) (c)])
+#define	__toupper(c)	((int) __ctype_toupper[(int) (c)])
 
-/* @ This line MUST be broken!  m4 will not change it otherwise. @ */
-#define	__exctype(name)	\
-  extern int name __P ((int))
+#define	__exctype(name)	extern int name __P ((int))
 
 /* The following names are all functions:
      int isCHARACTERISTIC(int c);
@@ -109,7 +127,7 @@ extern int toascii __P ((int __c));
 #endif /* Use SVID or use misc.  */
 
 #ifdef	__USE_SVID
-/* These are the same as `toupper' and and `tolower'.  */
+/* These are the same as `toupper' and `tolower'.  */
 __exctype (_toupper);
 __exctype (_tolower);
 #endif
@@ -131,25 +149,8 @@ __exctype (_tolower);
 #define	isblank(c)	__isctype((c), _ISblank)
 #endif
 
-#if defined(__GNUC__) && !defined(__STRICT_ANSI__)
-extern __inline int
-tolower (int __c)
-{
-  if ((unsigned char) __c != __c)
-    return __c;
-  else
-    return __tolower (__c);
-}
-
-extern __inline int
-toupper (int __c)
-{
-  if ((unsigned char) __c != __c)
-    return __c;
-  else
-    return __toupper (__c);
-}
-#endif	/* GCC.  */
+#define	tolower(c)	__tolower(c)
+#define	toupper(c)	__toupper(c)
 
 #if defined(__USE_SVID) || defined(__USE_MISC)
 #define	isascii(c)	__isascii(c)

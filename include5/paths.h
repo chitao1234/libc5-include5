@@ -82,12 +82,14 @@
 #define _PATH_CONSOLE	"/dev/console"
 
 #if 0
-#define _PATH_UTMP	"/etc/utmp"
-#else
 #define _PATH_UTMP	"/var/adm/utmp"
-#endif
 #define _PATH_WTMP	"/var/adm/wtmp"
 #define _PATH_LASTLOG	"/var/adm/lastlog"
+#else
+#define _PATH_UTMP	"/var/run/utmp"
+#define _PATH_WTMP	"/var/log/wtmp"
+#define _PATH_LASTLOG	"/var/log/lastlog"
+#endif
 
 #define _PATH_LOCALE	"/usr/lib/locale"
 

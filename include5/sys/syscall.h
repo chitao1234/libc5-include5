@@ -15,7 +15,7 @@
 #define SYS_execve		11
 #define SYS_chdir		12
 #define SYS_time		13
-#define SYS_mknod		14
+#define SYS_prev_mknod		14
 #define SYS_chmod		15
 #define SYS_chown		16
 #define SYS_break		17
@@ -63,7 +63,7 @@
 #define SYS_oldolduname		59
 #define SYS_umask		60
 #define SYS_chroot		61
-#define SYS_ustat		62
+#define SYS_prev_ustat		62
 #define SYS_dup2		63
 #define SYS_getppid		64
 #define SYS_getpgrp		65
@@ -107,9 +107,9 @@
 #define SYS_klog		103
 #define SYS_setitimer		104
 #define SYS_getitimer		105
-#define SYS_stat		106
-#define SYS_lstat		107
-#define SYS_fstat		108
+#define SYS_prev_stat		106
+#define SYS_prev_lstat		107
+#define SYS_prev_fstat		108
 #define SYS_olduname		109
 #define SYS_iopl		110
 #define SYS_vhangup		111

@@ -99,6 +99,8 @@ Cambridge, MA 02139, USA.  */
   __asm__(".globl " #name2 "; " #name2 "=" #name1)
 #define weak_alias(name1, name2) \
   __asm__(".weak " #name2 "; " #name2 "=" #name1)
+#define weak_symbol(name) \
+  __asm__(".weak " #name)
 
 /* Make SYMBOL, which is in the text segment, an element of SET.  */
 #if 1

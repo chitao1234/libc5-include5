@@ -16,9 +16,9 @@ License along with the GNU C Library; see the file COPYING.LIB.  If
 not, write to the, Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
-#ifndef _MBSTRING_H
+#ifndef _MBSTR_H
 
-#define _MBSTRING_H 1
+#define _MBSTR_H 1
 #include <features.h>
 #include <limits.h>
 
@@ -28,7 +28,7 @@ Cambridge, MA 02139, USA.  */
 __BEGIN_DECLS
 
 /* This data type should be large enough to contain MB_CUR_MAX bytes.  */
-typedef unsigned int mbchar_t;
+typedef unsigned long long int mbchar_t;
 
 
 /* Copy SRC to DEST.  */
@@ -66,4 +66,4 @@ extern mbchar_t mbstomb __P ((__const char *__mbs));
 
 __END_DECLS
 
-#endif /* mbstring.h */
+#endif /* mbstr.h */

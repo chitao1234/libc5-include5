@@ -645,7 +645,14 @@ extern int	profil __P ((char *__buf, int __bufsiz, int __offset,
 
 extern void	usleep __P((unsigned long __usec));
 
-extern int	ustat __P ((dev_t __dev, struct ustat* __ubuf));
+#define LINUX_USTAT_VERSION	1	/* SVr4 */
+
+extern int	_xustat __P ((int __ver, dev_t __dev, struct ustat* __ubuf));
+static __inline__ int
+ustat (dev_t __dev, struct ustat* __ubuf)
+{
+  return _xustat (LINUX_USTAT_VERSION, __dev, __ubuf);
+}
 
 extern int	idle __P ((void));
 extern int	reboot __P ((int __magic, int __magic_too,

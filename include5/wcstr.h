@@ -16,22 +16,23 @@ License along with the GNU C Library; see the file COPYING.LIB.  If
 not, write to the, 1992 Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
-#ifndef _WCSTRING_H
+#ifndef _WCSTR_H
 
-#define _WCSTRING_H 1
+#define _WCSTR_H 1
 #include <features.h>
 
 __BEGIN_DECLS
 
-/* Get size_t, wchar_t, uwchar_t and NULL from <stddef.h>.  */
+/* Get size_t, wchar_t and NULL from <stddef.h>.  */
 #define __need_size_t
 #define __need_wchar_t
-/* #define __need_uwchar_t */
 #define __need_NULL
 #include <stddef.h>
 
-/* FIXME: Should go with this or another name in stddef.h.  */
-typedef unsigned int uwchar_t;
+/* For comparisons we need the unsigned wide character type.
+   __WCHAR_TYPE__ is defined in stddef.h.  We need this hack because
+   of the restricted type system of C which does not allow type extensions.  */
+typedef unsigned __WCHAR_TYPE__ uwchar_t;
 
 
 /* Copy SRC to DEST.  */
@@ -81,4 +82,4 @@ extern size_t wcslen __P ((__const wchar_t *__s));
 
 __END_DECLS
 
-#endif /* wcstring.h */
+#endif /* wcstr.h */

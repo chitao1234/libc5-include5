@@ -10,21 +10,6 @@
 
 __BEGIN_DECLS
 
-#ifdef OLD_LINUX
-struct stat {
-	dev_t   st_dev;
-	ino_t   st_ino;
-	umode_t st_mode;
-	nlink_t st_nlink;
-	uid_t   st_uid;
-	gid_t   st_gid;
-	dev_t   st_rdev;
-	off_t   st_size;
-	time_t  st_atime;
-	time_t  st_mtime;
-	time_t  st_ctime;
-};
-#else
 struct stat {
 	dev_t		st_dev;
 	unsigned short	__pad1;
@@ -47,7 +32,21 @@ struct stat {
 	unsigned long	__unused4;
 	unsigned long	__unused5;
 };
-#endif
+
+#define LINUX_MKNOD_VERSION 1     /* SVr4 */
+#define LINUX_STAT_VERSION 1      /* SVr4 */
+
+extern int _fxstat __P ((int __ver, int __fildes,
+			struct stat *__stat_buf));
+
+extern int _xstat __P ((int __ver, __const char *__filename,
+			struct stat *__stat_buf));
+
+extern int _lxstat __P ((int __ver, __const char *__filename,
+			struct stat *__stat_buf));
+
+extern int _xmknod __P ((int __ver, __const char *__path,
+			mode_t __mode, dev_t *__dev));
 
 /* Some synonyms used historically in the kernel and elsewhere */
 #define S_IREAD		S_IRUSR /* read permission, owner */
@@ -60,18 +59,15 @@ extern int	chmod __P ((__const char *__path, mode_t __mode));
 extern int	__fchmod __P ((int __fildes, mode_t __mode));
 extern int	fchmod __P ((int __fildes, mode_t __mode));
 
-extern int	__fstat __P ((int __fildes, struct stat *__stat_buf));
-extern int	fstat __P ((int __fildes, struct stat *__stat_buf));
-
 extern int	__mkdir __P ((__const char *__path, mode_t __mode));
 extern int	mkdir __P ((__const char *__path, mode_t __mode));
 
-extern int	__mknod __P ((__const char *__path, mode_t __mode,
-			dev_t __dev));
-extern int	mknod __P ((__const char *__path, mode_t __mode,
-			dev_t __dev));
-
 extern int	mkfifo __P ((__const char *__path, mode_t __mode));
+
+#if 0
+
+extern int	__fstat __P ((int __fildes, struct stat *__stat_buf));
+extern int	fstat __P ((int __fildes, struct stat *__stat_buf));
 
 extern int	__stat __P ((__const char *__filename,
 			struct stat *__stat_buf));
@@ -83,8 +79,54 @@ extern int	__lstat __P ((__const char *__filename,
 extern int	lstat __P ((__const char *__filename,
 			struct stat *__stat_buf));
 
+extern int	__mknod __P ((__const char *__path, mode_t __mode,
+			dev_t __dev));
+extern int	mknod __P ((__const char *__path, mode_t __mode,
+			dev_t __dev));
+#endif
+
 extern mode_t	__umask __P ((mode_t __mask));
 extern mode_t	umask __P ((mode_t __mask));
+
+static __inline__ int __stat(const char * __path, struct stat * __statbuf)
+{
+  return _xstat(LINUX_STAT_VERSION, __path, __statbuf);
+}
+
+static __inline__ int stat(const char * __path, struct stat * __statbuf)
+{
+  return _xstat(LINUX_STAT_VERSION, __path, __statbuf);
+}
+
+static __inline__ int __lstat(const char * __path, struct stat * __statbuf)
+{
+  return _lxstat(LINUX_STAT_VERSION, __path, __statbuf);
+}
+
+static __inline__ int lstat(const char * __path, struct stat * __statbuf)
+{
+  return _lxstat(LINUX_STAT_VERSION, __path, __statbuf);
+}
+
+static __inline__ int __fstat(int __fd, struct stat * __statbuf)
+{
+  return _fxstat(LINUX_STAT_VERSION, __fd, __statbuf);
+}
+
+static __inline__ int fstat(int __fd, struct stat * __statbuf)
+{
+  return _fxstat(LINUX_STAT_VERSION, __fd, __statbuf);
+}
+
+static __inline__ int __mknod(const char * __path, mode_t __mode, dev_t __dev)
+{
+  return _xmknod(LINUX_MKNOD_VERSION, __path, __mode, &__dev);
+}
+
+static __inline__ int mknod(const char * __path, mode_t __mode, dev_t __dev)
+{
+  return _xmknod(LINUX_MKNOD_VERSION, __path, __mode, &__dev);
+}
 
 __END_DECLS
 
