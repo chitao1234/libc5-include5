@@ -355,17 +355,17 @@ BASE_CFLAGS= $(INC_CFLAGS) \
 
 ifeq ($(OPT_CFLAGS),)
 OPT_CFLAGS= -O6 #-fomit-frame-pointer
-OPT_CFLAGS= -O1 -funroll-loops
+OPT_CFLAGS= -O1 -funroll-loops -g1
 endif
 ifeq ($(PIC_OPT_CFLAGS),)
 PIC_OPT_CFLAGS= -fPIC -O1 -funroll-loops -fomit-frame-pointer
-PIC_OPT_CFLAGS= -fPIC -O6 -funroll-loops -fomit-frame-pointer
+PIC_OPT_CFLAGS= -fPIC -O6 -funroll-loops -fomit-frame-pointer -g1
 endif
 ifeq ($(DEBUG_OPT_CFLAGS),)
 DEBUG_OPT_CFLAGS=-O -g # -mreg-alloc=d
 endif
 ifeq ($(PROFILE_OPT_CFLAGS),)
-PROFILE_OPT_CFLAGS=-O -pg # -mreg-alloc=d
+PROFILE_OPT_CFLAGS=-O -pg -g1 # -mreg-alloc=d
 endif
 ifeq ($(CHECKER_OPT_CFLAGS),)
 CHECKER_OPT_CFLAGS=-O # -mreg-alloc=d

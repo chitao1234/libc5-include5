@@ -22,7 +22,7 @@
 #
 # Author: Peter Eriksson <pen@signum.se>
 #
-OBJS=	yp_conf.o yp_if.o yp_clnt.o yp_xdr.o
+OBJS=	yp_conf.o yp_if.o yp_clnt.o yp_xdr.o ypupdate_xdr.o
 
 ifdef NYS_LIBC
 

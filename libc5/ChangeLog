@@ -1,3 +1,46 @@
+
+	* version 5.4.1 is released.
+
+	* <_G_config.h>: change verion to 5.4.1.
+
+	* elf/libc/jump.params: set version to 5.4.1.
+
+Wed May 29 00:34:43 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* Makeconfig (OPT_CFLAGS, PIC_OPT_CFLAGS, PROFILE_OPT_CFLAGS):
+	  add -g1.
+
+	* <stdio.h> (ctermid, cuserid): added for _POSIX_SOURCE.
+
+	* <unistd.h> (ctermid, cuserid): commented out.
+
+	* <netinet/ip.h>: include <features.h>.
+	  fix a typo.
+
+	* dl-malloc/malloc.c: restore the mremap patch.
+
+Tue May 28 02:15:47 1996  Thorsten Kukuk <kukuk@weber.uni-paderborn.de>
+
+	* nys/nsw/src/yp/yp_publickey.c: fix a typo.
+
+	* nys/nsw/src/yp/yp_hosts.c: There could be some whitspaces
+	  before the hostname or more then one whitespace between
+	  the hostname, ignore them.
+
+	* nys/yp/include/rpcsvc/ypclnt.h: Add YPOP_* Defines.
+
+	* nys/yp/src/ypupdate_xdr.c: New, xdr functions for yp_update
+
+	* nys/yp/src/yp_if.c: Add yp_update function
+
+Tue May 28 05:32:08 1996  Doug Lea (dl@cs.oswego.edu)
+
+	* dl-malloc/malloc.c: update to version 2.6.3c.
+
+Mon May 27 10:43:40 1996  Markus Kuhn <mskuhn@cip.informatik.uni-erlangen.de>
+
+	* <sched.h>: fix typos.
+
 Wed May 22 23:11:40 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.0 is released.

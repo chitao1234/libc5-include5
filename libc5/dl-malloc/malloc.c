@@ -5,7 +5,7 @@
   public domain.  Send questions/comments/complaints/performance data
   to dl@cs.oswego.edu
 
-* VERSION 2.6.2  Mon Jan  8 10:28:33 1996  Doug Lea  (dl at gee)
+* VERSION 2.6.3c  Tue May 28 08:13:27 1996  Doug Lea  (dl at gee)
   
    Note: There may be an updated version of this malloc obtainable at
            ftp://g.oswego.edu/pub/misc/malloc.c
@@ -149,6 +149,9 @@
      The name of the routine to call to obtain more memory from the system.
   MORECORE_FAILURE          (default: -1)
      The value returned upon failure of MORECORE.
+  MORECORE_CLEARS           (default 1)
+     True (1) if the routine mapped to MORECORE zeroes out memory (which
+     holds for sbrk).
   DEFAULT_TRIM_THRESHOLD
   DEFAULT_TOP_PAD       
   DEFAULT_MMAP_THRESHOLD
@@ -629,6 +632,10 @@ extern Void_t*     sbrk();
 #define MORECORE_FAILURE -1
 #endif
 
+#ifndef MORECORE_CLEARS
+#define MORECORE_CLEARS 1
+#endif
+
 #endif /* INTERNAL_LINUX_C_LIB */
 
 #if defined(INTERNAL_LINUX_C_LIB) && defined(__ELF__)
@@ -1014,6 +1021,7 @@ typedef struct malloc_chunk* mbinptr;
 
 #define bin_at(i)      ((mbinptr)(&(av_[2 * (i)])))
 #define next_bin(b)    ((mbinptr)((char*)(b) + 2 * sizeof(mbinptr)))
+#define prev_bin(b)    ((mbinptr)((char*)(b) - 2 * sizeof(mbinptr)))
 
 /*
    The first 2 bins are never indexed. The corresponding av_ cells are instead
@@ -1584,7 +1592,7 @@ static void malloc_extend_top(nb) size_t nb;
         SIZE_SZ|PREV_INUSE;
 
       /* Also keep size a multiple of MINSIZE */
-      old_top_size = (old_top_size - 2*SIZE_SZ) & MALLOC_ALIGN_MASK;
+      old_top_size = (old_top_size - 2*SIZE_SZ) & ~MALLOC_ALIGN_MASK;
       chunk_at_offset(old_top, old_top_size          )->size =
         SIZE_SZ|PREV_INUSE;
       chunk_at_offset(old_top, old_top_size + SIZE_SZ)->size =
@@ -1687,6 +1695,7 @@ Void_t* mALLOc(bytes) size_t bytes;
   int       startidx;                /* first bin of a traversed block */
   mchunkptr fwd;                     /* misc temp for linking */
   mchunkptr bck;                     /* misc temp for linking */
+  mbinptr q;                         /* misc temp */
 
   size_t nb  = request2size(bytes);  /* padded request size; */
 
@@ -1695,12 +1704,13 @@ Void_t* mALLOc(bytes) size_t bytes;
   if (is_small_request(nb))  /* Faster version for small requests */
   {
     idx = smallbin_index(nb); 
+    q = bin_at(idx);
 
     /* No traversal or size check necessary for small bins.  */
     /* Also scan the next one, since it would have a remainder < MINSIZE */
 
-    if ( ((victim = last(bin_at(idx)))   != bin_at(idx)) || 
-         ((victim = last(bin_at(idx+1))) != bin_at(idx+1)))
+    if ( ((victim = last(q)) != q) ||
+         (q = next_bin(q), ((victim = last(q)) != q)) )
     {
       victim_size = chunksize(victim);
       unlink(victim, bck, fwd);
@@ -1799,12 +1809,11 @@ Void_t* mALLOc(bytes) size_t bytes;
     for (;;)  
     {
       startidx = idx;          /* (track incomplete blocks) */
+      q = bin = bin_at(idx);
 
       /* For each bin in this block ... */
-      do           
-      { 
-        bin = bin_at(idx);
-
+      do
+      {
         /* Find and use first big enough chunk ... */
 
         for (victim = last(bin); victim != bin; victim = victim->bk)
@@ -1834,6 +1843,8 @@ Void_t* mALLOc(bytes) size_t bytes;
 
         }
 
+       bin = next_bin(bin);
+
       } while ((++idx & (BINBLOCKWIDTH - 1)) != 0);
 
       /* Clear out the block bit. */
@@ -1846,7 +1857,8 @@ Void_t* mALLOc(bytes) size_t bytes;
           break;
         }
         --startidx;
-      } while (first(bin_at(startidx)) == bin_at(startidx));
+       q = prev_bin(q);
+      } while (first(q) == q);
 
       /* Get to the next possibly nonempty block */
 
@@ -2017,7 +2029,11 @@ void fREe(mem) Void_t* mem;
 
   Realloc algorithm:
 
-    If the reallocation is for additional space, and the chunk can be
+    Chunks that were obtained via mmap cannot be extended or shrunk.
+    If their reallocation is for additional space, they are copied.
+    If for less, they are just left alone.
+
+    Otherwise, if the reallocation is for additional space, and the chunk can be
     extended, it is, else a malloc-copy-free sequence is taken.  There
     are several different ways that a chunk could be extended. All are
     tried:
@@ -2028,14 +2044,18 @@ void fREe(mem) Void_t* mem;
        * Extending into newly sbrked space
 
 
-    If the reallocation is for less space, the trailing space is
-    lopped off and freed.  Unless the #define REALLOC_ZERO_BYTES_FREES
-    is set, realloc with a size argument of zero (re)allocates a
-    minimum-sized chunk.
+    If the reallocation is for less space, and the new request
+    is for a `small' (<512 bytes) size:
 
-    Chunks that were obtained via mmap cannot be extended or shrunk.
-    If their reallocation is for additional space, they are copied.
-    If for less, they are just left alone.
+       * Unless the #define REALLOC_ZERO_BYTES_FREES
+         is set, realloc with a size argument of zero (re)allocates a
+         minimum-sized chunk.
+       * If there is an available unused chunk that exactly
+         fits the new size, it is moved (copied) there.
+       * If the previous adjacent chunk is unused, it is 
+         slided backward into this space to minimize fragmentation.
+
+    In any case, newly unused space is lopped off and freed.
 
     The old unix realloc convention of allowing the last-free'd chunk
     to be used as an argument to realloc is no longer supported.
@@ -2220,6 +2240,38 @@ Void_t* rEALLOc(oldmem, bytes) Void_t* oldmem; size_t bytes;
     return newmem;
   }
 
+  /* if shrinking, replace with exact fit or slide back to cover hole */
+  else if (is_small_request(nb) && oldsize - nb >= MINSIZE)
+  {
+    mchunkptr victim;
+    size_t victim_size;
+    int idx = smallbin_index(nb); 
+    if ( ((victim = last(bin_at(idx)))   != bin_at(idx)) || 
+         ((victim = last(bin_at(idx+1))) != bin_at(idx+1)))
+    {
+      victim_size = chunksize(victim);
+      unlink(victim, bck, fwd);
+      set_inuse_bit_at_offset(victim, victim_size);
+      check_malloced_chunk(victim, nb);
+      newmem = chunk2mem(victim);
+      MALLOC_COPY(newmem, oldmem, nb - SIZE_SZ);
+      fREe(oldmem);
+      return newmem;
+    }
+
+    if (!prev_inuse(oldp)) 
+    {
+      prev = prev_chunk(oldp);
+      prevsize = chunksize(prev);
+      unlink(prev, bck, fwd);
+      newp = prev;
+      newsize += prevsize;
+      newmem = chunk2mem(newp);
+      MALLOC_COPY(newmem, oldmem, nb - SIZE_SZ);
+      goto split;
+    }
+  }
+
  split:  /* split off extra room in old or expanded chunk */
 
   if (newsize - nb >= MINSIZE) /* split off remainder */
@@ -2391,6 +2443,12 @@ Void_t* cALLOc(n, elem_size) size_t n; size_t elem_size;
   size_t csz;
 
   size_t sz = n * elem_size;
+
+  /* check if expand_top called, in which case don't need to clear */
+#if MORECORE_CLEARS
+  mchunkptr oldtop = top;
+  size_t oldtopsize = chunksize(top);
+#endif
   Void_t* mem = mALLOc (sz);
 
   if (mem == 0) 
@@ -2399,10 +2457,24 @@ Void_t* cALLOc(n, elem_size) size_t n; size_t elem_size;
   {
     p = mem2chunk(mem);
 
-    if(chunk_is_mmapped(p)) /* no clearing is necessary */
-      return mem;
+    /* Two optional cases in which clearing not necessary */
+
+
+#if HAVE_MMAP
+    if (chunk_is_mmapped(p)) return mem;
+#endif
 
     csz = chunksize(p);
+
+#if MORECORE_CLEARS
+  if (p == oldtop && csz > oldtopsize) 
+  {
+    /* clear only the bytes from non-freshly-sbrked memory */
+    MALLOC_ZERO(mem, oldtopsize - SIZE_SZ);
+    return mem;
+  }
+#endif
+
     MALLOC_ZERO(mem, csz - SIZE_SZ);
     return mem;
   }
@@ -2672,6 +2744,11 @@ int mALLOPt(param_number, value) int param_number; int value;
 
 History:
 
+    V2.6.3a Sun May 19 08:17:58 1996  Doug Lea  (dl at gee)
+      * Realloc: try exact fits and/or slide shrinking requests backwards
+      * Malloc, calloc: add optimizations from Raymond Nijssen
+      * malloc_extend_top: fix mask error
+   
     V2.6.2 Tue Dec  5 06:52:55 1995  Doug Lea  (dl at gee)
       * Integrated most documentation with the code.
       * Add support for mmap, with help from 

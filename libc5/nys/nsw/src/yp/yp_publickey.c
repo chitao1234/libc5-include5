@@ -55,7 +55,7 @@ int _yp_getpublickey (const char *netname, char *publickey)
 		return (0);
 	}
 	
-	p = 0;
+	*p = '\0';
 	(void) strcpy(publickey, keyval);
 	free(keyval);
 	return (1);

@@ -46,6 +46,11 @@
 #define YPERR_ACCESS	15
 #define YPERR_BUSY	16
 
+/* Types of update operations */
+#define YPOP_CHANGE 1                   /* change, do not add */
+#define YPOP_INSERT 2                   /* add, do not change */
+#define YPOP_DELETE 3                   /* delete this entry */
+#define YPOP_STORE  4                   /* add, or change */
 
 /* Function prototypes */
 

@@ -80,8 +80,11 @@ hostent_parse(char *str, int len)
 
     heb.h_addr_list[1] = NULL;
     
+    /* There could be more then one whitespace before the hostname ! */
     heb.h_name = _yp_xstrtok(NULL, ' ');
-     
+    while(heb.h_name && (strlen(heb.h_name) == 0))
+   	heb.h_name = _yp_xstrtok(NULL, ' ');
+        	   
     /* Build alias list */
     alen = 1;
     if (Xalloc(&heb.h_aliases, alen+1) == NULL)
@@ -90,6 +93,8 @@ hostent_parse(char *str, int len)
     i = 0;
     while ((cp = _yp_xstrtok(NULL, ' ')) && cp[0] != '#')
     {
+	/* There could be more then one whitespece between hostnames ! */
+        if(strlen(cp) == 0) continue;
 	if (i >= alen)
 	{
 	    alen += 10;
@@ -238,5 +243,4 @@ _yp_gethostbyname(const char *name)
 }
 
 #endif /* ENABLE_YP */
-
 
