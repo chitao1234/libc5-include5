@@ -1,3 +1,11 @@
+Tue May 16 22:34:30 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.0.8 is released.
+
+	* Makeconfig (PIC_OPT_CFLAGS): set to
+
+		-O6 -fomit-frame-pointer -funroll-loops
+
 Mon May 15 04:56:54 1995  Andreas Schwab <schwab@issan.informatik.uni-dortmund.de>
 
 	* posix/execlp.c: fix a typo in va_start ().

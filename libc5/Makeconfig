@@ -334,6 +334,7 @@ OPT_CFLAGS= -O1 -funroll-loops
 endif
 ifeq ($(PIC_OPT_CFLAGS),)
 PIC_OPT_CFLAGS= -fPIC -O1 -funroll-loops -fomit-frame-pointer
+PIC_OPT_CFLAGS= -fPIC -O6 -funroll-loops -fomit-frame-pointer
 endif
 ifeq ($(DEBUG_OPT_CFLAGS),)
 DEBUG_OPT_CFLAGS=-O -g # -mreg-alloc=d
