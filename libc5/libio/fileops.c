@@ -13,8 +13,8 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with GNU CC; see the file COPYING.  If not, write to
-the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
+along with this library; see the file COPYING.  If not, write to the Free
+Software Foundation, 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 As a special exception, if you link this library with files
 compiled with a GNU compiler to produce an executable, this does not cause
@@ -302,7 +302,7 @@ DEFUN(_IO_file_underflow, (fp),
 #endif
 	fp->_flags |= _IO_EOF_SEEN;
       else
-        fp->_flags |= _IO_ERR_SEEN;
+	fp->_flags |= _IO_ERR_SEEN;
       count = 0;
   }
   fp->_IO_read_base = fp->_IO_read_ptr = fp->_IO_buf_base;
@@ -451,15 +451,8 @@ DEFUN(_IO_file_seekoff, (fp, offset, dir, mode),
   /* At this point, dir==_IO_seek_set. */
 
   /* If destination is within current buffer, optimize: */
-#if 0
-  /* Don't do it if it is opened for write. Some other processes
-   * may be writing into it. */
-  if ((fp->_flags & _IO_NO_WRITES) && fp->_offset != _IO_pos_BAD \
-	&& fp->_IO_read_base != NULL && !_IO_in_backup (fp))
-#else
   if (fp->_offset != _IO_pos_BAD && fp->_IO_read_base != NULL
       && !_IO_in_backup (fp))
-#endif
     {
       /* Offset relative to start of main get area. */
       _IO_pos_t rel_offset = offset - fp->_offset

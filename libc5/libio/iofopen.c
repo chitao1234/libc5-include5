@@ -13,8 +13,8 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with GNU CC; see the file COPYING.  If not, write to
-the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
+along with this library; see the file COPYING.  If not, write to the Free
+Software Foundation, 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 As a special exception, if you link this library with files
 compiled with a GNU compiler to produce an executable, this does not cause
@@ -42,9 +42,7 @@ DEFUN(_IO_fopen, (filename, mode),
   fp->vtable = NULL;
 #endif
   if (_IO_file_fopen(&fp->file, filename, mode) != NULL)
-  {
         return (_IO_FILE*)fp;
-  }
   _IO_un_link(&fp->file);
   free (fp);
   return NULL;

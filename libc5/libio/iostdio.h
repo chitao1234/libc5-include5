@@ -13,8 +13,8 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with GNU CC; see the file COPYING.  If not, write to
-the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
+along with this library; see the file COPYING.  If not, write to the Free
+Software Foundation, 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 As a special exception, if you link this library with files
 compiled with a GNU compiler to produce an executable, this does not cause
@@ -26,7 +26,7 @@ the executable file might be covered by the GNU General Public License. */
    link-time name clashes with an existing stdio.
    It allows for testing the libio using stdio-using programs
    with an incompatible libc.a.
-   It is not predantically correct - e.g. some macros are used
+   It is not pedantically correct - e.g. some macros are used
    that may evaluate a stream argument more than once.  */
 
 #ifndef _IOSTDIO_H

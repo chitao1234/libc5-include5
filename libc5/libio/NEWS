@@ -1,3 +1,5 @@
+*** Major changes in libio version 2.7.0:
+
 * The data representations of _IO_FILE and streambufs have been modified.
   The layout of the jump-table table _IO_jumps_t has been re-arranged
   to match that of a virtual function table of a streambuf.  Therefore,
@@ -9,8 +11,10 @@
 
 * The streambuf::uflow virtual has been added, to match the standard.
 
-* The ifstream, ofstrea, and fstream classes new include the filebuf
+* The ifstream, ofstream, and fstream classes now include the filebuf
   as a member, rather than being pointed to it.  Various related changes.
+
+* Version number changed to generally follow libg++ (and gcc).
 
 *** Major changes in libio version 0.66 (released with libg++ 2.6.1):
 

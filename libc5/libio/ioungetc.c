@@ -13,8 +13,8 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with GNU CC; see the file COPYING.  If not, write to
-the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
+along with this library; see the file COPYING.  If not, write to the Free
+Software Foundation, 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 As a special exception, if you link this library with files
 compiled with a GNU compiler to produce an executable, this does not cause
@@ -31,8 +31,7 @@ DEFUN(_IO_ungetc, (c, fp),
   CHECK_FILE(fp, EOF);
   if (c == EOF)
     return EOF;
-  c = _IO_sputbackc(fp, (unsigned char)c);
-  return c;
+  return _IO_sputbackc(fp, (unsigned char)c);
 }
 
 #if defined(__ELF__) || defined(__GNU_LIBRARY__)
