@@ -41,11 +41,11 @@ vasprintf (result_ptr, format, args)
   int ret;
 #ifdef __linux__
   string = malloc(init_string_size);
-#else
-  string = ALLOC_BUF(init_string_size);
-#endif
   if (string == NULL)
     return -1;
+#else
+  ALLOC_BUF(string, init_string_size, EOF);
+#endif
   _IO_init((_IO_FILE*)&sf, 0);
   _IO_JUMPS((_IO_FILE*)&sf) = &_IO_str_jumps;
   _IO_str_init_static ((_IO_FILE*)&sf, string, init_string_size, string);
