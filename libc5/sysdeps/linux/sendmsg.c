@@ -1,3 +1,12 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+struct msghdr;
+int sendmsg (int, const struct msghdr *, unsigned) __attribute__ ((weak));
+#else
+#pragma weak sendmsg
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -18,11 +27,3 @@ sendmsg (int sockfd, const struct msghdr *msg, unsigned flags)
   args[2] = flags;
   return (socketcall (SYS_SENDMSG, args));
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int sendmsg (int, const struct msghdr *, unsigned) __attribute__ ((weak));
-#else
-#pragma weak sendmsg
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */

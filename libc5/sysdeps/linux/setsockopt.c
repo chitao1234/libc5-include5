@@ -1,3 +1,11 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+int setsockopt (int, int, int, const void *, int) __attribute__ ((weak));
+#else
+#pragma weak setsockopt
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -10,6 +18,7 @@ _syscall2(long,socketcall,int,call,unsigned long *,args);
 #endif
 
 /* [sg]etsockoptions by bir7@leland.stanford.edu */
+
 int
 setsockopt (int fd, int level, int optname, const void *optval,
 	int optlen)
@@ -22,11 +31,3 @@ setsockopt (int fd, int level, int optname, const void *optval,
 	args[4]=optlen;
 	return (socketcall (SYS_SETSOCKOPT, args));
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int setsockopt (int, int, int, const void *, int) __attribute__ ((weak));
-#else
-#pragma weak setsockopt
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */

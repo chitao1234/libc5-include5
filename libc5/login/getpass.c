@@ -21,9 +21,16 @@ char *getpass(const char * prompt)
 		setbuf(tty, (char *)NULL);
 
 	ioctl(fileno(tty), TCGETS, &ttyb);
+#if 0
 	ioctl(fileno(tty), TCGETS, &ttysav);
+#else
+	ttysav = ttyb;
+#endif
 
-	ttyb.c_lflag &= ~(ECHO|ISIG);
+	/* Tricky, tricky. */
+	ttyb.c_cc[VTIME] = 0;
+	ttyb.c_cc[VMIN] = 1;
+	ttyb.c_lflag &= ~(ECHO|ISIG|ICANON);
 	ioctl(fileno(tty), TCSETS, &ttyb);
 
 	fflush(stdout);

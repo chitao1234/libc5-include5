@@ -1,3 +1,12 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+#include <stddef.h> /* for size_t */
+int recv (int, void *, size_t, unsigned) __attribute__ ((weak));
+#else
+#pragma weak recv
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -21,11 +30,3 @@ recv (int sockfd, void *buffer, size_t len, unsigned flags)
   args[3] = flags;
   return (socketcall (SYS_RECV, args));
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int recv (int, void *, size_t, unsigned) __attribute__ ((weak));
-#else
-#pragma weak recv
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */

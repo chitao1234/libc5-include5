@@ -252,7 +252,7 @@ _mcleanup()
     close( fd );
 }
 
-#ifdef __ELF__ || defined __STDC__
+#if defined(__ELF__) || defined(__STDC__)
 void
 _mcount( void )
 #else

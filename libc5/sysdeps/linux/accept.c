@@ -1,3 +1,12 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+struct sockaddr;
+int accept ( int, const struct sockaddr *, int * ) __attribute__  ((weak));
+#else
+#pragma weak accept
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -19,11 +28,3 @@ accept(int sockfd, const struct sockaddr *peer, int *paddrlen)
 	args[2] = (unsigned long)paddrlen;
 	return socketcall(SYS_ACCEPT, args);
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int accept ( int, const struct sockaddr *, int * ) __attribute__  ((weak));
-#else
-#pragma weak accept
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */

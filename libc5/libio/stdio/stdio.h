@@ -109,38 +109,44 @@ extern FILE __iob [];
 
 #endif
 
+#if !defined(_LIBPTHREAD) && defined(__ELF__)
+#define _IO_attr_weak __attribute__((weak))
+#else
+#define _IO_attr_weak /* nothing */
+#endif
+
 __BEGIN_DECLS
 
-extern void clearerr __P((FILE*));
+extern void clearerr __P((FILE*)) _IO_attr_weak;
 extern int fclose __P((FILE*));
 extern int feof __P((FILE*));
 extern int ferror __P((FILE*));
 extern int fflush __P((FILE*));
-extern int fgetc __P((FILE *));
+extern int fgetc __P((FILE *)) _IO_attr_weak;
 extern int fgetpos __P((FILE* fp, fpos_t *pos));
 extern char* fgets __P((char*, int, FILE*));
 extern FILE* fopen __P((__const char*, __const char*));
 extern int fprintf __P((FILE*, __const char* format, ...));
-extern int fputc __P((int, FILE*));
+extern int fputc __P((int, FILE*)) _IO_attr_weak;
 extern int fputs __P((__const char *str, FILE *fp));
 extern size_t fread __P((void*, size_t, size_t, FILE*));
-extern FILE* freopen __P((__const char*, __const char*, FILE*));
+extern FILE* freopen __P((__const char*, __const char*, FILE*)) _IO_attr_weak;
 extern int fscanf __P((FILE *fp, __const char* format, ...));
-extern int fseek __P((FILE* fp, long int offset, int whence));
+extern int fseek __P((FILE* fp, long int offset, int whence)) _IO_attr_weak;
 extern int fsetpos __P((FILE* fp, __const fpos_t *pos));
 extern long int ftell __P((FILE* fp));
 extern size_t fwrite __P((__const void*, size_t, size_t, FILE*));
-extern int getc __P((FILE *));
-extern int getchar __P((void));
+extern int getc __P((FILE *)) _IO_attr_weak;
+extern int getchar __P((void)) _IO_attr_weak;
 extern char* gets __P((char*));
 extern void perror __P((__const char *));
 extern int printf __P((__const char* format, ...));
-extern int putc __P((int, FILE *));
-extern int putchar __P((int));
+extern int putc __P((int, FILE *)) _IO_attr_weak;
+extern int putchar __P((int)) _IO_attr_weak;
 extern int puts __P((__const char *str));
 extern int remove __P((__const char*));
 extern int rename __P((__const char* _old, __const char* _new));
-extern void rewind __P((FILE*));
+extern void rewind __P((FILE*)) _IO_attr_weak;
 extern int scanf __P((__const char* format, ...));
 extern void setbuf __P((FILE*, char*));
 extern void setlinebuf __P((FILE*));
@@ -156,12 +162,12 @@ extern int vprintf __P((char __const *fmt, _G_va_list));
 extern int vsprintf __P((char* string, __const char* format, _G_va_list));
 
 #if !defined(__STRICT_ANSI__)
-extern int vfscanf __P((FILE*, __const char *, _G_va_list));
+extern int vfscanf __P((FILE*, __const char *, _G_va_list)) _IO_attr_weak;
 extern int vscanf __P((__const char *, _G_va_list));
 extern int vsscanf __P((__const char *, __const char *, _G_va_list));
 
-extern int getw __P((FILE*));
-extern int putw __P((int, FILE*));
+extern int getw __P((FILE*)) _IO_attr_weak;
+extern int putw __P((int, FILE*)) _IO_attr_weak;
 
 extern char* tempnam __P((__const char *__dir, __const char *__pfx));
 

@@ -1,3 +1,12 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+struct sockaddr;
+int getpeername( int, struct sockaddr *, int * ) __attribute__ (( weak ));
+#else
+#pragma weak getpeername
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -19,11 +28,3 @@ getpeername(int sockfd, struct sockaddr *addr, int *paddrlen)
 	args[2] = (unsigned long)paddrlen;
 	return socketcall(SYS_GETPEERNAME, args);
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int getpeernam( int, struct sockaddr *, int * ) __attribute__ (( weak ));
-#else
-#pragma weak getpeername
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */

@@ -1,3 +1,57 @@
+Sat Jan  4 10:46:30 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* version 5.4.19 is released.
+
+	* <_G_config.h>: change version to 5.4.19.
+
+	* elf/libc/jump.params: set version to 5.4.19.
+
+	* release.libc: update.
+
+	* login/getpass.c: disable ICANON.
+
+Tue Dec 31 06:13:14 1996  Wolfram Gloger <Wolfram.Gloger@dent.med.uni-muenchen.de>
+
+	* libio/stdio/stdio.h:
+	* libio/stdio/setfileno.c:
+	* stdlib/strtod.c:
+	* sysdeps/linux/connect.c:
+	* sysdeps/linux/getsocknam.c:
+	* sysdeps/linux/getsockopt.c:
+	* sysdeps/linux/recv.c:
+	* sysdeps/linux/recvfrom.c:
+	* sysdeps/linux/send.c:
+	* sysdeps/linux/sendto.c:
+	* sysdeps/linux/setsockopt.c:
+	* sysdeps/linux/shutdown.c:
+	* sysdeps/linux/socket.c:
+	* sysdeps/linux/sysctl.c:
+	* sysdeps/linux/accept.c:
+	* sysdeps/linux/bind.c:
+	* sysdeps/linux/listen.c:
+	* sysdeps/linux/getpeernam.c:
+	* sysdeps/linux/sendmsg.c:
+	* sysdeps/linux/socketpair.c:
+	* sysdeps/linux/recvmsg.c: update.
+
+	* dl-malloc/Makefile (VSCFLAGS): add -DMALLOC_HOOKS and remove
+	  -D__MALLOC_0_RETURNS_NULL
+
+	* dl-malloc/malloc.c: update from Doug Lea's 2.6.4 plus debug
+	  hooks.
+
+Sun Dec 29 10:45:59 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
+
+	* README: update.
+
+	* sysdeps/linux/i386/__init_brk.c (__curbrk):
+	* sysdeps/linux/m68k/__init_brk.c (__curbrk): new, weak aliase
+	  of ___brk_addr.
+
+Thu Dec 12 01:20:42 1996  Geert Uytterhoeven <geert@cs.kuleuven.ac.be>
+
+	* sysdeps/linux/m68k/gmon/gmon.c: fix a typo.
+
 Tue Dec 17 08:16:37 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* version 5.4.18 is released.

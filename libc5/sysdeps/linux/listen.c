@@ -1,3 +1,11 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+int listen(int, int) __attribute__ ((weak));
+#else
+#pragma weak listen
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -18,11 +26,3 @@ listen(int sockfd, int backlog)
 	args[1] = backlog;
 	return socketcall(SYS_LISTEN, args);
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int listen(int, int) __attribute ((weak));
-#else
-#pragma weak listen
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */

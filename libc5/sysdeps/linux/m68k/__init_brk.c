@@ -1,6 +1,7 @@
 #include <unistd.h>
 #include <sys/syscall.h>
 #include <errno.h>
+#include <gnu-stabs.h>
 
 void *___brk_addr = 0;
 
@@ -24,3 +25,5 @@ __init_brk (void)
     }
   return 0;
 }
+
+weak_alias (___brk_addr, __curbrk);

@@ -1,3 +1,11 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+int socket(int, int, int) __attribute__ ((weak));
+#else
+#pragma weak socket
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <sys/socket.h>
 #include <syscall.h>
 #include <sys/socketcall.h>
@@ -19,11 +27,3 @@ socket(int family, int type, int protocol)
 	args[2] = protocol;
 	return socketcall(SYS_SOCKET, args);
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int socket(int, int, int) __attribute__ ((weak));
-#else
-#pragma weak socket
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */

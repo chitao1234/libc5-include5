@@ -8,6 +8,8 @@
 
 void setfileno( _IO_FILE *, int );
 
+void setfileno(_IO_FILE* fp, int fd) _IO_attr_weak;
+
 void
 setfileno( _IO_FILE *fp, int fd )
 {

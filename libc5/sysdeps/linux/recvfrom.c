@@ -1,3 +1,14 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+#include <stddef.h> /* for size_t */
+struct sockaddr;
+int recvfrom (int, void *, size_t, unsigned, struct sockaddr *, int *)
+   __attribute__ ((weak));
+#else
+#pragma weak recvfrom
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -24,12 +35,3 @@ recvfrom (int sockfd, void *buffer, size_t len, unsigned flags,
   args[5] = (unsigned long) tolen;
   return (socketcall (SYS_RECVFROM, args));
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int recvfrom (int, void *, size_t, unsigned, struct sockaddr *, int *)
-   __attribute__ ((weak));
-#else
-#pragma weak recvfrom
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */

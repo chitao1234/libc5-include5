@@ -23,17 +23,12 @@ Then you can do
 
 make			# compile all the ELF libraries.
 
-make LITE=true		# for light version shared library. no libm.a.
-			# no stub libraries are built.
-
 Don't try to add SHADOW_COMPAT=whatever, since this support is not the
 right way.  It WILL cause your passwords reappear in /etc/passwd, which
 is clearly not the right way.  Shadow passwords are supported correctly
 without this option too.
 
 make install		# install the ELF libraries
-make install.lite	# install the light version of the shared a.out
-			$ library.
 
 Any other switches are used at your own risk :-).
 

@@ -1,3 +1,12 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+#include <stddef.h> /* for size_t */
+int send (int, const void *, size_t, unsigned) __attribute__ ((weak));
+#else
+#pragma weak send
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -21,11 +30,3 @@ send (int sockfd, const void *buffer, size_t len, unsigned flags)
   args[3] = flags;
   return (socketcall (SYS_SEND, args));
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int send (int, const void *, size_t, unsigned) __attribute__ ((weak));
-#else
-#pragma weak send
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */

@@ -1,3 +1,12 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+struct sockaddr;
+int bind ( int, const struct sockaddr *, int ) __attribute__ (( weak ));
+#else
+#pragma weak bind
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -19,11 +28,3 @@ bind(int sockfd, const struct sockaddr *myaddr, int addrlen)
 	args[2] = addrlen;
 	return socketcall(SYS_BIND, args);
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int bind ( int, const struct sockaddr *, int ) __attribute__ (( weak ));
-#else
-#pragma weak bind
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */

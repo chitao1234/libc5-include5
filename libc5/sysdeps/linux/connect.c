@@ -1,3 +1,12 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+struct sockaddr;
+int connect ( int, const struct sockaddr *, int ) __attribute__ (( weak ));
+#else
+#pragma weak connect
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -19,11 +28,3 @@ connect(int sockfd, const struct sockaddr *saddr, int addrlen)
 	args[2] = addrlen;
 	return socketcall(SYS_CONNECT, args);
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int connect ( int, const struct sockaddr *, int ) __attribute__ (( weak ));
-#else
-#pragma weak connect
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */

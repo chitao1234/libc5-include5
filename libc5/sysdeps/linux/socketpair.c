@@ -1,3 +1,11 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+int socketpair(int, int, int, int sockvec[2]) __attribute__ ((weak));
+#else
+#pragma weak socketpair
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -20,11 +28,3 @@ socketpair(int family, int type, int protocol, int sockvec[2])
 	args[3] = (unsigned long)sockvec;
 	return socketcall(SYS_SOCKETPAIR, args);
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int socketpair(int, int, int, int sockvec[2]) __attribute__ ((weak));
-#else
-#pragma weak socketpair
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */

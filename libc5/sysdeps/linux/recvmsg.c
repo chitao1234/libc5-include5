@@ -1,3 +1,7 @@
+#ifdef __ELF__
+int recvmsg() __attribute__((weak));
+#endif
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -18,7 +22,3 @@ recvmsg (int sockfd, struct msghdr *msg, unsigned flags)
   args[2] = flags;
   return (socketcall (SYS_RECVMSG, args));
 }
-
-#ifdef __ELF__
-#pragma weak sendmsg
-#endif

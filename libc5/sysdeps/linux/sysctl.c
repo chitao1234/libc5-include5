@@ -1,3 +1,13 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+#include <stddef.h> /* for size_t */
+int sysctl(int *, int, void *, size_t *, void *, size_t)
+   __attribute__ ((weak));
+#else
+#pragma weak sysctl
+#endif
+#endif
+
 #include <syscall.h>
 #include <sys/sysctl.h>
 #include <linux/sysctl.h>
@@ -19,12 +29,3 @@ sysctl(int *name, int nlen, void *oldval, size_t *oldlenp,
   args.newlen = newlen;
   return _sysctl(&args);
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int sysctl(int *, int, void *, size_t *, void *, size_t)
-   __attribute__ ((weak));
-#else
-#pragma weak sysctl
-#endif
-#endif

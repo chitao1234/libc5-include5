@@ -1,3 +1,14 @@
+#ifdef __ELF__
+#ifdef __GNUC__
+#include <stddef.h> /* for size_t */
+struct sockaddr;
+int sendto (int, const void *, size_t, unsigned, const struct sockaddr *, int)
+   __attribute__ ((weak));
+#else
+#pragma weak sendto
+#endif   /* __GNUC__ */
+#endif   /* __ELF__ */
+
 #include <syscall.h>
 #include <sys/socket.h>
 #include <sys/socketcall.h>
@@ -24,12 +35,3 @@ sendto (int sockfd, const void *buffer, size_t len, unsigned flags,
   args[5] = tolen;
   return (socketcall (SYS_SENDTO, args));
 }
-
-#ifdef __ELF__
-#ifdef __GNUC__
-int sendto (int, const void *, size_t, unsigned, const struct sockaddr *, int)
-   __attribute__ ((weak));
-#else
-#pragma weak sendto
-#endif   /* __GNUC__ */
-#endif   /* __ELF__ */
