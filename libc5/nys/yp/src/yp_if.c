@@ -33,7 +33,7 @@
 #include <string.h>
 #include <rpc/rpc.h>
 #include <rpc/xdr.h>
-#include "yp.h"
+#include <rpcsvc/yp.h>
 #include "yp_conf.h"
 #include "rpcsvc/ypclnt.h"
 #include <rpcsvc/ypupdate_prot.h>

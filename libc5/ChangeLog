@@ -18,7 +18,8 @@ Sun Mar 23 14:21:04 1997  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 Thu Mar 20 13:01:39 1997  Thorsten Kukuk <kukuk@weber.uni-paderborn.de>
 
-	* nys/yp/src/yp.h:
+	* nys/yp/src/yp.h: removed.
+
 	* nys/yp/src/yp_clnt.c:
 	* nys/yp/src/yp_conf.c:
 	* nys/yp/src/yp_if.c:
@@ -34,9 +35,11 @@ Mon Feb 24 23:05:00 1997  Wolfram Gloger  <wmglo@dent.med.uni-muenchen.de>
 	* dl-malloc/malloc.c (malloc_get_state): New function.
 	Saves global malloc state to an opaque data structure which
 	is dynamically allocated in the heap.
+
 	* dl-malloc/malloc.c (malloc_set_state): New function.
 	Restore previously obtained state.
-	* include/malloc.h: Add declaration of malloc_get_state()
+
+	* <malloc.h>: Add declaration of malloc_get_state()
 	and malloc_set_state().
 
 Fri Mar 14 20:01:08 1997  H.J. Lu (hjl@gnu.ai.mit.edu)

@@ -3,7 +3,7 @@
 #ifdef ENABLE_YPEMU
 
 #include <rpc/rpc.h>
-#include "yp.h"
+#include <rpcsvc/yp.h>
 
 bool_t
 xdr_ypstat(XDR *xdrs, ypstat *objp)
@@ -30,9 +30,9 @@ xdr_ypxfrstat(XDR *xdrs, ypxfrstat *objp)
 
 
 bool_t
-xdr_domainname(XDR *xdrs, domainname objp)
+xdr_domainname(XDR *xdrs, domainname *objp)
 {
-	if (!xdr_string(xdrs, &objp, YPMAXDOMAIN)) {
+	if (!xdr_string(xdrs, objp, YPMAXDOMAIN)) {
 		return (FALSE);
 	}
 	return (TRUE);
@@ -92,7 +92,7 @@ xdr_valdat(XDR *xdrs, valdat *objp)
 bool_t
 xdr_ypmap_parms(XDR *xdrs, ypmap_parms *objp)
 {
-	if (!xdr_domainname(xdrs, objp->domain)) {
+	if (!xdr_domainname(xdrs, &objp->domain)) {
 		return (FALSE);
 	}
 	if (!xdr_mapname(xdrs, &objp->map)) {
@@ -113,7 +113,7 @@ xdr_ypmap_parms(XDR *xdrs, ypmap_parms *objp)
 bool_t
 xdr_ypreq_key(XDR *xdrs, ypreq_key *objp)
 {
-	if (!xdr_domainname(xdrs, objp->domain)) {
+	if (!xdr_domainname(xdrs, &objp->domain)) {
 		return (FALSE);
 	}
 	if (!xdr_mapname(xdrs, &objp->map)) {
@@ -131,7 +131,7 @@ xdr_ypreq_key(XDR *xdrs, ypreq_key *objp)
 bool_t
 xdr_ypreq_nokey(XDR *xdrs, ypreq_nokey *objp)
 {
-	if (!xdr_domainname(xdrs, objp->domain)) {
+	if (!xdr_domainname(xdrs, &objp->domain)) {
 		return (FALSE);
 	}
 	if (!xdr_mapname(xdrs, &objp->map)) {
@@ -377,7 +377,7 @@ xdr_ypbind_resp(XDR *xdrs, ypbind_resp *objp)
 bool_t
 xdr_ypbind_setdom(XDR *xdrs, ypbind_setdom *objp)
 {
-	if (!xdr_domainname(xdrs, objp->ypsetdom_domain)) {
+	if (!xdr_domainname(xdrs, &objp->ypsetdom_domain)) {
 		return (FALSE);
 	}
 	if (!xdr_ypbind_binding(xdrs, &objp->ypsetdom_binding)) {

@@ -115,9 +115,9 @@ DEFUN(setenv, (name, value, replace),
 	      goto do_return;
 	    }
 	  *ep = new;
+	  memcpy (*ep, name, namelen);
+	  (*ep)[namelen] = '=';
 	}
-      memcpy (*ep, name, namelen);
-      (*ep)[namelen] = '=';
       memcpy (&(*ep)[namelen + 1], value, vallen + 1);
     }
 

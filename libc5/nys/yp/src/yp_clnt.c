@@ -3,7 +3,7 @@
 #ifdef ENABLE_YPEMU
 
 #include <rpc/rpc.h>
-#include "yp.h"
+#include <rpcsvc/yp.h>
 
 
 /* Default timeout can be changed using clnt_control() */
@@ -23,7 +23,7 @@ ypproc_null_2(void *argp, CLIENT *clnt)
 
 
 bool_t *
-ypproc_domain_2(domainname argp, CLIENT *clnt)
+ypproc_domain_2(domainname *argp, CLIENT *clnt)
 {
 	static bool_t res;
 
@@ -36,7 +36,7 @@ ypproc_domain_2(domainname argp, CLIENT *clnt)
 
 
 bool_t *
-ypproc_domain_nonack_2(domainname argp, CLIENT *clnt)
+ypproc_domain_nonack_2(domainname *argp, CLIENT *clnt)
 {
 	static bool_t res;
 
@@ -142,7 +142,7 @@ ypproc_order_2(ypreq_nokey *argp, CLIENT *clnt)
 
 
 ypresp_maplist *
-ypproc_maplist_2(domainname argp, CLIENT *clnt)
+ypproc_maplist_2(domainname *argp, CLIENT *clnt)
 {
 	static ypresp_maplist res;
 
@@ -167,8 +167,8 @@ yppushproc_null_1(void *argp, CLIENT *clnt)
 }
 
 
-yppushresp_xfr *
-yppushproc_xfrresp_1(void *argp, CLIENT *clnt)
+void *
+yppushproc_xfrresp_1(yppushresp_xfr *argp, CLIENT *clnt)
 {
 	static yppushresp_xfr res;
 
@@ -194,7 +194,7 @@ ypbindproc_null_2(void *argp, CLIENT *clnt)
 
 
 ypbind_resp *
-ypbindproc_domain_2(domainname argp, CLIENT *clnt)
+ypbindproc_domain_2(domainname *argp, CLIENT *clnt)
 {
 	static ypbind_resp res;
 

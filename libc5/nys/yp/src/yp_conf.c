@@ -33,7 +33,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <rpc/rpc.h>
-#include "yp.h"
+#include <rpcsvc/yp.h>
 #include "yp_conf.h"
 
 struct yp_conf *_yp_config = NULL;

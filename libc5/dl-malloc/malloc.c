@@ -851,6 +851,8 @@ extern Void_t*     sbrk();
 #define mALLOC_TRIm	__malloc_trim
 #define mALLOC_USABLE_SIZe __malloc_usable_size
 #define mALLOC_STATs	__malloc_stats
+#define mALLOC_GET_STATe __malloc_get_state
+#define mALLOC_SET_STATe __malloc_set_state
 
 #pragma weak calloc = __libc_calloc
 #pragma weak free = __libc_free
@@ -865,6 +867,8 @@ extern Void_t*     sbrk();
 #pragma weak malloc_trim = __malloc_trim
 #pragma weak malloc_usable_size = __malloc_usable_size
 #pragma weak malloc_stats = __malloc_stats
+#pragma weak malloc_get_state = __malloc_get_state
+#pragma weak malloc_set_state = __malloc_set_state
 
 #else
 
@@ -880,6 +884,8 @@ extern Void_t*     sbrk();
 #define mALLOC_TRIm	malloc_trim
 #define mALLOC_USABLE_SIZe malloc_usable_size
 #define mALLOC_STATs	malloc_stats
+#define mALLOC_GET_STATe malloc_get_state
+#define mALLOC_SET_STATe malloc_set_state
 
 #endif
 
@@ -900,6 +906,8 @@ size_t  mALLOC_USABLE_SIZe(Void_t*);
 void    mALLOC_STATs();
 int     mALLOPt(int, int);
 struct mallinfo mALLINFo(void);
+Void_t* mALLOC_GET_STATe(void);
+int     mALLOC_SET_STATe(Void_t*);
 
 #if defined(MALLOC_HOOKS)
 /* Hooks for debugging versions. */
@@ -927,6 +935,8 @@ size_t  mALLOC_USABLE_SIZe();
 void    mALLOC_STATs();
 int     mALLOPt();
 struct mallinfo mALLINFo();
+Void_t* mALLOC_GET_STATe();
+int     mALLOC_SET_STATe();
 
 #if defined(MALLOC_HOOKS)
 /* Hooks for debugging versions. */
@@ -3187,6 +3197,127 @@ int mALLOPt(param_number, value) int param_number; int value;
 
 
 
+/* Get/set state: malloc_get_state() records the current state of all
+   malloc variables (_except_ for the actual heap contents and `hook'
+   function pointers) in a system dependent, opaque data structure.
+   This data structure is dynamically allocated and can be free()d
+   after use.  malloc_set_state() restores the state of all malloc
+   variables to the previously obtained state.  This is especially
+   useful when using this malloc as part of a shared library, and when
+   the heap contents are saved/restored via some other method.  The
+   primary example for this is GNU Emacs with its `dumping' procedure.
+   `Hook' function pointers are never saved or restored by these
+   functions. */
+
+#define MALLOC_STATE_MAGIC   0x444c4541l
+#define MALLOC_STATE_VERSION (0*0x100l + 0l) /* major*0x100 + minor */
+
+struct malloc_state {
+  long          magic;
+  long          version;
+  mbinptr       av[NAV * 2 + 2];
+  char*         sbrk_base;
+  int           sbrked_mem_bytes;
+  unsigned long trim_threshold;
+  unsigned long top_pad;
+  unsigned int  n_mmaps_max;
+  unsigned long mmap_threshold;
+  int           check_action;
+  unsigned long max_sbrked_mem;
+  unsigned long max_total_mem;
+  unsigned int  n_mmaps;
+  unsigned int  max_n_mmaps;
+  unsigned long mmapped_mem;
+  unsigned long max_mmapped_mem;
+};
+
+Void_t*
+mALLOC_GET_STATe()
+{
+  struct malloc_state* ms;
+  int i;
+  mbinptr b;
+
+  ms = (struct malloc_state*)mALLOc(sizeof(*ms));
+  if(!ms) return 0;
+  ms->magic = MALLOC_STATE_MAGIC;
+  ms->version = MALLOC_STATE_VERSION;
+  ms->av[0] = av_[0];
+  ms->av[1] = av_[1];
+  for(i=0; i<NAV; i++) {
+    b = bin_at(i);
+    if(first(b) == b)
+      ms->av[2*i+2] = ms->av[2*i+3] = 0; /* empty bin (or initial top) */
+    else {
+      ms->av[2*i+2] = first(b);
+      ms->av[2*i+3] = last(b);
+    }
+  }
+  ms->sbrk_base = sbrk_base;
+  ms->sbrked_mem_bytes = sbrked_mem;
+  ms->trim_threshold = trim_threshold;
+  ms->top_pad = top_pad;
+  ms->n_mmaps_max = n_mmaps_max;
+  ms->mmap_threshold = mmap_threshold;
+  ms->check_action = check_action;
+  ms->max_sbrked_mem = max_sbrked_mem;
+  ms->max_total_mem = max_total_mem;
+  ms->n_mmaps = n_mmaps;
+  ms->max_n_mmaps = max_n_mmaps;
+  ms->mmapped_mem = mmapped_mem;
+  ms->max_mmapped_mem = max_mmapped_mem;
+  return (Void_t*)ms;
+}
+
+int
+#if __STD_C
+mALLOC_SET_STATe(Void_t* msptr)
+#else
+mALLOC_SET_STATe(msptr) Void_t* msptr;
+#endif
+{
+  struct malloc_state* ms = (struct malloc_state*)msptr;
+  int i;
+  mbinptr b;
+
+  if(ms->magic != MALLOC_STATE_MAGIC) return -1;
+  /* Must fail if the major version is too high. */
+  if((ms->version & ~0xffl) > (MALLOC_STATE_VERSION & ~0xffl)) return -2;
+  av_[0] = ms->av[0];
+  av_[1] = ms->av[1];
+  for(i=0; i<NAV; i++) {
+    b = bin_at(i);
+    if(ms->av[2*i+2] == 0)
+      first(b) = last(b) = b;
+    else {
+      first(b) = ms->av[2*i+2];
+      last(b) = ms->av[2*i+3];
+      if(i > 0) {
+        /* Make sure the links to the av_-bins in the heap are correct. */
+        first(b)->bk = b;
+        last(b)->fd = b;
+      }
+    }
+  }
+  sbrk_base = ms->sbrk_base;
+  sbrked_mem = ms->sbrked_mem_bytes;
+  trim_threshold = ms->trim_threshold;
+  top_pad = ms->top_pad;
+  n_mmaps_max = ms->n_mmaps_max;
+  mmap_threshold = ms->mmap_threshold;
+  check_action = ms->check_action;
+  max_sbrked_mem = ms->max_sbrked_mem;
+  max_total_mem = ms->max_total_mem;
+  n_mmaps = ms->n_mmaps;
+  max_n_mmaps = ms->max_n_mmaps;
+  mmapped_mem = ms->mmapped_mem;
+  max_mmapped_mem = ms->max_mmapped_mem;
+  /* add version-dependent code here */
+  return 0;
+}
+
+
+
 /* Malloc hooks: When compiling with MALLOC_HOOKS defined, all calls
    to malloc(), realloc(), free() and memalign() are routed through
    the global function pointers __malloc_hook, __realloc_hook,
@@ -3210,6 +3341,11 @@ int mALLOPt(param_number, value) int param_number; int value;
 /* Already initialized? */
 int __libc_malloc_initialized = 0;
 
+#if !__STDC
+char* getenv();
+int atoi();
+#endif
+
 /* Initialization routine. */
 static void
 malloc_init ()
@@ -3218,6 +3354,14 @@ malloc_init ()
 
   if(__libc_malloc_initialized) return;
   __libc_malloc_initialized = 1;
+  if((s = getenv("MALLOC_TRIM_THRESHOLD_")))
+    mALLOPt(M_TRIM_THRESHOLD, atoi(s));
+  if((s = getenv("MALLOC_TOP_PAD_")))
+    mALLOPt(M_TOP_PAD, atoi(s));
+  if((s = getenv("MALLOC_MMAP_THRESHOLD_")))
+    mALLOPt(M_MMAP_THRESHOLD, atoi(s));
+  if((s = getenv("MALLOC_MMAP_MAX_")))
+    mALLOPt(M_MMAP_MAX, atoi(s));
   s = getenv("MALLOC_CHECK_");
   if(s) {
     if(s[0]) mALLOPt(M_CHECK_ACTION, (int)(s[0] - '0'));

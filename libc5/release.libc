@@ -1,8 +1,9 @@
 Hi, Gals and Guys,
 
-From libc 5.4.24 on, putenv () is changed. You have to compile
-dvips/xdvi with -DSMART_PUTENV. Otherwise they won't work. Please
-see kpathsea/xputenv.c in those packages for details.
+glibc's putenv () was used in libc 5.4.24 which breaks many TeX
+binaries. You have to re-compile them with -DSMART_PUTENV. Otherwise
+they won't work. Please see kpathsea/xputenv.c in those packages for
+details. I backed this change out in libc 5.4.25.
 
 I have modified the NIS support in libc, which is not compatible
 with the previous version, but is compatible with SunOS, Solaris, ...
@@ -28,20 +29,20 @@ I added some libc 6.x/glibc 2.x compatibility codes for libc 5.4.14
 so that the old XFree86 binaries will run fine with the new XFree86
 shared librraries compiled with libc 6.x/glibc 2.x.
 
-If you use linux 2.1.x, you need libc 5.4.24 or above to compile libc
+If you use linux 2.1.x, you need libc 5.4.25 or above to compile libc
 yourself. The pre-compiled libc should run fine under linux 2.1.x.
 Also this library is compiled with -D_REENTRANT so that errno is MT
 safe.
 
 The shared libraries are now compiled with -g1 which can provide
 minimum information when core dump happens. You can strip
-libc.so.5.4.24 if you want.
+libc.so.5.4.25 if you want.
 
-Due to the new, improved locale, the Linux C library 5.4.24 is binary
+Due to the new, improved locale, the Linux C library 5.4.25 is binary
 compatible with libc 5.3.12 but not vice versa. The binaries
-compiled/linked with libc.so.5.4.24 may not run with libc.so.5.3.12.
+compiled/linked with libc.so.5.4.25 may not run with libc.so.5.3.12.
 You may need to regenerate locale files for the new locale in libc
-5.4.24 if you use locales other tha C/POSIX which are the defaults.
+5.4.25 if you use locales other tha C/POSIX which are the defaults.
 
 The locale sources are at
 
@@ -50,7 +51,7 @@ ftp://dkuug.dk/i18n/WG15-collection/locales
 There are many security bug fixes. Please consult ChangeLog for
 details. Please let me know if there are more security bugs remains.
 
-This is the beta release of the Linux C library 5.4.24. Please read
+This is the beta release of the Linux C library 5.4.25. Please read
 the ChangeLog for details regarding changes/bug fixes.
 
 DISTRIBUTION SITES:
@@ -71,11 +72,11 @@ as the primaries.
 
 DISTRIBUTION FILES:
 
-1.	libc-5.4.24.bin.tar.gz
+1.	libc-5.4.25.bin.tar.gz
 
 REQUIRED. This package contains the header files for libc, shared and
 static ELF libraries libc and libm, and the static ELF library libbsd.a. 
-The header files in libc-5.4.24.bin.tar.gz are not complete. You need to
+The header files in libc-5.4.25.bin.tar.gz are not complete. You need to
 install the kernel source tree for the system-dependent header files.
 
 The header files are in lib-x.y.z.bin.tar.gz and libc-x.y.z.tar.gz. You
@@ -86,11 +87,11 @@ can do
 to extract the header files without the binaries files. A separate
 tar file for the header files may cause unnecessary confusion.
 
-2.	libc-5.4.24.tar.gz
+2.	libc-5.4.25.tar.gz
  
 Source tree for libc and header files.
 
-3.	libc-5.4.23-5.4.24.diff.gz
+3.	libc-5.4.23-5.4.25.diff.gz
 
 Context diffs against the source tree from the previous libc release.
 Please make sure the empty libc/regex/rx.h is deleted.
@@ -161,7 +162,7 @@ rm -f /usr/include/iolibio.h /usr/include/iostdio.h
 rm -f /usr/include/wcstr.h /usr/include/mbstr.h
 rm -f /usr/include/ld_so_config.h /usr/include/localeinfo.h
 rm -rf /usr/include/netinet /usr/include/net /usr/include/pthread
-gzip -dc libc-5.4.24.bin.tar.gz | tar xvf -
+gzip -dc libc-5.4.25.bin.tar.gz | tar xvf -
 
 SOURCE INSTALLATION:
 
@@ -188,8 +189,7 @@ you compile your own library, *do not* "make install".  Instead, copy the
 new libc.so* to /lib, do "ldconfig -v", reboot, then do "make install" 
 
 A dirent bug, which erroneously defined d->reclen to d->namlen if USE_GNU
-was defined, has been fixed.  Unfortunately, some GNU packages depend on
-this bug.  GNU make 3.xx is one of them.  A patch is included here.
+was defined, has been fixed.
 
 A back door has been added for the file descriptor in DIR.  You need to
 define DIRENT_ILLEGAL_ACCESS to access the dd_fd field.  You should use
@@ -228,50 +228,4 @@ ELF documentation:
 
 H.J.
 hjl@gnu.ai.mit.edu
-03/14/97
-----
-RCS file: /home/cvs/gnu/make/dir.c,v
-retrieving revision 1.1.1.1
-diff -c -r1.1.1.1 dir.c
-*** 1.1.1.1	1995/06/25 03:27:16
---- dir.c	1995/06/25 03:55:22
-***************
-*** 20,26 ****
-  
-  #if	defined (POSIX) || defined (HAVE_DIRENT_H) || defined (__GNU_LIBRARY__)
-  #include <dirent.h>
-! #ifndef	__GNU_LIBRARY__
-  #define D_NAMLEN(d) strlen((d)->d_name)
-  #else	/* GNU C library.  */
-  #define D_NAMLEN(d) ((d)->d_namlen)
---- 20,26 ----
-  
-  #if	defined (POSIX) || defined (HAVE_DIRENT_H) || defined (__GNU_LIBRARY__)
-  #include <dirent.h>
-! #ifndef	__BAD_GNU_LIBRARY__
-  #define D_NAMLEN(d) strlen((d)->d_name)
-  #else	/* GNU C library.  */
-  #define D_NAMLEN(d) ((d)->d_namlen)
-===================================================================
-RCS file: /home/cvs/gnu/make/glob/glob.c,v
-retrieving revision 1.1.1.1
-diff -c -r1.1.1.1 glob.c
-*** 1.1.1.1	1995/06/25 03:27:18
---- glob/glob.c	1995/06/25 03:56:01
-***************
-*** 64,70 ****
-  
-  #if	defined (POSIX) || defined (HAVE_DIRENT_H) || defined (__GNU_LIBRARY__)
-  #include <dirent.h>
-! #ifndef	__GNU_LIBRARY__
-  #define D_NAMLEN(d) strlen((d)->d_name)
-  #else	/* GNU C library.  */
-  #define D_NAMLEN(d) ((d)->d_namlen)
---- 64,70 ----
-  
-  #if	defined (POSIX) || defined (HAVE_DIRENT_H) || defined (__GNU_LIBRARY__)
-  #include <dirent.h>
-! #ifndef	__BAD_GNU_LIBRARY__
-  #define D_NAMLEN(d) strlen((d)->d_name)
-  #else	/* GNU C library.  */
-  #define D_NAMLEN(d) ((d)->d_namlen)
+03/24/97
