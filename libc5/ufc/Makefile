@@ -9,7 +9,7 @@ include $(TOPDIR)/Makerules
 
 DIRS:=
 
-SRCS = crypt.c crypt_util.c
+SRCS = crypt.c crypt_md5.c md5.c crypt_util.c
 ASMS= $(SRCS:.c=.s)
 OBJS= $(SRCS:.c=.o)
 ALIASES=
