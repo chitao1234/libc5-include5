@@ -76,7 +76,12 @@ Library General Public License for more details.  */
      - extended precision
      - rounding to nearest
      - exceptions on overflow, zero divide and NaN */
+#if 0
 #define _FPU_DEFAULT  0x1372 
+#else
+/* It seems SVR4/x86 uses the same thing. */
+#define _FPU_DEFAULT  0x137f 
+#endif
 
 /* IEEE:  same as above, but exceptions */
 #define _FPU_IEEE     0x137f
