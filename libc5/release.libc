@@ -1,5 +1,6 @@
 Hi, Gals and Guys,
 
+0. The .rhosts bug is fixed.
 1. A bunch of IEEE Std 1003.1b-1993 functions are added.
 2. nanosleep () is commented out in sysdeps/pthreads/mit/sleep.c due to
    the conflict with IEEE Std 1003.1b-1993.
@@ -23,7 +24,7 @@ I put some of my patches for other packages at:
 
 	ftp://ftp.cviog.uga.edu/fixes
 
-This is the beta release of the Linux C library 5.3.11. Please read
+This is the beta release of the Linux C library 5.3.12. Please read
 the ChangeLog for details regarding changes/bug fixes.
 
 DISTRIBUTION SITES:
@@ -44,11 +45,11 @@ as the primaries.
  
 DISTRIBUTION FILES:
 
-1.	libc-5.3.11.bin.tar.gz
+1.	libc-5.3.12.bin.tar.gz
 
 REQUIRED. This package contains the header files for libc, shared and
 static ELF libraries libc and libm, and the static ELF library libbsd.a. 
-The header files in libc-5.3.11.bin.tar.gz are not complete. You need to
+The header files in libc-5.3.12.bin.tar.gz are not complete. You need to
 install the kernel source tree for the system-dependent header files.
 
 The header files are in lib-x.y.z.bin.tar.gz and libc-x.y.z.tar.gz. You
@@ -59,11 +60,11 @@ can do
 to extract the header files without the binaries files. A separate
 tar file for the header files may cause unnecessary confusion.
 
-2.	libc-5.3.11.tar.gz
+2.	libc-5.3.12.tar.gz
  
 Source tree for libc and header files.
 
-3.	libc-5.3.10-5.3.11.diff.gz
+3.	libc-5.3.11-5.3.12.diff.gz
 
 Context diffs against the source tree from the previous libc release.
 Please make sure the empty libc/regex/rx.h is deleted.
@@ -78,7 +79,7 @@ found at the following FTP sites:
 
 * gdbm		ftp://sunsite.unc.edu/pub/Linux/libs/db/gdbm-1.7.3-ELF.tar.gz
 * db		ftp://sunsite.unc.edu/pub/Linux/libs/db/db-1.85.2.bin.tar.gz
-* curses	(site forthcoming)
+* ncurses	ftp://ftp.tos.net/pub/linux/ncurses
 * termcap	ftp://tsx-11.mit.edu/pub/linux/packages/GCC
 		ftp://sunsite.unc.edu/pub/Linux/GCC
 
@@ -86,6 +87,8 @@ Gertjan van Wingerde (gertjan@cs.vu.nl) maintains the ELF db package.
 
 Christopher Wiles (wileyc@moscow.com) maintains the ELF gdbm and
 curses.
+
+MacGyver <macgyver@tos.net> maintains the ELF ncurses.
 
 NOTE: I strongly suggest using ncurses to replace curses/termcap. The
 current ncurses supports ELF.
@@ -131,7 +134,7 @@ rm -f /usr/lib/libc.so /usr/lib/libm.so
 rm -f /usr/include/iolibio.h /usr/include/iostdio.h 
 rm -f /usr/include/ld_so_config.h /usr/include/localeinfo.h
 rm -rf /usr/include/netinet /usr/include/net /usr/include/pthread
-gzip -dc libc-5.3.11.bin.tar.gz | tar xvf -
+gzip -dc libc-5.3.12.bin.tar.gz | tar xvf -
 
 SOURCE INSTALLATION:
 
@@ -208,7 +211,7 @@ ELF documentation:
 
 H.J.
 hjl@gnu.ai.mit.edu
-04/15/96
+04/24/96
 ----
 RCS file: /home/cvs/gnu/make/dir.c,v
 retrieving revision 1.1.1.1

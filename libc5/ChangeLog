@@ -6,6 +6,8 @@ Wed Apr 24 22:05:14 1996  H.J. Lu (hjl@gnu.ai.mit.edu)
 
 	* elf/libc/jump.params: set version to 5.3.12.
 
+	* release.libc: update.
+
 Wed Apr 24 19:20:58 1996  Michael Riepe <riepe@ifwsn4.ifw.uni-hannover.de>
 
 	* inet/rcmd.c:
