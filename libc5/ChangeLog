@@ -1,3 +1,24 @@
+Sat Mar 25 22:20:04 1995  H.J. Lu (hjl@fudan)
+
+	* version 4.7.1 is released.
+
+	* jump/libc.lite/jump.params:
+	* jump/libc/jump.params: bump up to version 4.7.1.
+ 
+	* <_G_config.h>: update version to 4.7.1.
+
+Thu Mar 23 04:43:33 1995  Vadim V. Vlasov <vvv@ms3.inr.ac.ru>
+
+        * <rx.h>:
+	* regex/rx.h: don't put more than regs->num_regs items in regs.
+	  fix the "rx_test_internal_..." stuff.
+
+Fri Mar 17 21:55:58 1995  H.J. Lu (hjl@fudan)
+
+        * inet/getsrvbypt.c: convert the port number to network
+	  order first. reported by Damian Hamill
+	  <damian@landscap.demon.co.uk>.
+
 Wed Mar 15 21:24:01 1995  H.J. Lu (hjl@fudan)
 
 	* version 4.7.0 is released.
