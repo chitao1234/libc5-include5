@@ -45,13 +45,22 @@ SHARED=FALSE
 
 include $(TOPDIR)/Maketargets
 
+ifeq ($(ELF),true)
+
+LIB2FUNCS = _udivdi3 _umoddi3 _udivmoddi4
+
+LIBGCC2_CFLAGS=$(BASE_OPTFLAGS) $(PIC_OPT_CFLAGS)
+else
+
 LIB2FUNCS = _eprintf __main _exit _ctors _op_new _op_delete \
-         _new_handler
+         _new_handler _udivdi3 _umoddi3 _udivmoddi4
 # _muldi3 _udivdi3 _umoddi3 _udivmoddi4
+
+LIBGCC2_CFLAGS=$(BASE_OPTFLAGS) $(DEBUGFLAGS) -B$(JUMPAS)
 
 LIBGCCALIASES=$(SHARED_DIR)/$(SUBDIR)/aliases.o
 
-LIBGCC2_CFLAGS=$(BASE_OPTFLAGS) $(DEBUGFLAGS) -B$(JUMPAS)
+endif
 
 lib::
 	@if [ -d $(SHARED_DIR)/$(SUBDIR) ]; then \
@@ -93,6 +102,20 @@ lib all:
 
 endif
 endif
+
+libgcc:: config.h  hconfig.h tconfig.h tm.h
+
+config.h: config/i386/xm-linux.h
+	ln -s $? $@
+
+hconfig.h: config/i386/xm-linux.h
+	ln -s $? $@
+
+tconfig.h: config/i386/xm-linux.h
+	ln -s $? $@
+
+tm.h: config/i386/linux.h
+	ln -s $? $@
 
 libgcc1.a: libgcc1.c
 	-$(RM) -fr tmplibgcc1.a tmpcopy
@@ -200,7 +223,7 @@ libgcc2.a: libgcc2.c
 #	else true; fi
 
 # Combine the various libraries into a single library, libgcc.a.
-libgcc: $(LIBGCC1) $(LIBGCC2) $(LIBGCCALIASES)
+libgcc:: $(LIBGCC1) $(LIBGCC2) $(LIBGCCALIASES)
 	-$(RM) -rf tmplibgcc.a $(LIBGCC) tmpcopy
 	mkdir tmpcopy
 	-if [ x$(LIBGCC1) != x ];			\

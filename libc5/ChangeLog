@@ -2,6 +2,8 @@ Wed Mar 15 21:24:01 1995  H.J. Lu (hjl@fudan)
 
 	* version 4.7.0 is released.
 
+	* gcc/Makefile: create symlinks if necessary.
+
 	* <netinet.h/tcp.h>: remove symlink and create a normal file
 	  which contains only "#include <netinet.h/ip_tcp.h>".
 
