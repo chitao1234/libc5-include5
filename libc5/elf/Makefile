@@ -131,7 +131,7 @@ install:
 	     ln -sf $$flib libdb.so.2.0.4; \
 	     ;; \
 	   libgdbm) \
-	     ln -sf $$flib libdbm.so.2,0.4; \
+	     ln -sf $$flib libdbm.so.2.0.4; \
 	     ln -sf $$flib libgdbm.so.2.0.4; \
 	     ;; \
 	   esac;); \
