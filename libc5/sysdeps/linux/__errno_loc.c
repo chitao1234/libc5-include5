@@ -2,7 +2,7 @@
 
 #pragma weak errno = _errno
 
-#undef errno;
+#undef errno
 extern int errno;
 int _errno = 0;
 
