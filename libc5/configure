@@ -386,6 +386,8 @@ do
   fi
 done
 
+rm -f config.in
+
 {
   echo STATIC_SHARED="${STATIC_SHARED}"
   echo MAKE="${MAKE}"

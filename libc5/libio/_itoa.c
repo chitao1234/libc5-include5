@@ -26,8 +26,27 @@ CONST char _itoa_lower_digits[] = "0123456789abcdefghijklmnopqrstuvwxyz";
 CONST char _itoa_upper_digits[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 char *
-DEFUN(_itoa, (value, buflim, base, upper_case),
+DEFUN(_litoa, (value, buflim, base, upper_case),
       unsigned long long int value AND char *buflim AND
+      unsigned int base AND int upper_case)
+{
+  /* Base-36 digits for numbers.  */
+  CONST char *digits = upper_case ? _itoa_upper_digits : _itoa_lower_digits;
+
+  register char *bp = buflim;
+
+  while (value > 0)
+    {
+      *--bp = digits[value % base];
+      value /= base;
+    }
+
+  return bp;
+}
+
+char *
+DEFUN(_itoa, (value, buflim, base, upper_case),
+      unsigned int value AND char *buflim AND
       unsigned int base AND int upper_case)
 {
   /* Base-36 digits for numbers.  */

@@ -16,7 +16,6 @@ License along with the GNU C Library; see the file COPYING.LIB.  If
 not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
-#include <alloca.h>
 #include <stdio.h>
 #include <printf.h>
 #include <stdlib.h>
@@ -31,81 +30,42 @@ parse_printf_format (fmt, n, argtypes)
       size_t n;
       int *argtypes;
 {
-  /* Count number of specifications.  */
-  size_t nspecs;
-  size_t nspecs_max;
-  struct printf_spec *specs;
-  /* Number of arguments.  */
-  size_t nargs;
-  /* Number of maximal referenced argument in positional parameter.  */
-  size_t max_ref_arg;
-  /* Just a counter.  */
-  size_t cnt;
+  size_t nargs;			/* Number of arguments.  */
+  size_t max_ref_arg;		/* Highest index used in a positional arg.  */
+  struct printf_spec spec;
 
-  /* Search for first format specification.  */
-  fmt = find_spec (fmt);
-
-  specs = (struct printf_spec *) alloca ((nspecs_max = 32)
-					 * sizeof (struct printf_spec));
-  memset (specs, 0, nspecs_max * sizeof (struct printf_spec));
-  nspecs = 0;
   nargs = 0;
   max_ref_arg = 0;
 
-  while (*fmt != '\0')
+  /* Search for format specifications.  */
+  for (fmt = find_spec (fmt); *fmt != '\0'; fmt = spec.next_fmt)
     {
-      if (nspecs >= nspecs_max)
-        /* Extend the arrays for the format specifiers.  */
-        {
-          struct printf_spec *old = specs;
+      /* Parse this spec.  */
+      nargs += parse_one_spec (fmt, nargs, &spec, &max_ref_arg);
 
-          specs = (struct printf_spec *) alloca ((nspecs_max <<= 1)
-                                                * sizeof (struct printf_spec));
-	  memset (specs, 0, nspecs_max * sizeof (struct printf_spec));
-          memcpy (specs, old, nspecs * sizeof (struct printf_spec));
-        }
-
-      nargs += parse_one_spec (fmt, nargs, specs + nspecs, &max_ref_arg);
-
-      fmt = specs[nspecs++].next_fmt;
-    }
-
-  /* Now determine the types for all arguments requested.  */
-  for (cnt = 0; cnt < nspecs; ++cnt)
-    {
       /* If the width is determined by an argument this is an int.  */
-      if (specs[cnt].width_arg != -1 && (size_t) specs[cnt].width_arg < n)
-	argtypes[specs[cnt].width_arg] = PA_INT;
+      if (spec.width_arg != -1 && spec.width_arg < n)
+	argtypes[spec.width_arg] = PA_INT;
 
       /* If the precision is determined by an argument this is an int.  */
-      if (specs[cnt].prec_arg != -1 && (size_t) specs[cnt].prec_arg < n)
-	argtypes[specs[cnt].prec_arg] = PA_INT;
+      if (spec.prec_arg != -1 && spec.prec_arg < n)
+	argtypes[spec.prec_arg] = PA_INT;
 
-      if (specs[cnt].ndata_args == 0)
-	/* Some formats don't use any parameter at all.  */
-	continue;
-      else if (specs[cnt].ndata_args == 1)
-	/* We have only one argument.  The type is already determined.  */
-	{
-	  if ((size_t) specs[cnt].data_arg < n)
-	    argtypes[specs[cnt].data_arg] = specs[cnt].data_arg_type;
-	}
-      else
-	/* We have more than one argument for this format specification.  */
-	{
-	  /* This is defined in reg-printf.c.  */
-	  extern printf_arginfo_function __printf_arginfo_table [];
-
-	  /* Perhaps the arguments for this format are out of the range
-	     in which we are interested.  */
-	  int to_get = MIN (n - specs[cnt].data_arg - 1,
-			    (size_t) specs[cnt].ndata_args);
-
-	  if (to_get > 0)
-	    (void) (*__printf_arginfo_table[specs[cnt].info.spec])
-		(&specs[cnt].info, to_get, &argtypes[specs[cnt].data_arg]);
-	}
-
+      if (spec.data_arg < n)
+	switch (spec.ndata_args)
+	  {
+	  case 0:		/* No arguments.  */
+	    break;
+	  case 1:		/* One argument; we already have the type.  */
+	    argtypes[spec.data_arg] = spec.data_arg_type;
+	    break;
+	  default:
+	    /* We have more than one argument for this format spec.  We must
+               call the arginfo function again to determine all the types.  */
+	    (void) (*__printf_arginfo_table[spec.info.spec])
+	      (&spec.info, n - spec.data_arg, &argtypes[spec.data_arg]);
+	    break;
+	  }
     }
 
   return MAX (nargs, max_ref_arg);

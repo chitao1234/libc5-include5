@@ -25,7 +25,7 @@ Cambridge, MA 02139, USA.  */
 static printf_function printf_funcs[UCHAR_MAX + 1];
 printf_arginfo_function __printf_arginfo_table[UCHAR_MAX + 1];
 
-printf_function (*__printf_function_table) [] = NULL;
+printf_function *__printf_function_table = NULL;
 
 /* Register FUNC to be called to format SPEC specifiers.  */
 int
@@ -39,7 +39,7 @@ DEFUN(register_printf_function, (spec, converter, arginfo),
       return -1;
     }
 
-  __printf_function_table = &printf_funcs;
+  __printf_function_table = printf_funcs;
   __printf_arginfo_table[spec] = arginfo;
   printf_funcs[spec] = converter;
 

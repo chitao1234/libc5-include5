@@ -28,12 +28,32 @@ extern const char _itoa_lower_digits[], _itoa_upper_digits[];
    Return the address of the first (left-to-right) character in the number.
    Use upper case letters iff UPPER_CASE is nonzero.  */
 
-extern char *_itoa __P ((unsigned long long int value, char *buflim,
+extern char *_litoa __P ((unsigned long long int value, char *buflim,
+			 unsigned int base, int upper_case));
+
+extern char *_itoa __P ((unsigned int value, char *buflim,
 			 unsigned int base, int upper_case));
 
 #if defined (__GNUC__) && defined (__OPTIMIZE__)
 extern __inline char *
-_itoa (unsigned long long int value, char *buflim,
+_litoa (unsigned long long int value, char *buflim,
+       unsigned int base, int upper_case)
+{
+  /* Base-36 digits for numbers.  */
+  const char *digits = upper_case ? _itoa_upper_digits : _itoa_lower_digits;
+
+  register char *bp = buflim;
+
+  while (value > 0)
+    {
+      *--bp = digits[value % base];
+      value /= base;
+    }
+
+  return bp;
+}
+extern __inline char *
+_itoa (unsigned int value, char *buflim,
        unsigned int base, int upper_case)
 {
   /* Base-36 digits for numbers.  */

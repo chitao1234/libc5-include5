@@ -16,17 +16,13 @@ License along with the GNU C Library; see the file COPYING.LIB.  If
 not, write to the Free Software Foundation, Inc., 675 Mass Ave,
 Cambridge, MA 02139, USA.  */
 
+#include <ansidecl.h>
 #include "../locale/localeinfo.h"
 #include <errno.h>
 #include <limits.h>
 #include <ctype.h>
 #include <stdarg.h>
-#ifdef USE_IN_LIBIO
-#include <libio.h>
-#include "libioP.h"
-#else
 #include <stdio.h>
-#endif
 #include <stdlib.h>
 #include <string.h>
 
@@ -38,49 +34,54 @@ Cambridge, MA 02139, USA.  */
 #define	LONGLONG	long
 #endif
 
-/* Those are flags in the conversion format. */
-#define LONG		0x01	/* l: long or double */
-#define LONGDBL		0x02	/* L: long long or long double */
-#define SHORT		0x04	/* h: short */
-#define SUPPRESS	0x08	/* suppress assignment */
-#define POINTER		0x10	/* weird %p pointer (`fake hex') */
-#define NOSKIP		0x20	/* do not skip blanks */
-#define WIDTH		0x40	/* width */
-
 #ifdef USE_IN_LIBIO
-#define	va_list		_IO_va_list
-#define	ungetc(c, s)	_IO_ungetc (c, s)
-#define	inchar()	((c = _IO_getc(s)), ++read_in, c)
-#define	conv_error()	return ((errp != NULL && (*errp |= 2)),		      \
+# include <libioP.h>
+# include <libio.h>
+
+/* Those are flags in the conversion format. */
+# define LONG		0x01	/* l: long or double */
+# define LONGDBL	0x02	/* L: long long or long double */
+# define SHORT		0x04	/* h: short */
+# define SUPPRESS	0x08	/* suppress assignment */
+# define POINTER	0x10	/* weird %p pointer (`fake hex') */
+# define NOSKIP		0x20	/* do not skip blanks */
+# define WIDTH		0x40	/* width */
+
+
+# define va_list	_IO_va_list
+# define ungetc(c, s)	_IO_ungetc (c, s)
+# define inchar()	((c = _IO_getc(s)), ++read_in, c)
+# define conv_error()	return ((errp != NULL && (*errp |= 2)), \
 				(c == EOF || _IO_ungetc(c, s)), done)
-#define input_error()  return ((errp != NULL && (*errp |= 1)),		      \
-			       done == 0 ? EOF : done)
-#define        memory_error()  return ((errno = ENOMEM), EOF)
-#define ARGCHECK(s, format)						      \
-  do									      \
-    {									      \
-      /* Check file argument for consistence.  */			      \
-      CHECK_FILE(s, -1);						      \
-      if (s->_flags & _IO_NO_READS || format == NULL)			      \
-	{								      \
-	  MAYBE_SET_EINVAL;						      \
-	  return -1;							      \
-	}								      \
+
+# define input_error()	return ((errp != NULL && (*errp |= 1)), \
+				done == 0 ? EOF : done)
+# define memory_error()	return ((errno = ENOMEM), EOF)
+# define ARGCHECK(s, format)						     \
+  do									     \
+    {									     \
+      /* Check file argument for consistence.  */			     \
+      CHECK_FILE (s, -1);						     \
+      if (s->_flags & _IO_NO_READS || format == NULL)			     \
+       {								     \
+         MAYBE_SET_EINVAL;						     \
+         return -1;							     \
+       }								     \
     } while (0)
 #else
-#define	inchar()	((c = getc(s)), ++read_in, c)
-#define	conv_error()	return ((c == EOF || ungetc(c, s)), done)
-#define input_error()	return (done == 0 ? EOF : done)
-#define	memory_error()	return ((errno = ENOMEM), EOF)
-#define	ARGCHECK(s, format)						      \
-  do									      \
-    {									      \
-      /* Check file argument for consistence.  */			      \
-      if (!__validfp(s) || !s->__mode.__read || format == NULL)		      \
-	{								      \
-	  errno = EINVAL;						      \
-	  return -1;							      \
-	}								      \
+# define inchar()	((c = getc(s)) == EOF ? EOF : (++read_in, c))
+# define conv_error()	return (ungetc(c, s), done)
+# define input_error()	return (done == 0 ? EOF : done)
+# define memory_error()	return ((errno = ENOMEM), EOF)
+# define ARGCHECK(s, format)						     \
+  do									     \
+    {									     \
+      /* Check file argument for consistence.  */			     \
+      if (!__validfp (s) || !s->__mode.__read || format == NULL)	     \
+	{								     \
+	  errno = EINVAL;						     \
+	  return -1;							     \
+	}								     \
     } while (0)
 #endif
 
@@ -113,15 +114,17 @@ __vfscanf (s, format, arg)
   register int do_assign;	/* Whether to do an assignment.  */
   register int width;		/* Maximum field width.  */
   int group_flag;		/* %' modifier flag.  */
-  int flags;			/* Conversion flags as defined above */
+#ifdef USE_IN_LIBIO
+  int flags;			/* Trace flags for current format element.  */
+#endif
 
   /* Type modifiers.  */
   int is_short, is_long, is_long_double;
 #ifdef	HAVE_LONGLONG
   /* We use the `L' modifier for `long long int'.  */
-#define	is_longlong	is_long_double
+# define is_longlong	is_long_double
 #else
-#define	is_longlong	0
+# define is_longlong	0
 #endif
   int malloc_string;		/* Args are char ** to be filled in.  */
   /* Status for reading F-P nums.  */
@@ -139,8 +142,7 @@ __vfscanf (s, format, arg)
       unsigned long long int uq;
       long int l;
       unsigned long int ul;
-    }
-  num;
+    } num;
   /* Character-buffer pointer.  */
   register char *str, **strptr;
   size_t strsize;
@@ -154,7 +156,7 @@ __vfscanf (s, format, arg)
   /* Figure out the decimal point character.  */
   if (mbtowc (&decimal, _NL_CURRENT (LC_NUMERIC, DECIMAL_POINT),
 	      strlen (_NL_CURRENT (LC_NUMERIC, DECIMAL_POINT))) <= 0)
-    decimal = (wchar_t) * _NL_CURRENT (LC_NUMERIC, DECIMAL_POINT);
+    decimal = (wchar_t) *_NL_CURRENT (LC_NUMERIC, DECIMAL_POINT);
 
   c = inchar ();
 
@@ -163,18 +165,19 @@ __vfscanf (s, format, arg)
     {
       unsigned int argpos;
       /* Extract the next argument, which is of type TYPE.
-         For a %N$... spec, this is the Nth argument from the beginning;
-         otherwise it is the next argument after the state now in ARG.  */
-#if defined(i386)
-#define	ARG(type)	(argpos == 0 ? va_arg (arg, type) :		      \
+	 For a %N$... spec, this is the Nth argument from the beginning;
+	 otherwise it is the next argument after the state now in ARG.  */
+#if 0
+      /* XXX Possible optimization.  */
+# define ARG(type)	(argpos == 0 ? va_arg (arg, type) :		      \
 			 ({ va_list arg = (va_list) argptr;		      \
 			    arg = (va_list) ((char *) arg		      \
 					     + (argpos - 1)		      \
-					       * __va_rounded_size (void *)); \
+					     * __va_rounded_size (void *));   \
 			    va_arg (arg, type);				      \
 			 }))
 #else
-#define ARG(type)	(argpos == 0 ? va_arg (arg, type) :		      \
+# define ARG(type)	(argpos == 0 ? va_arg (arg, type) :		      \
 			 ({ unsigned int pos = argpos;			      \
 			    va_list arg = (va_list) argptr;		      \
 			    while (--pos > 0)				      \
@@ -204,8 +207,13 @@ __vfscanf (s, format, arg)
       if (fc != '%')
 	{
 	  /* Characters other than format specs must just match.  */
+#if 0
 	  if (c == EOF)
 	    input_error ();
+#endif
+	  /* We may get a special case here. If %n is the next
+	   * one. It doesn't matter if there is no more char in
+	   * the input string. H.J. */
 	  if (isspace (fc))
 	    {
 	      /* Whitespace characters match any amount of whitespace.  */
@@ -220,8 +228,10 @@ __vfscanf (s, format, arg)
 	  continue;
 	}
 
+#ifdef USE_IN_LIBIO
       /* That is the start of the coversion string. */
       flags = 0;
+#endif
 
       /* Initialize state of modifiers.  */
       argpos = 0;
@@ -251,7 +261,9 @@ __vfscanf (s, format, arg)
 	switch (*f++)
 	  {
 	  case '*':
+#ifdef USE_IN_LIBIO
 	    flags = SUPPRESS;
+#endif
 	    do_assign = 0;
 	    break;
 	  case '\'':
@@ -259,9 +271,11 @@ __vfscanf (s, format, arg)
 	    break;
 	  }
 
+#ifdef USE_IN_LIBIO
       /* We have seen width. */
-      if (isdigit(*f))
+      if (isdigit (*f))
 	flags |= WIDTH;
+#endif
 
       /* Find the maximum field width.  */
       width = 0;
@@ -279,33 +293,45 @@ __vfscanf (s, format, arg)
 	switch (*f++)
 	  {
 	  case 'h':
-	    if (flags & ~(SUPPRESS | WIDTH)) conv_error ();
-	    flags |= SHORT;
 	    /* int's are short int's.  */
+#ifdef USE_IN_LIBIO
+	    if (flags & ~(SUPPRESS | WIDTH))
+	      /* Signal illegal format element.  */
+	      conv_error ();
+	    flags |= SHORT;
+#endif
 	    is_short = 1;
 	    break;
 	  case 'l':
 	    if (is_long)
-	    {
-	      if ((flags & ~(SUPPRESS | WIDTH)) && (flags & LONGDBL))
-		conv_error ();
-	      flags &= ~LONG;
-	      flags |= LONGDBL;
-	      /* A double `l' is equivalent to an `L'.  */
-	      is_longlong = 1;
-	    }
+	      {
+		/* A double `l' is equivalent to an `L'.  */
+#ifdef USE_IN_LIBIO
+		if ((flags & ~(SUPPRESS | WIDTH)) && (flags & LONGDBL))
+		  conv_error ();
+		flags &= ~LONG;
+		flags |= LONGDBL;
+#endif
+		is_longlong = 1;
+	      }
 	    else
-	    {
-	      flags |= LONG;
-	      /* int's are long int's.  */
-	      is_long = 1;
-	    }
+	      {
+		/* int's are long int's.  */
+#ifdef USE_IN_LIBIO
+		flags |= LONG;
+#endif
+		is_long = 1;
+	      }
 	    break;
 	  case 'q':
 	  case 'L':
-	    if (flags & ~(SUPPRESS | WIDTH)) conv_error ();
-	    flags |= LONGDBL;
 	    /* double's are long double's, and int's are long long int's.  */
+#ifdef USE_IN_LIBIO
+	    if (flags & ~(SUPPRESS | WIDTH))
+	      /* Signal illegal format element.  */
+	      conv_error ();
+	    flags |= LONGDBL;
+#endif
 	    is_long_double = 1;
 	    break;
 	  case 'a':
@@ -322,24 +348,39 @@ __vfscanf (s, format, arg)
       /* Find the conversion specifier.  */
       w = work;
       fc = *f++;
-      if (fc != '[' && fc != 'c' && fc != 'n')
+
+      if (fc == 'n')
+      {
+	/* Answer number of assignments done.  */
+	if (do_assign)
+	  *ARG (int *) = read_in - 1;	/* Don't count the read-ahead.  */
+	continue;
+      }
+
+      /* End of the input string?  */
+      if (c == EOF)
+	input_error ();
+
+      if (fc != '[' && fc != 'c')
 	/* Eat whitespace.  */
 	while (isspace (c))
 	  (void) inchar ();
       switch (fc)
 	{
-	case '%':		/* Must match a literal '%'.  */
+	case '%':	/* Must match a literal '%'.  */
 	  if (c != fc)
 	    conv_error ();
 	  inchar ();
 	  break;
 
-	case 'n':		/* Answer number of assignments done.  */
+#if 0
+	case 'n':	/* Answer number of assignments done.  */
 	  if (do_assign)
-	    *ARG (int *) = read_in - 1;		/* Don't count the read-ahead.  */
+	    *ARG (int *) = read_in - 1;	/* Don't count the read-ahead.  */
 	  break;
+#endif
 
-	case 'c':		/* Match characters.  */
+	case 'c':	/* Match characters.  */
 	  if (do_assign)
 	    {
 	      str = ARG (char *);
@@ -432,8 +473,7 @@ __vfscanf (s, format, arg)
 		    }							      \
 		}
 	      STRING_ADD_CHAR (c);
-	    }
-	  while (inchar () != EOF && (width <= 0 || --width > 0));
+	    } while (inchar () != EOF && (width <= 0 || --width > 0));
 
 	  if (do_assign)
 	    {
@@ -442,28 +482,28 @@ __vfscanf (s, format, arg)
 	    }
 	  break;
 
-	case 'x':		/* Hexadecimal integer.  */
-	case 'X':		/* Ditto.  */
+	case 'x':	/* Hexadecimal integer.  */
+	case 'X':	/* Ditto.  */
 	  base = 16;
 	  number_signed = 0;
 	  goto number;
 
-	case 'o':		/* Octal integer.  */
+	case 'o':	/* Octal integer.  */
 	  base = 8;
 	  number_signed = 0;
 	  goto number;
 
-	case 'u':		/* Unsigned decimal integer.  */
+	case 'u':	/* Unsigned decimal integer.  */
 	  base = 10;
 	  number_signed = 0;
 	  goto number;
 
-	case 'd':		/* Signed decimal integer.  */
+	case 'd':	/* Signed decimal integer.  */
 	  base = 10;
 	  number_signed = 1;
 	  goto number;
 
-	case 'i':		/* Generic number.  */
+	case 'i':	/* Generic number.  */
 	  base = 0;
 	  number_signed = 1;
 
@@ -530,7 +570,7 @@ __vfscanf (s, format, arg)
 
 	  if (w == work ||
 	      (w - work == 1 && (work[0] == '+' || work[0] == '-')))
-	    /* There was on number.  */
+	    /* There was no number.  */
 	    conv_error ();
 
 	  /* Convert the number.  */
@@ -554,7 +594,7 @@ __vfscanf (s, format, arg)
 
 	  if (do_assign)
 	    {
-	      if (!number_signed)
+	      if (! number_signed)
 		{
 		  if (is_longlong)
 		    *ARG (unsigned LONGLONG int *) = num.uq;
@@ -562,7 +602,7 @@ __vfscanf (s, format, arg)
 		    *ARG (unsigned long int *) = num.ul;
 		  else if (is_short)
 		    *ARG (unsigned short int *)
-		    = (unsigned short int) num.ul;
+		      = (unsigned short int) num.ul;
 		  else
 		    *ARG (unsigned int *) = (unsigned int) num.ul;
 		}
@@ -581,7 +621,7 @@ __vfscanf (s, format, arg)
 	    }
 	  break;
 
-	case 'e':		/* Floating-point numbers.  */
+	case 'e':	/* Floating-point numbers.  */
 	case 'E':
 	case 'f':
 	case 'g':
@@ -621,11 +661,10 @@ __vfscanf (s, format, arg)
 		break;
 	      if (width > 0)
 		--width;
-	    }
-	  while (inchar () != EOF && width != 0);
+	    } while (inchar () != EOF && width != 0);
 
 	  if (w == work)
-	    conv_error ();
+	    conv_error();
 	  if (w[-1] == '-' || w[-1] == '+' || w[-1] == 'e')
 	    conv_error ();
 
@@ -657,11 +696,11 @@ __vfscanf (s, format, arg)
 	    ++done;
 	  break;
 
-	case '[':		/* Character class.  */
+	case '[':	/* Character class.  */
 	  STRING_ARG;
 
 	  if (c == EOF)
-	    input_error ();
+	    input_error();
 
 	  if (*f == '^')
 	    {
@@ -684,7 +723,7 @@ __vfscanf (s, format, arg)
 		*w++ = fc;
 	    }
 	  if (fc == '\0')
-	    conv_error ();
+	    conv_error();
 
 	  *w = '\0';
 	  num.ul = read_in;
@@ -695,8 +734,7 @@ __vfscanf (s, format, arg)
 	      STRING_ADD_CHAR (c);
 	      if (width > 0)
 		--width;
-	    }
-	  while (inchar () != EOF && width != 0);
+	    } while (inchar () != EOF && width != 0);
 	  if (read_in == num.ul)
 	    conv_error ();
 
@@ -707,7 +745,7 @@ __vfscanf (s, format, arg)
 	    }
 	  break;
 
-	case 'p':		/* Generic pointer.  */
+	case 'p':	/* Generic pointer.  */
 	  base = 16;
 	  /* A PTR must be the same size as a `long int'.  */
 	  is_long = 1;

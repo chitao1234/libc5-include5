@@ -1,3 +1,56 @@
+Wed Nov 29 19:42:10 1995  H.J. Lu (hjl@nynexst.com)
+
+	* version 5.2.15 is released.
+
+	* configure: remove config.in first.
+
+	* <_G_config.h>: change verion to 5.2.15.
+
+	* elf/libc/jump.params: set version to 5.2.15.
+
+	* libio/stdio/reg-printf.c (__printf_function_table): defined
+	  as printf_function *.
+
+	* libio/iovprintf.c (__printf_function_table): declared as a
+	  pointer to printf_function.
+	  (function): declared as printf_function.
+
+	* libio/iofvprintf.c (__printf_arginfo_table):
+	  override 0 padding with ' ' if the precision is defined
+	  for integer.
+	* libio/printf-parse.h (__printf_arginfo_table): make it an
+	  external array.
+	  (printf_spec): make fmt and next_fmt unsigned char *.
+	  (read_int): make unsigned char *. 
+	  (parse_one_spec): make format unsigned char *. 
+	  don't override padding even if the precision is defined.
+
+	* libio/_itoa.c: updated for libc.
+
+	* libio/iovfscanf.c: always check width !=0.
+	  correctly handle %%.
+	  (EOF): don't check EOF while matching the format string.
+	  ('n'): special case. Don't quit when EOF is seen.
+
+	* libio/iovfprintf.c (args_type): clear the memory allocated
+	  by alloca () before use.
+	  (outchar): use PUTC instead of putc.
+	  (f): changed it to unsigned char *.
+	  (__printf_fp):
+	  (printf_unknown): declared as function, not pointer.
+	  (args_value): set the pa_long_double field to 0 as the
+	  last resort.
+	  (_litoa): call _litoa () only if the output is long long int.
+
+	* libio/printf-parse.h:
+	* libio/stdio/printf-prs.c:
+	* libio/iovfscanf.c:
+	* libio/iovfprintf.c: updated from the new glibc.
+
+	* libio/_itoa.h:
+	* libio/_itoa.c: use _itoa () for int and _litoa ()
+	  for long long int.
+
 Sat Nov 18 18:17:19 1995  H.J. Lu (hjl@nynexst.com)
 
 	* version 5.2.14 is released.

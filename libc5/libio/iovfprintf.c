@@ -1,5 +1,5 @@
 /* Copyright (C) 1991, 1992, 1993, 1994, 1995 Free Software Foundation, Inc.
-   This file is part of the GNU C Library.
+This file is part of the GNU C Library.
 
 The GNU C Library is free software; you can redistribute it and/or
 modify it under the terms of the GNU Library General Public License as
@@ -19,8 +19,6 @@ Cambridge, MA 02139, USA.  */
 #include <ctype.h>
 #include <errno.h>
 #include <float.h>
-#include <langinfo.h>
-#include <locale.h>
 #include <limits.h>
 #include <math.h>
 #include <printf.h>
@@ -31,6 +29,10 @@ Cambridge, MA 02139, USA.  */
 #include <stddef.h>
 #include "_itoa.h"
 #include "../locale/localeinfo.h"
+
+/* Include the shared code for parsing the format string.  */
+#include "printf-parse.h"
+
 
 /* This function from the GNU C library is also used in libio.
    To compile for use in libio, compile with -DUSE_IN_LIBIO.  */
@@ -66,10 +68,11 @@ Cambridge, MA 02139, USA.  */
 #include <stdio.h>
 #define PUTC(c, f)	putc (c, f)
 #define PUT(f, s, n)	fwrite (s, 1, n, f)
-ssize_t __printf_pad __P ((FILE *, char pad, int n));
+ssize_t __printf_pad __P ((FILE *, char pad, size_t n));
 #define PAD(padchar)							      \
   if (specs[cnt].info.width > 0)					      \
-    done += __printf_pad (s, padchar, specs[cnt].info.width)
+    { if (__printf_pad (s, padchar, specs[cnt].info.width) == -1)	      \
+	return -1; else done += specs[cnt].info.width; }
 #define ARGCHECK(s, format) \
   do									      \
     {									      \
@@ -93,7 +96,7 @@ ssize_t __printf_pad __P ((FILE *, char pad, int n));
   do									      \
     {									      \
       register const int outc = (x);					      \
-      if (PUTC (outc, s) == EOF)						      \
+      if (PUTC (outc, s) == EOF)					      \
 	return -1;							      \
       else								      \
 	++done;								      \
@@ -117,38 +120,22 @@ ssize_t __printf_pad __P ((FILE *, char pad, int n));
 	}								      \
     } while (0)
 
-#ifdef	__GNUC__
-/* We use the `L' modifier for `long long int'.  */
-#define	HAVE_LONGLONG
-#define	LONGLONG	long long
-#define is_longlong     is_long_double
-#else
-#define	LONGLONG	long
-#define is_longlong     0
-#endif
-
-/* Include code for processing format string.  */
-#include "printf-parse.h"
-
 /* Helper function to provide temporary buffering for unbuffered streams.  */
 static int buffered_vfprintf __P ((FILE *stream, const char *fmt, va_list));
-
-/* Cast the next arg, of type ARGTYPE, into CASTTYPE, and put it in VAR.  */
-#define	castarg(var, argtype, casttype) \
-  var = (casttype) va_arg(args, argtype)
-/* Get the next arg, of type TYPE, and put it in VAR.  */
-#define	nextarg(var, type)	castarg(var, type, type)
 
 static int printf_unknown __P ((FILE *, const struct printf_info *,
 				const void **const));
 
+extern printf_function *__printf_function_table;
+
 static char *group_number __P ((char *, char *, const char *, wchar_t));
+
 
 int
 vfprintf (s, format, ap)
-     register FILE *s;
-     const char *format;
-     va_list ap;
+    register FILE *s;
+    const char *format;
+    va_list ap;
 {
   /* The character used as thousands separator.  */
   wchar_t thousands_sep;
@@ -183,7 +170,7 @@ vfprintf (s, format, ap)
   const unsigned char *f;
 
   /* Just a counter.  */
-  size_t cnt;
+  int cnt;
 
   ARGCHECK (s, format);
 
@@ -195,63 +182,63 @@ vfprintf (s, format, ap)
   /* Reset multibyte characters to their initial state.  */
   (void) mblen ((char *) NULL, 0);
 
-  /* Figure out the thousands seperator character.  */
+  /* Figure out the thousands separator character.  */
   if (mbtowc (&thousands_sep, _NL_CURRENT (LC_NUMERIC, THOUSANDS_SEP),
-	      strlen (_NL_CURRENT (LC_NUMERIC, THOUSANDS_SEP))) <= 0)
-    thousands_sep = (wchar_t) * _NL_CURRENT (LC_NUMERIC, THOUSANDS_SEP);
+              strlen (_NL_CURRENT (LC_NUMERIC, THOUSANDS_SEP))) <= 0)
+    thousands_sep = (wchar_t) *_NL_CURRENT (LC_NUMERIC, THOUSANDS_SEP);
   grouping = _NL_CURRENT (LC_NUMERIC, GROUPING);
-  if (*grouping == '\0' || thousands_sep == L'\0')
+  if (*grouping == '\0' || *grouping == CHAR_MAX || thousands_sep == L'\0')
     grouping = NULL;
 
-  /* Find the first format specifier.  */
-  f = lead_str_end = find_spec (format);
-
   nspecs_max = 32;		/* A more or less arbitrary start value.  */
-  specs = (struct printf_spec *) alloca (nspecs_max
-					 * sizeof (struct printf_spec));
-
-#if 0
-  /* Clear it first. */
-  memset (specs, 0, nspecs_max * sizeof (struct printf_spec));
-#endif
+  specs = alloca (nspecs_max * sizeof (struct printf_spec));
   nspecs = 0;
   nargs = 0;
   max_ref_arg = 0;
 
-  while (*f != '\0')
+  /* Find the first format specifier.  */
+  lead_str_end = find_spec (format);
+
+  for (f = lead_str_end; *f != '\0'; f = specs[nspecs++].next_fmt)
     {
       if (nspecs >= nspecs_max)
-	/* Extend the arrays for the format specifiers.  */
 	{
+	  /* Extend the array of format specifiers.  */
 	  struct printf_spec *old = specs;
 
-	  specs = (struct printf_spec *) alloca ((nspecs_max <<= 1)
-					     * sizeof (struct printf_spec));
-#if 0
-	  /* Always clear it first. */
-	  memset (specs, 0, nspecs_max * sizeof (struct printf_spec));
-#endif
-	  memcpy (specs, old, nspecs * sizeof (struct printf_spec));
+	  nspecs_max *= 2;
+	  specs = alloca (nspecs_max * sizeof (struct printf_spec));
+	  if (specs == &old[nspecs])
+	    /* Stack grows up, OLD was the last thing allocated; extend it.  */
+	    nspecs_max += nspecs_max / 2;
+	  else
+	    {
+	      /* Copy the old array's elements to the new space.  */
+	      memcpy (specs, old, nspecs * sizeof (struct printf_spec));
+	      if (old == &specs[nspecs])
+		/* Stack grows down, OLD was just below the new SPECS.
+		   We can use that space when the new space runs out.  */
+		nspecs_max += nspecs_max / 2;
+	    }
 	}
 
-      nargs += parse_one_spec (f, nargs, specs + nspecs, &max_ref_arg);
-
-      f = specs[nspecs++].next_fmt;
+      /* Parse the format specifier.  */
+      nargs += parse_one_spec (f, nargs, &specs[nspecs], &max_ref_arg);
     }
 
   /* Determine the number of arguments the format string consumes.  */
   nargs = MAX (nargs, max_ref_arg);
-  /* FIXME: here should be a plausibility check.  */
 
-  /* Allocate memory for the argument description.  */
-  args_type = (int *) alloca (nargs * sizeof (int));
+  /* Allocate memory for the argument descriptions.  */
+  args_type = alloca (nargs * sizeof (int));
   memset (args_type, 0, nargs * sizeof (int));
-  args_value = (union printf_arg *) alloca (nargs
-					    * sizeof (union printf_arg));
-#if 0
-  memset (args_value, 0, nargs * sizeof (union printf_arg));
-#endif
+  args_value = alloca (nargs * sizeof (union printf_arg));
 
+  /* XXX Could do sanity check here:
+     Initialize args_type elts to zero.
+     If any is still zero after this loop, format is invalid.  */
+
+  /* Fill in the types of all the arguments.  */
   for (cnt = 0; cnt < nspecs; ++cnt)
     {
       /* If the width is determined by an argument this is an int.  */
@@ -262,26 +249,24 @@ vfprintf (s, format, ap)
       if (specs[cnt].prec_arg != -1)
 	args_type[specs[cnt].prec_arg] = PA_INT;
 
-      if (specs[cnt].ndata_args == 0)
-	/* Some format don't use any parameter at all.  */
-	continue;
-      else if (specs[cnt].ndata_args == 1)
-	/* We have only one argument.  The type is already determined.  */
-	args_type[specs[cnt].data_arg] = specs[cnt].data_arg_type;
-      else
+      switch (specs[cnt].ndata_args)
 	{
-	  /* We have more than one argument for this format specification.
-	     Get all types.  */
-	  /* This is defined in reg-printf.c.  */
-	  extern printf_arginfo_function __printf_arginfo_table [];
-
-	  (void)(* __printf_arginfo_table[specs[cnt].info.spec])
-	    (&specs[cnt].info, specs[cnt].ndata_args,
-	     &args_type[specs[cnt].data_arg]);
+	case 0:			/* No arguments.  */
+	  break;
+	case 1:			/* One argument; we already have the type.  */
+	  args_type[specs[cnt].data_arg] = specs[cnt].data_arg_type;
+	  break;
+	default:
+	  /* We have more than one argument for this format spec.  We must
+	     call the arginfo function again to determine all the types.  */
+	  (void) (*__printf_arginfo_table[specs[cnt].info.spec])
+	    (&specs[cnt].info,
+	     specs[cnt].ndata_args, &args_type[specs[cnt].data_arg]);
+	  break;
 	}
     }
 
-  /* Fill in the argument values.  */
+  /* Now we know all the types and the order.  Fill in the argument values.  */
   for (cnt = 0; cnt < nargs; ++cnt)
     switch (args_type[cnt])
       {
@@ -290,27 +275,24 @@ vfprintf (s, format, ap)
 	args_value[cnt].mem = va_arg (ap, type);			      \
 	break
 
-	T (PA_CHAR, pa_char, char);
-	T (PA_INT | PA_FLAG_SHORT, pa_short_int, short int);
+	T (PA_CHAR, pa_char, int); /* Promoted.  */
+	T (PA_INT|PA_FLAG_SHORT, pa_short_int, int); /* Promoted.  */
 	T (PA_INT, pa_int, int);
-	T (PA_INT | PA_FLAG_LONG, pa_long_int, long int);
-	T (PA_INT | PA_FLAG_LONG_LONG, pa_long_long_int, long long int);
-	T (PA_FLOAT, pa_float, float);
+	T (PA_INT|PA_FLAG_LONG, pa_long_int, long int);
+	T (PA_INT|PA_FLAG_LONG_LONG, pa_long_long_int, long long int);
+	T (PA_FLOAT, pa_float, double);	/* Promoted.  */
 	T (PA_DOUBLE, pa_double, double);
-	T (PA_DOUBLE | PA_FLAG_LONG_DOUBLE, pa_long_double, long double);
+	T (PA_DOUBLE|PA_FLAG_LONG_DOUBLE, pa_long_double, long double);
 	T (PA_STRING, pa_string, const char *);
+	T (PA_POINTER, pa_pointer, void *);
 #undef T
       default:
 	if ((args_type[cnt] & PA_FLAG_PTR) != 0)
 	  args_value[cnt].pa_pointer = va_arg (ap, void *);
-#if 1
-	/* Ensure all args_value's are set. */
 	else
 	  args_value[cnt].pa_long_double = 0;
-#endif
 	break;
       }
-
 
   /* Write the literal text before the first format.  */
   outstring (format, lead_str_end - format);
@@ -318,26 +300,16 @@ vfprintf (s, format, ap)
   /* Now walk through all format specifiers and process them.  */
   for (cnt = 0; cnt < nspecs; ++cnt)
     {
-      /* Defined in reg-printf.c.  */
-      extern printf_function (*__printf_function_table) [];
-
-      /* Auxiliary function to do output.  */
-      printf_function function;
-
-      /* Decimal integer is negative.  */
-      char is_neg;
-
-      /* Base of a number to be written.  */
-      int base;
-      /* Integral number to be written.  */
-      unsigned LONGLONG int num;
-
-      /* String to be written.  */
-      const char *str;
-      char errorbuf[1024];	/* Buffer sometimes used by %m.  */
+      printf_function function; /* Auxiliary function to do output.  */
+      int is_neg;		/* Decimal integer is negative.  */
+      int base;			/* Base of a number to be written.  */
+      unsigned long long int num; /* Integral number to be written.  */
+      const char *str;		/* String to be written.  */
+      char errorbuf[1024];      /* Buffer sometimes used by %m.  */
 
       if (specs[cnt].width_arg != -1)
 	{
+	  /* Extract the field width from an argument.  */
 	  specs[cnt].info.width = args_value[specs[cnt].width_arg].pa_int;
 
 	  if (specs[cnt].info.width < 0)
@@ -351,40 +323,33 @@ vfprintf (s, format, ap)
 
       if (specs[cnt].prec_arg != -1)
 	{
+	  /* Extract the precision from an argument.  */
 	  specs[cnt].info.prec = args_value[specs[cnt].prec_arg].pa_int;
 
 	  if (specs[cnt].info.prec < 0)
-	    /* If the precision is negative the precision is ommited.  */
+	    /* If the precision is negative the precision is omitted.  */
 	    specs[cnt].info.prec = -1;
 	}
 
+      /* Check for a user-defined handler for this spec.  */
       function = (__printf_function_table == NULL ? NULL :
-		  (*__printf_function_table)[specs[cnt].info.spec]);
+                  __printf_function_table[specs[cnt].info.spec]);
 
       if (function != NULL)
+      use_function:		/* Built-in formats with helpers use this.  */
 	{
 	  int function_done;
-	  int i;
-	  const void **ptr;
+	  unsigned int i;
+	  const void *ptr[specs[cnt].ndata_args];
 
-	  /* Entry-point for some other formats.  */
-	use_function:
-
-	  /* Allocate memory for pointers to arguments.  */
-	  ptr = (const void **) alloca (specs[cnt].ndata_args
-					* sizeof (void **));
-#if 0
-	  memset (ptr, 0, specs[cnt].ndata_args * sizeof (void **));
-#endif
-
-	  /* Fill in pointers.  */
+	  /* Fill in an array of pointers to the argument values.  */
 	  for (i = 0; i < specs[cnt].ndata_args; ++i)
 	    ptr[i] = &args_value[specs[cnt].data_arg + i];
 
 	  /* Call the function.  */
 	  function_done = (*function) (s, &specs[cnt].info, ptr);
 
-	  /* If error occured don't do any further work.  */
+	  /* If an error occured don't do any further work.  */
 	  if (function_done < 0)
 	    return -1;
 
@@ -393,291 +358,293 @@ vfprintf (s, format, ap)
       else
 	switch (specs[cnt].info.spec)
 	  {
-	  case '\0':
-	    /* This can happen in two cases:
-	       a) the format contains a "%%".  I.e. a single '%' has to be
-	          printed which is done in the constant string section.
-	       b) a format specification never ended with a format character.
-	          In both cases we simply ignore the specification.  */
+	  case '%':
+	    /* Write a literal "%".  */
+	    outchar ('%');
 	    break;
 	  case 'i':
 	  case 'd':
 	    {
-	      LONGLONG int signed_num;
+	      long long int signed_num;
 
 	      /* Decimal integer.  */
 	      base = 10;
 	      if (specs[cnt].info.is_longlong)
-		signed_num = (LONGLONG int)
-		  args_value[specs[cnt].data_arg].pa_long_long_int;
+		signed_num = args_value[specs[cnt].data_arg].pa_long_long_int;
 	      else if (specs[cnt].info.is_long)
-		signed_num = (long int)
-		  args_value[specs[cnt].data_arg].pa_long_int;
+		signed_num = args_value[specs[cnt].data_arg].pa_long_int;
 	      else if (!specs[cnt].info.is_short)
-		signed_num = (int) args_value[specs[cnt].data_arg].pa_int;
+		signed_num = args_value[specs[cnt].data_arg].pa_int;
 	      else
-		signed_num = (short int)
-		  args_value[specs[cnt].data_arg].pa_short_int;
+		signed_num = args_value[specs[cnt].data_arg].pa_short_int;
 
 	      is_neg = signed_num < 0;
-	      num = is_neg ? (-signed_num) : signed_num;
+	      num = is_neg ? (- signed_num) : signed_num;
 	      goto number;
 	    }
 
 	  case 'u':
 	    /* Decimal unsigned integer.  */
-	    base = 10;
-	    goto unsigned_number;
+            base = 10;
+            goto unsigned_number;
 
 	  case 'o':
-	    /* Octal unsigned integer.  */
-	    base = 8;
-	    goto unsigned_number;
+            /* Octal unsigned integer.  */
+            base = 8;
+            goto unsigned_number;
 
-	  case 'X':
-	    /* Hexadecimal unsigned integer.  */
-	  case 'x':
-	    /* Hex with lower-case digits.  */
-
-	    base = 16;
+          case 'X':
+            /* Hexadecimal unsigned integer.  */
+          case 'x':
+            /* Hex with lower-case digits.  */
+            base = 16;
 
 	  unsigned_number:
-	    /* Unsigned number of base BASE.  */
+            /* Unsigned number of base BASE.  */
 
-	    if (specs[cnt].info.is_longlong)
-	      num = (unsigned LONGLONG int)
-		args_value[specs[cnt].data_arg].pa_long_long_int;
-	    else if (specs[cnt].info.is_long)
-	      num = (unsigned long int)
-		args_value[specs[cnt].data_arg].pa_long_int;
-	    else if (!specs[cnt].info.is_short)
-	      num = (unsigned int)
-		args_value[specs[cnt].data_arg].pa_int;
-	    else
-	      num = (unsigned short int)
-		args_value[specs[cnt].data_arg].pa_short_int;
+            if (specs[cnt].info.is_longlong)
+	      num = args_value[specs[cnt].data_arg].pa_u_long_long_int;
+            else if (specs[cnt].info.is_long)
+	      num = args_value[specs[cnt].data_arg].pa_u_long_int;
+            else if (!specs[cnt].info.is_short)
+	      num = args_value[specs[cnt].data_arg].pa_u_int;
+            else
+	      num = args_value[specs[cnt].data_arg].pa_u_short_int;
 
-	    /* ANSI only specifies the `+' and
-	       ` ' flags for signed conversions.  */
-	    is_neg = 0;
+            /* ANSI only specifies the `+' and
+               ` ' flags for signed conversions.  */
+            is_neg = 0;
 	    specs[cnt].info.showsign = 0;
 	    specs[cnt].info.space = 0;
 
 	  number:
 	    /* Number of base BASE.  */
-	    {
-	      char work[BUFSIZ];
-	      char *const workend = &work[sizeof (work) - 1];
-	      register char *w;
+            {
+              char work[BUFSIZ];
+              char *const workend = &work[sizeof(work) - 1];
+              register char *w;
 
-	      /* Supply a default precision if none was given.  */
-	      if (specs[cnt].info.prec == -1)
-		specs[cnt].info.prec = 1;
+              /* Supply a default precision if none was given.  */
+              if (specs[cnt].info.prec == -1)
+                specs[cnt].info.prec = 1;
 	      else
-		/* If there was a precision specified, ignore the 0 flag and
-		   always pad with spaces.  */
+		/* If there was a precision specified, ignore the 0
+		   flag and always pad with spaces.  */
 		specs[cnt].info.pad = ' ';
 
-	      /* Put the number in WORK.  */
-	      w = _itoa (num, workend + 1, base, specs[cnt].info.spec == 'X');
+              /* Put the number in WORK.  */
+              if (specs[cnt].info.is_longlong)
+                w = _litoa (num, workend + 1, base, specs[cnt].info.spec == 'X');
+	      else
+                w = _itoa (num, workend + 1, base, specs[cnt].info.spec == 'X');
+
 	      w -= 1;
-	      if (specs[cnt].info.group && grouping)
-		w = group_number (w, workend, grouping, thousands_sep);
-	      specs[cnt].info.width -= workend - w;
-	      specs[cnt].info.prec -= workend - w;
+              if (specs[cnt].info.group && grouping)
+                w = group_number (w, workend, grouping, thousands_sep);
+              specs[cnt].info.width -= workend - w;
+              specs[cnt].info.prec -= workend - w;
 
-	      if (num != 0 && specs[cnt].info.alt && base == 8
+              if (num != 0 && specs[cnt].info.alt && base == 8
 		  && specs[cnt].info.prec <= 0)
-		{
-		  *w-- = '0';
-		  --specs[cnt].info.width;
-		}
+                {
+		  /* Add octal marker.  */
+                  *w-- = '0';
+                  --specs[cnt].info.width;
+                }
 
-	      if (specs[cnt].info.prec > 0)
-		{
-		  specs[cnt].info.width -= specs[cnt].info.prec;
-		  while (specs[cnt].info.prec-- > 0)
-		    *w-- = '0';
-		}
+              if (specs[cnt].info.prec > 0)
+                {
+		  /* Add zeros to the precision.  */
+                  specs[cnt].info.width -= specs[cnt].info.prec;
+                  while (specs[cnt].info.prec-- > 0)
+                    *w-- = '0';
+                }
 
-	      if (num != 0 && specs[cnt].info.alt && base == 16)
-		specs[cnt].info.width -= 2;
+              if (num != 0 && specs[cnt].info.alt && base == 16)
+		/* Account for 0X hex marker.  */
+                specs[cnt].info.width -= 2;
 
-	      if (is_neg || specs[cnt].info.showsign || specs[cnt].info.space)
-		--specs[cnt].info.width;
+              if (is_neg || specs[cnt].info.showsign || specs[cnt].info.space)
+                --specs[cnt].info.width;
 
-	      if (!specs[cnt].info.left && specs[cnt].info.pad == ' ')
-		PAD (' ');
+              if (!specs[cnt].info.left && specs[cnt].info.pad == ' ')
+                PAD (' ');
 
-	      if (is_neg)
-		outchar ('-');
-	      else if (specs[cnt].info.showsign)
-		outchar ('+');
-	      else if (specs[cnt].info.space)
-		outchar (' ');
+              if (is_neg)
+                outchar ('-');
+              else if (specs[cnt].info.showsign)
+                outchar ('+');
+              else if (specs[cnt].info.space)
+                outchar (' ');
 
-	      if (num != 0 && specs[cnt].info.alt && base == 16)
-		{
-		  outchar ('0');
-		  outchar (specs[cnt].info.spec);
-		}
+              if (num != 0 && specs[cnt].info.alt && base == 16)
+                {
+                  outchar ('0');
+                  outchar (specs[cnt].info.spec);
+                }
 
-	      if (!specs[cnt].info.left && specs[cnt].info.pad == '0')
-		PAD ('0');
+              if (!specs[cnt].info.left && specs[cnt].info.pad == '0')
+                PAD ('0');
 
-	      /* Write the number.  */
-	      while (++w <= workend)
-		outchar (*w);
+              /* Write the number.  */
+              while (++w <= workend)
+                outchar (*w);
 
-	      if (specs[cnt].info.left)
-		PAD (' ');
-	    }
-	    break;
+              if (specs[cnt].info.left)
+                PAD (' ');
+            }
+            break;
 
-	  case 'e':
-	  case 'E':
-	  case 'f':
-	  case 'g':
-	  case 'G':
-	    {
-	      /* Floating-point number.  */
-	      extern int __printf_fp __P ((FILE *,
+          case 'e':
+          case 'E':
+          case 'f':
+          case 'g':
+          case 'G':
+            {
+              /* Floating-point number.  This is handled by printf_fp.c.  */
+              extern int __printf_fp __P ((FILE *,
 					   const struct printf_info *,
 					   const void **const));
+              function = __printf_fp;
+              goto use_function;
+            }
 
-	      function = __printf_fp;
-	      goto use_function;
-	    }
-
-	  case 'c':
-	    /* Character.  */
-	    --specs[cnt].info.width;
-	    if (!specs[cnt].info.left)
+          case 'c':
+            /* Character.  */
+	    --specs[cnt].info.width;/* Account for the character itself.  */
+            if (!specs[cnt].info.left)
 	      PAD (' ');
-	    outchar ((unsigned char)
-		     args_value[specs[cnt].data_arg].pa_char);
-	    if (specs[cnt].info.left)
-	      PAD (' ');
-	    break;
+            outchar ((unsigned char) args_value[specs[cnt].data_arg].pa_char);
+            if (specs[cnt].info.left)
+              PAD (' ');
+            break;
 
-	  case 's':
-	    {
-	      static const char null[] = "(null)";
-	      size_t len;
+          case 's':
+            {
+              static const char null[] = "(null)";
+              size_t len;
 
 	      str = args_value[specs[cnt].data_arg].pa_string;
 
 	    string:
 
-	      if (str == NULL)
-		/* Write "(null)" if there's space.  */
-		if (specs[cnt].info.prec == -1
-		    || specs[cnt].info.prec >= (int) sizeof (null) - 1)
-		  {
-		    str = null;
-		    len = sizeof (null) - 1;
-		  }
-		else
-		  {
-		    str = "";
-		    len = 0;
-		  }
-	      else if (specs[cnt].info.prec != -1)
+              if (str == NULL)
 		{
-		  len = 0;
-		  while (len < (size_t) specs[cnt].info.prec
-			 && str[len] != '\0')
-		    ++len;
+		  /* Write "(null)" if there's space.  */
+		  if (specs[cnt].info.prec == -1
+		      || specs[cnt].info.prec >= (int) sizeof (null) - 1)
+		    {
+		      str = null;
+		      len = sizeof (null) - 1;
+		    }
+		  else
+		    {
+		      str = "";
+		      len = 0;
+		    }
+		}
+              else if (specs[cnt].info.prec != -1)
+		{
+		  /* Search for the end of the string, but don't search
+		     past the length specified by the precision.  */
+		  const char *end = memchr (str, '\0', specs[cnt].info.prec);
+		  if (end)
+		    len = end - str;
+		  else
+		    len = specs[cnt].info.prec;
 		}
 	      else
 		len = strlen (str);
 
-	      specs[cnt].info.width -= len;
+              specs[cnt].info.width -= len;
 
-	      if (!specs[cnt].info.left)
-		PAD (' ');
-	      outstring (str, len);
-	      if (specs[cnt].info.left)
-		PAD (' ');
-	    }
-	    break;
+              if (!specs[cnt].info.left)
+                PAD (' ');
+              outstring (str, len);
+              if (specs[cnt].info.left)
+                PAD (' ');
+            }
+            break;
 
-	  case 'p':
-	    /* Generic pointer.  */
-	    {
-	      const void *ptr;
-	      ptr = args_value[specs[cnt].data_arg].pa_pointer;
-	      if (ptr != NULL)
-		{
-		  /* If the pointer is not NULL, write it as a %#x spec.  */
-		  base = 16;
-		  num = (unsigned LONGLONG int) (unsigned long int) ptr;
-		  is_neg = 0;
-		  specs[cnt].info.alt = 1;
+          case 'p':
+            /* Generic pointer.  */
+            {
+              const void *ptr;
+              ptr = args_value[specs[cnt].data_arg].pa_pointer;
+              if (ptr != NULL)
+                {
+                  /* If the pointer is not NULL, write it as a %#x spec.  */
+                  base = 16;
+                  num = (unsigned long long int) (unsigned long int) ptr;
+                  is_neg = 0;
+                  specs[cnt].info.alt = 1;
 		  specs[cnt].info.spec = 'x';
-		  specs[cnt].info.group = 0;
-		  goto number;
-		}
-	      else
-		{
-		  /* Write "(nil)" for a nil pointer.  */
-		  str = "(nil)";
+                  specs[cnt].info.group = 0;
+                  goto number;
+                }
+              else
+                {
+                  /* Write "(nil)" for a nil pointer.  */
+                  str = "(nil)";
 		  /* Make sure the full string "(nil)" is printed.  */
 		  if (specs[cnt].info.prec < 5)
 		    specs[cnt].info.prec = 5;
-		  goto string;
-		}
-	    }
-	    break;
+                  goto string;
+                }
+            }
+            break;
 
-	  case 'n':
-	    /* Answer the count of characters written.  */
-	    if (specs[cnt].info.is_longlong)
-	      *(LONGLONG int *)
+          case 'n':
+            /* Answer the count of characters written.  */
+            if (specs[cnt].info.is_longlong)
+	      *(long long int *)
 		args_value[specs[cnt].data_arg].pa_pointer = done;
-	    else if (specs[cnt].info.is_long)
+            else if (specs[cnt].info.is_long)
 	      *(long int *)
 		args_value[specs[cnt].data_arg].pa_pointer = done;
-	    else if (!specs[cnt].info.is_short)
+            else if (!specs[cnt].info.is_short)
 	      *(int *)
 		args_value[specs[cnt].data_arg].pa_pointer = done;
-	    else
+            else
 	      *(short int *)
 		args_value[specs[cnt].data_arg].pa_pointer = done;
-	    break;
+            break;
 
-	  case 'm':
-	    {
-	      extern char *_strerror_internal __P ((int, char buf[1024]));
-	      str = _strerror_internal (errno, errorbuf);
-	      goto string;
-	    }
+          case 'm':
+            {
+              extern char *_strerror_internal __P ((int, char *buf, size_t));
+              str = _strerror_internal (errno, errorbuf, sizeof errorbuf);
+              goto string;
+            }
 
-	  default:
-	    /* Unrecognized format specifier.  */
-	    function = printf_unknown;
-	    goto use_function;
+          default:
+            /* Unrecognized format specifier.  */
+            function = printf_unknown;
+            goto use_function;
 	  }
 
       /* Write the following constant string.  */
-      outstring (specs[cnt].fmt, specs[cnt].next_fmt - specs[cnt].fmt);
+      outstring (specs[cnt].end_of_fmt,
+		 specs[cnt].next_fmt - specs[cnt].end_of_fmt);
     }
 
   return done;
 }
 
 
+/* Handle an unknown format specifier.  This prints out a canonicalized
+   representation of the format spec itself.  */
+
 static int
 printf_unknown (s, info, args)
-     FILE *s;
-     const struct printf_info *info;
-     const void **const args;
+  FILE *s;
+  const struct printf_info *info;
+  const void **const args;
 {
   int done = 0;
   char work[BUFSIZ];
-  char *const workend = &work[sizeof (work) - 1];
+  char *const workend = &work[sizeof(work) - 1];
   register char *w;
-  register int prec = info->prec, width = info->width;
 
   outchar ('%');
 
@@ -694,29 +661,23 @@ printf_unknown (s, info, args)
   if (info->pad == '0')
     outchar ('0');
 
-  w = workend;
-  while (width > 0)
+  if (info->width != 0)
     {
-      *w-- = '0' + (width % 10);
-      width /= 10;
-    }
-  while (++w <= workend)
-    outchar (*w);
-
-  if (info->prec != -1)
-    {
-      outchar ('.');
-      w = workend;
-      while (prec > 0)
-	{
-	  *w-- = '0' + (prec % 10);
-	  prec /= 10;
-	}
+      w = _itoa (info->width, workend + 1, 10, 0);
       while (++w <= workend)
 	outchar (*w);
     }
 
-  outchar (info->spec);
+  if (info->prec != -1)
+    {
+      outchar ('.');
+      w = _itoa (info->prec, workend + 1, 10, 0);
+      while (++w <= workend)
+	outchar (*w);
+    }
+
+  if (info->spec != '\0')
+    outchar (info->spec);
 
   return done;
 }
@@ -762,7 +723,7 @@ group_number (char *w, char *workend, const char *grouping,
 	  else if (*grouping == CHAR_MAX || *grouping < 0)
 	    {
 	      /* No further grouping to be done.
-	         Copy the rest of the number.  */
+		 Copy the rest of the number.  */
 	      do
 		*w-- = *s--;
 	      while (s >= src);
@@ -776,17 +737,17 @@ group_number (char *w, char *workend, const char *grouping,
 #ifdef USE_IN_LIBIO
 /* Helper "class" for `fprintf to unbuffered': creates a temporary buffer.  */
 struct helper_file
-{
-  struct _IO_FILE_plus _f;
-  _IO_FILE *_put_stream;
-};
+  {
+    struct _IO_FILE_plus _f;
+    _IO_FILE *_put_stream;
+  };
 
 static int
 _IO_helper_overflow (s, c)
-     _IO_FILE *s;
-     int c;
+  _IO_FILE *s;
+  int c;
 {
-  _IO_FILE *target = ((struct helper_file *) s)->_put_stream;
+  _IO_FILE *target = ((struct helper_file*) s)->_put_stream;
   int used = s->_IO_write_ptr - s->_IO_write_base;
   if (used)
     {
@@ -797,32 +758,32 @@ _IO_helper_overflow (s, c)
 }
 
 static const struct _IO_jump_t _IO_helper_jumps =
-{
-  JUMP_INIT_DUMMY,
-  JUMP_INIT(finish, _IO_default_finish),
-  JUMP_INIT(overflow, _IO_helper_overflow),
-  JUMP_INIT(underflow, _IO_default_underflow),
-  JUMP_INIT(uflow, _IO_default_uflow),
-  JUMP_INIT(pbackfail, _IO_default_pbackfail),
-  JUMP_INIT(xsputn, _IO_default_xsputn),
-  JUMP_INIT(xsgetn, _IO_default_xsgetn),
-  JUMP_INIT(seekoff, _IO_default_seekoff),
-  JUMP_INIT(seekpos, _IO_default_seekpos),
-  JUMP_INIT(setbuf, _IO_default_setbuf),
-  JUMP_INIT(sync, _IO_default_sync),
-  JUMP_INIT(doallocate, _IO_default_doallocate),
-  JUMP_INIT(read, _IO_default_read),
-  JUMP_INIT(write, _IO_default_write),
-  JUMP_INIT(seek, _IO_default_seek),
-  JUMP_INIT(close, _IO_default_close),
-  JUMP_INIT(stat, _IO_default_stat)
-};
+  {
+    JUMP_INIT_DUMMY,
+    JUMP_INIT (finish, _IO_default_finish),
+    JUMP_INIT (overflow, _IO_helper_overflow),
+    JUMP_INIT (underflow, _IO_default_underflow),
+    JUMP_INIT (uflow, _IO_default_uflow),
+    JUMP_INIT (pbackfail, _IO_default_pbackfail),
+    JUMP_INIT (xsputn, _IO_default_xsputn),
+    JUMP_INIT (xsgetn, _IO_default_xsgetn),
+    JUMP_INIT (seekoff, _IO_default_seekoff),
+    JUMP_INIT (seekpos, _IO_default_seekpos),
+    JUMP_INIT (setbuf, _IO_default_setbuf),
+    JUMP_INIT (sync, _IO_default_sync),
+    JUMP_INIT (doallocate, _IO_default_doallocate),
+    JUMP_INIT (read, _IO_default_read),
+    JUMP_INIT (write, _IO_default_write),
+    JUMP_INIT (seek, _IO_default_seek),
+    JUMP_INIT (close, _IO_default_close),
+    JUMP_INIT (stat, _IO_default_stat)
+  };
 
 static int
 buffered_vfprintf (s, format, args)
-     register _IO_FILE *s;
-     char const *format;
-     _IO_va_list args;
+  register _IO_FILE *s;
+  char const *format;
+  _IO_va_list args;
 {
   char buf[_IO_BUFSIZ];
   struct helper_file helper;
@@ -834,8 +795,8 @@ buffered_vfprintf (s, format, args)
   hp->_IO_write_base = buf;
   hp->_IO_write_ptr = buf;
   hp->_IO_write_end = buf + sizeof buf;
-  hp->_IO_file_flags = _IO_MAGIC | _IO_NO_READS;
-  _IO_JUMPS(hp) = &_IO_helper_jumps;
+  hp->_IO_file_flags = _IO_MAGIC|_IO_NO_READS;
+  _IO_JUMPS (hp) = (struct _IO_jump_t *) &_IO_helper_jumps;
 
   /* Now print to helper instead.  */
   result = _IO_vfprintf (hp, format, args);
@@ -854,9 +815,9 @@ buffered_vfprintf (s, format, args)
 
 static int
 buffered_vfprintf (s, format, args)
-     register FILE *s;
-     char const *format;
-     va_list args;
+  register FILE *s;
+  char const *format;
+  va_list args;
 {
   char buf[BUFSIZ];
   int result;
@@ -890,27 +851,21 @@ ssize_t
 __printf_pad (s, pad, count)
      FILE *s;
      char pad;
-     int count;
+     size_t count;
 {
   const char *padptr;
-  register int i;
-  size_t written = 0, w;
+  register size_t i;
 
   padptr = pad == ' ' ? blanks : zeroes;
 
   for (i = count; i >= PADSIZE; i -= PADSIZE)
-    {
-      w = PUT (s, padptr, PADSIZE);
-      written += w;
-      if (w != PADSIZE)
-	return written;
-    }
+    if (PUT (s, padptr, PADSIZE) != PADSIZE)
+      return -1;
   if (i > 0)
-    {
-      w = PUT (s, padptr, i);
-      written += w;
-    }
-  return written;
+    if (PUT (s, padptr, i) != i)
+      return -1;
+
+  return count;
 }
 #undef PADSIZE
 #endif /* USE_IN_LIBIO */
