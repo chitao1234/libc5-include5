@@ -131,6 +131,12 @@ extern int access __P ((__const char *__name, int __type));
 extern __off_t __lseek __P ((int __fd, __off_t __offset, int __whence));
 extern __off_t lseek __P ((int __fd, __off_t __offset, int __whence));
 
+#if defined(__USE_MISC) && defined(__GNUC__) && !defined(__STRICT_ANSI__)
+/* This is for Linux. */
+extern loff_t __llseek __P ((int __fd, loff_t __offset, int __whence));
+extern loff_t llseek __P ((int __fd, loff_t __offset, int __whence));
+#endif
+
 /* Close the file descriptor FD.  */
 extern int __close __P ((int __fd));
 extern int close __P ((int __fd));
@@ -608,8 +614,9 @@ extern char *getpass __P ((__const char *__prompt));
 extern int lockf __P ((int __fd, int __cmd, __off_t __len));
 #endif /* Use misc and F_LOCK not already defined.  */
 
-/* Theses are kind of Linux specific. */
+#ifdef __USE_MISC
 
+/* Theses are kind of Linux specific. */
 #include <sys/types.h>
 
 extern int	__brk __P ((void* __end_data_segment));
@@ -654,6 +661,8 @@ extern char*	realpath __P ((__const char *__path,
 			char __resolved_path []));
 
 extern char	*basename __P((__const char *__name));
+
+#endif
 
 __END_DECLS
 
