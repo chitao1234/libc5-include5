@@ -6,6 +6,55 @@ Tue Nov 14 19:26:38 1995  H.J. Lu (hjl@nynexst.com)
 
 	* elf/libc/jump.params: set version to 5.2.13.
 
+Tue Nov 14 20:38:15 1995  lan@spri.levels.unisa.edu.au (Alan Modra)
+
+	* libio/stdio:
+	* libio/NEWS:
+	* libio/ChangeLog:
+	* libio/filedoalloc.c:
+	* libio/fileops.c:
+	* libio/genops.c:
+	* libio/iofdopen.c:
+	* libio/iofclose.c:
+	* libio/iofflush.c:
+	* libio/iofgetpos.c:
+	* libio/iofgets.c:
+	* libio/iofopen.c:
+	* libio/iofprintf.c:
+	* libio/iofputs.c:
+	* libio/iofread.c:
+	* libio/iofscanf.c:
+	* libio/iofsetpos.c:
+	* libio/ioftell.c:
+	* libio/iofwrite.c:
+	* libio/iogetdelim.c:
+	* libio/iogetline.c:
+	* libio/iogets.c:
+	* libio/ioignore.c:
+	* libio/iopadn.c:
+	* libio/iopopen.c:
+	* libio/ioprims.c:
+	* libio/ioprintf.c:
+	* libio/ioputs.c:
+	* libio/ioscanf.c:
+	* libio/ioseekoff.c:
+	* libio/ioseekpos.c:
+	* libio/iosetbuffer.c:
+	* libio/iosetvbuf.c:
+	* libio/iosprintf.c:
+	* libio/iosscanf.c:
+	* libio/iostdio.h:
+	* libio/ioungetc.c:
+	* libio/libio.h:
+	* libio/iovsprintf.c:
+	* libio/iovsscanf.c:
+	* libio/libioP.h:
+	* libio/stdfiles.c:
+	* libio/strfile.h:
+	* libio/strops.c: cosmetic changes for libg++ 2.7.0.90.
+
+Tue Nov 14 19:26:38 1995  H.J. Lu (hjl@nynexst.com)
+
 	* libio/_G_config.h: removed.
 
 	* sysdeps/set-init.c: (__linux_C_lib_version): new.
